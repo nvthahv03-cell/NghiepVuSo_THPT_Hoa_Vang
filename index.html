@@ -1120,7 +1120,13 @@ html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>strong>em{
     <dialog id="edosRecoveryDialog" aria-labelledby="edosRecoveryTitle">
       <div class="edos-recovery-head"><h2 id="edosRecoveryTitle">KHÔI PHỤC MẬT KHẨU</h2><button type="button" id="edosRecoveryClose" aria-label="Đóng">×</button></div>
       <p>Để bảo đảm an toàn tài khoản, việc cấp lại mật khẩu cần được quản trị hệ thống xác minh.</p>
-      <p>Chức năng gửi yêu cầu trực tuyến chưa được kích hoạt. Thầy/Cô vui lòng liên hệ bộ phận quản trị EDOS của nhà trường qua kênh nội bộ.</p>
+      <form id="qt42RequestForm">
+        <label for="qt42Username">Tên đăng nhập</label><input id="qt42Username" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label for="qt42FullName">Họ và tên</label><input id="qt42FullName" required maxlength="120" autocomplete="name">
+        <p>Quản trị viên sẽ xác minh và chuyển mật khẩu tạm qua kênh riêng. Không nhập số định danh hay mật khẩu tại đây.</p>
+        <p id="qt42RequestStatus" role="status" aria-live="polite"></p>
+        <button type="submit" id="qt42RequestSend">Gửi yêu cầu</button>
+      </form>
       <button type="button" id="edosRecoveryBack" class="edos-recovery-back">Quay lại đăng nhập</button>
     </dialog>
 
@@ -1394,6 +1400,8 @@ async function dthtStandaloneLogin(){
       throw new Error((data && (data.thongBao || data.message)) || 'Đăng nhập không thành công.');
     }
 
+    // QT42: temporary credential uses the personal-password input, not the 4-digit initial mode.
+    if(!isFirstLogin && data.nguoiDung.mustChangePassword===true) data.nguoiDung.qt42TemporaryPassword=true;
     NVS_localStore.setItem('user', JSON.stringify(data.nguoiDung));
     NVS_localStore.setItem('hvaSessionToken', String(data.sessionToken));
     NVS_localStore.setItem('hvaSessionExpiresAt', String(data.hetHanLuc));
@@ -4176,12 +4184,12 @@ function tk(){return typeof authToken==='function'?authToken():''}
 function u(){try{return JSON.parse(NVS_localStore.getItem('user')||NVS_sessionStore.getItem('user')||'{}')}catch{return {}}}
 function refresh(){const x=u();notice.hidden=!tk()||x.passwordChanged===true||x.mustChangePassword===false||x.daDoiMatKhau===true}
 let legacyOld=false;
-function configureOld(){const x=u(),field=$('nvs-pwd-old');legacyOld=x.passwordChanged!==true&&x.daDoiMatKhau!==true&&x.mustChangePassword!==false&&(x.passwordChanged===false||x.mustChangePassword===true);$('edosPwdOldPrefix').hidden=!legacyOld;$('edosPwdOldField').classList.toggle('edos-legacy-old',legacyOld);field.maxLength=legacyOld?4:24;field.inputMode=legacyOld?'numeric':'text';if(legacyOld)field.setAttribute('pattern','[0-9]{4}');else field.removeAttribute('pattern');field.placeholder=legacyOld?'Nhập 4 chữ số':'Nhập mật khẩu hiện tại';$('nvs-pwd-mode-hint').textContent=legacyOld?'HVA@ đã cố định. Thầy/Cô chỉ nhập 4 chữ số được cấp.':'Nhập đầy đủ mật khẩu hiện tại.';}
+function configureOld(){const x=u(),field=$('nvs-pwd-old');legacyOld=x.qt42TemporaryPassword!==true&&x.passwordChanged!==true&&x.daDoiMatKhau!==true&&x.mustChangePassword!==false&&(x.passwordChanged===false||x.mustChangePassword===true);$('edosPwdOldPrefix').hidden=!legacyOld;$('edosPwdOldField').classList.toggle('edos-legacy-old',legacyOld);field.maxLength=legacyOld?4:24;field.inputMode=legacyOld?'numeric':'text';if(legacyOld)field.setAttribute('pattern','[0-9]{4}');else field.removeAttribute('pattern');field.placeholder=legacyOld?'Nhập 4 chữ số':'Nhập mật khẩu hiện tại';$('nvs-pwd-mode-hint').textContent=legacyOld?'HVA@ đã cố định. Thầy/Cô chỉ nhập 4 chữ số được cấp.':'Nhập đầy đủ mật khẩu hiện tại.';}
 function open(){if(!tk())return;resetEyes();configureOld();m.hidden=false;$('nvs-pwd-old').focus()}
 function close(){if(busy)return;m.hidden=true;form.reset();resetEyes();status.textContent=''}
 $('nvs-pwd-now')?.addEventListener('click',open);$('nvs-pwd-close')?.addEventListener('click',close);
 m?.addEventListener('click',e=>{if(e.target===m)close()});
-window.addEventListener('nvs:login-success',refresh);
+window.addEventListener('nvs:login-success',()=>{refresh();if(u().qt42TemporaryPassword===true)open();});
 form?.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
 const oldEntered=$('nvs-pwd-old').value,old=legacyOld?'HVA@'+oldEntered:oldEntered,pwd=$('nvs-pwd-new').value,repeat=$('nvs-pwd-confirm').value;
 if(legacyOld?!/^[0-9]{4}$/.test(oldEntered):(oldEntered.length<6||oldEntered.length>24)){status.textContent=legacyOld?'Vui lòng nhập đúng 4 chữ số được cấp.':'Mật khẩu hiện tại không hợp lệ.';return}
@@ -5083,10 +5091,11 @@ html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate>strong
 #edosRecoveryTitle{font-size:17px;color:#1556cb;margin:0}
 #edosRecoveryClose{border:0;background:none;color:#405674;font-size:26px;cursor:pointer}
 #edosRecoveryDialog p{font-size:14px;line-height:1.55;margin:14px 0}
+#qt42RequestForm label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}#qt42RequestForm input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c6d6eb;border-radius:9px;font:inherit;color:#26364e;background:white}#qt42RequestSend{width:100%;border:0;border-radius:10px;background:#1d65ed;color:white;padding:12px;font-weight:700;cursor:pointer;margin:0 0 9px}#qt42RequestSend:disabled{opacity:.6}#qt42RequestStatus{color:#1556cb}#edosRecoveryDialog{max-height:calc(100dvh - 28px);overflow:auto}
 #edosRecoveryBack{width:100%;background:#1d65ed;color:white;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer}
 </style>
 <script id="edos-recovery-pro-bind">
-(()=>{const d=document.getElementById('edosRecoveryDialog'),b=document.getElementById('edosForgotPassword');if(!d||!b)return;b.addEventListener('click',()=>{if(!d.open)d.showModal()});for(const id of ['edosRecoveryClose','edosRecoveryBack'])document.getElementById(id).addEventListener('click',()=>d.close());d.addEventListener('close',()=>b.focus());})();
+(()=>{'use strict';const $=id=>document.getElementById(id),d=$('edosRecoveryDialog'),b=$('edosForgotPassword'),form=$('qt42RequestForm'),send=$('qt42RequestSend'),status=$('qt42RequestStatus');if(!d||!b||!form)return;let busy=false;b.addEventListener('click',()=>{if(!d.open){if(!busy){form.reset();$('qt42Username').value=String($('dthtLoginUser').value||'').trim();status.textContent='';}d.showModal()}});for(const id of ['edosRecoveryClose','edosRecoveryBack'])$(id).addEventListener('click',()=>d.close());d.addEventListener('close',()=>b.focus());form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const username=$('qt42Username').value.trim().toLowerCase(),hoTen=$('qt42FullName').value.trim();if(!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(username)||!hoTen){status.textContent='Vui lòng nhập đúng tên đăng nhập và họ tên.';return;}busy=true;send.disabled=true;status.textContent='Đang gửi yêu cầu...';const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000);try{const r=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'qt42Request',username,hoTen}),signal:ctrl.signal,cache:'no-store'});if(!r.ok)throw Error('Không kết nối được Backend.');const result=await r.json();if(result?.ok!==true||result?.success!==true)throw Error(String(result?.message||'QT42 chưa sẵn sàng.'));form.reset();status.textContent=String(result.message||'Quản trị viên sẽ tiếp nhận và xác minh.');}catch(err){status.textContent=(err.name==='AbortError'?'Chưa nhận phản hồi từ máy chủ.':err.message||'Không gửi được yêu cầu.')+' Vui lòng liên hệ quản trị qua kênh nội bộ.';}finally{clearTimeout(timer);busy=false;send.disabled=false;}});})();
 </script>
 <style id="edos-login-icon-contrast-20261127">
 #dthtAuth .dtht-input-wrap .dtht-input-icon,
