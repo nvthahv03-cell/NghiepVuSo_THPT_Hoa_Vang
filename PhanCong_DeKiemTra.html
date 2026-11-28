@@ -530,7 +530,69 @@ body.pcdk-paper-mode .pcdk-electronic-block{display:none!important}
 @media(max-width:750px){.kt02u-fields{grid-template-columns:1fr}}
 @media print{body.kt02u-print header,body.kt02u-print .shell>section:not(#kt02Unified),body.kt02u-print #kt02Unified .kt02u-toolbar,body.kt02u-print #kt02Unified .kt02u-fields,body.kt02u-print #kt02Unified #uRestrictions,body.kt02u-print #kt02Unified #uRestrictionInfo,body.kt02u-print #kt02Unified #uMessage{display:none!important}body.kt02u-print .shell{max-width:none;padding:0;margin:0}body.kt02u-print #kt02Unified{border:none;background:white;box-shadow:none}body.kt02u-print .kt02u-scroll{overflow:visible;border:0}body.kt02u-print .kt02u-table{min-width:0;font-size:9pt}body.kt02u-print .kt02u-table input[type=datetime-local]{display:none!important}body.kt02u-print .kt02u-table input,body.kt02u-print .kt02u-table select{border:0;background:transparent;appearance:none} @page{size:A3 landscape;margin:12mm}}
 [id="pcdkAuth"]{display:none!important}
-</style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><script src="./HVA_Personnel.js?v=20261120-backend-v5"></script><link rel="stylesheet" href="./HVA_EDOS_HEADER_CUOCHOP_STANDARD.css?v=20261117"></head><body><header class="hva-edos-standard-head" aria-label="HVA–EDOS">
+</style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><script src="./HVA_Personnel.js?v=20261120-backend-v5"></script><link rel="stylesheet" href="./HVA_EDOS_HEADER_CUOCHOP_STANDARD.css?v=20261117"><style id="kt02-compact-edos-standard">
+@media screen{
+  :root{font-family:"Segoe UI",Arial,sans-serif;color:#173854;background:#f2f6fc}
+  .shell{width:100%;max-width:none;margin:12px auto 28px;padding:0 clamp(10px,2vw,30px)}
+  .shell>.panel{min-width:0;margin:0 0 12px;padding:clamp(12px,1.4vw,20px);border:1px solid #d3e1ef;border-radius:14px;background:#fff;box-shadow:0 4px 15px #123c7410}
+  .shell>.panel[hidden],.shell .actions>[hidden],.shell .pcdk-login[hidden]{display:none!important}
+  .pcdk-page-title{padding:13px 16px;margin:0 0 12px;background:white;border:1px solid #d3e1ef}
+  .pcdk-page-title strong{font-size:clamp(19px,2vw,25px);line-height:1.35;color:#1556cb}
+  .pcdk-page-title small{font-size:14px;color:#526c85}
+  .shell>.panel>h2,#kt02ScopeWorkflow .kts-top h2{font-size:18px!important;line-height:1.4;color:#1556cb;margin:0 0 10px}
+  .shell .field,.shell .kts-fields label,.shell .kts-select label{font-size:14px;color:#173e62;gap:5px}
+  .shell input:not([type=checkbox]):not([type=radio]):not([type=file]),.shell select,.shell textarea{font-family:inherit;font-size:14px;min-width:0}
+  .shell input:not([type=checkbox]):not([type=radio]):not([type=file]),.shell select{min-height:40px}
+  .shell .actions,.shell .kts-actions,.shell .signer-buttons{gap:7px}
+  .shell button:not(.pcdk-close){font-family:inherit;font-size:14px;min-height:40px;line-height:1.3}
+  .shell button:disabled{cursor:not-allowed}
+  .kt02-account-panel .pcdk-sign-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+  .kt02-account-panel .pcdk-sign-card{min-width:0;padding:10px 12px;border-radius:10px;gap:8px}
+  .kt02-account-panel .pcdk-sign-card b{font-size:15px}
+  .kt02-account-panel .pcdk-sign-card small{font-size:12px;margin-top:2px}
+  .kt02-account-panel .pcdk-sign-help{margin:7px 0;padding:8px 10px}
+  .kt02-account-panel .identity-card{margin-top:8px;border-radius:11px}
+  .kt02-account-panel .identity-col{padding:12px 14px;min-width:0}
+  .kt02-account-panel .identity-meta{font-size:13px;line-height:1.45}
+  .kt02-account-panel .pcdk-team-picker{max-width:none;margin:10px 0}
+  .kt02-account-panel .pcdk-team-picker select{max-width:640px;padding:6px 10px}
+  .kt02-account-panel .pcdk-members{min-height:0;max-height:150px;overflow:auto;padding:8px;gap:5px}
+  .kt02-account-panel .pcdk-person{padding:5px 9px;font-size:13px}
+  .shell #msg,.shell #result,.shell .pcdk-exam-policy,.shell .pcdk-conflict{margin:9px 0!important;padding:10px 12px;font-size:13px;line-height:1.5}
+  #kt02ScopeWorkflow .kts-top{gap:8px}
+  #kt02ScopeWorkflow .kts-top p{margin:3px 0 8px;font-size:13px}
+  #kt02ScopeWorkflow .kts-notice,#kt02ScopeWorkflow .kts-gate{margin:8px 0!important;padding:10px 12px}
+  #kt02ScopeWorkflow .kts-fields{gap:10px}
+  #kt02ScopeWorkflow .kts-fields textarea{min-height:64px}
+  #kt02ScopeWorkflow .kts-select,#kt02ScopeWorkflow .kts-actions{gap:8px;margin:10px 0}
+  .kt02-exam-panel>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kt02-assignment-panel .step,.shell .review-row{padding:9px 10px;gap:9px}
+  .kt02-assignment-panel .step strong,.shell .review-row strong{font-size:14px}
+  .kt02-assignment-panel #assign{background:#1556cb}
+  #kt02Unified .kt02-draft-disclosure>summary{cursor:pointer;color:#1556cb;font-size:15px;font-weight:750;line-height:1.5;padding:4px 0}
+  #kt02Unified .kt02-draft-disclosure[open]>summary{margin-bottom:12px}
+  #kt02Unified .kt02u-scroll{overflow-x:auto}
+  .shell .kt02-phase-locked{opacity:.65}
+}
+@media screen and (min-width:1100px){
+  #kt02ScopeWorkflow .kts-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #kt02ScopeWorkflow .kts-fields .kts-wide{grid-column:span 2}
+}
+@media screen and (max-width:760px){
+  .kt02-exam-panel>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shell .actions>button{flex:1 1 auto}
+  .shell #kt02ScopeWorkflow .kts-select label{min-width:0;flex-basis:100%}
+  .shell .pcdk-sign-card small{font-size:11px}
+  .shell input:not([type=checkbox]):not([type=radio]):not([type=file]),.shell select,.shell textarea{font-size:16px}
+}
+@media screen and (max-width:360px){
+  .kt02-account-panel .pcdk-sign-cards,.kt02-exam-panel>.grid{grid-template-columns:1fr}
+}
+@media print{
+  body.kt02u-print #kt02Unified .kt02-draft-disclosure>summary{display:none!important}
+}
+</style>
+</head><body><header class="hva-edos-standard-head" aria-label="HVA–EDOS">
   <div class="hva-edos-standard-inner">
     <a class="hva-edos-standard-back" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
     <div class="hva-edos-standard-brand">
@@ -547,9 +609,9 @@ body.pcdk-paper-mode .pcdk-electronic-block{display:none!important}
       <span class="hva-edos-standard-online" title="Trạng thái hiển thị giao diện; không xác nhận kết nối máy chủ"><span class="hva-edos-standard-online-dot" aria-hidden="true"></span><span>TRỰC TUYẾN</span><span class="hva-edos-standard-version">HVA</span></span>
     </nav>
   </div>
-</header><div class="shell"><div class="pcdk-page-title"><strong>KT02 – PHÂN CÔNG NHIỆM VỤ KIỂM TRA, ĐÁNH GIÁ</strong><small>Điều hành kiểm tra và thi · Phân công biên soạn, phản biện, xác nhận hồ sơ đề</small></div>
+</header><div class="shell"><div class="pcdk-page-title"><strong>KT02 – Phân công nhiệm vụ kiểm tra, đánh giá</strong><small>Biên soạn · Phản biện · Xác nhận hồ sơ</small></div>
 <div class="pcdk-auth-backdrop" id="pcdkAuth" hidden><form class="pcdk-auth-box" id="pcdkAuthForm"><h2>Đăng nhập Nghiệp vụ số</h2><p id="pcdkAuthGuide">Đăng nhập tài khoản NVS để xác thực chức danh và tải nhân sự tổ.</p><label>Tên đăng nhập<input id="pcdkAuthUser" autocomplete="username" required></label><label>Mật khẩu<input id="pcdkAuthPassword" type="password" autocomplete="current-password" required></label><p id="pcdkAuthError" role="alert" aria-live="polite"></p><button id="pcdkAuthSubmit" type="submit">Đăng nhập và tải nhân sự tổ</button><a href="./DieuHanh.html">Quay lại Điều hành</a></form></div>
-<section class="panel"><h2>1. Người phân công, nhân sự tổ và hình thức ký</h2><div class="pcdk-sign-cards" role="radiogroup" aria-label="Hình thức ký phân công"><label class="pcdk-sign-card"><input name="pcdkSignMethod" type="radio" value="ELECTRONIC" checked><span><b>✍ Ký điện tử</b><small>Xác thực CCCD và ký xác nhận trước khi chuyển Trung tâm Phát hành</small></span></label><label class="pcdk-sign-card"><input name="pcdkSignMethod" type="radio" value="PAPER"><span><b>▤ Ký tay</b><small>In bản phân công, ký trực tiếp và trình phê duyệt theo quy trình giấy</small></span></label></div><p class="pcdk-sign-help" id="pcdkSignHelp">Đã chọn ký điện tử. Cần xác thực và ký xác nhận trước khi chuyển Trung tâm Phát hành.</p>
+<section class="panel kt02-account-panel"><h2>1. Người phân công và hình thức ký</h2><div class="pcdk-sign-cards" role="radiogroup" aria-label="Hình thức ký phân công"><label class="pcdk-sign-card"><input name="pcdkSignMethod" type="radio" value="ELECTRONIC" checked><span><b>✍ Ký điện tử</b><small>Xác thực CCCD và ký xác nhận trước khi chuyển Trung tâm Phát hành</small></span></label><label class="pcdk-sign-card"><input name="pcdkSignMethod" type="radio" value="PAPER"><span><b>▤ Ký tay</b><small>In bản phân công, ký trực tiếp và trình phê duyệt theo quy trình giấy</small></span></label></div><p class="pcdk-sign-help" id="pcdkSignHelp">Đã chọn ký điện tử. Cần xác thực và ký xác nhận trước khi chuyển Trung tâm Phát hành.</p>
 <div class="identity-card">
  <div class="identity-col">
   <div class="identity-person"><div class="identity-avatar">♙</div><div><div class="identity-section-title">NGƯỜI PHÂN CÔNG</div><div class="identity-name" id="identityName">Đang nhận diện...</div><div class="identity-meta"><span id="identityRole">Chức danh: —</span><span>Tổ: <b id="identityTeam">—</b></span><span>(Nhân sự: <b id="identityCount">—</b>)</span><span>Năm học: <b>2026–2027</b></span></div></div></div>
@@ -569,7 +631,22 @@ body.pcdk-paper-mode .pcdk-electronic-block{display:none!important}
 <div class="grid" style="display:none"><label>Giáo viên đăng nhập<input id="user" readonly></label><label>Tổ chuyên môn<input id="team" readonly></label><label>Số nhân sự tổ<input id="count" readonly></label></div>
 
 <div class="pcdk-team-picker"><label for="pcdkTeamSelect">Tổ chuyên môn phụ trách (TTCM chỉ xem tổ của mình)</label><select id="pcdkTeamSelect" disabled><option value="">Đang tải tổ chuyên môn...</option></select><div class="pcdk-member-head"><b>Danh sách nhân sự tổ</b><span id="pcdkRosterCount">Chưa tải</span></div><div id="pcdkTeamMembers" class="pcdk-members" aria-live="polite">Đang xác thực dữ liệu nhân sự tổ...</div></div><div class="actions"><button id="reload" class="outline">Tải lại nhân sự tổ</button><button class="pcdk-login" id="pcdkRelogin" type="button" hidden>Đăng nhập lại NVS</button></div></section>
+<section class="panel kt02-exam-panel"><h2>3. Thông tin đợt kiểm tra</h2><div class="grid"><label class="field">Môn kiểm tra <span style="color:#c22">*</span><select id="subject"><option value="">Chọn môn theo tổ chuyên môn</option></select></label><label class="field">Khối<select id="grade"><option value="">Chọn khối</option><option>10</option><option>11</option><option>12</option></select></label><label class="field">Kỳ kiểm tra<select id="exam"><option>Cuối kỳ I</option><option>Giữa kỳ I</option><option>Giữa kỳ II</option><option>Cuối kỳ II</option></select></label><label class="field">Năm học<input value="2026–2027" readonly></label></div><div class="pcdk-kt01-source" id="pcdkKT01Source" hidden role="status"></div><div class="plan-ref" id="planRef">Căn cứ dự thảo Kế hoạch tổ chức kiểm tra cuối kì I năm học 2026–2027 (dự kiến ban hành 18/11/2026). Chưa đồng bộ dữ liệu KT01; đây là dự thảo phân công để TTCM tham mưu.</div><div class="pcdk-exam-policy" role="note">Cuối kì I: bốn môn Ngữ văn, Tiếng Anh, Toán, Lịch sử kiểm tra tập trung; các môn còn lại kiểm tra tại lớp hoặc đánh giá phù hợp. Đối chiếu lịch theo từng khối.</div><label class="field" style="margin-top:12px;max-width:600px">Hình thức đánh giá<select id="pcdkAssessmentType"><option value="WRITTEN">Đề kiểm tra viết</option><option value="OTHER">Thực hành / dự án / sản phẩm học tập</option></select></label></section>
+<section class="panel" id="reviewSection" hidden><h2>4. Phân công bộ tài liệu hướng dẫn ôn tập</h2><label class="review-choice"><input type="checkbox" id="reviewEnabled" checked> Áp dụng bộ tài liệu hướng dẫn ôn tập (04 loại) cho môn kiểm tra này</label><div id="reviewRows"></div><p class="note">Bộ tài liệu gồm ma trận, bản đặc tả, đề tham khảo và đề cương ôn tập. Bốn môn kiểm tra tập trung phải hoàn thành trước 16h00 ngày 27/11/2026; TTCM kiểm tra, xác nhận trước khi trình PHT chuyên môn.</p></section>
+<section class="panel kt02-assignment-panel"><h2>5. Phân công và thời hạn từng công đoạn</h2><p class="note">Theo kế hoạch cuối kì I, mỗi môn/khối dùng đề viết cần ít nhất 02 bộ đề tương đương: chính thức và dự phòng, có đáp án/hướng dẫn chấm. Đánh giá bằng sản phẩm/thực hành cần nhiệm vụ và tiêu chí tương đương. Ngày tháng hiển thị dd/MM/yyyy.</p><div class="pcdk-exam-policy" role="note">Ra đề, phản biện, nghiệm thu: <b>trước 16h00 ngày 09/12/2026</b>. Bàn giao đề tập trung bằng <b>hồ sơ giấy niêm phong trước 11h00 ngày 11/12/2026</b>. Đề chính thức, dự phòng và đáp án được đóng gói riêng. <b>Không nộp, chuyển đề mật qua Drive/EDOS trước khi hết yêu cầu bảo mật.</b></div><label class="pcdk-conflict"><input type="checkbox" id="pcdkConflictReview"> Đã rà soát nguy cơ xung đột lợi ích (có con, em ruột dự kiểm tra ở khối được phân công hoặc tình huống ảnh hưởng tính khách quan); báo cáo người có thẩm quyền khi có phát sinh.</label><div id="assignments"></div><div class="actions" style="margin-top:10px"><button id="add" class="outline">＋ Thêm đề</button><button id="remove" class="outline" hidden>− Bỏ đề cuối</button><button id="check" class="outline">Kiểm tra</button><button id="preview" class="outline">Xem trước</button><button id="assign">Ký xác nhận → TT Phát hành</button></div><div id="result" class="banner" aria-live="polite">Kiểm tra dữ liệu trước khi xem trước. Xác thực chữ ký và chuyển phát hành chỉ hoạt động khi Backend hỗ trợ đúng nghiệp vụ.</div></section>
+<section class="panel preview-panel" id="previewPanel" hidden>
+<div class="preview-tools"><strong>BẢN XEM TRƯỚC KT02 · PHÂN CÔNG NHIỆM VỤ RA ĐỀ, PHẢN BIỆN</strong><div><button type="button" class="outline" id="backEdit">Chỉnh sửa</button><button type="button" class="preview-sign-btn" id="previewSign" title="Xác thực và ký xác nhận bản phân công"><i class="bi bi-pen" aria-hidden="true"></i><span id="previewSignLabel">Ký xác nhận</span></button><button type="button" class="outline" id="printPreview">In / Lưu PDF</button></div></div>
+
+<div class="paper-scroll-wrapper"><article class="official-paper" id="officialPaper">
+<div class="official-head"><div class="agency"><div class="agency-parent">SỞ GIÁO DỤC VÀ ĐÀO TẠO ĐÀ NẴNG</div><div class="agency-unit-wrap"><div class="agency-unit">TRƯỜNG THPT HÒA VANG</div><span class="agency-line"></span></div></div><div class="nation"><div class="nation-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="nation-motto-wrap"><div class="nation-motto">Độc lập - Tự do - Hạnh phúc</div><span class="nation-line"></span></div></div></div>
+<div class="official-title">BẢNG PHÂN CÔNG NHIỆM VỤ</div><div class="official-subtitle">Kiểm tra, đánh giá – theo kế hoạch của nhà trường</div><span class="title-decor-line"></span>
+<div class="paper-meta" id="paperMeta"></div><div id="paperReview"></div><div id="paperTables"></div>
+<div class="official-sign"><div class="sign-date">Đà Nẵng, ngày …… tháng …… năm 2026</div><div class="sign-role">TỔ TRƯỞNG CHUYÊN MÔN</div><div id="signGuide" class="sign-guide">(Ký và ghi rõ họ tên)</div><div id="paperSignature" class="signature-on-paper"></div><div class="sign-name" id="paperSigner"></div></div>
+</article></div><p class="note">Bản xem trước để kiểm tra nội dung; dùng In / Lưu PDF để xuất PDF từ trình duyệt. Chưa phát hành.</p>
+</section>
 <section class="panel" id="kt02Unified" aria-label="Bảng phân công tổng hợp KT02">
+<details class="kt02-draft-disclosure"><summary>Phụ lục · Bảng phân công tổng hợp V2 (bản nháp thử nghiệm)</summary>
+
  <div class="kt02u-title"><div><h2>KT02 · QUY TRÌNH VÀ BẢNG PHÂN CÔNG TỔNG HỢP</h2><p>Thiết kế giao diện V2 · TTCM lập hồ sơ theo kế hoạch; lưu bản nháp tại trình duyệt, <b>chưa ghi Google Sheets và chưa gửi BGH</b>.</p></div><span class="kt02u-chip">CHƯA KẾT NỐI BACKEND V2</span></div>
  <div class="kt02u-fields">
   <label>Mã/số kế hoạch kiểm tra<input id="uPlan" placeholder="Số, ký hiệu văn bản đã ban hành"></label>
@@ -593,19 +670,7 @@ body.pcdk-paper-mode .pcdk-electronic-block{display:none!important}
  <p id="uMessage" class="kt02u-message" role="status" aria-live="polite">Chưa kiểm tra. Mọi thông tin trong bảng mới chỉ là dữ liệu giao diện, không tự động gửi, ký hoặc duyệt.</p>
  <div class="kt02u-line"><strong>HƯỚNG XỬ LÝ HỒ SƠ</strong><span>01. TTCM lập phạm vi → BGH duyệt → 02. Ma trận, đặc tả → 03. Đề cương/đề tham khảo và ra đề → 04. Phản biện đề → 05. Nộp trực tiếp Hội đồng KT</span></div>
  <p class="note">Chỉ phân công đề chính thức khi phạm vi kiểm tra và ma trận, bản đặc tả đã được phê duyệt/xác nhận theo quy trình. Không tải nội dung đề mật lên KT02 hoặc CSV. Bản mới chưa thay thế luồng ký, phát hành đang có bên dưới.</p>
-</section>
-<section class="panel"><h2>2. Thông tin đợt kiểm tra</h2><div class="grid"><label class="field">Môn kiểm tra <span style="color:#c22">*</span><select id="subject"><option value="">Chọn môn theo tổ chuyên môn</option></select></label><label class="field">Khối<select id="grade"><option value="">Chọn khối</option><option>10</option><option>11</option><option>12</option></select></label><label class="field">Kỳ kiểm tra<select id="exam"><option>Cuối kỳ I</option><option>Giữa kỳ I</option><option>Giữa kỳ II</option><option>Cuối kỳ II</option></select></label><label class="field">Năm học<input value="2026–2027" readonly></label></div><div class="pcdk-kt01-source" id="pcdkKT01Source" hidden role="status"></div><div class="plan-ref" id="planRef">Căn cứ dự thảo Kế hoạch tổ chức kiểm tra cuối kì I năm học 2026–2027 (dự kiến ban hành 18/11/2026). Chưa đồng bộ dữ liệu KT01; đây là dự thảo phân công để TTCM tham mưu.</div><div class="pcdk-exam-policy" role="note">Cuối kì I: bốn môn Ngữ văn, Tiếng Anh, Toán, Lịch sử kiểm tra tập trung; các môn còn lại kiểm tra tại lớp hoặc đánh giá phù hợp. Đối chiếu lịch theo từng khối.</div><label class="field" style="margin-top:12px;max-width:600px">Hình thức đánh giá<select id="pcdkAssessmentType"><option value="WRITTEN">Đề kiểm tra viết</option><option value="OTHER">Thực hành / dự án / sản phẩm học tập</option></select></label></section>
-<section class="panel" id="reviewSection" hidden><h2>3. Phân công bộ tài liệu hướng dẫn ôn tập</h2><label class="review-choice"><input type="checkbox" id="reviewEnabled" checked> Áp dụng bộ tài liệu hướng dẫn ôn tập (04 loại) cho môn kiểm tra này</label><div id="reviewRows"></div><p class="note">Bộ tài liệu gồm ma trận, bản đặc tả, đề tham khảo và đề cương ôn tập. Bốn môn kiểm tra tập trung phải hoàn thành trước 16h00 ngày 27/11/2026; TTCM kiểm tra, xác nhận trước khi trình PHT chuyên môn.</p></section>
-<section class="panel"><h2>4. Phân công và thời hạn từng công đoạn</h2><p class="note">Theo kế hoạch cuối kì I, mỗi môn/khối dùng đề viết cần ít nhất 02 bộ đề tương đương: chính thức và dự phòng, có đáp án/hướng dẫn chấm. Đánh giá bằng sản phẩm/thực hành cần nhiệm vụ và tiêu chí tương đương. Ngày tháng hiển thị dd/MM/yyyy.</p><div class="pcdk-exam-policy" role="note">Ra đề, phản biện, nghiệm thu: <b>trước 16h00 ngày 09/12/2026</b>. Bàn giao đề tập trung bằng <b>hồ sơ giấy niêm phong trước 11h00 ngày 11/12/2026</b>. Đề chính thức, dự phòng và đáp án được đóng gói riêng. <b>Không nộp, chuyển đề mật qua Drive/EDOS trước khi hết yêu cầu bảo mật.</b></div><label class="pcdk-conflict"><input type="checkbox" id="pcdkConflictReview"> Đã rà soát nguy cơ xung đột lợi ích (có con, em ruột dự kiểm tra ở khối được phân công hoặc tình huống ảnh hưởng tính khách quan); báo cáo người có thẩm quyền khi có phát sinh.</label><div id="assignments"></div><div class="actions" style="margin-top:10px"><button id="add" class="outline">＋ Thêm đề</button><button id="remove" class="outline" hidden>− Bỏ đề cuối</button><button id="check" class="outline">Kiểm tra</button><button id="preview" class="outline">Xem trước</button><button id="assign">Ký xác nhận → TT Phát hành</button></div><div id="result" class="banner" aria-live="polite">Kiểm tra dữ liệu trước khi xem trước. Xác thực chữ ký và chuyển phát hành chỉ hoạt động khi Backend hỗ trợ đúng nghiệp vụ.</div></section>
-<section class="panel preview-panel" id="previewPanel" hidden>
-<div class="preview-tools"><strong>BẢN XEM TRƯỚC KT02 · PHÂN CÔNG NHIỆM VỤ RA ĐỀ, PHẢN BIỆN</strong><div><button type="button" class="outline" id="backEdit">Chỉnh sửa</button><button type="button" class="preview-sign-btn" id="previewSign" title="Xác thực và ký xác nhận bản phân công"><i class="bi bi-pen" aria-hidden="true"></i><span id="previewSignLabel">Ký xác nhận</span></button><button type="button" class="outline" id="printPreview">In / Lưu PDF</button></div></div>
-
-<div class="paper-scroll-wrapper"><article class="official-paper" id="officialPaper">
-<div class="official-head"><div class="agency"><div class="agency-parent">SỞ GIÁO DỤC VÀ ĐÀO TẠO ĐÀ NẴNG</div><div class="agency-unit-wrap"><div class="agency-unit">TRƯỜNG THPT HÒA VANG</div><span class="agency-line"></span></div></div><div class="nation"><div class="nation-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="nation-motto-wrap"><div class="nation-motto">Độc lập - Tự do - Hạnh phúc</div><span class="nation-line"></span></div></div></div>
-<div class="official-title">BẢNG PHÂN CÔNG NHIỆM VỤ</div><div class="official-subtitle">Kiểm tra, đánh giá – theo kế hoạch của nhà trường</div><span class="title-decor-line"></span>
-<div class="paper-meta" id="paperMeta"></div><div id="paperReview"></div><div id="paperTables"></div>
-<div class="official-sign"><div class="sign-date">Đà Nẵng, ngày …… tháng …… năm 2026</div><div class="sign-role">TỔ TRƯỞNG CHUYÊN MÔN</div><div id="signGuide" class="sign-guide">(Ký và ghi rõ họ tên)</div><div id="paperSignature" class="signature-on-paper"></div><div class="sign-name" id="paperSigner"></div></div>
-</article></div><p class="note">Bản xem trước để kiểm tra nội dung; dùng In / Lưu PDF để xuất PDF từ trình duyệt. Chưa phát hành.</p>
+</details>
 </section>
 <section class="panel" hidden><h2>4. Quy tắc nghiệp vụ</h2><p class="note">Mỗi đề có chuỗi: ma trận – đặc tả – đề minh họa → đề chính thức và đáp án → phản biện → chỉnh sửa → TTCM nghiệm thu. Người phản biện phải khác người ra đề chính thức của cùng đề. TTCM nhập thời hạn từng bước; khi kết nối Backend mới có chuyển giao, thông báo và lưu liên kết Google Drive.</p><p class="note warning">Lưu ý: API nhân sự của Cuộc họp hiện trả về các nhóm tổ chuyên môn. Việc giới hạn quyền TTCM theo tổ ở Backend phân công phải được bổ sung và kiểm thử trước khi đưa vào vận hành; bộ lọc trên giao diện chưa phải cơ chế bảo mật.</p></section></div>
 <div class="verify-modal" id="signVerifyModal" hidden><div class="verify-box" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
