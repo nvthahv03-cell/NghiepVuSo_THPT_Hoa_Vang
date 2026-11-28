@@ -1186,7 +1186,7 @@ html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>strong>em{
 
   <!-- NVS: Trung tâm cá nhân - giao diện tham khảo HVA, dữ liệu thực chờ kết nối -->
   <section class="nvs-quick" aria-label="Trung tâm cá nhân">
-    <button id="nvsQuickWork" class="nvs-quick-card" type="button" data-nvs-quick="work" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-person-lines-fill"></i><span class="nvs-quick-badge" data-nvs-count="work" hidden></span></span><strong>Việc của tôi</strong></button><a class="nvs-quick-card nvs-quick-calendar" href="#hvaLichTuan" aria-label="Mở Lịch - TKB"><span class="nvs-quick-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span><strong>Lịch - TKB</strong></a>
+    <button id="nvsQuickWork" class="nvs-quick-card" type="button" data-nvs-quick="work" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-person-lines-fill"></i><span class="nvs-quick-badge" data-nvs-count="work" hidden></span></span><strong>Việc của tôi</strong></button><a class="nvs-quick-card nvs-quick-calendar" href="#hvaLichTuan" aria-label="Mở Lịch - TKB"><span class="nvs-quick-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span class="nvs-quick-badge" data-nvs-count="calendar" hidden></span></span><strong>Lịch - TKB</strong></a>
     <button class="nvs-quick-card" type="button" data-nvs-quick="notice" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-bell"></i><span class="nvs-quick-badge" data-nvs-count="notice" hidden></span></span><strong>Thông báo</strong></button>
     <button class="nvs-quick-card" type="button" data-nvs-quick="survey" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-clipboard-check"></i><span class="nvs-quick-badge" data-nvs-count="survey" hidden></span></span><strong>Khảo sát/Bình chọn</strong></button>
     <div id="nvsQuickRoleSlot" class="nvs-quick-role-slot" aria-label="Văn bản điện tử đã chuyển xuống menu Văn bản số" hidden></div>
@@ -1584,7 +1584,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function closePollModal(){
    if(!pollOverlay.classList.contains('is-open'))return;
    pollOverlay.classList.remove('is-open');pollOverlay.setAttribute('aria-hidden','true');
-   detailHome.insertBefore(detail,detailAfter);detail.hidden=true;detail.dataset.current='';
+   detailHome.insertBefore(detail,detailAfter);detail.hidden=true;detail.dataset.current='';activePoll=null;activePollId='';
    cards.forEach(c=>c.setAttribute('aria-expanded','false'));
    document.querySelector('[data-nvs-quick="survey"]')?.focus();
  }
@@ -1598,6 +1598,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
  };
  let notices=[],loaded=false,loading=null,noticeError='',noticeCheckedAt='',noticeLoadedFor='';
  let myTasks=[],workLoaded=false,workLoading=null,workError='';
+ let generalTasks=[],generalLoaded=false,generalLoading=null,calendarLoading=null;
  
 
  let polls=[],pollLoaded=false,pollLoading=null,pollError='',activePoll=null,activePollId='';
@@ -1618,7 +1619,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     const d=await res.json();if(!d||d.ok!==true||!Array.isArray(d.polls))throw Error(d&&d.message||'API danh sách bình chọn chưa được triển khai.');
     if(identity().token!==id.token)return;polls=d.polls;pollLoaded=true;pollError='';
     window.NVS_setQuickCounts({survey:polls.filter(p=>!p.voted&&!p.closed).length});
-  }catch(e){pollLoaded=false;pollError=e.message||'Không thể tải bình chọn.'}
+  }catch(e){pollLoaded=false;pollError=e.message||'Không thể tải bình chọn.';if(identity().token===id.token)setQuickStale('survey')}
   finally{pollLoading=null;if(!detail.hidden&&detail.dataset.current==='survey')renderPolls()}})();return pollLoading;
  }
  async function openPoll(pollId){
@@ -1663,7 +1664,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   let html='<h3><i class="bi bi-person-check-fill"></i> VIỆC CỦA TÔI</h3>';
   html+='<div class="nvs-work-find"><label for="nvs-work-search">Tìm nhanh việc của tôi</label><input id="nvs-work-search" type="search" placeholder="Tìm theo nội dung, môn, hạn, trạng thái..." autocomplete="off"><span id="nvs-work-search-count" aria-live="polite"></span></div>';
   // TV01 là cửa vào tất cả nhiệm vụ; KTĐG là nhóm chuyên biệt chỉ hiện khi có dữ liệu.
-  html+='<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px;background:#f7fbff"><h4 style="margin:0 0 7px;color:#07518d">CÔNG VIỆC ĐƯỢC GIAO</h4><p class="nvs-quick-note" style="margin:0 0 11px">Tiếp nhận, theo dõi tiến độ và báo cáo kết quả các nhiệm vụ được giao.</p><div class="nvs-work-status" aria-label="Bốn trạng thái công việc"><div><b>—</b>Chờ tiếp nhận</div><div><b>—</b>Đang thực hiện</div><div><b>—</b>Hoàn thành</div><div><b>—</b>Quá hạn</div></div><p class="nvs-quick-note" style="font-size:11px;margin:7px 0 11px">Số liệu chung sẽ hiện khi kết nối danh sách Giao việc – Theo dõi; không lấy số liệu KTĐG thay cho số liệu chung.</p><a href="./NVS_GiaoViec_TheoDoi.html?view=mine" style="display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;background:#0876c9;color:#fff;font-weight:750;text-decoration:none">Mở danh sách nhiệm vụ <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>';
+  html+='<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px;background:#f7fbff"><h4 style="margin:0 0 7px;color:#07518d">CÔNG VIỆC ĐƯỢC GIAO</h4><p class="nvs-quick-note" style="margin:0 0 11px">Tiếp nhận, theo dõi tiến độ và báo cáo kết quả các nhiệm vụ được giao.</p><div class="nvs-work-status" aria-label="Bốn trạng thái công việc"><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Chưa tiếp nhận').length:'—')+'</b>Chờ tiếp nhận</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đang thực hiện').length:'—')+'</b>Đang thực hiện</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đã hoàn thành').length:'—')+'</b>Hoàn thành</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Quá hạn').length:'—')+'</b>Quá hạn</div></div><p class="nvs-quick-note" style="font-size:11px;margin:7px 0 11px">'+(generalLoaded?'Số liệu từ Giao việc – Theo dõi; nhiệm vụ KTĐG hiển thị riêng.':'Chưa có dữ liệu xác nhận từ Giao việc – Theo dõi.')+'</p><a href="./NVS_GiaoViec_TheoDoi.html?view=mine" style="display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;background:#0876c9;color:#fff;font-weight:750;text-decoration:none">Mở danh sách nhiệm vụ <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>';
   if(workLoaded&&myTasks.length)html+='<h4 style="margin-top:16px">NHIỆM VỤ KIỂM TRA – ĐÁNH GIÁ</h4>';
   if(workError)html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(workError)+'</p>';
   else if(!workLoaded)html+='<p class="nvs-quick-note">Đang tải nhiệm vụ...</p>';
@@ -1705,7 +1706,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     if(identity().username!==id.username||identity().token!==id.token)return;
     myTasks=data.tasks;workLoaded=true;workError='';
     updateWorkCount();
-   }catch(e){workError='Không tải được nhiệm vụ: '+(e.message||'Lỗi kết nối.');workLoaded=false;}
+   }catch(e){workError='Không tải được nhiệm vụ: '+(e.message||'Lỗi kết nối.');workLoaded=false;if(identity().token===id.token)setQuickStale('work');}
    finally{workLoading=null;if(!detail.hidden&&detail.dataset.current==='work')renderWork();}
   })();return workLoading;
  }
@@ -1745,10 +1746,49 @@ document.addEventListener('DOMContentLoaded', initPortal);
     (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="./KT01_QuanLyDotKiemTraVaThi.html" style="color:#07518d;font-weight:700">Mở KT01 để xử lý</a></div>':'')+'</article>').join('');
  }
  function updateWorkCount(){
-   const taskCount=workLoaded?myTasks.filter(t=>!['HOÀN THÀNH','ĐÃ HOÀN THÀNH'].includes(String(t.status||'').toUpperCase())).length:0;
+   if(!workLoaded||!generalLoaded)return;
+   const unfinished=t=>!['HOÀN THÀNH','ĐÃ HOÀN THÀNH','ĐÃ HỦY','HỦY'].includes(String(t.status||'').trim().toUpperCase());
+   const taskCount=myTasks.filter(unfinished).length+generalTasks.filter(unfinished).length;
    window.NVS_setQuickCounts({work:taskCount});
  }
- function renderNotice(){
+ function setQuickStale(key){
+   const badge=document.querySelector('[data-nvs-count="'+key+'"]');
+   const card=badge?.closest('.nvs-quick-card');if(card)card.title='Chưa cập nhật được dữ liệu; số đang hiển thị là lần kiểm tra thành công gần nhất.';
+  }
+  async function loadGeneralWork(){
+   const id=identity();if(!id.username||!id.token||generalLoading)return;
+   generalLoading=(async()=>{try{
+    const r=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nvsTaskList',sessionToken:id.token})});
+    if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();
+    if(!(d.ok||d.success)||!Array.isArray(d.tasks))throw Error('Dữ liệu giao việc chưa hợp lệ.');
+    if(identity().token!==id.token||identity().username!==id.username)return;
+    generalTasks=d.tasks.filter(t=>t.view==='mine');generalLoaded=true;updateWorkCount();
+   }catch(e){if(identity().token===id.token){generalLoaded=false;setQuickStale('work')}}
+   finally{generalLoading=null;if(!detail.hidden&&detail.dataset.current==='work')renderWork()}})();return generalLoading;
+  }
+  const calendarMemory=new Map();
+  function updateCalendar(items,acknowledge,id){
+   if(!Array.isArray(items)||identity().token!==id.token||identity().username!==id.username)return;
+   if(items.some(x=>!x||x.id==null||x.phienBan==null)){setQuickStale('calendar');return}
+   const keys=[...new Set(items.map(x=>JSON.stringify([String(x.id),String(x.phienBan)])))].sort();
+   const storageKey='HVA_EDOS_CAL_SEEN_V1:'+encodeURIComponent(id.username);
+   let seen=calendarMemory.get(id.username)??null;
+   try{const raw=localStorage.getItem(storageKey);if(raw!==null){const a=JSON.parse(raw);if(Array.isArray(a))seen=a}}catch(_){}
+   if(acknowledge||seen===null){calendarMemory.set(id.username,keys);try{localStorage.setItem(storageKey,JSON.stringify(keys))}catch(_){}window.NVS_setQuickCounts({calendar:0});return}
+   const set=new Set(seen);window.NVS_setQuickCounts({calendar:keys.filter(k=>!set.has(k)).length});
+  }
+  window.NVS_ackPublishedCalendar=(items,token)=>{const id=identity();if(id.token===token&&id.username)updateCalendar(items,true,id)};
+  async function loadCalendarCount(){
+   const id=identity();if(!id.username||!id.token||calendarLoading)return;
+   calendarLoading=(async()=>{try{
+    const u=new URL(DTHT_STANDALONE_BACKEND);u.searchParams.set('action','ltListPublished');u.searchParams.set('sessionToken',id.token);
+    const r=await fetch(u.toString(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();
+    if(!(d.ok||d.success)||!Array.isArray(d.items))throw Error('Dữ liệu lịch chưa hợp lệ.');
+    updateCalendar(d.items,false,id);
+   }catch(_){if(identity().token===id.token)setQuickStale('calendar')}
+   finally{calendarLoading=null}})();return calendarLoading;
+  }
+  function renderNotice(){
   const id=identity(),items=bellNotices(),unread=items.filter(n=>!n.daDoc).length;
   let html='<h3><i class="bi bi-bell-fill"></i> THÔNG BÁO CỦA TÔI</h3>';
   html+='<div class="nvs-quick-note" role="status" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:10px 0">';
@@ -1788,7 +1828,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
       thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN'}));
     }catch(_){/* Preserve the currently PASS EDOS notification service. */}
     notices=data.notifications.concat(ktItems);loaded=true;noticeLoadedFor=id.username;noticeCheckedAt=new Date().toLocaleTimeString('vi-VN');noticeError='';setNoticeCount();
-   }catch(e){noticeError='Không tải được thông báo từ Backend V5: '+(e.message||'Lỗi kết nối.');loaded=false;noticeCheckedAt='';window.NVS_setQuickCounts?.({notice:0});}
+   }catch(e){noticeError='Không tải được thông báo từ Backend V5: '+(e.message||'Lỗi kết nối.');loaded=false;noticeCheckedAt='';if(identity().token===id.token)setQuickStale('notice');}
    finally{loading=null;if(!detail.hidden&&detail.dataset.current==='notice')renderNotice();if(!detail.hidden&&detail.dataset.current==='work')renderWork();}
   })();
   return loading;
@@ -1863,19 +1903,20 @@ detail.addEventListener('click',e=>{
   detail.dataset.current=key;detail.hidden=false;
   document.body.classList.add('hva-tv-open');
   if(key==='notice'){renderNotice();loadNotices(true);}
-  else if(key==='work'){renderWork();loadWork(true);loadNotices(true);}
+  else if(key==='work'){renderWork();loadWork(true);loadGeneralWork();loadNotices(true);}
   else detail.innerHTML=sections[key]||'';
  }
  window.NVS_setQuickCounts=function(counts){
   if(!counts||typeof counts!=='object')return;
-  for(const key of ['work','notice','survey']){
+  for(const key of ['work','calendar','notice','survey']){
    if(!Object.prototype.hasOwnProperty.call(counts,key))continue;
    const badge=document.querySelector('[data-nvs-count="'+key+'"]');
    if(!badge)continue;
    const value=counts[key];
    if(!Number.isInteger(value)||value<0){badge.hidden=true;badge.textContent='';continue}
    badge.textContent=value>99?'99+':String(value);
-   badge.hidden=key==='survey'?false:value===0;
+   badge.hidden=value===0;
+    const card=badge.closest('.nvs-quick-card');if(card)card.removeAttribute('title');
    badge.setAttribute('aria-label',String(value)+' mục');
   }
  };
@@ -1883,12 +1924,13 @@ detail.addEventListener('click',e=>{
  window.NVS_openMyWork=()=>{open('work');requestAnimationFrame(()=>{detail.scrollIntoView({behavior:'smooth',block:'start'});detail.querySelector('#nvs-work-search')?.focus()});};
  document.getElementById('nvsBell')?.addEventListener('click',()=>open('notice'));
  // Đồng bộ khi đăng nhập hoàn tất và khi mở lại trang.
- window.NVS_refreshNotifications=()=>{loadNotices(true);loadPolls(true)};
- if(identity().username&&identity().token){loadNotices(false);loadWork(false);loadPolls(false);}
+ window.NVS_refreshNotifications=()=>{const id=identity();if(!id.username||!id.token)return;loadNotices(true);loadWork(true);loadGeneralWork();loadCalendarCount();if(detail.dataset.current!=='survey'||detail.hidden||!activePollId)loadPolls(true)};
+ if(identity().username&&identity().token)window.NVS_refreshNotifications();
  // Refresh when returning from the publishing center or reopening the EDOS tab.
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&identity().username&&identity().token)loadNotices(true);});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.NVS_refreshNotifications();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)window.NVS_refreshNotifications()});
  // Khi EDOS đang mở, kiểm tra tin mới định kỳ mà không cần tải lại trang.
- setInterval(()=>{if(!document.hidden&&identity().username&&identity().token&&!loading)loadNotices(true);},90000);
+ setInterval(()=>{if(!document.hidden)window.NVS_refreshNotifications();},90000);
 })();
 </script>
 
@@ -4476,7 +4518,7 @@ form?.addEventListener('submit',async e=>{
   } catch(e){message.textContent='Không tải được nội dung: '+(e.message||String(e))}
  }
  function make(item){const root=html('article','hva-lt-home-item');root.append(html('strong','',item.tieuDe||('Lịch công tác tuần '+item.tuanThu)));root.append(html('small','','Tuần '+item.tuanThu+' · '+dateStr(item.tuanBatDau)+' – '+dateStr(item.tuanKetThuc)+' · Phiên bản '+item.phienBan));const actions=html('div','hva-lt-home-actions');const viewBtn=html('button','hva-lt-home-action','Xem nội dung');viewBtn.type='button';const area=html('div','');viewBtn.addEventListener('click',()=>view(item,area));actions.append(viewBtn);if(item.pdfUrl&&/^https:\/\/(drive|docs)\.google\.com\//.test(item.pdfUrl)){const pdf=html('a','hva-lt-home-action','Mở / tải PDF từ Drive');pdf.href=item.pdfUrl;pdf.target='_blank';pdf.rel='noopener noreferrer';actions.append(pdf)}root.append(actions,area);return root}
- async function week(){tools.hidden=false;note.hidden=false;status.textContent='Đang tải lịch tuần đã công bố…';list.replaceChildren();try{const d=await api('ltListPublished',{}),items=Array.isArray(d.items)?d.items:[];items.forEach(item=>list.append(make(item)));status.textContent=items.length?'Có '+items.length+' tuần đã công bố.':'Chưa có lịch tuần nào được công bố trên CSDL EDOS.'}catch(e){status.textContent='Không tải được lịch tuần: '+(e.message||String(e))}}
+ async function week(){tools.hidden=false;note.hidden=false;status.textContent='Đang tải lịch tuần đã công bố…';list.replaceChildren();try{const token=session(),d=await api('ltListPublished',{});if(!Array.isArray(d.items))throw Error('Dữ liệu lịch không hợp lệ.');const items=d.items;items.forEach(item=>list.append(make(item)));if(!overlay.hidden&&selected==='week')window.NVS_ackPublishedCalendar?.(items,token);status.textContent=items.length?'Có '+items.length+' tuần đã công bố.':'Chưa có lịch tuần nào được công bố trên CSDL EDOS.'}catch(e){status.textContent='Không tải được lịch tuần: '+(e.message||String(e))}}
  function placeholder(which){tools.hidden=true;note.hidden=true;status.textContent='';list.replaceChildren();const labels={month:'Lịch tháng',department:'Lịch công tác Sở GD&ĐT',urgent:'Lịch đột xuất'};const card=html('div','hva-lt-empty');card.append(html('strong','',labels[which]));card.append(html('p','','Mục này thuộc Trung tâm Lịch - TKB. Chưa có tuyến tra cứu riêng được xác nhận trên Backend V5; không hiển thị dữ liệu giả hoặc lịch chưa công bố.'));const link=html('a','hva-lt-home-action','Mở trang quản lý Lịch - TKB');link.href='./LichCongTac.html';card.append(link);list.append(card)}
  const weekDays={2:'Thứ Hai',3:'Thứ Ba',4:'Thứ Tư',5:'Thứ Năm',6:'Thứ Sáu',7:'Thứ Bảy'};
  function table(rows){const wrap=html('div','hva-lt-tablewrap'),t=html('table','hva-lt-table'),thead=html('thead',''),tr=html('tr','');['Thứ','Tiết','Buổi','Lớp','Môn','Giáo viên','Phòng'].forEach(x=>tr.append(html('th','',x)));thead.append(tr);const body=html('tbody','');rows.slice().sort((a,b)=>Number(a.thu)-Number(b.thu)||Number(a.tiet)-Number(b.tiet)||String(a.lop).localeCompare(String(b.lop),'vi')).forEach(x=>{const r=html('tr','');[weekDays[x.thu]||x.thu,x.tiet,Number(x.tiet)<=5?'Sáng':'Chiều',x.lop,x.mon,x.giaoVien,x.phong||'—'].forEach(v=>r.append(html('td','',v)));body.append(r)});t.append(thead,body);wrap.append(t);return wrap}
