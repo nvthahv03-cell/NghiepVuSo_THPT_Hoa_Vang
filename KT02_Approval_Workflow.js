@@ -70,6 +70,7 @@ const style=document.createElement('style');style.textContent=`
  #kt02ScopeWorkflow .kts-top p{margin:4px 0!important}
  #kt02ScopeWorkflow .kts-badge{font-size:12px;padding:5px 9px;border-radius:8px;background:#eef5ff;border-color:#c6daf4;color:#1556cb}
  #kt02ScopeWorkflow .kts-notice,#kt02ScopeWorkflow .kts-gate{font-size:13px;line-height:1.45}
+ #kt02ScopeWorkflow #ktsMsg{padding:0!important;margin:6px 0 10px!important;border:0!important;background:transparent!important;box-shadow:none!important}
  #kt02ScopeWorkflow .kts-select{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
  #kt02ScopeWorkflow .kts-select label{min-width:0}
  #kt02ScopeWorkflow .kts-select button{white-space:nowrap}
@@ -100,7 +101,7 @@ const values={grade:'ktsGrade',subject:'ktsSubject',exam:'ktsExam',schoolYear:'k
  planNumber:'ktsPlan',planUrl:'ktsPlanUrl',teachingPlan:'ktsTeaching',scope:'ktsScope',
  requirements:'ktsRequirements',format:'ktsFormat',structure:'ktsStructure',notes:'ktsNotes'};
 function me(){return typeof session==='function'?session():{valid:false};}
-function notify(message,issue=false){$('ktsMsg').textContent=message;$('ktsMsg').style.background=issue?'#fff0ec':'#e6f4ff';$('ktsMsg').style.color=issue?'#af3421':'#164c74';}
+function notify(message,issue=false){const el=$('ktsMsg');el.textContent=message;el.classList.toggle('kts-issue',issue);el.style.background='transparent';el.style.color=issue?'#a34b20':'#526c85';}
 function token(){const x=me();if(!x.valid||!x.token)throw Error('Phiên EDOS đã hết hạn; đăng nhập lại tại Trang chủ.');return x.token;}
 function same(a,b){return String(a||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()===String(b||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();}
 function isApprovedCurrent(){return !!(chosen&&chosen.status==='APPROVED'&&same(chosen.team,team)&&same(chosen.grade,$('grade')?.value)&&same(chosen.subject,$('subject')?.value)&&same(chosen.exam,$('exam')?.value));}
@@ -126,7 +127,7 @@ function gate(){
 }
 async function verifyApprovalOnline(){
  if(!isApprovedCurrent())throw Error('Chưa có nội dung kiểm tra được BGH phê duyệt phù hợp tổ, môn, khối và kỳ.');
- const r=await jsonp('kt02ScopeGet',{id:chosen.id});
+ const r=await readScope('kt02ScopeGet',{id:chosen.id});
  const d=r.item;
  if(d.status!=='APPROVED'||!same(d.team,team)||!same(d.grade,$('grade')?.value)||!same(d.subject,$('subject')?.value)||!same(d.exam,$('exam')?.value))
   throw Error('Quyết định BGH chưa hợp lệ hoặc không khớp phân công hiện tại.');
@@ -135,6 +136,25 @@ async function verifyApprovalOnline(){
  return d;
 }
 window.HVA_KT02_VERIFY_SCOPE=verifyApprovalOnline;
+async function readScope(action,params={}){
+ // Chỉ đọc từ cùng Backend V5, dùng đúng phiên đăng nhập hiện hành.
+ const t=token(),u=new URL(backend);
+ u.searchParams.set('action',action);u.searchParams.set('sessionToken',t);
+ for(const [k,v] of Object.entries(params))if(v!==undefined)u.searchParams.set(k,String(v));
+ let data;const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
+ try{
+  const res=await fetch(u.toString(),{cache:'no-store',signal:c.signal});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  data=await res.json();
+ }catch(e){
+  if(token()!==t)throw Error('Phiên đăng nhập đã thay đổi.');
+  // Dự phòng khi trình duyệt không đọc được JSON trực tiếp; không bỏ xác thực.
+  return jsonp(action,params);
+ }finally{clearTimeout(timer)}
+ if(token()!==t)throw Error('Phiên đăng nhập đã thay đổi.');
+ if(!data||data.ok!==true||data.success!==true)throw Error(data?.message||'Máy chủ chưa xác nhận yêu cầu.');
+ return data;
+}
 function jsonp(action,params={}){
  const t=token();return new Promise((resolve,reject)=>{
   const cb='kt02ScopeCallback_'+Date.now()+'_'+Math.floor(Math.random()*999999);
@@ -197,8 +217,8 @@ function draft(){
 }
 async function refresh(preferId=''){
  try{
-  notify('Đang đọc hồ sơ KT02 từ Backend V5...');
-  const r=await jsonp('kt02ScopeList');
+  notify('Đang tải hồ sơ…');
+  const r=await readScope('kt02ScopeList');
   if(!Array.isArray(r.items))throw Error('Dữ liệu hồ sơ không hợp lệ.');
    items=r.items;listReady=true;
   const select=$('ktsChoose');select.replaceChildren(new Option('Tạo mới / chọn hồ sơ',''));
@@ -206,12 +226,12 @@ async function refresh(preferId=''){
   const next=preferId||chosen?.id||'';
   if(next&&items.some(x=>x.id===next)){select.value=next;await open(next);}
   else{editorOpen=false;populate(null);notify(items.length?'Có '+items.length+' hồ sơ. Chọn hồ sơ để mở.':'Chưa có hồ sơ kiểm tra.');}
- }catch(e){listReady=false;editorOpen=false;populate(null);notify('Chưa tải được hồ sơ KT02. Bấm Làm mới để thử lại. ('+e.message+')',true);}
+ }catch(e){listReady=false;editorOpen=false;populate(null);console.warn('[KT02] Không tải được danh sách hồ sơ:',e.message);notify('Chưa tải được hồ sơ. Vui lòng làm mới.',true);}
 }
 async function open(id){
  if(!id){editorOpen=false;populate(null);return;}
  try{
-  const r=await jsonp('kt02ScopeGet',{id});
+  const r=await readScope('kt02ScopeGet',{id});
   editorOpen=true;populate(r.item);
   notify('Hồ sơ '+r.item.id+' · '+(stateLabel[r.item.status]||r.item.status)+
   (r.item.comment?' · Ý kiến BGH: '+r.item.comment:''));
