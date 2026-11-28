@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi-VN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NVS | Phân công nhiệm vụ kiểm tra, đánh giá</title><style>
+<!doctype html><html lang="vi-VN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HVA-EDOS | KT02</title><style>
 :root{font-family:Arial,sans-serif;color:#163d65;background:#f1f7fc}*{box-sizing:border-box}body{margin:0}.shell{max-width:1180px;margin:25px auto;padding:0 15px}header{padding:16px;border-radius:18px;background:linear-gradient(110deg,#063d84,#06afd0);color:white}header h1{font-size:24px;margin:7px 0}header p{margin:0;opacity:.92}.panel{background:white;border:1px solid #cde3f5;border-radius:16px;padding:15px;margin-top:10px;box-shadow:0 5px 15px #063b7810}h2{font-size:17px;margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.field{display:flex;flex-direction:column;gap:7px;font-weight:bold;font-size:13px}input,select{height:38px;width:100%;border:1px solid #b6cfe4;border-radius:9px;padding:0 12px;color:#193e60;font-size:14px;background:white}input:focus,select:focus{outline:2px solid #5ac5ef}button{border:0;background:#0876c1;color:white;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.note{font-size:13px;color:#55748c;line-height:1.6}.banner{white-space:pre-line;padding:12px 15px;background:#eaf6ff;border:1px solid #b8dffc;border-radius:10px;margin:13px 0}.warning{color:#a43b18}.steps{display:grid;gap:7px}.step{border:1px solid #d8e7f3;border-radius:12px;padding:9px 11px;display:grid;grid-template-columns:1.35fr 1.2fr 1fr;gap:12px;align-items:center}.step strong{font-size:14px}.step small{display:block;margin-top:6px;color:#647d91}#msg{white-space:pre-wrap}.actions{display:flex;gap:10px;flex-wrap:wrap}.outline{background:#e9f5fd;color:#0869aa;border:1px solid #b2d9f4}@media(max-width:760px){.grid{grid-template-columns:1fr}.step{grid-template-columns:1fr}header h1{font-size:20px}}.deadline-group{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:6px}.deadline-group input{min-width:0;padding:0 8px}.exam-heading{font-size:15px;color:#075cad;background:#eaf6ff;border-radius:9px;padding:8px 11px;margin:10px 0 7px}.step small{margin-top:3px}.step strong{font-size:12.5px}.shell{margin-top:12px}.panel .note{margin:7px 0}.actions button{padding:9px 12px}@media(max-width:760px){.deadline-group{grid-template-columns:1fr 100px}} :root{
   --hva-h-navy:#073b78;
   --hva-h-blue:#075cad;
@@ -658,9 +658,14 @@ html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
  .kt02-account-panel #msg:not(:empty){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0!important;font-size:12px!important;line-height:1.4!important;color:#526c85}
 }
 </style>
+<style id="kt02-title-compact">
+@media screen{
+ .shell>.kt02-account-panel>.kt02-main-title{font-size:clamp(17px,2.5vw,24px)!important;line-height:1.35!important;margin:0 0 10px!important;text-wrap:balance}
+}
+</style>
 </head><body><header class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./DieuHanh.html" aria-label="Quay lại Điều hành"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></header><div class="shell">
 <div class="pcdk-auth-backdrop" id="pcdkAuth" hidden><form class="pcdk-auth-box" id="pcdkAuthForm"><h2>Đăng nhập Nghiệp vụ số</h2><p id="pcdkAuthGuide">Đăng nhập tài khoản NVS để xác thực chức danh và tải nhân sự tổ.</p><label>Tên đăng nhập<input id="pcdkAuthUser" autocomplete="username" required></label><label>Mật khẩu<input id="pcdkAuthPassword" type="password" autocomplete="current-password" required></label><p id="pcdkAuthError" role="alert" aria-live="polite"></p><button id="pcdkAuthSubmit" type="submit">Đăng nhập và tải nhân sự tổ</button><a href="./DieuHanh.html">Quay lại Điều hành</a></form></div>
-<section class="panel kt02-account-panel"><h2 class="kt02-main-title">KT02 – Phân công nhiệm vụ kiểm tra, đánh giá</h2>
+<section class="panel kt02-account-panel"><h2 class="kt02-main-title">KT02 – Phân công kiểm tra, đánh giá</h2>
 <div class="identity-card">
  <div class="identity-col">
   <div class="identity-person"><div class="identity-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></div><div><div class="identity-name" id="identityName">Đang nhận diện...</div><div class="identity-meta"><span id="identityRole">Chức danh: —</span><span>Tổ: <b id="identityTeam">—</b></span><span hidden>Nhân sự: <b id="identityCount">—</b></span></div></div></div>
@@ -1330,4 +1335,4 @@ try{
 }catch(_){}
 restrictionRows();taskRows();
 })();
-</script><script src="./KT02_Approval_Workflow.js?v=20261128-compact"></script></body></html>
+</script><script src="./KT02_Approval_Workflow.js?v=20261128-compact2"></script></body></html>
