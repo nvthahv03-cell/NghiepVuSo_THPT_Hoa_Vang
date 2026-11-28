@@ -652,6 +652,12 @@ html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
  .kt02-account-panel #reload{min-height:36px;padding:7px 12px}
 }
 </style>
+<style id="kt02-compact-status">
+@media screen{
+ .kt02-account-panel #msg:empty{display:none!important}
+ .kt02-account-panel #msg:not(:empty){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0!important;font-size:12px!important;line-height:1.4!important;color:#526c85}
+}
+</style>
 </head><body><header class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./DieuHanh.html" aria-label="Quay lại Điều hành"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></header><div class="shell">
 <div class="pcdk-auth-backdrop" id="pcdkAuth" hidden><form class="pcdk-auth-box" id="pcdkAuthForm"><h2>Đăng nhập Nghiệp vụ số</h2><p id="pcdkAuthGuide">Đăng nhập tài khoản NVS để xác thực chức danh và tải nhân sự tổ.</p><label>Tên đăng nhập<input id="pcdkAuthUser" autocomplete="username" required></label><label>Mật khẩu<input id="pcdkAuthPassword" type="password" autocomplete="current-password" required></label><p id="pcdkAuthError" role="alert" aria-live="polite"></p><button id="pcdkAuthSubmit" type="submit">Đăng nhập và tải nhân sự tổ</button><a href="./DieuHanh.html">Quay lại Điều hành</a></form></div>
 <section class="panel kt02-account-panel"><h2 class="kt02-main-title">KT02 – Phân công nhiệm vụ kiểm tra, đánh giá</h2>
@@ -873,7 +879,7 @@ function pcdkSetTeam(key){
  $('identityTeam').textContent=team;$('identityCount').textContent=members.length+' người';
  refreshSubjects();render();renderReview();pcdkApplyHandoffSubject();
  window.dispatchEvent(new Event('hva:kt02-personnel-ready'));
- $('msg').textContent='Đã tải '+members.length+' nhân sự thuộc '+team+'. '+(personnelTrusted?'Đã xác thực danh sách từ tuyến phân công.':'Danh sách tham khảo; tuyến phân công chưa xác thực, không thể phát hành.');
+ $('msg').textContent=personnelTrusted?'':'Đang kiểm tra quyền phân công…';
 }
 function pcdkLoadTeamSelect(groups,preferred){
  personnelGroups=groups.filter(g=>String(g.kind||'').toUpperCase()==='TEAM'&&Array.isArray(g.members)&&g.members.length);
@@ -906,9 +912,9 @@ async function pcdkActivateTeam(key){
  if(!selected){personnelTrusted=false;members=[];team='';refreshSubjects();render();return;}
  personnelTrusted=false;
  pcdkSetTeam(key);
- $('msg').textContent='Đã tải danh sách giáo viên từ nguồn Cuộc họp. Đang kiểm tra quyền phân công trên Backend...';
+ $('msg').textContent='Đang kiểm tra quyền phân công…';
  personnelTrusted=await pcdkVerifyAssignmentPermission();
- $('msg').textContent='Đã tải '+members.length+' giáo viên thuộc '+team+' từ nguồn nhân sự Cuộc họp đã PASS. '+(personnelTrusted?'Backend đã xác nhận quyền phân công.':'Chưa xác nhận được quyền phân công từ Backend; chỉ được xem và soạn nháp, chưa chuyển phát hành.');
+ $('msg').textContent=personnelTrusted?'':'Chưa xác thực quyền phân công.';
 }
 async function load(){
  if($('pcdkAuth'))$('pcdkAuth').hidden=true;
@@ -930,7 +936,7 @@ async function load(){
  actorIsBGH=/pho hieu truong|hieu truong|ban giam hieu|(^| )pht( |$)|(^| )bgh( |$)/.test(p);
  actorIsTTCM=/to truong|ttcm/.test(p);
  $('identityRole').textContent=actorIsBGH?'Ban Giám hiệu':actorIsTTCM?'Tổ trưởng chuyên môn':'Đang đối chiếu chức danh...';
- $('msg').textContent='Đang đồng bộ nhân sự theo đúng nguồn Cuộc họp...';
+ $('msg').textContent='Đang tải nhân sự…';
  try{
   if(typeof window.HVAPersonnel?.buildGroups!=='function')throw Error('Chưa tải được thư viện HVA_Personnel.js');
   // Exact same authenticated backend call and normalization as CuocHop.html.
@@ -942,7 +948,7 @@ async function load(){
   // BGH chooses any team; TTCM sees own team only. Server independently checks all write actions.
   pcdkLoadTeamSelect(groups,me.to||'');
   if(team)await pcdkVerifyAndReportCurrentTeam();
-  else $('msg').textContent='Đã tải danh sách tổ chuyên môn từ nguồn Cuộc họp. Chọn tổ để tiếp tục.';
+  else $('msg').textContent='Chọn tổ chuyên môn.';
  }catch(error){
   personnelTrusted=false;members=[];team='';personnelGroups=[];
   $('identityTeam').textContent='Chưa tải';$('identityCount').textContent='—';
@@ -951,14 +957,14 @@ async function load(){
   $('pcdkRosterCount').textContent='Chưa tải';
   $('pcdkTeamMembers').textContent='Không có danh sách nhân sự hợp lệ để phân công.';
   $('pcdkRelogin').hidden=false;
-  $('msg').textContent='Chưa tải được nhân sự KT02: '+String(error.message||error)+'. Nguồn dùng chung với Cuộc họp, không sử dụng danh sách giả.';
+  $('msg').textContent='Chưa tải được nhân sự. Vui lòng làm mới.';
   refreshSubjects();render();
  }
 }
 async function pcdkVerifyAndReportCurrentTeam(){
  personnelTrusted=false;
  personnelTrusted=await pcdkVerifyAssignmentPermission();
- $('msg').textContent='Đã tải '+members.length+' giáo viên '+team+' từ nguồn Cuộc họp. '+(personnelTrusted?'Quyền phân công đã được Backend xác nhận.':'Chưa xác minh được quyền phân công từ Backend; chỉ xem và lập bản nháp.');
+ $('msg').textContent=personnelTrusted?'':'Chưa xác thực quyền phân công.';
 }
 $('pcdkTeamSelect').addEventListener('change',async e=>{
  resetSignedDocument();
