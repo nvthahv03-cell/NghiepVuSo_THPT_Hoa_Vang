@@ -6,17 +6,19 @@
 const $=id=>document.getElementById(id);
 const backend='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 let items=[],chosen=null,confirmed=null,requestSeq=0;
+let editorOpen=false,listReady=false;
 const stateLabel={DRAFT:'Dự thảo',PENDING:'Chờ BGH duyệt',APPROVED:'Đã duyệt nội dung',RETURNED:'BGH yêu cầu chỉnh sửa',REJECTED:'Không được phê duyệt'};
 const root=document.createElement('section');root.className='panel';root.id='kt02ScopeWorkflow';
 root.innerHTML=`
- <div class="kts-top"><div><h2>2. ĐỀ XUẤT NỘI DUNG KIỂM TRA – BGH PHÊ DUYỆT</h2>
- <p>TTCM căn cứ kế hoạch kiểm tra đã ban hành → nhập nội dung → gửi BGH duyệt → sau khi duyệt mới phân công công đoạn.</p></div>
+ <div class="kts-top"><div><h2>1. Nội dung kiểm tra</h2>
+ <p>Đề xuất → Phê duyệt → Phân công</p></div>
  <span id="ktsStatus" class="kts-badge">Chưa có hồ sơ được duyệt</span></div>
  <div class="kts-notice" id="ktsMsg" role="status" aria-live="polite">Đang kết nối hồ sơ phê duyệt với Backend EDOS V5...</div>
- <div class="kts-select"><label>Hồ sơ trong phạm vi được cấp quyền
+ <div class="kts-select"><label>Hồ sơ kiểm tra
  <select id="ktsChoose"><option value="">Chọn hồ sơ hoặc tạo mới</option></select></label>
- <button id="ktsReload" type="button" class="outline">Tải lại từ Backend</button>
+ <button id="ktsReload" type="button" class="outline">Làm mới</button>
  <button id="ktsNew" type="button" class="outline">Đề xuất mới</button></div>
+ <div id="ktsEditor" hidden>
  <div class="kts-fields">
  <label>Khối <select id="ktsGrade"><option value="">Chọn khối</option><option>10</option><option>11</option><option>12</option></select></label>
  <label>Môn kiểm tra <input id="ktsSubject" placeholder="Ví dụ: Toán" maxlength="120"></label>
@@ -32,7 +34,7 @@ root.innerHTML=`
  <label class="kts-wide">Lưu ý tổ chức <textarea id="ktsNotes" rows="2" placeholder="Không nhập đề hoặc đáp án mật"></textarea></label>
  </div>
  <div class="kts-actions" id="ktsTtcmActions">
- <button id="ktsSave" type="button" class="outline">Lưu dự thảo lên Backend</button>
+ <button id="ktsSave" type="button" class="outline">Lưu dự thảo</button>
  <button id="ktsSubmit" type="button">Gửi BGH phê duyệt</button></div>
  <div class="kts-approval" id="ktsBghActions" hidden>
  <label>Ý kiến BGH<textarea id="ktsComment" rows="2" placeholder="Ghi lý do khi yêu cầu chỉnh sửa hoặc không duyệt"></textarea></label>
@@ -41,7 +43,8 @@ root.innerHTML=`
  <button id="ktsReturn" type="button" class="outline">Trả lại TTCM chỉnh sửa</button>
  <button id="ktsReject" type="button" class="outline">Không phê duyệt</button></div>
  </div>
- <div class="kts-gate" id="ktsGate">Giai đoạn phân công đang khóa: cần quyết định phê duyệt nội dung từ Backend.</div>`;
+ </div>
+ <div class="kts-gate" id="ktsGate">Chỉ mở phân công sau khi nội dung được duyệt.</div>`;
 const style=document.createElement('style');style.textContent=`
 #kt02ScopeWorkflow{border:2px solid #a6d4f5;background:linear-gradient(180deg,#f6fbff,#fff)}
 .kts-top,.kts-select,.kts-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -60,6 +63,31 @@ const style=document.createElement('style');style.textContent=`
 .kts-approval{border-top:1px solid #d3e3ee;margin-top:17px;padding-top:17px}
 #kt02ScopeWorkflow [hidden]{display:none!important}
 .kt02-phase-locked{opacity:.55;position:relative}
+@media screen{
+ .shell>section.kt02-phase-locked{display:none!important}
+ #kt02ScopeWorkflow{background:#fff!important;border:1px solid #dce2e9!important}
+ #kt02ScopeWorkflow .kts-top h2{font-size:18px!important;margin:0!important}
+ #kt02ScopeWorkflow .kts-top p{margin:4px 0!important}
+ #kt02ScopeWorkflow .kts-badge{font-size:12px;padding:5px 9px;border-radius:8px;background:#eef5ff;border-color:#c6daf4;color:#1556cb}
+ #kt02ScopeWorkflow .kts-notice,#kt02ScopeWorkflow .kts-gate{font-size:13px;line-height:1.45}
+ #kt02ScopeWorkflow .kts-select{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+ #kt02ScopeWorkflow .kts-select label{min-width:0}
+ #kt02ScopeWorkflow .kts-select button{white-space:nowrap}
+ #kt02ScopeWorkflow .kts-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #kt02ScopeWorkflow .kts-fields label{min-width:0;font-weight:650}
+ #kt02ScopeWorkflow .kts-fields .kts-wide{grid-column:span 2}
+ #kt02ScopeWorkflow .kts-fields :is(input,select,textarea){font-weight:400}
+ #kt02ScopeWorkflow .kts-fields textarea{min-height:65px}
+ #kt02ScopeWorkflow .kts-actions{margin-top:12px;gap:8px}
+}
+@media screen and (max-width:760px){
+ #kt02ScopeWorkflow .kts-select{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #kt02ScopeWorkflow .kts-select label{grid-column:1/-1}
+ #kt02ScopeWorkflow .kts-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #kt02ScopeWorkflow .kts-fields .kts-wide{grid-column:1/-1}
+ #kt02ScopeWorkflow .kts-fields label:nth-child(5),#kt02ScopeWorkflow .kts-fields label:nth-child(6){grid-column:1/-1}
+ #kt02ScopeWorkflow .kts-actions button{flex:1 1 auto}
+}
 @media(max-width:650px){.kts-fields{grid-template-columns:1fr}}
 `;
 document.head.append(style);
@@ -84,12 +112,12 @@ function gate(){
  if($('uValidate'))$('uValidate').disabled=!okay;
  // "Read" and draft data can remain visible but no assignment input until approved.
  for(const el of locked){
-  if(el.id==='previewPanel')continue;
+  if(el.id==='previewPanel'){el.classList.toggle('kt02-phase-locked',!okay);continue;}
   el.classList.toggle('kt02-phase-locked',!okay);
   el.inert=!okay;
  }
  $('ktsGate').textContent=okay?'Nội dung đã được BGH phê duyệt trên Backend. TTCM có thể chuyển sang phân công giáo viên.':
- 'Chưa có hồ sơ được BGH phê duyệt đúng tổ, môn, khối và kỳ kiểm tra. Chưa được phân công hoặc chuyển phát hành.';
+ 'Phân công chỉ mở khi hồ sơ đúng tổ, môn, khối và kỳ đã được BGH duyệt.';
  $('ktsGate').style.background=okay?'#e8faef':'#fff4dc';
  if(okay){
   // Existing backend publication flow must also check the approved ID.
@@ -132,15 +160,17 @@ async function post(action,payload){
 }
 function render(){
  const status=chosen?.status||'';
- $('ktsStatus').textContent=stateLabel[status]||'Chưa có hồ sơ được duyệt';
+ $('ktsStatus').textContent=stateLabel[status]||(listReady?'Chưa chọn hồ sơ':'Chưa tải hồ sơ');
+ $('ktsEditor').hidden=!editorOpen;
  if($('uScopeStatus'))$('uScopeStatus').value=status==='APPROVED'?'APPROVED':status==='PENDING'?'PENDING':'DRAFT';
  const bgh=!!actorIsBGH,ttcm=!!actorIsTTCM;
- const edit=ttcm&&(!chosen||['DRAFT','RETURNED'].includes(status));
+ const edit=listReady&&ttcm&&editorOpen&&(!chosen||['DRAFT','RETURNED'].includes(status));
  for(const id of Object.values(values))$(id).disabled=!edit;
  $('ktsSave').disabled=!edit;$('ktsSubmit').disabled=!edit;
  $('ktsTtcmActions').hidden=!ttcm;
  $('ktsBghActions').hidden=!bgh||status!=='PENDING';
- $('ktsNew').disabled=!ttcm;
+ $('ktsNew').hidden=!ttcm;
+ $('ktsNew').disabled=!ttcm||!listReady;
  gate();
 }
 function populate(data){
@@ -169,22 +199,23 @@ async function refresh(preferId=''){
  try{
   notify('Đang đọc hồ sơ KT02 từ Backend V5...');
   const r=await jsonp('kt02ScopeList');
-  items=r.items||[];
+  if(!Array.isArray(r.items))throw Error('Dữ liệu hồ sơ không hợp lệ.');
+   items=r.items;listReady=true;
   const select=$('ktsChoose');select.replaceChildren(new Option('Tạo mới / chọn hồ sơ',''));
   items.forEach(x=>select.append(new Option([x.team,x.grade,x.subject,x.exam,stateLabel[x.status]||x.status].join(' · '),x.id)));
   const next=preferId||chosen?.id||'';
   if(next&&items.some(x=>x.id===next)){select.value=next;await open(next);}
-  else{populate(null);notify('Đã đồng bộ '+items.length+' hồ sơ. TTCM lập đề xuất; BGH chọn hồ sơ chờ duyệt.');}
- }catch(e){populate(null);notify('Chưa kết nối được quy trình duyệt trên Backend: '+e.message,true);}
+  else{editorOpen=false;populate(null);notify(items.length?'Có '+items.length+' hồ sơ. Chọn hồ sơ để mở.':'Chưa có hồ sơ kiểm tra.');}
+ }catch(e){listReady=false;editorOpen=false;populate(null);notify('Chưa tải được hồ sơ KT02. Bấm Làm mới để thử lại. ('+e.message+')',true);}
 }
 async function open(id){
- if(!id){populate(null);return;}
+ if(!id){editorOpen=false;populate(null);return;}
  try{
   const r=await jsonp('kt02ScopeGet',{id});
-  populate(r.item);
+  editorOpen=true;populate(r.item);
   notify('Hồ sơ '+r.item.id+' · '+(stateLabel[r.item.status]||r.item.status)+
   (r.item.comment?' · Ý kiến BGH: '+r.item.comment:''));
- }catch(e){populate(null);notify(e.message,true);}
+ }catch(e){editorOpen=false;populate(null);notify(e.message,true);}
 }
 async function submit(action,decision=''){
  try{
@@ -211,7 +242,7 @@ async function submit(action,decision=''){
 }
 $('ktsReload').addEventListener('click',()=>refresh());
 $('ktsChoose').addEventListener('change',e=>open(e.target.value));
-$('ktsNew').addEventListener('click',()=>{populate(null);$('ktsChoose').value='';notify('Đề xuất mới: TTCM nhập nội dung kiểm tra căn cứ kế hoạch đã ban hành.');});
+$('ktsNew').addEventListener('click',()=>{if(!actorIsTTCM||!listReady)return;editorOpen=true;populate(null);$('ktsChoose').value='';notify('Nhập nội dung theo kế hoạch kiểm tra đã ban hành.');});
 $('ktsSave').addEventListener('click',()=>submit('kt02ScopeSave'));
 $('ktsSubmit').addEventListener('click',()=>submit('kt02ScopeSubmit'));
 $('ktsApprove').addEventListener('click',()=>submit('kt02ScopeDecide','APPROVED'));
@@ -225,7 +256,7 @@ document.addEventListener('click',e=>{
   notify('Chưa được chuyển phát hành: nội dung kiểm tra chưa được BGH phê duyệt đúng tổ, môn, khối và kỳ.',true);
  }
 },true);
-window.addEventListener('hva:kt02-personnel-ready',()=>{populate(null);refresh();});
+window.addEventListener('hva:kt02-personnel-ready',()=>{listReady=false;editorOpen=false;populate(null);refresh();});
 render();
 if(me().valid)refresh();
 })();
