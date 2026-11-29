@@ -64,7 +64,10 @@ const style=document.createElement('style');style.textContent=`
 #kt02ScopeWorkflow [hidden]{display:none!important}
 .kt02-phase-locked{opacity:.55;position:relative}
 @media screen{
- .shell>section.kt02-phase-locked{display:none!important}
+ /* Keep the assignment interface visible. The existing inert/disabled gate remains authoritative on the client. */
+ .shell>section.kt02-phase-locked:not([hidden]){opacity:1!important}
+ .shell>section.kt02-phase-locked[inert] :is(input,select,textarea,button){cursor:not-allowed;}
+ .shell>section.kt02-phase-locked[inert] :is(input,select,textarea){background-color:#f7f9fc;}
  #kt02ScopeWorkflow{background:#fff!important;border:1px solid #dce2e9!important}
  #kt02ScopeWorkflow .kts-top h2{font-size:18px!important;margin:0!important}
  #kt02ScopeWorkflow .kts-top p{margin:4px 0!important}
