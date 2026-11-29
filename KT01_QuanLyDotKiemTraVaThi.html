@@ -120,7 +120,30 @@ main{max-width:1160px;margin:20px auto 60px;padding:0 16px}.panel{background:#ff
 @keyframes hvaKt01Pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.73)}}
 @media(max-width:720px){.hva-edos-standard-head .hva-edos-standard-inner{grid-template-columns:36px minmax(0,1fr)!important;padding:8px!important;gap:6px!important}.hva-edos-standard-head .hva-edos-standard-back{width:36px;height:36px}.hva-edos-standard-head .hva-edos-standard-tools{grid-column:1/-1;justify-content:flex-end}.hva-edos-standard-head .hva-edos-logo{font-size:20px!important}.hva-edos-standard-head .hva-edos-en,.hva-edos-standard-head .hva-edos-school{font-size:7px!important}.hva-edos-standard-head .hva-edos-motto{font-size:6.5px!important}.hva-edos-standard-head .hva-edos-head-menu{font-size:9px!important}}
 @media(prefers-reduced-motion:reduce){.hva-edos-standard-head .hva-edos-standard-online-dot{animation:none!important}}
-</style><link rel="stylesheet" href="./HVA_EDOS_Header_Compact_V1.css?v=20261121-1"></head>
+</style><link rel="stylesheet" href="./HVA_EDOS_Header_Compact_V1.css?v=20261121-1"><style id="kt01-white-standard-20261129">
+@media screen{
+ html,body{background:#fff!important;background-image:none!important}
+ body>main{width:96%!important;max-width:none!important;margin:14px auto 35px!important;padding:0!important}
+ .hva-edos-standard-head{margin:0!important;border-radius:0!important;background:linear-gradient(110deg,#164fc3,#1d65ed)!important;box-shadow:none!important;min-height:70px!important}
+ .hva-edos-standard-head .hva-edos-standard-inner{max-width:none!important;min-height:70px!important}
+ .hva-edos-standard-head :is(.hva-edos-en,.hva-edos-motto,.hva-edos-head-menu,.hva-edos-standard-version){display:none!important}
+ .hva-kt-page-title{background:#fff!important;color:#1556cb!important;border:0!important;box-shadow:none!important;margin:12px auto!important;padding:4px 12px!important}
+ .hva-kt-page-title small{display:none!important}
+ .kt01-overview{display:none!important}
+ main .panel{background:#fff!important;border:1px solid #dce2e9!important;box-shadow:none!important;border-radius:13px!important;padding:16px 18px!important}
+ #content>.panel>.bar>div>h2,#ktForm>h2,#content>.panel>.bar>h2,#content>.panel>h2{color:#D97706!important;font-weight:800!important}
+ #ktForm :is(input,textarea,select){border-color:#bdd5f4!important}
+ #ktForm .btn:not(.light),#confirmKT02Handoff{background:#1d65ed!important;border-color:#1d65ed!important}
+ .kt01-choice-dropdown{border:1px solid #bdd5f4;border-radius:9px;background:#fff;margin:7px 0}
+ .kt01-choice-dropdown>summary{padding:12px;font-size:14px;font-weight:700;cursor:pointer;color:#1556cb}
+ .kt01-choice-dropdown>.check-grid,.kt01-class-options{padding:0 12px 12px}
+ .kt01-class-options .check-grid{padding-top:10px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+ .kt01-class-scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+ #kt01ClassNotice:empty{display:none}
+ .kt01-subject-panel{background:#fff!important;border-color:#bdd5f4!important;box-shadow:none!important}
+ .kt01-subject-choice{background:#fff!important}
+}
+</style></head>
 <body><header class="hva-edos-standard-head" aria-label="HVA–EDOS">
   <div class="hva-edos-standard-inner">
     <a class="hva-edos-standard-back" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
@@ -163,24 +186,24 @@ main{max-width:1160px;margin:20px auto 60px;padding:0 16px}.panel{background:#ff
 </div>
 <h2 style="margin-top:24px">02 · Thông tin đợt kiểm tra / kỳ thi</h2>
 <div class="grid">
-<label>Tên đợt kiểm tra / kỳ thi *<input id="name" required maxlength="230" placeholder="Ví dụ: Kiểm tra cuối kỳ II – Khối 12"></label>
-<label>Loại đợt *<select id="type" required><option value="">— Chọn loại —</option><option>Kiểm tra giữa kỳ</option><option>Kiểm tra cuối kỳ</option><option>Kiểm tra, đánh giá bù</option><option>Kiểm tra, đánh giá lại</option><option>Thi thử tốt nghiệp THPT</option><option>Thi thử HSG cấp thành phố</option><option>Thi chọn HSG cấp trường</option><option>Kỳ thi khác</option></select></label>
-<label>Năm học *<input id="schoolYear" required maxlength="12" value="2026–2027" pattern="^20[0-9]{2}[–-]20[0-9]{2}$" title="Ví dụ: 2026–2027"></label>
+<label>Tên đợt kiểm tra / kỳ thi *<input id="name" required maxlength="230" placeholder="Nhập tên đợt kiểm tra hoặc kỳ thi"></label>
+<label>Loại đợt *<select id="type" required><option value="">— Chọn loại —</option><option>Kiểm tra giữa kỳ</option><option>Kiểm tra cuối kỳ</option><option>Kiểm tra, đánh giá bù</option><option>Kiểm tra, đánh giá lại</option><option>Thi thử tốt nghiệp THPT</option><option>Thi thử HSG cấp thành phố</option><option>Thi chọn HSG cấp trường</option><option value="Kỳ thi khác">Đợt khác (tự điền)</option></select></label>
+<label>Năm học *<select id="schoolYear" required><option value="2026–2027">2026 - 2027</option><option value="2027–2028">2027 - 2028</option><option value="2028–2029">2028 - 2029</option><option value="2029–2030">2029 - 2030</option><option value="2030–2031">2030 - 2031</option></select></label>
 <label>Học kỳ *<select id="semester" required><option value="">— Chọn —</option><option>Học kỳ I</option><option>Học kỳ II</option><option>Hè / Khác</option></select></label>
-<div class="span2"><label>Khối lớp / đối tượng * </label><div class="check-grid" role="group" aria-label="Chọn khối lớp"><label class="check"><input type="checkbox" name="grade" value="10">Khối 10</label><label class="check"><input type="checkbox" name="grade" value="11">Khối 11</label><label class="check"><input type="checkbox" name="grade" value="12">Khối 12</label><label class="check"><input type="checkbox" name="grade" value="other">Đối tượng khác</label></div></div>
+<div class="span2"><label>Khối lớp / đối tượng *</label><details class="kt01-choice-dropdown" id="kt01GradeDropdown"><summary id="kt01GradeSummary">Chọn khối lớp</summary><div class="check-grid" role="group" aria-label="Chọn khối lớp"><label class="check"><input type="checkbox" name="grade" value="10">Khối 10</label><label class="check"><input type="checkbox" name="grade" value="11">Khối 11</label><label class="check"><input type="checkbox" name="grade" value="12">Khối 12</label><label class="check"><input type="checkbox" name="grade" value="other">Đối tượng khác</label></div></details><div id="kt01ClassScope" class="kt01-class-scope" aria-live="polite"></div><p class="mini" id="kt01ClassNotice"></p></div>
 <label>Thời gian bắt đầu *<input id="start" type="date" required></label>
 <label>Thời gian kết thúc *<input id="end" type="date" required></label>
 <label>Đơn vị/bộ phận phụ trách *<input id="unit" required maxlength="150" placeholder="BGH / Hội đồng kiểm tra / Tổ chuyên môn..."></label>
 <label>Tài liệu/lịch kèm theo (nếu có)<input id="scheduleUrl" type="url" maxlength="1500" placeholder="Liên kết lịch kiểm tra đã ban hành"></label>
 <div class="span2 kt01-subject-layout">
 <div class="kt01-subject-panel"><div class="kt01-subject-head"><strong>1. Môn kiểm tra tập trung</strong><small>Được chọn nhiều môn</small></div><div class="kt01-subject-options" role="group" aria-label="Môn kiểm tra tập trung"><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Toán"><span>Toán</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Ngữ văn"><span>Ngữ văn</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Tiếng Anh"><span>Tiếng Anh</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Vật lí"><span>Vật lí</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Hóa học"><span>Hóa học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Sinh học"><span>Sinh học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Lịch sử"><span>Lịch sử</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Địa lí"><span>Địa lí</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Giáo dục kinh tế và pháp luật"><span>Giáo dục kinh tế và pháp luật</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Tin học"><span>Tin học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Công nghệ"><span>Công nghệ</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Giáo dục thể chất"><span>Giáo dục thể chất</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsCentral" value="Giáo dục quốc phòng và an ninh"><span>Giáo dục quốc phòng và an ninh</span></label></div><div class="kt01-subject-count" id="centralCount">Chưa chọn môn</div><div id="centralConfirmedList" class="kt01-confirmed-list" hidden></div></div>
-<div class="kt01-subject-panel"><div class="kt01-subject-head"><strong>2. Môn kiểm tra tại lớp</strong><small>Tự động chọn các môn còn lại; môn tập trung sẽ ẩn khỏi danh sách</small></div><div class="kt01-subject-options" role="group" aria-label="Môn kiểm tra tại lớp"><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Toán"><span>Toán</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Ngữ văn"><span>Ngữ văn</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Tiếng Anh"><span>Tiếng Anh</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Vật lí"><span>Vật lí</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Hóa học"><span>Hóa học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Sinh học"><span>Sinh học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Lịch sử"><span>Lịch sử</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Địa lí"><span>Địa lí</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Giáo dục kinh tế và pháp luật"><span>Giáo dục kinh tế và pháp luật</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Tin học"><span>Tin học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Công nghệ"><span>Công nghệ</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Giáo dục thể chất"><span>Giáo dục thể chất</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Giáo dục quốc phòng và an ninh"><span>Giáo dục quốc phòng và an ninh</span></label></div><div class="kt01-subject-count" id="classCount">Chưa chọn môn</div><div id="classConfirmedList" class="kt01-confirmed-list" hidden></div></div>
+<div class="kt01-subject-panel"><div class="kt01-subject-head"><strong>2. Môn kiểm tra tại lớp</strong><small>Môn tập trung được loại khỏi danh sách; rà soát và chọn môn tại lớp</small></div><div class="kt01-subject-options" role="group" aria-label="Môn kiểm tra tại lớp"><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Toán"><span>Toán</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Ngữ văn"><span>Ngữ văn</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Tiếng Anh"><span>Tiếng Anh</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Vật lí"><span>Vật lí</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Hóa học"><span>Hóa học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Sinh học"><span>Sinh học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Lịch sử"><span>Lịch sử</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Địa lí"><span>Địa lí</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Giáo dục kinh tế và pháp luật"><span>Giáo dục kinh tế và pháp luật</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Tin học"><span>Tin học</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Công nghệ"><span>Công nghệ</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Giáo dục thể chất"><span>Giáo dục thể chất</span></label><label class="kt01-subject-choice"><input type="checkbox" name="subjectsClass" value="Giáo dục quốc phòng và an ninh"><span>Giáo dục quốc phòng và an ninh</span></label></div><div class="kt01-subject-count" id="classCount">Chưa chọn môn</div><div id="classConfirmedList" class="kt01-confirmed-list" hidden></div></div>
 <div class="kt01-subject-confirm">
 <button type="button" id="confirmSubjects" class="btn">✓ Xác nhận phân loại môn</button>
 <button type="button" id="editSubjects" class="btn light" hidden>Chỉnh sửa phân loại</button>
 <span id="subjectConfirmation" class="kt01-confirm-note" role="status" aria-live="polite">Chưa xác nhận phân loại môn.</span>
 </div>
-<p class="kt01-subject-help">Chọn các môn kiểm tra tập trung ở bên trái. Các môn còn lại sẽ tự động chuyển sang kiểm tra tại lớp, mỗi môn chỉ thuộc một hình thức. Bấm Xác nhận sau khi rà soát.</p>
+<p class="kt01-subject-help">Mỗi môn chỉ thuộc một hình thức. Với kiểm tra định kỳ, hệ thống gợi ý các môn còn lại ở nhóm tại lớp; có thể bỏ chọn môn không áp dụng. Với đợt khác, chọn đúng môn cần tổ chức. Xác nhận sau khi rà soát.</p>
 </div>
 </div>
 <h2 style="margin-top:24px">03 · Nguồn đề và phạm vi tổ chức</h2>
@@ -230,6 +253,27 @@ if(!kt01Authorized){
 const f=el('ktForm'),fields=['planName','planNumber','planDate','planUrl','name','type','schoolYear','semester','start','end','unit','scheduleUrl','source','subjectSources','notes'];
 let validDraft=null;const draftStorageKey='HVA_KT01_LOCAL_DRAFTS_V1';let activeDraftId=null;
 let subjectConfirmed=false;
+let kt01ClassCatalog=null,kt01CatalogError="",kt01CatalogPromise=null,kt01Scope={};
+function kt01Grades(){return [...document.querySelectorAll('input[name="grade"]:checked')].map(x=>x.value)}
+function kt01Regular(){return ["Kiểm tra giữa kỳ","Kiểm tra cuối kỳ"].includes(el("type").value)}
+function kt01Invalidate(){f.dispatchEvent(new Event("change",{bubbles:true}));}
+function kt01LoadClasses(){
+ if(kt01CatalogPromise)return kt01CatalogPromise;
+ // Reuse the existing published TKB snapshot, without evaluating any script or inventing classes.
+ kt01CatalogPromise=(async()=>{const response=await fetch("./TKB_TraCuu.html",{cache:"no-store"});if(!response.ok)throw Error("Không tải được nguồn TKB.");const page=await response.text();const encoded=page.match(/const payload\s*=\s*\x27([A-Za-z0-9+/=]+)\x27\s*;/);if(!encoded)throw Error("Nguồn TKB chưa đúng định dạng.");const bytes=Uint8Array.from(atob(encoded[1]),c=>c.charCodeAt(0));const data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());if(!Array.isArray(data.matrix))throw Error("Thiếu danh mục lớp.");const names=[...new Set(data.matrix.map(row=>String(row?.[2]||"").trim()).filter(n=>/^(10|11|12)\/[1-9]\d?$/.test(n)))].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));if(!["10","11","12"].every(g=>names.some(n=>n.startsWith(g+"/"))))throw Error("Danh mục lớp chưa đủ ba khối.");kt01ClassCatalog=names;})().catch(e=>{kt01CatalogError=String(e.message||e)}).finally(()=>kt01RenderClasses());return kt01CatalogPromise;
+}
+function kt01RenderClasses(){
+ const grades=kt01Grades(),year=el("schoolYear").value,root=el("kt01ClassScope");root.replaceChildren();el("kt01GradeSummary").textContent=grades.length?grades.map(g=>g==="other"?"Đối tượng khác":"Khối "+g).join(", "):"Chọn khối lớp";
+ for(const g of ["10","11","12"]){if(!grades.includes(g))continue;const state=kt01Scope[g]||(kt01Scope[g]={mode:"ALL_GRADE",classes:[]});const available=year==="2026–2027"&&Array.isArray(kt01ClassCatalog)?kt01ClassCatalog.filter(n=>n.startsWith(g+"/")):[];
+ const group=document.createElement("details");group.className="kt01-choice-dropdown";const summary=document.createElement("summary");summary.textContent="Khối "+g+" · "+(state.mode==="ALL_GRADE"?"Toàn khối":(state.classes.length+" lớp"));group.append(summary);const area=document.createElement("div");area.className="kt01-class-options";const label=document.createElement("label");label.textContent="Phạm vi lớp";const mode=document.createElement("select");mode.setAttribute("aria-label","Phạm vi lớp khối "+g);mode.append(new Option("Toàn khối","ALL_GRADE"),new Option("Chọn lớp cụ thể","SELECTED"));mode.value=state.mode;mode.addEventListener("change",()=>{state.mode=mode.value;kt01Invalidate();kt01RenderClasses();root.querySelector('details[data-grade="'+g+'"]')?.setAttribute("open","")});label.append(mode);area.append(label);
+ if(state.mode==="SELECTED"){const list=document.createElement("div");list.className="check-grid";if(!available.length){const p=document.createElement("p");p.className="mini";p.textContent=year==="2026–2027"?"Chưa tải được danh sách lớp hiện hành.":"Chưa có danh mục lớp cho năm học này.";area.append(p);}else for(const name of available){const l=document.createElement("label");l.className="check";const c=document.createElement("input");c.type="checkbox";c.checked=state.classes.includes(name);c.addEventListener("change",()=>{state.classes=c.checked?[...new Set([...state.classes,name])]:state.classes.filter(x=>x!==name);summary.textContent="Khối "+g+" · "+state.classes.length+" lớp";kt01Invalidate()});l.append(c,document.createTextNode(name));list.append(l);}area.append(list);}group.dataset.grade=g;group.append(area);root.append(group);
+ }
+ el("kt01ClassNotice").textContent=!grades.length?"":year!=="2026–2027"?"Chưa có danh mục lớp năm "+year.replace("–"," - ")+". Chỉ lập dự thảo theo toàn khối; không tự tạo lớp.":kt01ClassCatalog?"Danh mục lớp tham chiếu TKB hiện hành (2026 - 2027). Cần xác nhận với CSDL chính thức trước khi đưa vào vận hành.":kt01CatalogError?"Chưa tải được danh mục lớp: "+kt01CatalogError:"Đang tải danh mục lớp từ TKB hiện hành…";
+}
+function kt01ClassData(){return Object.fromEntries(kt01Grades().filter(g=>g!=="other").map(g=>{const v=kt01Scope[g]||{mode:"ALL_GRADE",classes:[]};return [g,{mode:v.mode,classes:v.mode==="SELECTED"?[...v.classes].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})):[]}]}))}
+function kt01RestoreClasses(d){kt01Scope={};for(const g of ["10","11","12"]){const v=d.classScope?.[g];if(v&&["ALL_GRADE","SELECTED"].includes(v.mode))kt01Scope[g]={mode:v.mode,classes:Array.isArray(v.classes)?v.classes.map(String):[]};}kt01RenderClasses();if(el("schoolYear").value==="2026–2027")kt01LoadClasses()}
+function kt01FormatClasses(d){return (d.grades||[]).map(g=>g==="other"?"Đối tượng khác":d.classScope?.[g]?.mode==="SELECTED"?"Khối "+g+": "+d.classScope[g].classes.join(", "):"Toàn khối "+g).join("; ")}
+document.querySelectorAll('input[name="grade"]').forEach(c=>c.addEventListener("change",()=>{if(!c.checked)delete kt01Scope[c.value];kt01RenderClasses();if(el("schoolYear").value==="2026–2027")kt01LoadClasses()}));el("schoolYear").addEventListener("change",()=>{kt01Scope={};kt01RenderClasses();if(el("schoolYear").value==="2026–2027")kt01LoadClasses()});
 const centralBoxes=[...document.querySelectorAll('input[name="subjectsCentral"]')];
 const classBoxes=[...document.querySelectorAll('input[name="subjectsClass"]')];
 function selectedSubjects(group){return [...document.querySelectorAll('input[name="'+group+'"]:checked')].map(x=>x.value)}
@@ -250,9 +294,9 @@ function renderSubjectClassification(autofill){
  for(const box of classBoxes){
   const isCentral=central.has(box.value);
   box.closest('.kt01-subject-choice').hidden=isCentral;
-  if(autofill)box.checked=!isCentral;
-  else if(isCentral)box.checked=false;
-  box.disabled=true;
+  if(isCentral)box.checked=false;
+  else if(autofill&&kt01Regular())box.checked=true;
+  box.disabled=isCentral||subjectConfirmed;
  }
  for(const box of centralBoxes)box.disabled=subjectConfirmed;
  document.querySelectorAll('.kt01-subject-options').forEach(x=>x.hidden=subjectConfirmed);
@@ -269,21 +313,24 @@ function renderSubjectClassification(autofill){
   :'Chưa xác nhận phân loại môn.';
  refreshSubjectCount();
 }
-centralBoxes.forEach(box=>box.addEventListener('change',()=>{subjectConfirmed=false;renderSubjectClassification(true)}));
+centralBoxes.forEach(box=>box.addEventListener('change',()=>{subjectConfirmed=false;renderSubjectClassification(false)}));
+classBoxes.forEach(box=>box.addEventListener('change',()=>{subjectConfirmed=false;renderSubjectClassification(false)}));
+el('type').addEventListener('change',()=>{subjectConfirmed=false;classBoxes.forEach(box=>box.checked=false);renderSubjectClassification(true)});
 el('confirmSubjects').addEventListener('click',()=>{
- renderSubjectClassification(true);
+ renderSubjectClassification(false);
  if(!selectedSubjects('subjectsCentral').length&&!selectedSubjects('subjectsClass').length){
   el('subjectConfirmation').textContent='Không có môn nào để xác nhận.';return;
  }
  subjectConfirmed=true;
  renderSubjectClassification(false);
 });
-el('editSubjects').addEventListener('click',()=>{subjectConfirmed=false;renderSubjectClassification(true)});
+el('editSubjects').addEventListener('click',()=>{subjectConfirmed=false;renderSubjectClassification(false);kt01Invalidate()});
 function setSubjectSelections(d){
  const central=Array.isArray(d.subjectsCentral)?d.subjectsCentral:[];
  centralBoxes.forEach(x=>x.checked=central.includes(x.value));
+ classBoxes.forEach(x=>x.checked=Array.isArray(d.subjectsClass)&&d.subjectsClass.includes(x.value));
  subjectConfirmed=false;
- renderSubjectClassification(true);
+ renderSubjectClassification(false);
 }
 renderSubjectClassification(true);
 
@@ -297,7 +344,7 @@ function refreshSource(){
 refreshSource();el('source').addEventListener('change',refreshSource);
 function getData(){
  const d={};for(const id of fields)d[id]=el(id).value.trim();
- d.grades=[...document.querySelectorAll('input[name="grade"]:checked')].map(x=>x.value);
+ d.grades=kt01Grades();d.classScope=kt01ClassData();
  d.subjectsCentral=selectedSubjects('subjectsCentral');d.subjectsClass=selectedSubjects('subjectsClass');d.subjectClassificationConfirmed=subjectConfirmed;d.subjects=[...d.subjectsCentral,...d.subjectsClass].join(', ');
  d.state='DRAFT_LOCAL_ONLY';d.schema='HVA-KT01-DRAFT-1';d.updatedAt=new Date().toISOString();d.draftId=activeDraftId||'KTDRAFT-'+Date.now().toString(36).toUpperCase();
  return d;
@@ -338,6 +385,7 @@ function validate(){
   if(!input.checkValidity())return kt01ValidationMessage('Dữ liệu chưa đúng định dạng: '+title+'.',input);
  }
  if(!document.querySelector('input[name="grade"]:checked'))return kt01ValidationMessage('Cần chọn ít nhất một khối lớp hoặc đối tượng.',document.querySelector('input[name="grade"]'));
+ for(const [g,scope] of Object.entries(kt01ClassData())){if(scope.mode==='SELECTED'&&(!scope.classes.length||el('schoolYear').value!=='2026–2027'||!kt01ClassCatalog||scope.classes.some(n=>!kt01ClassCatalog.includes(n)||!n.startsWith(g+'/'))))return kt01ValidationMessage('Cần chọn danh sách lớp hợp lệ của khối '+g+'.',el('kt01GradeSummary'));}
  if(!subjectConfirmed)return kt01ValidationMessage('Cần bấm Xác nhận phân loại môn trước khi xem trước.',el('confirmSubjects'));
  if(!selectedSubjects('subjectsCentral').length&&!selectedSubjects('subjectsClass').length)return kt01ValidationMessage('Cần có ít nhất một môn kiểm tra.',el('confirmSubjects'));
  if(el('end').value<el('start').value)return kt01ValidationMessage('Ngày kết thúc không được trước ngày bắt đầu.',el('end'));
@@ -397,7 +445,7 @@ function preview(d){
  kt01PaperSection(paper,'I. Văn bản làm căn cứ');
  kt01PaperRows(paper,[['Tên kế hoạch',d.planName],['Số, ký hiệu',d.planNumber],['Ngày ban hành',kt01DisplayDate(d.planDate)],['Liên kết văn bản',d.planUrl||'Chưa có']]);
  kt01PaperSection(paper,'II. Thông tin đợt kiểm tra / kỳ thi');
- kt01PaperRows(paper,[['Loại đợt',d.type],['Năm học – Học kỳ',d.schoolYear+' – '+d.semester],['Khối lớp / đối tượng',(d.grades||[]).map(g=>g==='other'?'Đối tượng khác':'Khối '+g).join(', ')],['Thời gian',kt01DisplayDate(d.start)+' đến '+kt01DisplayDate(d.end)],['Bộ phận phụ trách',d.unit],['Lịch kèm theo',d.scheduleUrl||'Chưa có']]);
+ kt01PaperRows(paper,[['Loại đợt',d.type],['Năm học – Học kỳ',d.schoolYear+' – '+d.semester],['Khối lớp / đối tượng',kt01FormatClasses(d)],['Thời gian',kt01DisplayDate(d.start)+' đến '+kt01DisplayDate(d.end)],['Bộ phận phụ trách',d.unit],['Lịch kèm theo',d.scheduleUrl||'Chưa có']]);
  kt01PaperSection(paper,'III. Phân loại môn theo hình thức kiểm tra');
  kt01PaperSubjectTable(paper,'1. Kiểm tra tập trung',d.subjectsCentral||[]);
  kt01PaperSubjectTable(paper,'2. Kiểm tra tại lớp',d.subjectsClass||[]);
@@ -415,7 +463,7 @@ f.addEventListener('submit',e=>{e.preventDefault();if(!validate())return;validDr
 el('export').addEventListener('click',()=>{
  if(!validDraft)return;const blob=new Blob([JSON.stringify(validDraft,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='HVA_KT01_BAN_NHAP_'+validDraft.start.replaceAll('-','')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
-el('reset').addEventListener('click',()=>{f.reset();subjectConfirmed=false;renderSubjectClassification(false);activeDraftId=null;validDraft=null;el('saveDraft').disabled=true;el('toKT02').disabled=true;el('export').disabled=true;el('previewPanel').classList.add('hidden');el('feedback').textContent='Đã xóa dữ liệu đang soạn trên trang; không ảnh hưởng dữ liệu hệ thống.';refreshSource()});
+el('reset').addEventListener('click',()=>{f.reset();kt01Scope={};kt01RenderClasses();subjectConfirmed=false;renderSubjectClassification(false);activeDraftId=null;validDraft=null;el('saveDraft').disabled=true;el('toKT02').disabled=true;el('export').disabled=true;el('previewPanel').classList.add('hidden');el('feedback').textContent='Đã xóa dữ liệu đang soạn trên trang; không ảnh hưởng dữ liệu hệ thống.';refreshSource()});
 
 function loadDrafts(){
  try{const a=JSON.parse(sessionStorage.getItem(draftStorageKey)||'[]');return Array.isArray(a)?a.filter(d=>d&&d.schema==='HVA-KT01-DRAFT-1'):[]}catch(_){return []}
@@ -431,7 +479,7 @@ function renderDrafts(){
   for(const [name,action,kind] of [['Mở sửa','open',''],['Xóa nháp','remove','danger']]){
    const button=document.createElement('button');button.type='button';button.textContent=name;button.className=kind;
    button.addEventListener('click',()=>{
-    if(action==='open'){activeDraftId=d.draftId;for(const id of fields)el(id).value=String(d[id]||'');setSubjectSelections(d);document.querySelectorAll('input[name="grade"]').forEach(c=>c.checked=(d.grades||[]).includes(c.value));refreshSource();validDraft=null;el('previewPanel').classList.add('hidden');el('saveDraft').disabled=true;el('export').disabled=true;el('toKT02').disabled=true;el('feedback').textContent='Đã mở bản nháp '+d.draftId+'. Cần kiểm tra và xem trước lại trước khi sử dụng.';f.scrollIntoView({behavior:'smooth',block:'start'});}
+    if(action==='open'){activeDraftId=d.draftId;for(const id of fields)el(id).value=String(d[id]||'');el('schoolYear').value=String(d.schoolYear||'').replace(/\s*[-–]\s*/,'–');setSubjectSelections(d);document.querySelectorAll('input[name="grade"]').forEach(c=>c.checked=(d.grades||[]).includes(c.value));kt01RestoreClasses(d);refreshSource();validDraft=null;el('previewPanel').classList.add('hidden');el('saveDraft').disabled=true;el('export').disabled=true;el('toKT02').disabled=true;el('feedback').textContent='Đã mở bản nháp '+d.draftId+'. Cần kiểm tra và xem trước lại trước khi sử dụng.';f.scrollIntoView({behavior:'smooth',block:'start'});}
     else{const kept=loadDrafts().filter(x=>x.draftId!==d.draftId);sessionStorage.setItem(draftStorageKey,JSON.stringify(kept));if(activeDraftId===d.draftId)activeDraftId=null;renderDrafts()}
    });actions.append(button);
   }entry.append(info,actions);box.append(entry);
@@ -465,7 +513,7 @@ el('confirmKT02Handoff').addEventListener('click',()=>{
   location.assign('./PhanCong_DeKiemTra.html');
  }catch(e){kt01HandoffStatus('Không mở được KT02: '+e.message)}
 });
-renderDrafts();
+renderDrafts();kt01RenderClasses();
 
 el('print').addEventListener('click',()=>window.print());
 el('backEdit').addEventListener('click',()=>f.scrollIntoView({block:'start',behavior:'smooth'}));
