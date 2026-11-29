@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>KT04 – Tổ chức kiểm tra và thi | HVA–EDOS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="./HVA_EDOS_Form_Standard.css?v=20261126_1" media="screen">
+<style id="kt04-layout-standard">
+@media screen{
+html body>.hva-report-head{background:linear-gradient(110deg,#164fc3,#1d65ed)!important;padding:16px max(16px,3vw)!important;box-shadow:none!important}
+html body>.hva-report-head:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 150' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' opacity='.19'%3E%3Cpath d='M0 18L135 18 230 85 405 85 510 0M0 135L110 135 205 65 375 65 480 150M520 0L645 76 785 76 900 15M530 150L650 100 800 100 900 150'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:100% 100%}
+html body>.hva-report-head .hva-report-nav a{background:#ffffff18!important;border-color:#ffffff60!important}
+html body>.hva-report-head .hva-report-online{background:#075985!important}
+html body>.hva-report-head .hva-report-brand{font-size:30px!important}
+html body>.hva-report-head .hva-report-brand small{font-size:12px!important}
+body .hva-kt-page-title{width:100%!important;max-width:none!important;text-align:center!important;display:block!important;margin:12px auto!important}
+.kt01-identity{background:#1d65ed;color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border-radius:9px;font-size:14px;min-height:42px}
+.kt01-identity span:not(:empty){border-left:1px solid #ffffff70;padding-left:9px;font-size:13px}
+.kt01-task-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kt01-task-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #1d65ed;border-radius:10px;background:white;color:#1556cb;padding:11px 12px;min-height:47px;font-weight:750;font-size:15px}
+.kt01-task-tabs button i{font-size:19px}
+.kt01-task-tabs button[aria-pressed=true]{background:#1556cb;color:white;border:2px solid #ffa326}
+.kt01-task-tabs button:focus-visible{outline:2px solid #ffa326;outline-offset:2px}
+.kt01-mode{font-size:12px;color:#9a5b12;margin:6px 0;text-align:right}
+#kt01ScheduleModule h2,#kt01ScheduleModule h3{color:#D97706!important}
+#kt01ScheduleModule #ktlInfo{font-weight:650}
+#kt01ScheduleModule #ktlActorInfo{display:none!important}
+#kt01ScheduleModule #ktlRefresh{background:#1d65ed;color:#fff;border-color:#1d65ed!important;font-weight:700}
+#kt01ScheduleModule #ktlTable{font-size:14px!important}
+#kt01ScheduleModule #ktlTable th{white-space:nowrap;text-align:left;padding:9px 8px;background:#f5f8fc;color:#234a72}
+#kt01ScheduleModule #ktlTable td{color:#20242a}
+}
+@media screen and (max-width:650px){
+html body>.hva-report-head{padding:10px 9px!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:5px!important}
+html body>.hva-report-head .hva-report-brand{font-size:23px!important}
+html body>.hva-report-head .hva-report-brand small{display:none!important}
+html body>.hva-report-head:after{content:"HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG";grid-column:1/-1;text-align:center;font:700 10px/1.4 Arial;color:white;z-index:1}
+html body>.hva-report-head .hva-report-nav a{width:30px;height:32px}
+html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
+.kt01-task-tabs button{font-size:13px;flex-direction:column;padding:9px 5px;line-height:1.4}
+}
+@media print{.kt01-identity,.kt01-task-tabs,.kt01-mode{display:none!important}}
+</style>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#fff!important;font-family:"Segoe UI",Arial,sans-serif;color:#20242a}body>main{width:96%;margin:12px auto 32px;max-width:none}.hva-kt-page-title{text-align:center;font-size:20px;font-weight:800;color:#1556cb;padding:10px 12px}.panel{background:#fff!important;border:1px solid #dce2e9!important;border-radius:13px!important;padding:16px 18px!important;box-shadow:none!important}button,textarea,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}[hidden]{display:none!important}#kt01ScheduleModule #ktlActorInfo{display:block!important;background:transparent!important;border:0!important;padding:0!important;margin:4px 0!important}#kt01ScheduleModule #ktlActorInfo:not(:empty){font-size:12px!important}#kt01ScheduleModule h2{font-size:18px;margin:0}#kt01ScheduleModule h3{font-size:16px;margin:20px 0 10px}#kt01ScheduleModule #ktlTable{min-width:780px}#kt01ScheduleModule button{border:1px solid #bdd5f4;border-radius:8px;background:#fff;color:#1556cb;font-weight:700;min-height:38px}#kt01ScheduleModule #ktlSubmit,#kt01ScheduleModule #ktlApprove{background:#1556cb;color:white;border-color:#1556cb}#kt01ScheduleModule #ktlRefresh{background:#1d65ed;color:#fff}#kt01ScheduleModule input[type=checkbox]{accent-color:#1d65ed}#kt01ScheduleModule textarea{width:100%;font-family:inherit}
+.kt04-workspace-note{font-size:12px;color:#526c85;text-align:right;margin:6px 0}
+@media(max-width:650px){body>main{width:calc(100% - 20px)}.panel{padding:12px!important}.hva-kt-page-title{font-size:17px}}
+</style></head><body><header class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./DieuHanh.html" aria-label="Quay lại Điều hành"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></header><div class="hva-kt-page-title">KT04 – TỔ CHỨC KIỂM TRA VÀ THI</div><main>
+<div id="kt01Identity" class="kt01-identity" role="status"><i class="bi bi-person-fill" aria-hidden="true"></i><strong id="kt01IdentityName">Đang xác thực tài khoản</strong><span id="kt01IdentityRole"></span></div>
+<div class="kt01-task-tabs" style="grid-template-columns:1fr"><button type="button" aria-pressed="true" aria-controls="kt01SchedulePane"><i class="bi bi-calendar-check" aria-hidden="true"></i>Điều phối lịch kiểm tra tại lớp</button></div>
+<div id="kt01SchedulePane"></div><noscript>Cần bật JavaScript để xem và điều phối lịch kiểm tra.</noscript>
+</main><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./KT01_LichKiemTra_KhongTapTrung.js?v=20261129-tabs1"></script></body></html>
