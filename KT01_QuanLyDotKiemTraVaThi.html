@@ -143,27 +143,48 @@ main{max-width:1160px;margin:20px auto 60px;padding:0 16px}.panel{background:#ff
  .kt01-subject-panel{background:#fff!important;border-color:#bdd5f4!important;box-shadow:none!important}
  .kt01-subject-choice{background:#fff!important}
 }
+</style><link rel="stylesheet" href="./HVA_EDOS_Form_Standard.css?v=20261126_1" media="screen"><style id="kt01-two-task-standard-20261129">
+@media screen{
+html body>.hva-report-head{background:linear-gradient(110deg,#164fc3,#1d65ed)!important;padding:16px max(16px,3vw)!important;box-shadow:none!important}
+html body>.hva-report-head:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 150' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' opacity='.19'%3E%3Cpath d='M0 18L135 18 230 85 405 85 510 0M0 135L110 135 205 65 375 65 480 150M520 0L645 76 785 76 900 15M530 150L650 100 800 100 900 150'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:100% 100%}
+html body>.hva-report-head .hva-report-nav a{background:#ffffff18!important;border-color:#ffffff60!important}
+html body>.hva-report-head .hva-report-online{background:#075985!important}
+html body>.hva-report-head .hva-report-brand{font-size:30px!important}
+html body>.hva-report-head .hva-report-brand small{font-size:12px!important}
+body .hva-kt-page-title{width:100%!important;max-width:none!important;text-align:center!important;display:block!important;margin:12px auto!important}
+.kt01-identity{background:#1d65ed;color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border-radius:9px;font-size:14px;min-height:42px}
+.kt01-identity span:not(:empty){border-left:1px solid #ffffff70;padding-left:9px;font-size:13px}
+.kt01-task-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kt01-task-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #1d65ed;border-radius:10px;background:white;color:#1556cb;padding:11px 12px;min-height:47px;font-weight:750;font-size:15px}
+.kt01-task-tabs button i{font-size:19px}
+.kt01-task-tabs button[aria-pressed=true]{background:#1556cb;color:white;border:2px solid #ffa326}
+.kt01-task-tabs button:focus-visible{outline:2px solid #ffa326;outline-offset:2px}
+.kt01-mode{font-size:12px;color:#9a5b12;margin:6px 0;text-align:right}
+#kt01ScheduleModule h2,#kt01ScheduleModule h3{color:#D97706!important}
+#kt01ScheduleModule #ktlInfo{font-weight:650}
+#kt01ScheduleModule #ktlActorInfo{display:none!important}
+#kt01ScheduleModule #ktlRefresh{background:#1d65ed;color:#fff;border-color:#1d65ed!important;font-weight:700}
+#kt01ScheduleModule #ktlTable{font-size:14px!important}
+#kt01ScheduleModule #ktlTable th{white-space:nowrap;text-align:left;padding:9px 8px;background:#f5f8fc;color:#234a72}
+#kt01ScheduleModule #ktlTable td{color:#20242a}
+}
+@media screen and (max-width:650px){
+html body>.hva-report-head{padding:10px 9px!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:5px!important}
+html body>.hva-report-head .hva-report-brand{font-size:23px!important}
+html body>.hva-report-head .hva-report-brand small{display:none!important}
+html body>.hva-report-head:after{content:"HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG";grid-column:1/-1;text-align:center;font:700 10px/1.4 Arial;color:white;z-index:1}
+html body>.hva-report-head .hva-report-nav a{width:30px;height:32px}
+html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
+.kt01-task-tabs button{font-size:13px;flex-direction:column;padding:9px 5px;line-height:1.4}
+}
+@media print{.kt01-identity,.kt01-task-tabs,.kt01-mode{display:none!important}}
 </style></head>
-<body><header class="hva-edos-standard-head" aria-label="HVA–EDOS">
-  <div class="hva-edos-standard-inner">
-    <a class="hva-edos-standard-back" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-    <div class="hva-edos-standard-brand">
-      <div class="hva-edos-standard-brandtext hva-edos-identity" aria-label="HVA-EDOS – Trường THPT Hòa Vang">
-        <div class="hva-edos-logo">HVA-<span>EDOS</span></div>
-        <div class="hva-edos-en">Hoa Vang Education Data &amp; Operations System</div>
-        <div class="hva-edos-school">HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</div>
-        <div class="hva-edos-motto">Dữ liệu tập trung – Quản trị thông minh – Giáo dục sáng tạo</div>
-        <div class="hva-edos-head-menu">KT01 – QUẢN LÝ ĐỢT KIỂM TRA VÀ KỲ THI</div>
-      </div>
-    </div>
-    <nav class="hva-edos-standard-tools" aria-label="Điều hướng">
-      <a class="hva-edos-head-home" href="./index.html" aria-label="Về trang chủ HVA–EDOS" title="Trang chủ"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>TRANG CHỦ</span></a>
-      <span class="hva-edos-standard-online" title="Trạng thái hiển thị giao diện; không xác nhận kết nối máy chủ"><span class="hva-edos-standard-online-dot" aria-hidden="true"></span><span>TRỰC TUYẾN</span><span class="hva-edos-standard-version">HVA</span></span>
-    </nav>
-  </div>
-</header>
-<div class="hva-kt-page-title"><strong>KT01 – QUẢN LÝ ĐỢT KIỂM TRA VÀ KỲ THI</strong><small>Điều hành kiểm tra và thi · Thiết lập dữ liệu theo kế hoạch đã ban hành</small></div>
+<body><header class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./DieuHanh.html" aria-label="Quay lại Điều hành"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></header>
+<div class="hva-kt-page-title"><strong>KT01 – QUẢN LÝ ĐỢT KIỂM TRA VÀ KỲ THI</strong></div>
 <main>
+<div id="kt01Identity" class="kt01-identity" role="status"><i class="bi bi-person-fill" aria-hidden="true"></i><strong id="kt01IdentityName">Chưa xác thực tài khoản</strong><span id="kt01IdentityRole"></span></div>
+<nav class="kt01-task-tabs" aria-label="Tác vụ KT01"><button type="button" id="kt01TabExam" aria-pressed="true" aria-controls="kt01ExamPane"><i class="bi bi-calendar3" aria-hidden="true"></i>Quản lý đợt kiểm tra</button><button type="button" id="kt01TabSchedule" aria-pressed="false" aria-controls="kt01SchedulePane"><i class="bi bi-calendar-check" aria-hidden="true"></i>Điều phối lịch kiểm tra tại lớp</button></nav>
+<div id="kt01SchedulePane" hidden></div><div id="kt01ExamPane">
 <section class="kt01-overview" aria-label="Tổng quan nghiệp vụ KT01">
  <div class="kt01-overview-heading"><div><span class="kt01-eyebrow">ĐIỀU HÀNH KIỂM TRA VÀ THI</span><h2>Thiết lập đợt kiểm tra, đánh giá</h2><p>Khởi tạo thông tin từ kế hoạch đã ban hành, kiểm tra dữ liệu và chuyển công đoạn phân công khi đủ điều kiện.</p></div><span class="kt01-stage">BẢN NHÁP · CHƯA PHÁT HÀNH</span></div>
  <div class="kt01-flow" aria-label="Quy trình xử lý">
@@ -173,10 +194,10 @@ main{max-width:1160px;margin:20px auto 60px;padding:0 16px}.panel{background:#ff
   <div><span>04</span><strong>Kiểm tra và xem trước</strong><small>Bản nháp, chưa ban hành</small></div>
  </div>
 </section>
-<div class="notice warning" id="modeNotice">KT01 hiện là bản thiết kế để kiểm thử giao diện và quy trình. Chưa nối Backend V5; không có chức năng ban hành, không ghi lên Sheet hoặc tạo kỳ kiểm tra chính thức.</div>
+<div class="kt01-mode" id="modeNotice" role="status">Chưa kết nối Backend</div>
 <div id="deny" class="panel hidden"><h2>Không có quyền truy cập</h2><p>Hãy đăng nhập phiên EDOS hợp lệ bằng tài khoản BGH hoặc TTCM được phân quyền. Truy cập giao diện không thay thế xác thực tại Backend.</p><a href="./DieuHanh.html">Quay lại Điều hành</a></div>
 <div id="content" class="hidden">
-<section class="panel"><div class="bar"><div><h2>01 · Thông tin kế hoạch làm căn cứ</h2><p class="lead">Liên kết kế hoạch đã được ban hành tại Văn bản số/Điều hành. Không soạn hoặc phê duyệt văn bản tại KT01.</p></div><span class="chip">CHỈ LẬP BẢN NHÁP</span></div>
+<section class="panel"><div class="bar"><div><h2>01 · Thông tin kế hoạch làm căn cứ</h2></div><span class="chip">BẢN NHÁP</span></div>
 <form id="ktForm" novalidate>
 <div class="grid">
 <label>Tên kế hoạch đã ban hành *<input id="planName" required maxlength="240" placeholder="Ví dụ: Kế hoạch tổ chức kiểm tra cuối kỳ I"></label>
@@ -224,8 +245,8 @@ main{max-width:1160px;margin:20px auto 60px;padding:0 16px}.panel{background:#ff
  <div class="row actions"><button type="button" class="btn" id="confirmKT02Handoff">Chuyển đến KT02 – Phân công nhiệm vụ</button><button type="button" class="btn light" id="cancelKT02Handoff">Hủy</button></div>
  <p id="kt02HandoffStatus" class="mini" role="status"></p>
 </div></section>
-<section class="panel"><h2>05 · Các bản nháp KT01 trên trình duyệt</h2><p class="lead">Bản nháp chỉ lưu trong phiên tab trình duyệt, không phải hồ sơ đã tạo trên EDOS. Có thể mở để chỉnh sửa hoặc xuất JSON. Không lưu thông tin mật của đề thi vào đây.</p><div id="kt01DraftList" class="draft-list" aria-live="polite">Chưa có bản nháp trong phiên này.</div></section>
-</div><div class="footer">HVA–EDOS · Trường THPT Hòa Vang · KT01 · Lưu bản nháp trong phiên trình duyệt, chưa kết nối Backend</div>
+<section class="panel"><h2>05 · Bản nháp trên trình duyệt</h2><div id="kt01DraftList" class="draft-list" aria-live="polite">Chưa có bản nháp trong phiên này.</div></section>
+</div></div>
 </main>
 <script>
 (function(){'use strict';
@@ -243,12 +264,14 @@ function allowed(){
 // Giao diện KT01 luôn hiển thị để rà soát và lập bản nháp cục bộ.
 // Không có phiên hợp lệ: tuyệt đối không gọi Backend, không xác nhận phân quyền.
 const kt01Authorized=allowed();
+if(kt01Authorized){try{const u=JSON.parse(store('user')||'{}');el('kt01IdentityName').textContent=String(u.hoTen||u.fullName||u.name||u.username||u.tenDangNhap||'Tài khoản EDOS');el('kt01IdentityRole').textContent=String(u.toBoPhan||u.tenTo||u.to||u.chucVu||u.vaiTro||u.role||'');}catch(_){}}
+for(const [tab,pane] of [['kt01TabExam','kt01ExamPane'],['kt01TabSchedule','kt01SchedulePane']])el(tab).addEventListener('click',()=>{const exam=pane==='kt01ExamPane';el('kt01ExamPane').hidden=!exam;el('kt01SchedulePane').hidden=exam;el('kt01TabExam').setAttribute('aria-pressed',String(exam));el('kt01TabSchedule').setAttribute('aria-pressed',String(!exam));});
 el('content').classList.remove('hidden');
 if(!kt01Authorized){
   el('deny').classList.add('hidden');
-  el('modeNotice').textContent='CHẾ ĐỘ THIẾT KẾ – Thầy có thể xem và thử lập bản nháp tại trình duyệt. Chưa nhận diện phiên BGH/TTCM; không tạo hồ sơ chính thức, không ghi CSDL và không chuyển giao nghiệp vụ.';
+  el('modeNotice').textContent='Chưa xác thực phiên · Bản nháp cục bộ';
 }else{
-  el('modeNotice').textContent='KT01 đang ở chế độ bản nháp để hoàn thiện và kiểm thử. Chưa kết nối Backend KT01; dữ liệu chỉ lưu trong phiên trình duyệt, chưa phát hành hồ sơ.';
+  el('modeNotice').textContent='Chưa kết nối Backend · Bản nháp cục bộ';
 }
 const f=el('ktForm'),fields=['planName','planNumber','planDate','planUrl','name','type','schoolYear','semester','start','end','unit','scheduleUrl','source','subjectSources','notes'];
 let validDraft=null;const draftStorageKey='HVA_KT01_LOCAL_DRAFTS_V1';let activeDraftId=null;
@@ -518,4 +541,4 @@ renderDrafts();kt01RenderClasses();
 el('print').addEventListener('click',()=>window.print());
 el('backEdit').addEventListener('click',()=>f.scrollIntoView({block:'start',behavior:'smooth'}));
 })();
-</script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./KT01_LichKiemTra_KhongTapTrung.js?v=20261121-v5"></script></body></html>
+</script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./KT01_LichKiemTra_KhongTapTrung.js?v=20261129-tabs1"></script></body></html>
