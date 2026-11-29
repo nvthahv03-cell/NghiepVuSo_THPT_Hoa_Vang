@@ -178,13 +178,21 @@ html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
 .kt01-task-tabs button{font-size:13px;flex-direction:column;padding:9px 5px;line-height:1.4}
 }
 @media print{.kt01-identity,.kt01-task-tabs,.kt01-mode{display:none!important}}
+</style><style id="kt01-three-tasks-20261129">
+@media screen{.kt01-task-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}.kt01-orange{color:#D97706!important}.kt01-progress-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}.kt01-progress-summary>div{padding:12px;border:1px solid #bdd5f4;border-radius:9px;background:white}.kt01-progress-summary small{display:block;color:#526c85;font-size:13px}.kt01-progress-summary strong{display:block;color:#1556cb;font-size:25px;margin-top:5px}.kt01-related{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.kt01-related a{border:1px solid #bdd5f4;border-radius:8px;padding:10px 12px;color:#1556cb;text-decoration:none;font-weight:700;font-size:13px}.kt01-related a:hover{background:#f5f8ff}}
+@media(max-width:650px){.kt01-task-tabs button{font-size:12px!important;padding:9px 4px!important;min-width:0}.kt01-progress-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{main>#kt01ExamPane:not([hidden]),#kt01ExamPane>#content:not(.hidden),#content>#previewPanel:not(.hidden){display:block!important}#kt01ExamPane>*:not(#content),#content>*:not(#previewPanel),#kt01ManagePane,#kt01ProgressPane{display:none!important}}
 </style></head>
 <body><header class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./DieuHanh.html" aria-label="Quay lại Điều hành"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></header>
 <div class="hva-kt-page-title"><strong>KT01 – QUẢN LÝ ĐỢT KIỂM TRA VÀ KỲ THI</strong></div>
 <main>
 <div id="kt01Identity" class="kt01-identity" role="status"><i class="bi bi-person-fill" aria-hidden="true"></i><strong id="kt01IdentityName">Chưa xác thực tài khoản</strong><span id="kt01IdentityRole"></span></div>
-<nav class="kt01-task-tabs" aria-label="Tác vụ KT01"><button type="button" id="kt01TabExam" aria-pressed="true" aria-controls="kt01ExamPane"><i class="bi bi-calendar3" aria-hidden="true"></i>Quản lý đợt kiểm tra</button><button type="button" id="kt01TabSchedule" aria-pressed="false" aria-controls="kt01SchedulePane"><i class="bi bi-calendar-check" aria-hidden="true"></i>Điều phối lịch kiểm tra tại lớp</button></nav>
-<div id="kt01SchedulePane" hidden></div><div id="kt01ExamPane">
+<nav class="kt01-task-tabs" aria-label="Tác vụ KT01">
+<button type="button" id="kt01TabExam" aria-pressed="true" aria-controls="kt01ExamPane"><i class="bi bi-calendar-plus" aria-hidden="true"></i>Khởi tạo đợt kiểm tra</button>
+<button type="button" id="kt01TabManage" aria-pressed="false" aria-controls="kt01ManagePane"><i class="bi bi-list-check" aria-hidden="true"></i>Quản lý các đợt kiểm tra</button>
+<button type="button" id="kt01TabProgress" aria-pressed="false" aria-controls="kt01ProgressPane"><i class="bi bi-graph-up" aria-hidden="true"></i>Theo dõi tiến độ</button>
+</nav>
+<div id="kt01ExamPane">
 <section class="kt01-overview" aria-label="Tổng quan nghiệp vụ KT01">
  <div class="kt01-overview-heading"><div><span class="kt01-eyebrow">ĐIỀU HÀNH KIỂM TRA VÀ THI</span><h2>Thiết lập đợt kiểm tra, đánh giá</h2><p>Khởi tạo thông tin từ kế hoạch đã ban hành, kiểm tra dữ liệu và chuyển công đoạn phân công khi đủ điều kiện.</p></div><span class="kt01-stage">BẢN NHÁP · CHƯA PHÁT HÀNH</span></div>
  <div class="kt01-flow" aria-label="Quy trình xử lý">
@@ -245,8 +253,19 @@ html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
  <div class="row actions"><button type="button" class="btn" id="confirmKT02Handoff">Chuyển đến KT02 – Phân công nhiệm vụ</button><button type="button" class="btn light" id="cancelKT02Handoff">Hủy</button></div>
  <p id="kt02HandoffStatus" class="mini" role="status"></p>
 </div></section>
-<section class="panel"><h2>05 · Bản nháp trên trình duyệt</h2><div id="kt01DraftList" class="draft-list" aria-live="polite">Chưa có bản nháp trong phiên này.</div></section>
 </div></div>
+<div id="kt01ManagePane" hidden>
+<section class="panel"><div class="bar"><h2 class="kt01-orange">Danh sách đợt kiểm tra</h2><span class="chip">BẢN NHÁP CỤC BỘ</span></div>
+<div class="grid"><label>Năm học<select id="kt01ManageYear"><option value="">Tất cả</option><option value="2026–2027">2026 - 2027</option><option value="2027–2028">2027 - 2028</option><option value="2028–2029">2028 - 2029</option><option value="2029–2030">2029 - 2030</option><option value="2030–2031">2030 - 2031</option></select></label><label>Đợt kiểm tra<input id="kt01ManageSearch" type="search" placeholder="Tìm tên đợt kiểm tra"></label></div>
+<div class="row" style="margin-top:12px"><button type="button" class="btn" id="kt01NewBatch">Khởi tạo đợt mới</button><span class="mini" id="kt01ManageCount"></span></div>
+<div id="kt01DraftList" class="draft-list" aria-live="polite" style="margin-top:12px">Chưa có bản nháp trong phiên này.</div>
+</section></div>
+<div id="kt01ProgressPane" hidden>
+<section class="panel"><div class="bar"><h2 class="kt01-orange">Theo dõi tiến độ</h2><span class="chip">CHƯA KẾT NỐI</span></div>
+<div class="kt01-progress-summary"><div><small>Bản nháp cục bộ</small><strong id="kt01DraftCount">0</strong></div><div><small>Đang triển khai</small><strong>—</strong></div><div><small>Hoàn thành</small><strong>—</strong></div><div><small>Lưu trữ</small><strong>—</strong></div></div>
+<div id="kt01ProgressDrafts" class="draft-list" style="margin-top:12px"></div>
+<div class="kt01-related"><a href="./PhanCong_DeKiemTra.html">KT02 – Phân công nhiệm vụ</a><a href="./KT04_ToChucKiemTraVaThi.html">KT04 – Điều phối lịch kiểm tra tại lớp</a></div>
+</section></div>
 </main>
 <script>
 (function(){'use strict';
@@ -265,7 +284,9 @@ function allowed(){
 // Không có phiên hợp lệ: tuyệt đối không gọi Backend, không xác nhận phân quyền.
 const kt01Authorized=allowed();
 if(kt01Authorized){try{const u=JSON.parse(store('user')||'{}');el('kt01IdentityName').textContent=String(u.hoTen||u.fullName||u.name||u.username||u.tenDangNhap||'Tài khoản EDOS');el('kt01IdentityRole').textContent=String(u.toBoPhan||u.tenTo||u.to||u.chucVu||u.vaiTro||u.role||'');}catch(_){}}
-for(const [tab,pane] of [['kt01TabExam','kt01ExamPane'],['kt01TabSchedule','kt01SchedulePane']])el(tab).addEventListener('click',()=>{const exam=pane==='kt01ExamPane';el('kt01ExamPane').hidden=!exam;el('kt01SchedulePane').hidden=exam;el('kt01TabExam').setAttribute('aria-pressed',String(exam));el('kt01TabSchedule').setAttribute('aria-pressed',String(!exam));});
+const kt01Tabs=[['kt01TabExam','kt01ExamPane'],['kt01TabManage','kt01ManagePane'],['kt01TabProgress','kt01ProgressPane']];
+function kt01ShowPane(pane){for(const [tab,id] of kt01Tabs){el(id).hidden=id!==pane;el(tab).setAttribute('aria-pressed',String(id===pane))}if(pane!=='kt01ExamPane')renderDrafts();}
+for(const [tab,pane] of kt01Tabs)el(tab).addEventListener('click',()=>kt01ShowPane(pane));
 el('content').classList.remove('hidden');
 if(!kt01Authorized){
   el('deny').classList.add('hidden');
@@ -493,8 +514,8 @@ function loadDrafts(){
  try{const a=JSON.parse(sessionStorage.getItem(draftStorageKey)||'[]');return Array.isArray(a)?a.filter(d=>d&&d.schema==='HVA-KT01-DRAFT-1'):[]}catch(_){return []}
 }
 function renderDrafts(){
- const box=el('kt01DraftList');box.replaceChildren();const all=loadDrafts();
- if(!all.length){box.textContent='Chưa có bản nháp trong phiên này.';return}
+ const box=el('kt01DraftList');box.replaceChildren();const drafts=loadDrafts(),year=el('kt01ManageYear').value,query=norm(el('kt01ManageSearch').value);const all=drafts.filter(d=>(!year||String(d.schoolYear||'').replace(/\s*[-–]\s*/,'–')===year)&&(!query||norm(d.name).includes(query)));el('kt01ManageCount').textContent=all.length+' bản nháp';el('kt01DraftCount').textContent=String(drafts.length);const progress=el('kt01ProgressDrafts');progress.replaceChildren();for(const d of drafts){const item=document.createElement('div');item.className='draft-entry';const name=document.createElement('strong');name.textContent=d.name||'Chưa đặt tên';const status=document.createElement('small');status.textContent='DỰ THẢO CỤC BỘ · '+String(d.schoolYear||'');item.append(name,status);progress.append(item)}
+ if(!all.length){box.textContent=drafts.length?'Không có đợt phù hợp.':'Chưa có bản nháp trong phiên này.';return}
  for(const d of all){
   const entry=document.createElement('div');entry.className='draft-entry';
   const info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');
@@ -503,8 +524,8 @@ function renderDrafts(){
   for(const [name,action,kind] of [['Mở sửa','open',''],['Xóa nháp','remove','danger']]){
    const button=document.createElement('button');button.type='button';button.textContent=name;button.className=kind;
    button.addEventListener('click',()=>{
-    if(action==='open'){activeDraftId=d.draftId;for(const id of fields)el(id).value=String(d[id]||'');el('schoolYear').value=String(d.schoolYear||'').replace(/\s*[-–]\s*/,'–');setSubjectSelections(d);document.querySelectorAll('input[name="grade"]').forEach(c=>c.checked=(d.grades||[]).includes(c.value));kt01RestoreClasses(d);refreshSource();validDraft=null;el('previewPanel').classList.add('hidden');el('saveDraft').disabled=true;el('export').disabled=true;el('toKT02').disabled=true;el('feedback').textContent='Đã mở bản nháp '+d.draftId+'. Cần kiểm tra và xem trước lại trước khi sử dụng.';f.scrollIntoView({behavior:'smooth',block:'start'});}
-    else{const kept=loadDrafts().filter(x=>x.draftId!==d.draftId);sessionStorage.setItem(draftStorageKey,JSON.stringify(kept));if(activeDraftId===d.draftId)activeDraftId=null;renderDrafts()}
+    if(action==='open'){kt01ShowPane('kt01ExamPane');activeDraftId=d.draftId;for(const id of fields)el(id).value=String(d[id]||'');el('schoolYear').value=String(d.schoolYear||'').replace(/\s*[-–]\s*/,'–');setSubjectSelections(d);document.querySelectorAll('input[name="grade"]').forEach(c=>c.checked=(d.grades||[]).includes(c.value));kt01RestoreClasses(d);refreshSource();validDraft=null;el('previewPanel').classList.add('hidden');el('saveDraft').disabled=true;el('export').disabled=true;el('toKT02').disabled=true;el('feedback').textContent='Đã mở bản nháp '+d.draftId+'. Cần kiểm tra và xem trước lại trước khi sử dụng.';f.scrollIntoView({behavior:'smooth',block:'start'});}
+    else{if(!window.confirm('Xóa bản nháp cục bộ này?'))return;const kept=loadDrafts().filter(x=>x.draftId!==d.draftId);sessionStorage.setItem(draftStorageKey,JSON.stringify(kept));if(activeDraftId===d.draftId)activeDraftId=null;renderDrafts()}
    });actions.append(button);
   }entry.append(info,actions);box.append(entry);
  }
@@ -537,9 +558,9 @@ el('confirmKT02Handoff').addEventListener('click',()=>{
   location.assign('./PhanCong_DeKiemTra.html');
  }catch(e){kt01HandoffStatus('Không mở được KT02: '+e.message)}
 });
-renderDrafts();kt01RenderClasses();
+el('kt01ManageYear').addEventListener('change',renderDrafts);el('kt01ManageSearch').addEventListener('input',renderDrafts);el('kt01NewBatch').addEventListener('click',()=>{if(!window.confirm('Khởi tạo đợt mới? Nội dung chưa lưu sẽ bị xóa.'))return;kt01ShowPane('kt01ExamPane');el('reset').click()});renderDrafts();kt01RenderClasses();
 
 el('print').addEventListener('click',()=>window.print());
 el('backEdit').addEventListener('click',()=>f.scrollIntoView({block:'start',behavior:'smooth'}));
 })();
-</script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./KT01_LichKiemTra_KhongTapTrung.js?v=20261129-tabs1"></script></body></html>
+</script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script></body></html>
