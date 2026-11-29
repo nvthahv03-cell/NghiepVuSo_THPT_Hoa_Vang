@@ -16,8 +16,10 @@ for(const [id,name] of ROLES){const o=el('option',name);o.value=id;$('role').app
 let qt02State=null,qt02Busy=false;
 const qt02Url='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 function qt02Status(t){$('qt02ServerStatus').textContent=t}
+function qt02MatchesServer(){const m=qt02State?.state?.draft;return !!m&&ROLES.every(([id])=>JSON.stringify(clean(m[id]))===JSON.stringify(draft[id]));}
 function qt02Controls(){
   const c=qt02State,s=c?.state;
+  document.querySelectorAll('#rows input,#role,#search,#clear,#save').forEach(n=>{n.disabled=qt02Busy||(n.id==='save'&&!dirty)});
   $('qt02Load').disabled=qt02Busy;
   $('qt02Save').disabled=qt02Busy||!c;
   $('qt02Pilot').hidden=!c;
@@ -25,7 +27,7 @@ function qt02Controls(){
   const p=s.pilot;
   $('qt02PilotState').textContent='Chế độ Backend: '+(c.mode==='ENFORCE'?'Đang thực thi thí điểm':'OFF – chưa thực thi')+' · '+(p?'Đã có chính sách được duyệt (bản '+p.draftRevision+')':'Chưa có chính sách được duyệt')+'. Chỉ phạm vi TTCM – Bình chọn.';
   $('qt02Approve').hidden=!c.canApprovePilot;
-  $('qt02Approve').disabled=qt02Busy||!s.draft||dirty;
+  $('qt02Approve').disabled=qt02Busy||!qt02MatchesServer();
   $('qt02Revoke').hidden=!c.canApprovePilot;
   $('qt02Revoke').disabled=qt02Busy||!p;
 }
@@ -52,9 +54,11 @@ async function qt02Run(action,extra={},replace=false){
 }
 $('qt02Load').onclick=()=>{if(dirty&&!confirm('Tải ma trận từ CSDL có thể thay thế thay đổi đang nhập. Tiếp tục?'))return;qt02Run('qt02MatrixLoad',{},true)};
 $('qt02Save').onclick=()=>{if(!qt02State||!confirm('Lưu toàn bộ ma trận dưới dạng dự thảo trên CSDL? Không tự cấp quyền.'))return;qt02Run('qt02MatrixSave',{expectedRevision:qt02State.state.revision,matrix:draft});};
-$('qt02Approve').onclick=()=>{const s=qt02State?.state;if(!s?.draft||dirty)return;const a=s.draft.TTCM['1.3.3'],picked=RIGHTS.filter((_,i)=>a[i]).join(', ')||'Không có quyền';if(confirm('Duyệt chính sách riêng TTCM – Bình chọn: '+picked+'? Chỉ có hiệu lực khi công tắc Backend ENFORCE được bật.'))qt02Run('qt02PollPilotApprove',{expectedRevision:s.revision,draftRevision:s.draftRevision,confirm:true});};
+$('qt02Approve').onclick=()=>{const s=qt02State?.state;if(!s?.draft||!qt02MatchesServer())return;const a=s.draft.TTCM['1.3.3'],picked=RIGHTS.filter((_,i)=>a[i]).join(', ')||'Không có quyền';if(confirm('Duyệt chính sách riêng TTCM – Bình chọn: '+picked+'? Chỉ có hiệu lực khi công tắc Backend ENFORCE được bật.'))qt02Run('qt02PollPilotApprove',{expectedRevision:s.revision,draftRevision:s.draftRevision,confirm:true});};
 $('qt02Revoke').onclick=()=>{const s=qt02State?.state;if(s?.pilot&&confirm('Thu hồi chính sách thí điểm TTCM – Bình chọn? Khi ENFORCE, TTCM sẽ không được phát hành cho đến khi có chính sách mới hoặc chuyển OFF.'))qt02Run('qt02PollPilotRevoke',{expectedRevision:s.revision,confirm:true});};
 document.addEventListener('change',()=>qt02Controls());
+$('clear').addEventListener('click',qt02Controls);
+$('save').addEventListener('click',qt02Controls);
 qt02Controls();
 
 </script></body></html>
