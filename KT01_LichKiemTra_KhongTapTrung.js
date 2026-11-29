@@ -5,8 +5,7 @@
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const root=document.createElement('section');root.className='panel';root.id='kt01ScheduleModule';root.style.cssText='padding:20px;margin:16px 0;border:2px solid #9acded;border-radius:16px;background:white';
 root.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-<div><h2 style="color:#09578c;margin:0 0 6px">ĐĂNG KÝ VÀ ĐIỀU PHỐI LỊCH KIỂM TRA KHÔNG TẬP TRUNG</h2>
-<p style="font-size:13px;color:#54758c;margin:0">Kế hoạch 400/KH-THPTHV · Giáo viên đăng ký tại NVS A.2.1 → TTCM xác nhận toàn tổ → BGH phê duyệt.</p></div>
+<h2 style="color:#D97706;margin:0">Điều phối lịch kiểm tra tại lớp</h2>
 <button id="ktlRefresh" type="button" style="padding:11px 14px;border:1px solid #a8cde6;border-radius:9px">Làm mới lịch</button></div>
 <div id="ktlInfo" style="font-size:13px;margin:13px 0;padding:12px;background:#eef7ff;border-radius:9px" role="status">Đang kiểm tra kết nối Backend…</div>
 <div id="ktlActorInfo" style="font-size:12px;color:#164b73;padding:10px 12px;background:#f4faff;border:1px solid #d3e7f6;border-radius:9px" aria-live="polite">Đang xác minh tài khoản EDOS…</div>
@@ -36,7 +35,8 @@ root.innerHTML=`<div style="display:flex;align-items:center;justify-content:spac
 </div></div>`;
 const main=document.querySelector('main');
 if(!main)return;
-main.insertBefore(root,main.firstChild?.nextSibling||null);
+const slot=document.getElementById('kt01SchedulePane');
+if(slot)slot.append(root);else main.insertBefore(root,main.firstChild?.nextSibling||null);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let records=[],batches=[],actor=null,selected='',ready=false,busy=false;
@@ -84,6 +84,7 @@ function render(){
  identity.textContent=actor
   ?'Tài khoản EDOS: '+(actor.name||actor.username)+' · '+(actor.team||'Chưa rõ tổ')+' · Quyền: '+([actor.chief?'TTCM':'',actor.bgh?'BGH':''].filter(Boolean).join(', ')||'Giáo viên')
   :'Chưa xác minh được tài khoản EDOS.';
+ if(actor){const name=$('kt01IdentityName'),role=$('kt01IdentityRole');if(name)name.textContent=actor.name||actor.username||'Tài khoản EDOS';if(role)role.textContent=[actor.team,actor.bgh?'BGH':actor.chief?'TTCM':'Giáo viên'].filter(Boolean).join(' · ');}
 
  const noticePanel=$('ktlInboxPanel'),noticeList=$('ktlInboxList');
  noticePanel.hidden=!inbox.length;
@@ -123,7 +124,7 @@ async function load(){
  try{
  const [r,b]=await Promise.all([jsonp('ktScheduleList'),jsonp('ktScheduleBatches')]);
  actor=r.actor;records=r.items||[];batches=b.batches||[];inbox=r.inbox||[];pccm=r.pccm||null;ready=true;
- render();status('Đã tải '+records.length+' lịch, '+batches.filter(x=>x.status==='WAIT_BGH').length+' hồ sơ chờ BGH và '+batches.filter(x=>x.status==='APPROVED').length+' hồ sơ đã phê duyệt.');
+ render();status(records.length+' lịch · '+batches.filter(x=>x.status==='WAIT_BGH').length+' chờ BGH · '+batches.filter(x=>x.status==='APPROVED').length+' đã duyệt');
  }catch(e){actor=null;records=[];batches=[];inbox=[];pccm=null;render();status('KT01 chưa kết nối quy trình lịch: '+e.message,true);}
 }
 $('ktlRefresh').addEventListener('click',load);
