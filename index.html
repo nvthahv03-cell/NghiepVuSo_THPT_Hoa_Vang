@@ -901,7 +901,8 @@ function allowed(){
  const isBGH=role.includes('hieu truong')||role.includes('ban giam hieu')||roleCodes.includes('BGH');
  const isChief=role.includes('to truong')||role.includes('truong to')||role.includes('ttcm')||role.includes('ttvp')||roleCodes.includes('TTCM')||roleCodes.includes('TTVP');
  const isYouthSecretary=name==='hoang xuan sy'&&(role.includes('bi thu')||role.includes('doan')||roleCodes.includes('BTD')||roleCodes.includes('BTDOAN'));
- return isBGH||isChief||isYouthSecretary;
+ const isDeputyChief=/\b(?:to pho(?: chuyen mon)?|nhom truong chuyen mon|tpcm|ntcm)\b/.test(role);
+ return isBGH||isChief||isDeputyChief||isYouthSecretary;
 }
 window.HVA_DIEUHANH_ACCESS=Object.freeze({allowed,valid});
 })();
@@ -3393,6 +3394,13 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
 .nvs-reminder-reply button:disabled,.nvs-reminder-accept:disabled{opacity:.5}
 @media(max-width:560px){.nvs-reminder-reply{flex-direction:column;align-items:stretch}}
 </style>
+<style id="hva-access-notice-style">
+#hvaAccessNotice{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid #bcd5f5;border-radius:18px;background:#fff;color:#263c57;box-shadow:0 24px 80px #082b6370;font:15px/1.55 "Segoe UI",Arial,sans-serif;text-align:center}
+#hvaAccessNotice::backdrop{background:#102b537a;backdrop-filter:blur(3px)}
+#hvaAccessNotice header{display:block;background:linear-gradient(115deg,#164db8,#2064df);color:white;padding:17px 12px}
+#hvaAccessNotice header strong{display:block;font-size:28px;line-height:1.2;font-weight:900;color:white}#hvaAccessNotice header span{color:#ffa329}#hvaAccessNotice header small{display:block;font-size:11px;line-height:1.5;font-weight:700;color:white;margin-top:6px}
+#hvaAccessNotice section{padding:24px;display:block}#hvaAccessNotice .han-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:#fff1df;color:#df8b19}#hvaAccessNotice h2{font-size:18px;line-height:1.4;color:#1554bd;margin:0 0 12px;font-weight:800}#hvaAccessNotice p{margin:0 0 12px;color:#263c57}#hvaAccessNotice .han-note{font-size:14px;color:#62758a}#hvaAccessNotice button{display:block;width:100%;margin:20px 0 0;padding:12px;border:0;border-radius:10px;background:#1956cb;color:#fff;font:700 15px "Segoe UI",Arial,sans-serif;cursor:pointer}#hvaAccessNotice button:focus-visible{outline:3px solid #ffa329;outline-offset:3px}
+</style>
 <script id="hva-dieu-hanh-visibility">
 (function(){
 'use strict';
@@ -3408,6 +3416,16 @@ function refresh(){
  if(admin){admin.hidden=false;admin.removeAttribute('aria-hidden');admin.tabIndex=0;}
  if(section)section.hidden=false;
 }
+function showAccessNotice(link){
+ let d=document.getElementById('hvaAccessNotice');
+ if(!d){
+  d=document.createElement('dialog');d.id='hvaAccessNotice';d.setAttribute('aria-labelledby','hvaAccessNoticeTitle');d.setAttribute('aria-describedby','hvaAccessNoticeBody');
+  d.innerHTML=`<header><strong>HVA–<span>EDOS</span></strong><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC<br>TRƯỜNG THPT HÒA VANG</small></header><section><div class="han-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="M12 8v4m0 4h.01"/></svg></div><h2 id="hvaAccessNoticeTitle">THÔNG BÁO PHÂN QUYỀN</h2><p id="hvaAccessNoticeBody">Tài khoản của Thầy/Cô chưa được cấp quyền truy cập Cổng Điều hành số.</p><p class="han-note">Vui lòng liên hệ Ban Giám hiệu để được xem xét, cấp quyền theo nhiệm vụ.</p><button type="button" autofocus>Đã hiểu</button></section>`;
+  document.body.appendChild(d);d.querySelector('button').addEventListener('click',()=>d.close());
+  d.addEventListener('close',()=>{if(d._returnFocus?.isConnected)d._returnFocus.focus();});
+ }
+ d._returnFocus=link;if(!d.open)d.showModal();
+}
 function prevent(e){
  const link=e.target.closest('a[href]');if(!link)return;
  const href=link.getAttribute('href')||'';
@@ -3417,7 +3435,7 @@ function prevent(e){
  e.stopImmediatePropagation();
  refresh();
  const msg='Tài khoản của Thầy/Cô chưa được cấp quyền truy cập Cổng Điều hành số.\nVui lòng liên hệ Ban Giám hiệu hoặc bộ phận quản trị để được kiểm tra, cấp quyền theo nhiệm vụ.';
- window.alert(msg);
+ showAccessNotice(link);
 }
 document.addEventListener('click',prevent,true);
 refresh();
