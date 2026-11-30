@@ -115,7 +115,8 @@ function allowed(){
  const isBGH=role.includes('hieu truong')||role.includes('ban giam hieu')||roleCodes.includes('BGH');
  const isChief=role.includes('to truong')||role.includes('truong to')||role.includes('ttcm')||role.includes('ttvp')||roleCodes.includes('TTCM')||roleCodes.includes('TTVP');
  const isYouthSecretary=name==='hoang xuan sy'&&(role.includes('bi thu')||role.includes('doan')||roleCodes.includes('BTD')||roleCodes.includes('BTDOAN'));
- return isBGH||isChief||isYouthSecretary;
+ const isDeputy=/(?:^|\s)(?:tpcm|ntcm)(?:\s|$)/.test(role)||role.includes('to pho chuyen mon')||role.includes('nhom truong chuyen mon')||roleCodes.includes('TPCM')||roleCodes.includes('NTCM');
+ return isBGH||isChief||isYouthSecretary||isDeputy;
 }
 window.HVA_DIEUHANH_ACCESS=Object.freeze({allowed,valid});
 })();
@@ -123,7 +124,12 @@ window.HVA_DIEUHANH_ACCESS=Object.freeze({allowed,valid});
 html:not(.hva-dieu-hanh-allowed) body{visibility:hidden!important}
 html.hva-dieu-hanh-denied body{visibility:visible!important}
 html.hva-dieu-hanh-denied body>*{display:none!important}
-html.hva-dieu-hanh-denied body>#hvaAccessDenied{display:block!important}
+html.hva-dieu-hanh-denied body>#hvaAccessDenied{display:grid!important;place-items:center;min-height:100vh;padding:20px;background:#eef5ff}
+#hvaAccessDenied .denied-card{width:min(100%,480px);background:white;border:1px solid #c4d9f5;border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #123c7026;text-align:center}
+#hvaAccessDenied .denied-head{background:#1556cb;color:white;padding:20px;font-size:27px;font-weight:900}
+#hvaAccessDenied .denied-head span{color:#ffa329}
+#hvaAccessDenied .denied-body{padding:26px;color:#173f67;line-height:1.6}
+#hvaAccessDenied a{display:block;background:#1556cb;color:white;padding:12px;border-radius:10px;font-weight:750;margin-top:22px}
 </style>
 <script id="hva-dieu-hanh-early-guard">
 (function(){
@@ -131,11 +137,9 @@ const ok=!!window.HVA_DIEUHANH_ACCESS?.allowed();
 document.documentElement.classList.add(ok?'hva-dieu-hanh-allowed':'hva-dieu-hanh-denied');
 if(!ok)document.addEventListener('DOMContentLoaded',()=>{
  const block=document.createElement('main');block.id='hvaAccessDenied';
- block.style.cssText='box-sizing:border-box;max-width:550px;margin:12vh auto;padding:28px 24px;border:1px solid #cbd9e8;border-radius:14px;background:white;color:#173f67;font:15px/1.65 Arial,sans-serif';
- const h=document.createElement('h1');h.textContent='Không có quyền truy cập Điều hành';h.style.fontSize='20px';
- const p=document.createElement('p');p.textContent='Chức năng này dành cho Ban Giám hiệu, tổ trưởng 8 tổ và Bí thư Đoàn được phân quyền. Vui lòng đăng nhập tài khoản phù hợp.';
- const a=document.createElement('a');a.href='./index.html';a.textContent='Quay về trang chính';
- block.append(h,p,a);document.body.append(block);
+   block.setAttribute('role','alert');
+  block.innerHTML='<section class="denied-card"><div class="denied-head">HVA-<span>EDOS</span></div><div class="denied-body"><h2 style="font-size:20px;margin:0 0 12px">'+(window.HVA_DIEUHANH_ACCESS.valid()?'Chưa được cấp quyền truy cập':'Phiên đăng nhập không hợp lệ')+'</h2><p>Thầy/Cô vui lòng liên hệ Ban Giám hiệu hoặc bộ phận quản trị để được kiểm tra quyền theo nhiệm vụ, hoặc đăng nhập lại nếu phiên đã hết hạn.</p><a href="./index.html">Quay về trang chủ</a></div></section>';
+  document.body.append(block);
 });
 })();
 </script><script defer src="./HVA_Assistant_Shared.js"></script><link rel="stylesheet" href="./HVA_Navigation.css"><link rel="stylesheet" href="./HVA_DigitalMenus_Polish.css"><link rel="stylesheet" href="./HVA_EDOS_UI_Standard_V1.css"><script defer src="./HVA_EDOS_UPDATER_V1.js?v=20261113_1" data-build="2026.11.13.1"></script>
