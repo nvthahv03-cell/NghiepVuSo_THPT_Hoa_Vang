@@ -1,64 +1,77 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QT02 – Phân quyền hệ thống | HVA–EDOS</title><link rel="stylesheet" href="./HVA_EDOS_UI_Unified_20261122.css"><style>
 *{box-sizing:border-box}body{margin:0;font:14px 'Segoe UI',Arial,sans-serif;color:#20242a;background:#fff}header{padding:14px 3%;background:linear-gradient(105deg,#073b78,#1556cb,#087fb5);color:white;display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{font-size:23px}header b{color:#ffad4b}header small{display:block;font-size:11px;letter-spacing:.25px}main{width:96%;max-width:1400px;margin:20px auto 40px}h1{font-size:22px;color:#1556cb;margin:0}h2{font-size:16px;color:#b45309;margin:0 0 14px}.heading,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}.draft{border:1px solid #f0cf9c;color:#8a5006;padding:7px 10px;border-radius:7px;background:#fff9ee;font-size:12px}.panel{border:1px solid #d7e2ee;border-radius:13px;padding:16px;margin-bottom:14px}.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end}label,.field{display:flex;flex-direction:column;gap:6px;font-weight:650;font-size:13px}input,select,button{font:inherit}select,input[type=search],.scope{width:100%;min-height:42px;border:1px solid #b9cde3;border-radius:8px;background:#fff;padding:9px;color:#20242a}.scope{display:flex;align-items:center;color:#164f9e;font-weight:650}.matrix{overflow:auto;border:1px solid #dce5ef;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:560px;table-layout:fixed}thead th{background:#1556cb;color:white;text-align:center;padding:12px 4px}thead th:first-child{width:44%;text-align:left;padding-left:14px}tbody th{text-align:left;padding:10px 14px;font-weight:550}td{text-align:center;padding:8px}tr{border-bottom:1px solid #e8edf4}tbody tr:hover{background:#f6faff}.group th{background:#f3f7fd;color:#b45309;font-weight:750;font-size:13px}input[type=checkbox]{width:19px;height:19px;accent-color:#1556cb;cursor:pointer}button{border:1px solid #bfd2eb;background:#fff;color:#1556cb;border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer}button.primary{background:#1556cb;color:#fff;border-color:#1556cb}button:disabled{opacity:.5;cursor:not-allowed}.actions{margin:14px 0 0;justify-content:flex-start}.spacer{flex:1}.muted,#status{color:#52677e;font-size:12px}p{line-height:1.6}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f59e0b;outline-offset:2px}@media(max-width:760px){.toolbar{grid-template-columns:1fr}main{width:calc(100% - 20px)}.panel{padding:11px}h1{font-size:18px}header small{font-size:9px}header strong{font-size:19px}table{min-width:500px}thead th{font-size:12px}.spacer{display:none}}
- .matrix{max-height:70vh}thead th{position:sticky;top:0;z-index:1}</style></head><body class="hva-edos-unified"><div class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng chung HVA-EDOS"><div class="edos-ub-left"><a class="edos-ub-link" href="./DieuHanh.html" aria-label="Quay lại" title="Quay lại">‹</a><a class="edos-ub-link" href="./index.html" aria-label="Trang chủ" title="Trang chủ">⌂</a><div class="edos-ub-brand"><div class="edos-ub-wordmark">HVA-<b>EDOS</b></div><div class="edos-ub-sub">HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</div></div></div><div class="edos-ub-actions"><span class="edos-ub-online">Trực tuyến</span></div></div><main><div class="heading"><h1>QT02 – PHÂN QUYỀN HỆ THỐNG</h1><span class="draft">Dự thảo · Chưa áp dụng</span></div><section class="panel"><h2>MA TRẬN QUYỀN THEO VAI TRÒ</h2><div class="toolbar"><label>Vai trò<select id="role"></select></label><div class="field">Phạm vi mặc định<div class="scope" id="scope"></div></div><label>Tìm tác vụ<input type="search" id="search" placeholder="Tên tác vụ"></label></div></section><section class="panel"><div class="matrix"><table><thead><tr><th>Nghiệp vụ / Tác vụ</th><th>Xem</th><th>Thực hiện</th><th>Phê duyệt</th><th>Quản trị</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><span id="count" class="muted"></span><div class="spacer"></div><button id="clear">Bỏ chọn</button><button id="save" class="primary">Lưu nháp</button><button id="export">Xuất dự thảo</button></div><p id="status" role="status" aria-live="polite">Chưa áp dụng quyền.</p><section class="panel" style="margin-top:14px;margin-bottom:0"><h2>KẾT NỐI CSDL QUẢN TRỊ</h2><div class="actions" style="margin:0"><button id="qt02Load" type="button">Tải ma trận</button><button id="qt02Save" type="button" class="primary" disabled>Lưu ma trận lên CSDL</button></div><p id="qt02ServerStatus" role="status" aria-live="polite">Chưa kết nối QT02 R1.</p><div id="qt02Pilot" hidden><h2 style="margin-top:14px">THÍ ĐIỂM BÌNH CHỌN TTCM</h2><p id="qt02PilotState"></p><div class="actions" style="margin:0"><button id="qt02Approve" type="button" class="primary" hidden>Duyệt thí điểm</button><button id="qt02Revoke" type="button" hidden>Thu hồi thí điểm</button></div></div></section><p class="muted">31 tác vụ thuộc Điều hành và Quản trị. Các ô ban đầu bỏ trống, không phản ánh quyền đang hoạt động. Mã tác vụ là mã ma trận QT02. Lưu ma trận không tự áp dụng quyền. Chỉ Bình chọn TTCM có tuyến thí điểm riêng; các nghiệp vụ khác giữ nguyên.</p></section></main><script src="./HVA_Personnel.js"></script><script>
+ .matrix{max-height:70vh}thead th{position:sticky;top:0;z-index:1}</style></head><body class="hva-edos-unified"><div class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng chung HVA-EDOS"><div class="edos-ub-left"><a class="edos-ub-link" href="./DieuHanh.html" aria-label="Quay lại" title="Quay lại">‹</a><a class="edos-ub-link" href="./index.html" aria-label="Trang chủ" title="Trang chủ">⌂</a><div class="edos-ub-brand"><div class="edos-ub-wordmark">HVA-<b>EDOS</b></div><div class="edos-ub-sub">HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</div></div></div><div class="edos-ub-actions"><span class="edos-ub-online">Trực tuyến</span></div></div><main><div class="heading"><h1>QT02 – PHÂN QUYỀN HỆ THỐNG</h1><span class="draft" id="connection">Đang xác minh quyền</span></div><section class="panel"><h2>MA TRẬN QUYỀN THEO VAI TRÒ</h2><div class="toolbar"><label>Vai trò<select id="role"></select></label><div class="field">Phạm vi mặc định<div class="scope" id="scope"></div></div><label>Tìm tác vụ<input type="search" id="search" placeholder="Tên tác vụ"></label></div></section><section class="panel"><div class="matrix"><table><thead><tr><th>Nghiệp vụ / Tác vụ</th><th>Xem</th><th>Thực hiện</th><th>Phê duyệt</th><th>Quản trị</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><span id="count" class="muted"></span><div class="spacer"></div><button id="clear" disabled>Bỏ chọn</button><button id="qt02Load" type="button">Tải lại</button><button id="qt02Migrate" type="button" hidden>Dùng ma trận cũ làm dữ liệu ban đầu</button><button id="qt02Save" type="button" class="primary" disabled>Lưu phân quyền</button></div><p id="status" role="status" aria-live="polite">Đang tải từ CSDL quản trị…</p><p id="qt02ServerStatus" role="status" aria-live="polite"></p><p class="muted">10 vai trò · 31 tác vụ. Chỉ ADMIN QT02 được lưu. Mỗi lần lưu ghi một phiên bản chính thức vào nhật ký. Việc kiểm soát thao tác nghiệp vụ còn phụ thuộc tuyến kiểm tra quyền tại backend.</p></section></main><script src="./HVA_Personnel.js"></script><script>
 'use strict';
 const GROUPS=[['1.1','CHỈ ĐẠO – ĐIỀU HÀNH',['Cuộc họp','Thông báo – Triển khai','Giao nhiệm vụ']],['1.2','PHÂN CÔNG – ĐIỀU PHỐI',['Phân công chuyên môn','Phân công dạy thay','Điều phối công việc']],['1.3','LỊCH – TKB – KHẢO SÁT – BÌNH CHỌN',['Lịch – TKB','Khảo sát – Góp ý','Bình chọn']],['1.4','ĐIỀU HÀNH KIỂM TRA VÀ THI',['Quản lý đợt kiểm tra và thi','Phân công nhiệm vụ','Quản lý hồ sơ đề','Tổ chức kiểm tra và thi','Chấm bài và quản lý kết quả','Tổng hợp và báo cáo']],['2.1','QUẢN TRỊ HỆ THỐNG',['Nhân sự & Tài khoản','Phân quyền hệ thống','Quản lý nghiệp vụ','Giao việc – Theo dõi','Bảo trì hệ thống','Khôi phục mật khẩu']],['2.2','QUẢN TRỊ – CHẤT LƯỢNG',['Thống kê – Báo cáo','Bảo đảm chất lượng','Nhật ký hệ thống','Nhật ký công tác','Nhật ký trực lãnh đạo','Quản lý nề nếp học sinh']],['2.3','KIỂM TRA – GIÁM SÁT',['Kiểm tra nội bộ','Ban Thanh tra nhân dân']],['2.4','THI ĐUA – KỶ LUẬT',['Hội đồng Thi đua – Khen thưởng','Hội đồng kỷ luật']]];
 const ROLES=[['HT','Hiệu trưởng','Toàn trường'],['PHT','Phó Hiệu trưởng','Lĩnh vực được phân công'],['ADMIN','ADMIN – Quản trị cấp cao','Kỹ thuật hệ thống'],['SYS_ADMIN','Quản trị viên','Chức năng kỹ thuật được giao'],['TTCM','Tổ trưởng chuyên môn','Tổ mình'],['TPCM','TPCM (Nhóm trưởng CM)','Nhóm chuyên môn được giao'],['TTVP','Tổ trưởng Văn phòng','Tổ Văn phòng'],['BTD','Bí thư Đoàn','Công tác Đoàn được giao'],['GV','Giáo viên','Nhiệm vụ cá nhân'],['NV','Nhân viên','Nhiệm vụ cá nhân']];
-const RIGHTS=['Xem','Thực hiện','Phê duyệt','Quản trị'];const TASKS=GROUPS.flatMap(([g,title,items])=>items.map((name,i)=>({id:g+'.'+(i+1),name,title})));const $=id=>document.getElementById(id);const key='QT02_STANDALONE_DRAFT_V1';function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
-function clean(raw){const o={};for(const t of TASKS){const a=raw?.[t.id];o[t.id]=RIGHTS.map((_,i)=>a?.[i]===true);if(o[t.id].slice(1).some(Boolean))o[t.id][0]=true}return o}
-function toggle(a,i,on){a[i]=on===true;if(i===0&&!on)a.fill(false);else if(i>0&&on)a[0]=true;return a}
-let saved={};try{saved=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch(_){}const draft={};for(const [id] of ROLES)draft[id]=clean(saved[id]);let role='TTCM',dirty=false;
-function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}function status(t){$('status').textContent=t}function count(){const n=Object.values(draft[role]).flat().filter(Boolean).length;$('count').textContent=n+' ô đã chọn · '+TASKS.length+' tác vụ';$('save').disabled=!dirty}
-function render(){$('role').value=role;$('scope').textContent=ROLES.find(x=>x[0]===role)[2];const body=$('rows');body.replaceChildren();const q=norm($('search').value);for(const [g,title,items] of GROUPS){const rows=items.map((name,i)=>({id:g+'.'+(i+1),name})).filter(x=>!q||norm(x.name+' '+title+' '+x.id).includes(q));if(!rows.length)continue;const head=el('tr'),th=el('th',g+'. '+title);head.className='group';th.colSpan=5;head.append(th);body.append(head);for(const {id,name} of rows){const tr=el('tr');const label=el('th',name);label.scope='row';tr.append(label);RIGHTS.forEach((right,i)=>{const td=el('td'),cb=el('input');cb.type='checkbox';cb.checked=draft[role][id][i];cb.setAttribute('aria-label',name+' – '+right);cb.onchange=()=>{toggle(draft[role][id],i,cb.checked);dirty=true;[...tr.querySelectorAll('input')].forEach((x,j)=>x.checked=draft[role][id][j]);status('Có thay đổi chưa lưu.');count()};td.append(cb);tr.append(td)});body.append(tr)}}count()}
-for(const [id,name] of ROLES){const o=el('option',name);o.value=id;$('role').append(o)}$('role').onchange=()=>{role=$('role').value;render()};$('search').oninput=render;$('clear').onclick=()=>{if(confirm('Bỏ chọn tất cả quyền dự thảo của vai trò đang xem?')){draft[role]=clean(null);dirty=true;render();status('Đã bỏ chọn trong dự thảo.')}};$('save').onclick=()=>{try{sessionStorage.setItem(key,JSON.stringify(draft));dirty=false;count();status('Đã lưu nháp trong phiên trình duyệt.')}catch(_){status('Trình duyệt không cho lưu phiên. Có thể xuất dự thảo JSON.')}};$('export').onclick=()=>{const data={state:'DRAFT_ONLY',roles:ROLES.map(([id,name,scope])=>({id,name,scope,tasks:TASKS.map(t=>({...t,rights:RIGHTS.filter((_,i)=>draft[id][t.id][i])}))}))};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='QT02_MaTran_DuThao.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Đã xuất dự thảo JSON. Không áp dụng quyền.');};render();
-
-/* QT02 R1: chỉ dùng phiên xác thực chung; không nhận role từ payload. */
-let qt02State=null,qt02Busy=false;
+const RIGHTS=['Xem','Thực hiện','Phê duyệt','Quản trị'];
+const TASKS=GROUPS.flatMap(([g,title,items])=>items.map((name,i)=>({id:g+'.'+(i+1),name,title})));
+const $=id=>document.getElementById(id);
 const qt02Url='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
-function qt02Status(t){$('qt02ServerStatus').textContent=t}
-function qt02MatchesServer(){const m=qt02State?.state?.draft;return !!m&&ROLES.every(([id])=>JSON.stringify(clean(m[id]))===JSON.stringify(draft[id]));}
-function qt02Controls(){
-  const c=qt02State,s=c?.state;
-  document.querySelectorAll('#rows input,#role,#search,#clear,#save').forEach(n=>{n.disabled=qt02Busy||(n.id==='save'&&!dirty)});
-  $('qt02Load').disabled=qt02Busy;
-  $('qt02Save').disabled=qt02Busy||!c;
-  $('qt02Pilot').hidden=!c;
-  if(!c)return;
-  const p=s.pilot;
-  $('qt02PilotState').textContent='Chế độ Backend: '+(c.mode==='ENFORCE'?'Đang thực thi thí điểm':'OFF – chưa thực thi')+' · '+(p?'Đã có chính sách được duyệt (bản '+p.draftRevision+')':'Chưa có chính sách được duyệt')+'. Chỉ phạm vi TTCM – Bình chọn.';
-  $('qt02Approve').hidden=!c.canApprovePilot;
-  $('qt02Approve').disabled=qt02Busy||!qt02MatchesServer();
-  $('qt02Revoke').hidden=!c.canApprovePilot;
-  $('qt02Revoke').disabled=qt02Busy||!p;
+let model=null, state=null, role='TTCM', dirty=false, busy=false, admin=false, initialized=false;
+function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
+function blank(){return Object.fromEntries(ROLES.map(([id])=>[id,Object.fromEntries(TASKS.map(t=>[t.id,[false,false,false,false]]))]))}
+function validate(m){return !!m&&Object.keys(m).length===ROLES.length&&ROLES.every(([id])=>m[id]&&Object.keys(m[id]).length===TASKS.length&&TASKS.every(t=>Array.isArray(m[id][t.id])&&m[id][t.id].length===4&&m[id][t.id].every(v=>typeof v==='boolean')&&(!m[id][t.id].slice(1).some(Boolean)||m[id][t.id][0])))}
+function copy(m){if(!validate(m))throw Error('Ma trận CSDL không đúng cấu trúc QT02.');return JSON.parse(JSON.stringify(m))}
+function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+function status(t){$('status').textContent=t}
+function canEdit(){return !!state&&admin&&!busy&&initialized}
+function controls(){
+  document.querySelectorAll('#rows input').forEach(n=>n.disabled=!canEdit());
+  $('role').disabled=busy||!state;$('search').disabled=busy||!state;
+  $('clear').disabled=!canEdit();$('qt02Load').disabled=busy;
+  $('qt02Save').disabled=!canEdit()||!dirty;
+  $('qt02Migrate').hidden=!(admin&&state&&!state.active&&state.draft&&validate(state.draft));
+  $('qt02Migrate').disabled=busy;
+  $('count').textContent=model?Object.values(model[role]).flat().filter(Boolean).length+' ô đã chọn · '+TASKS.length+' tác vụ':'';
 }
-async function qt02Call(action,extra={}){
+function render(){
+  $('role').value=role;$('scope').textContent=ROLES.find(x=>x[0]===role)[2];const body=$('rows');body.replaceChildren();
+  if(!model){controls();return}
+  const q=norm($('search').value);
+  for(const [g,title,items] of GROUPS){
+    const rows=items.map((name,i)=>({id:g+'.'+(i+1),name})).filter(x=>!q||norm(x.name+' '+title+' '+x.id).includes(q));
+    if(!rows.length)continue;
+    const head=el('tr'),th=el('th',g+'. '+title);head.className='group';th.colSpan=5;head.append(th);body.append(head);
+    for(const {id,name} of rows){const tr=el('tr'),label=el('th',name);label.scope='row';tr.append(label);
+      RIGHTS.forEach((right,i)=>{const td=el('td'),cb=el('input');cb.type='checkbox';cb.checked=model[role][id][i];cb.setAttribute('aria-label',name+' – '+right);
+        cb.onchange=()=>{if(!canEdit())return;const a=model[role][id];a[i]=cb.checked;if(i===0&&!a[0])a.fill(false);else if(i>0&&a[i])a[0]=true;dirty=true;[...tr.querySelectorAll('input')].forEach((x,j)=>x.checked=a[j]);status('Có thay đổi chưa lưu.');controls()};td.append(cb);tr.append(td)});body.append(tr)}
+  }controls();
+}
+async function call(action,extra={}){
   const auth=window.HVAPersonnel?.ensureAuth?.();
   if(!auth?.getSessionState?.().validLocal)throw Error('Phiên EDOS không hợp lệ. Đăng nhập lại.');
   const res=await auth.postJson(qt02Url,{action,...extra});
   if(!res.ok)throw Error('HTTP '+res.status);
   const data=await res.json();
-  if(data?.ok!==true||data?.success!==true||data.module!=='QT02_R1'||!data.state)throw Error(data?.message||'Chưa cài QT02 R1.');
+  if(data?.ok!==true||data?.success!==true)throw Error(data?.message||'Backend từ chối yêu cầu.');
+  if(data.module!=='QT02_R1'||data.build!=='R2'||!data.state||!Number.isSafeInteger(data.state.revision)||!Number.isSafeInteger(data.state.activeRevision))throw Error('Backend chưa tương thích QT02 R2.');
+  if(data.state.active!==null&&!validate(data.state.active))throw Error('Ma trận chính thức không hợp lệ.');
   return data;
 }
-function qt02Receive(data,replace){
-  qt02State=data;
-  if(replace&&data.state.draft){for(const [id] of ROLES)draft[id]=clean(data.state.draft[id]);dirty=false;render();}
-  qt02Status(data.state.draft?'Đã kết nối · phiên bản '+data.state.revision+' · dự thảo '+data.state.draftRevision:'Đã kết nối · chưa có dự thảo trên CSDL. Có thể lưu ma trận hiện tại.');
-  qt02Controls();
+function receive(data){
+  state=data.state;admin=data.canSave===true;initialized=!!state.active||admin;
+  model=state.active?copy(state.active):admin?blank():null;dirty=false;
+  $('connection').textContent=state.active?'Phiên bản '+state.activeRevision+' · '+(admin?'ADMIN':'Chỉ xem'):'Chưa có ma trận chính thức';
+  $('qt02ServerStatus').textContent='Đã kết nối QT02 R2 · '+(admin?'Được lưu phân quyền':'Chỉ được xem')+' · Nhật ký phiên bản '+state.revision;
+  status(state.active?'Đã tải ma trận chính thức.':admin?'Chưa có ma trận chính thức. Hãy kiểm tra đầy đủ 10 vai trò trước khi lưu lần đầu.':'Chưa có ma trận chính thức để xem.');
+  render();
 }
-async function qt02Run(action,extra={},replace=false){
-  if(qt02Busy)return;qt02Busy=true;qt02Controls();qt02Status('Đang kết nối QT02…');
-  try{const data=await qt02Call(action,extra);qt02Receive(data,replace);if(action==='qt02MatrixSave'){dirty=false;render();qt02Status('Đã lưu ma trận trên CSDL · phiên bản '+data.state.revision+'. Chưa áp dụng các quyền ngoài thí điểm.');}}
-  catch(e){qt02Status('Chưa thực hiện: '+e.message);if(action==='qt02MatrixLoad')qt02State=null;}
-  finally{qt02Busy=false;qt02Controls();}
+async function run(action,extra={}){
+  if(busy)return;busy=true;controls();$('connection').textContent='Đang kết nối…';
+  try{const data=await call(action,extra);
+    if(action==='qt02MatrixSave'&&(!data.state.active||data.state.activeRevision!==data.state.revision||JSON.stringify(copy(data.state.active))!==JSON.stringify(copy(extra.matrix))))throw Error('Backend chưa xác nhận đúng ma trận đã gửi. Tải lại để đối chiếu.');
+    receive(data);
+    if(action==='qt02MatrixSave')status('Đã lưu ma trận chính thức · phiên bản '+state.activeRevision+'. Quyền menu lấy theo phiên bản này.');
+  }catch(e){state=null;admin=false;initialized=false;model=null;dirty=false;render();$('connection').textContent='Chưa xác minh được';$('qt02ServerStatus').textContent='Chưa xác nhận kết quả: '+e.message;status('Tải lại từ CSDL trước khi thao tác tiếp.');}
+  finally{busy=false;controls();}
 }
-$('qt02Load').onclick=()=>{if(dirty&&!confirm('Tải ma trận từ CSDL có thể thay thế thay đổi đang nhập. Tiếp tục?'))return;qt02Run('qt02MatrixLoad',{},true)};
-$('qt02Save').onclick=()=>{if(!qt02State||!confirm('Lưu toàn bộ ma trận dưới dạng dự thảo trên CSDL? Không tự cấp quyền.'))return;qt02Run('qt02MatrixSave',{expectedRevision:qt02State.state.revision,matrix:draft});};
-$('qt02Approve').onclick=()=>{const s=qt02State?.state;if(!s?.draft||!qt02MatchesServer())return;const a=s.draft.TTCM['1.3.3'],picked=RIGHTS.filter((_,i)=>a[i]).join(', ')||'Không có quyền';if(confirm('Duyệt chính sách riêng TTCM – Bình chọn: '+picked+'? Chỉ có hiệu lực khi công tắc Backend ENFORCE được bật.'))qt02Run('qt02PollPilotApprove',{expectedRevision:s.revision,draftRevision:s.draftRevision,confirm:true});};
-$('qt02Revoke').onclick=()=>{const s=qt02State?.state;if(s?.pilot&&confirm('Thu hồi chính sách thí điểm TTCM – Bình chọn? Khi ENFORCE, TTCM sẽ không được phát hành cho đến khi có chính sách mới hoặc chuyển OFF.'))qt02Run('qt02PollPilotRevoke',{expectedRevision:s.revision,confirm:true});};
-document.addEventListener('change',()=>qt02Controls());
-$('clear').addEventListener('click',qt02Controls);
-$('save').addEventListener('click',qt02Controls);
-qt02Controls();
-
+for(const [id,name] of ROLES){const o=el('option',name);o.value=id;$('role').append(o)}
+$('role').onchange=()=>{role=$('role').value;render()};$('search').oninput=render;
+$('clear').onclick=()=>{if(canEdit()&&confirm('Bỏ chọn toàn bộ quyền của vai trò đang xem?')){model[role]=blank()[role];dirty=true;render();status('Có thay đổi chưa lưu.')}};
+$('qt02Migrate').onclick=()=>{if(!canEdit()||!state.draft)return;if(confirm('Nạp ma trận cũ để kiểm tra, chưa áp dụng quyền?')){model=copy(state.draft);dirty=true;render();status('Đã nạp ma trận cũ. Kiểm tra trước khi lưu chính thức.')}};
+$('qt02Load').onclick=()=>{if(!dirty||confirm('Bỏ thay đổi chưa lưu và tải lại từ CSDL?'))run('qt02MatrixLoad')};
+$('qt02Save').onclick=()=>{if(!canEdit()||!dirty||!validate(model))return;if(!confirm('Lưu ma trận chính thức cho cả 10 vai trò, áp dụng quyền menu và ghi nhật ký?'))return;run('qt02MatrixSave',{expectedRevision:state.revision,applyNow:true,matrix:copy(model)})};
+window.addEventListener('beforeunload',e=>{if(dirty&&!busy){e.preventDefault();e.returnValue=''}});
+render();run('qt02MatrixLoad');
 </script></body></html>
