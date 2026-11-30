@@ -286,13 +286,13 @@ function applyMenuSearch(){
  document.querySelectorAll('.edos-major').forEach(m=>{m.hidden=!Array.from(m.querySelectorAll('.group')).some(g=>!g.hidden)});
 }
 edosSearch.addEventListener('input',applyMenuSearch);
-const notice=document.getElementById('qt02AccessNotice'),recovery=document.getElementById('qt02Recovery');
+const qt02Notice=document.getElementById('qt02AccessNotice'),recovery=document.getElementById('qt02Recovery');
 const qt02Url='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const tasks=Array.from(document.querySelectorAll('[data-qt02-task]')).map(t=>t.dataset.qt02Task);
 let qt02Request=0;
 async function loadMenuRights(){
  const request=++qt02Request;qt02Rights=null;recovery.hidden=true;applyMenuSearch();
- notice.textContent='Đang xác minh quyền nghiệp vụ…';
+ qt02Notice.textContent='Đang xác minh quyền nghiệp vụ…';
  try{
   if(!window.HVA_DIEUHANH_ACCESS?.allowed())return;
   const auth=window.HVAPersonnel?.ensureAuth?.();
@@ -305,15 +305,15 @@ async function loadMenuRights(){
   if(data.module!=='QT02_R1'||data.build!=='R2'||!Number.isSafeInteger(data.state?.activeRevision))throw Error('Backend chưa tương thích QT02 R2.');
   const r=data.state.rights;
   if(data.state.activeRevision===0){
-   notice.textContent='Chưa có ma trận chính thức. Các tác vụ đang khóa.';
+   qt02Notice.textContent='Chưa có ma trận chính thức. Các tác vụ đang khóa.';
    // Chỉ là đường khởi tạo; QT02 vẫn kiểm tra phiên và quyền ADMIN tại server.
    recovery.hidden=!['HT','PHT','ADMIN'].includes(data.role);
    return;
   }
   if(!r||Object.keys(r).length!==tasks.length||!tasks.every(t=>Array.isArray(r[t])&&r[t].length===4&&r[t].every(v=>typeof v==='boolean')))throw Error('Chưa có quyền hợp lệ cho vai trò này.');
   qt02Rights=r;applyMenuSearch();
-  notice.textContent=tasks.some(t=>r[t][0]===true)?'Quyền theo ma trận QT02 · phiên bản '+data.state.activeRevision:'Chưa được cấp quyền xem tác vụ.';
- }catch(e){if(request!==qt02Request)return;qt02Rights=null;applyMenuSearch();notice.textContent='Chưa xác minh được quyền: '+e.message+' Vui lòng tải lại trang.'}
+  qt02Notice.textContent=tasks.some(t=>r[t][0]===true)?'Quyền theo ma trận QT02 · phiên bản '+data.state.activeRevision:'Chưa được cấp quyền xem tác vụ.';
+ }catch(e){if(request!==qt02Request)return;qt02Rights=null;applyMenuSearch();qt02Notice.textContent='Chưa xác minh được quyền: '+e.message+' Vui lòng tải lại trang.'}
 }
 applyMenuSearch();loadMenuRights();
 window.addEventListener('pageshow',e=>{if(e.persisted)loadMenuRights()});
