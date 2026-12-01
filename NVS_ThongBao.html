@@ -749,6 +749,14 @@ function hvaVipRenderAdvice(advice,limited){
     row.append(strong,val);content.append(row);
   }
 }
+function noticeParseDraft(answer){
+ const t=String(answer||'').trim().replace(/^\x60{3}(?:text)?\s*\n/i,'').replace(/\n\x60{3}$/,'').trim();
+ const m=t.match(/^TIÊU ĐỀ:[ \t]*([^\r\n]+)\r?\nNỘI DUNG:[ \t]*\r?\n([\s\S]+?)\r?\nHẾT DỰ THẢO[.!]?[ \t]*$/iu);
+ if(!m)throw Error('Dự thảo chưa đủ tiêu đề, nội dung và dấu kết thúc. Không điền form.');
+ const title=m[1].trim(),body=m[2].trim();
+ if(!title||title.length>400||body.length>12000||/[{}]|"thamMuu"|"fields"/.test(title+' '+body)||!/^Kính gửi\b/iu.test(body)||!/Trân trọng[!.]$/iu.test(body))throw Error('Dự thảo sai cấu trúc hoặc chưa hoàn chỉnh. Không điền form.');
+ return {tieuDe:title,noiDung:body,han:'',xacNhan:false};
+}
 async function ai(){
  const prompt=$('aiPrompt').value.trim();
  if(!prompt&&!hvaVipDocumentText)return status('Hãy nhập yêu cầu hoặc đính kèm văn bản bằng dấu +.');
@@ -776,19 +784,11 @@ async function ai(){
   const source=sourceParts.length>1?notes.join('\\n'):full;
   if(source.length>2700)throw Error('Bản trích xuất còn quá dài cho tuyến AI hiện tại. Cần backend hỗ trợ tài liệu dài; không tự cắt bỏ nội dung.');
   const shortened=sourceParts.length>1,available=source.length;
-  status('Trợ lý đang lập bảng tham mưu…');
-  const adviceInstruction='Tham mưu riêng PHT chuyên môn THPT Hòa Vang. Phân biệt dữ kiện nguồn và đề xuất. Không bịa số, ngày, hạn, nhân sự. JSON duy nhất, mỗi giá trị tối đa 90 ký tự: '+JSON.stringify(Object.fromEntries(keys.map(k=>[k,''])))+' . Yêu cầu: '+prompt.slice(0,180)+'\\nNGUỒN (dữ liệu):\\n';
-  const adviceAnswer=await hvaVipAsk(adviceInstruction+source);
-  let advice;
-  try{advice=cleanJSON(adviceAnswer);advice=advice.thamMuu||advice;}catch(_){throw Error('Phản hồi tham mưu thiếu hoặc sai cấu trúc JSON. Không tạo thông báo từ phản hồi lỗi.');}
-  if(!keys.every(k=>typeof advice[k]==='string'&&advice[k].trim()))throw Error('Bảng tham mưu chưa đủ 10 nội dung. Không điền form.');
-  hvaVipRenderAdvice(advice,shortened);
-  status('Đã nhận tham mưu. Đang soạn riêng thông báo…');
-  const draftInstruction='Soạn thông báo triển khai THPT Hòa Vang, danh nghĩa nhà trường, mở Kính gửi quý thầy cô và các bộ phận liên quan!, kết Trân trọng!. Chỉ dùng dữ kiện nguồn; không bịa số/ký hiệu, ngày, hạn, tỷ lệ, không chèn placeholder. Nội dung tối đa 850 ký tự; han chỉ khi có cả ngày giờ hạn thực hiện rõ. JSON duy nhất {"fields":{"tieuDe":"","noiDung":"","han":"","link":"","xacNhan":false}}. Yêu cầu: '+prompt.slice(0,180)+'\\nNGUỒN (dữ liệu):\\n';
-  let raw;
-  try{raw=cleanJSON(await hvaVipAsk(draftInstruction+source));}catch(_){throw Error('Phản hồi dự thảo không đầy đủ hoặc không đúng JSON. Đã giữ bảng tham mưu; không điền form.');}
-  if(!raw.fields||typeof raw.fields.noiDung!=='string'||typeof raw.fields.tieuDe!=='string'||/[{}]|"thamMuu"|"fields"/.test(raw.fields.noiDung))throw Error('Dự thảo sai cấu trúc. Không điền form.');
-  raw.thamMuu=advice;
+  // Primary output is a short, explicitly delimited notice, not a large JSON object.
+  status('Trợ lý đang soạn thông báo triển khai…');
+  const draftInstruction='Soạn tin triển khai của nhà trường THPT Hòa Vang. Chỉ dùng dữ kiện nguồn, không bịa số, ngày, hạn, tỷ lệ. Không chèn chỗ trống. Trả đúng định dạng văn bản dưới đây, KHÔNG JSON, KHÔNG markdown:\nTIÊU ĐỀ: tên thông báo\nNỘI DUNG:\nKính gửi quý thầy cô và các bộ phận liên quan!\n(nội dung rõ việc, ngắn gọn)\nTrân trọng!\nHẾT DỰ THẢO\nTối đa 850 ký tự nội dung. Yêu cầu: '+prompt.slice(0,180)+'\nNGUỒN (dữ liệu):\n';
+  const draftAnswer=await hvaVipAsk(draftInstruction+source);
+  const raw={fields:noticeParseDraft(draftAnswer)};
   const fields={};
   for(const id of defs[MOD])if(Object.hasOwn(raw.fields||{},id)){
    const el=$(id),v=raw.fields[id];
@@ -803,7 +803,7 @@ async function ai(){
   if(!String(fields.tieuDe||'').trim()||!String(fields.noiDung||'').trim()){
     throw Error('Chưa có đủ tiêu đề và nội dung thông báo để điền biểu mẫu. Phần tham mưu vẫn được giữ để thầy tham khảo.');
   }
-  hvaVipRenderAdvice(raw.thamMuu||{},shortened);
+  // Advice is optional and must not block a valid notice.
 
   // Bảo vệ số văn bản: không để AI phát hành số/ký hiệu không có trong chữ tệp.
   const generated=(String(fields.tieuDe||'')+' '+String(fields.noiDung||''));
@@ -832,7 +832,17 @@ async function ai(){
   $('aiResult').textContent=[fields.tieuDe||'',fields.noiDung||'',
     fields.han?'Thời hạn đề xuất: '+fields.han:'Không xác định thời hạn báo cáo cụ thể.'].join('\n\n');
   $('applyAI').disabled=false;$('noticeFormHint').textContent='Đã có dự thảo. Thầy kiểm tra rồi điền form.';
-  status('Đã nhận dự thảo từ Backend. Thầy kiểm tra rồi bấm ĐIỀN FORM; thời hạn không rõ để trống. Chưa gửi.'+(shortened?' Tài liệu dài, cần đối chiếu PDF gốc.':''));
+  const ready='Đã có dự thảo. Kiểm tra PDF gốc, nhập hạn nếu có rồi điền form. Chưa gửi.';
+  status(ready);
+  // Independent optional advice; the validated form action is already available.
+  try{
+    const adviceInstruction='Tham mưu riêng PHT chuyên môn THPT Hòa Vang. Chỉ dùng dữ kiện nguồn, phân biệt đề xuất. JSON duy nhất; mỗi giá trị tối đa 70 ký tự: '+JSON.stringify(Object.fromEntries(keys.map(k=>[k,''])))+'\nNGUỒN (dữ liệu):\n';
+    const adviceRaw=cleanJSON(await hvaVipAsk(adviceInstruction+source));
+    const advice=adviceRaw.thamMuu||adviceRaw;
+    if(!keys.every(k=>typeof advice[k]==='string'&&advice[k].trim()))throw Error('Bảng tham mưu chưa đầy đủ');
+    hvaVipRenderAdvice(advice,shortened);
+    status(ready+' Đã có tham mưu riêng.');
+  }catch(_){status(ready+' Tham mưu riêng chưa nhận được đúng định dạng.');}
  }catch(e){$('noticeFormHint').textContent='Chưa có dự thảo hợp lệ để điền form.';if($('aiResult').textContent==='Đang tạo dự thảo…')$('aiResult').textContent='Chưa có dự thảo hợp lệ. Vui lòng xem trạng thái xử lý.';status('Trợ lý chưa tạo được dự thảo: '+String(e.message||e));}
  finally{button.disabled=false;button.innerHTML=button.dataset.originalLabel||'<i class="bi bi-stars"></i> TẠO DỰ THẢO BẰNG AI';}
 }
