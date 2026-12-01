@@ -853,7 +853,7 @@ async function ai(){
   const keys=['vanBan','trongTam','doiTuong','thoiHan','hoSo','luuY','viecCanLamNgay','phuongAn','ruiRo','thamQuyen'];
   const source=full;
   const header=hvaVipExtractDocumentHeader(full);
-  if(full&&/Số\s*[:：]\s*\/\s*[\p{L}]/iu.test(full)&&!header.number)throw Error('Chưa phục hồi được số văn bản từ lớp chữ PDF. Cần bản chữ đầy đủ; không tự đoán số từ tên tệp.');
+  const unresolvedHeader=Boolean(full&&/Số\s*[:：]\s*\/\s*[\p{L}]/iu.test(full)&&!header.number);
   const requiredHeader=header.number?'\nBẮT BUỘC: mở đầu nội dung bằng căn cứ trực tiếp là văn bản số '+header.number+'; ghi đúng ngày, cơ quan và nội dung trích yếu theo nguồn. Không thay bằng văn bản viện dẫn bên trong.\n':'';
   const shortened=false;
   status('Đang gửi toàn văn '+source.length+' ký tự để phân tích…');
@@ -902,6 +902,7 @@ async function ai(){
   const checkText=String(fields.tieuDe||'')+'\n'+String(fields.noiDung||'');
   const sourceIssues=noticeSourceCheck(checkText,full);
   if(sourceIssues.length){$('aiResult').textContent=checkText;throw Error(sourceIssues.join(' ')+' Chưa điền form.');}
+  if(unresolvedHeader){$('aiResult').textContent=checkText;throw Error('Đã tạo dự thảo tham khảo. Chưa xác minh số văn bản từ PDF; đối chiếu bản gốc, sao chép và bổ sung thủ công vào nội dung triển khai.');}
   const placeholder=/\[(?:cần xác minh|chưa rõ|chưa có số|chưa có ngày|điền|số văn bản|ngày tháng|\.\.\.)\]/i.test(checkText);
   const individualAsAuthority=/(?:thầy|cô)\s+Nguyễn\s+Văn\s+Thà\s*[-–:]?\s*Phó\s+Hiệu\s+trưởng\s+(?:triển khai|đề nghị|yêu cầu|chỉ đạo)/i.test(checkText);
   const unsupportedPercentage=/\b100\s*%/.test(checkText)&&!/\b100\s*%/.test(hvaVipDocumentText);
