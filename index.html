@@ -2768,7 +2768,7 @@ function greet(){
  var hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
  var greeting=hour>=5&&hour<11?['🌅','buổi sáng','một ngày tràn đầy năng lượng và làm việc hiệu quả!']:hour>=11&&hour<14?['☀️','buổi trưa','buổi trưa vui vẻ và có thời gian nghỉ ngơi!']:hour>=14&&hour<18?['🌇','buổi chiều','buổi chiều làm việc thuận lợi và hiệu quả!']:hour>=18&&hour<22?['🌙','buổi tối','buổi tối vui vẻ và thư giãn!']:['🌌','khuya','ngủ ngon và dành thời gian nghỉ ngơi để giữ gìn sức khỏe!'];
  var honor=(val.match(/^(Thầy|Cô|Anh|Chị)\s+/i)||[])[1]||'';
- out.textContent=greeting[0]+' Chào '+greeting[1]+', '+val+'!';
+ out.textContent=greeting[0]+' Chào '+greeting[1]+',\n'+val+'!';
  if(role&&sub){var pos=role.textContent.trim();sub.textContent=pos&&pos!=='—'?'Chức vụ/Vị trí: '+pos:'HVA-EDOS';}
  if(wish)wish.textContent='HVA-EDOS kính chúc '+(honor||'quý thầy cô')+' '+greeting[2];
 }
@@ -5173,7 +5173,7 @@ html body #nvs-pwd-box #edosPwdOldField.edos-legacy-old #nvs-pwd-old{padding-lef
 })();
 </script>
 <style id="home-ai-two-columns-v1">
-html body .edos-assistant>.edos-home-ai-top{display:grid!important;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:center;gap:12px;margin-bottom:8px}
+html body .edos-assistant>.edos-home-ai-top{display:grid!important;grid-template-columns:minmax(0,40fr) minmax(0,60fr);align-items:center;gap:12px;margin-bottom:8px}
 html body .edos-home-ai-top>.edos-ai-heading{min-width:0;justify-content:flex-start!important}
 html body .edos-home-ai-top>.edos-ai-greeting{min-width:0;margin:0!important;padding:8px 12px!important;border-left:1px solid #ffffff55;border-radius:0 9px 9px 0;background:#ffffff19!important;overflow-wrap:anywhere}
 html body .edos-home-ai-top #edosAssistantOpen{box-sizing:border-box!important;display:block!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;flex:0 0 56px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;cursor:pointer}
@@ -5182,10 +5182,16 @@ html body .edos-home-ai-top #edosAssistantOpen:focus-visible{outline:2px solid #
 html body .edos-home-ai-top .edos-v33-brand{min-width:0;gap:9px!important}
 html body .edos-home-ai-top .edos-v33-brand strong{font-size:16px!important;line-height:1.25!important;white-space:normal!important;color:#fff!important}
 html body .edos-home-ai-top .edos-v33-brand small{font-size:11px!important;line-height:1.35!important;color:#dcecff!important}
-@media(max-width:600px){html body .edos-assistant>.edos-home-ai-top{gap:6px;grid-template-columns:minmax(0,45fr) minmax(0,55fr)}html body .edos-home-ai-top #edosAssistantOpen{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}html body .edos-home-ai-top .edos-v33-brand{gap:5px!important}html body .edos-home-ai-top .edos-v33-brand strong{font-size:12px!important}html body .edos-home-ai-top .edos-v33-brand small{font-size:9px!important}html body .edos-home-ai-top>.edos-ai-greeting{padding:5px 7px!important}}
+@media(max-width:600px){html body .edos-assistant>.edos-home-ai-top{gap:6px;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}html body .edos-home-ai-top #edosAssistantOpen{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}html body .edos-home-ai-top .edos-v33-brand{gap:5px!important}html body .edos-home-ai-top .edos-v33-brand strong{font-size:12px!important}html body .edos-home-ai-top .edos-v33-brand small{font-size:9px!important}html body .edos-home-ai-top>.edos-ai-greeting{padding:5px 7px!important}}
 @media(max-width:360px){html body .edos-home-ai-top .edos-v33-brand{flex-direction:column;align-items:flex-start!important}html body .edos-home-ai-top #edosAssistantOpen{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}}
 </style>
 <style id="home-ai-prompt-brand-v1">html body #edosHomeAssistantPrompt .hva-ai-prompt-orange{display:inline!important;color:#b65b00!important;-webkit-text-fill-color:#b65b00!important;font-weight:800!important;background:none!important;padding:0!important;margin:0!important;border:0!important}</style>
 <style id="home-mascot-image-fix">html body #edosAssistantOpen>img.hva-home-mascot-image{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:50%!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important}</style>
+<style id="home-ai-greeting-wrap-v1">
+html body .edos-home-ai-top>.edos-ai-greeting{min-width:0!important;max-width:100%;box-sizing:border-box;white-space:normal!important;overflow:visible!important;overflow-wrap:break-word!important}
+html body .edos-home-ai-top #edosGreeting{display:block!important;white-space:pre-line!important;overflow-wrap:anywhere!important;word-break:normal!important;max-width:100%;height:auto!important;text-overflow:clip!important;line-height:1.4!important}
+html body .edos-home-ai-top #edosGreetingRole,html body .edos-home-ai-top #edosGreetingWish{white-space:normal!important;overflow-wrap:break-word!important;line-height:1.4!important;max-width:100%;height:auto!important}
+@media(max-width:600px){html body .edos-home-ai-top>.edos-ai-greeting{padding:6px 7px!important}html body .edos-home-ai-top .edos-v33-brand>div{min-width:0;overflow-wrap:break-word}}
+</style>
 </body>
 </html>
