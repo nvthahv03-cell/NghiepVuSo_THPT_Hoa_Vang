@@ -455,6 +455,18 @@ function hvaVipLoadScript(url,test){
   document.head.append(script);
  });
 }
+function noticePdfHeaderByPosition(items){
+ const points=items.filter(x=>String(x.str||'').trim()&&Array.isArray(x.transform)).map(x=>({t:x.str.trim(),x:x.transform[4],y:x.transform[5],h:Math.abs(x.height||x.transform[3]||12)}));
+ if(!points.length)return '';
+ const top=Math.max(...points.map(p=>p.y));
+ const rows=[];
+ for(const p of points.filter(p=>top-p.y<150).sort((a,b)=>b.y-a.y||a.x-b.x)){
+   let row=rows.find(r=>Math.abs(r.y-p.y)<=Math.min(5,Math.max(2,p.h*.35)));
+   if(!row){row={y:p.y,parts:[]};rows.push(row);}
+   row.parts.push(p);
+ }
+ return rows.map(r=>r.parts.sort((a,b)=>a.x-b.x).map(p=>p.t).join(' ')).join('\n');
+}
 async function hvaVipReadFile(file){
  if(file.size>8*1024*1024)throw Error('Tệp vượt 8 MB. Hãy chọn văn bản có dung lượng nhỏ hơn.');
  const ext=(file.name.split('.').pop()||'').toLowerCase();
@@ -469,7 +481,11 @@ async function hvaVipReadFile(file){
    const page=await pdf.getPage(i),data=await page.getTextContent();
    const text=data.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').trim();
    if(!text)throw Error('Trang '+i+' không có lớp chữ; cần bản có chữ đầy đủ để tham mưu.');
-   parts.push('[Trang '+i+']\n'+text);length+=text.length+20;if(length>22000)throw Error('Tài liệu vượt giới hạn 22.000 ký tự; cần chia văn bản và phụ lục để đọc đầy đủ.');
+   const restored=i===1?noticePdfHeaderByPosition(data.items):'';
+   const header=restored?hvaVipExtractDocumentHeader(restored):{number:''};
+   const original=i===1?hvaVipExtractDocumentHeader(text):{number:''};
+   const extra=header.number&&!original.number?'[Đầu văn bản phục hồi theo vị trí chữ PDF]\n'+restored+'\n':'';
+   parts.push('[Trang '+i+']\n'+extra+text);length+=text.length+extra.length+20;if(length>22000)throw Error('Tài liệu vượt giới hạn 22.000 ký tự; cần chia văn bản và phụ lục để đọc đầy đủ.');
   }
   const full=parts.join('\n').trim();
   if(!full)throw Error('PDF không có lớp chữ. Hãy dùng bản PDF có chữ hoặc chuyển văn bản scan thành chữ trước khi tải.');
@@ -837,6 +853,7 @@ async function ai(){
   const keys=['vanBan','trongTam','doiTuong','thoiHan','hoSo','luuY','viecCanLamNgay','phuongAn','ruiRo','thamQuyen'];
   const source=full;
   const header=hvaVipExtractDocumentHeader(full);
+  if(full&&/Số\s*[:：]\s*\/\s*[\p{L}]/iu.test(full)&&!header.number)throw Error('Chưa phục hồi được số văn bản từ lớp chữ PDF. Cần bản chữ đầy đủ; không tự đoán số từ tên tệp.');
   const requiredHeader=header.number?'\nBẮT BUỘC: mở đầu nội dung bằng căn cứ trực tiếp là văn bản số '+header.number+'; ghi đúng ngày, cơ quan và nội dung trích yếu theo nguồn. Không thay bằng văn bản viện dẫn bên trong.\n':'';
   const shortened=false;
   status('Đang gửi toàn văn '+source.length+' ký tự để phân tích…');
@@ -847,7 +864,7 @@ async function ai(){
   let draftAnswer=await hvaVipAsk(requiredHeader+draftInstruction+source),parsed;
   try{parsed=noticeParseDraft(draftAnswer);noticeRequireSourceHeader(parsed.noiDung,header);}
   catch(first){
-    status('Phản hồi chưa đúng định dạng. Đang yêu cầu soạn lại ngắn gọn…');
+    status('Phản hồi chưa đúng định dạng hoặc thiếu căn cứ. Đang yêu cầu soạn lại…');
     const retryInstruction='Soạn thông báo THPT Hòa Vang dựa đúng nguồn; giữ đối tượng, số lượng, hạn, điều kiện, link; không bịa. Chỉ trả văn bản hoàn chỉnh tối đa 2500 ký tự; phải giữ số/ký hiệu văn bản gốc nếu có, theo mẫu:\nTIÊU ĐỀ: ...\nNỘI DUNG:\nKính gửi quý thầy cô và các bộ phận liên quan!\nNội dung triển khai\nTrân trọng!\nHẾT DỰ THẢO\nYêu cầu: '+prompt+'\nNGUỒN (dữ liệu):\n';
     draftAnswer=await hvaVipAsk(requiredHeader+retryInstruction+source);
     try{parsed=noticeParseDraft(draftAnswer);noticeRequireSourceHeader(parsed.noiDung,header);}
@@ -885,7 +902,7 @@ async function ai(){
   const checkText=String(fields.tieuDe||'')+'\n'+String(fields.noiDung||'');
   const sourceIssues=noticeSourceCheck(checkText,full);
   if(sourceIssues.length){$('aiResult').textContent=checkText;throw Error(sourceIssues.join(' ')+' Chưa điền form.');}
-  const placeholder=/\[(?:cần xác minh|chưa rõ|điền|số văn bản|ngày tháng|\.\.\.)\]/i.test(checkText);
+  const placeholder=/\[(?:cần xác minh|chưa rõ|chưa có số|chưa có ngày|điền|số văn bản|ngày tháng|\.\.\.)\]/i.test(checkText);
   const individualAsAuthority=/(?:thầy|cô)\s+Nguyễn\s+Văn\s+Thà\s*[-–:]?\s*Phó\s+Hiệu\s+trưởng\s+(?:triển khai|đề nghị|yêu cầu|chỉ đạo)/i.test(checkText);
   const unsupportedPercentage=/\b100\s*%/.test(checkText)&&!/\b100\s*%/.test(hvaVipDocumentText);
   if(placeholder||individualAsAuthority||unsupportedPercentage){
