@@ -1679,6 +1679,8 @@ document.addEventListener('DOMContentLoaded', initPortal);
   const overdue=count('QUÁ HẠN');
   let html='<h3><i class="bi bi-person-check-fill"></i> VIỆC CỦA TÔI</h3>';
   html+='<div class="nvs-work-find"><label for="nvs-work-search">Tìm nhanh việc của tôi</label><input id="nvs-work-search" type="search" placeholder="Tìm theo nội dung, môn, hạn, trạng thái..." autocomplete="off"><span id="nvs-work-search-count" aria-live="polite"></span></div>';
+  const pendingNotices=overdueNoticeCount();
+  if(pendingNotices)html+='<section style="margin:12px 0;padding:14px;border:1px solid #f0d3a0;border-radius:12px;background:#fff9ed"><h4 style="color:#a65b08;font-weight:800"><i class="bi bi-bell-fill"></i> NHẮC NHỞ CÔNG VỤ</h4><p style="margin:8px 0;color:#123e67">Thầy/Cô có <strong>'+pendingNotices+' thông báo chưa xem từ 6 giờ trở lên</strong>. Đề nghị Thầy/Cô kiểm tra và cập nhật thông tin công vụ.</p><button type="button" data-nvs-open-overdue-notices style="background:#1556cb!important;color:#fff!important;border:0;border-radius:8px;padding:8px 12px;font-size:12px!important;font-weight:800!important"><i class="bi bi-bell"></i> Xem thông báo</button></section>';
   // TV01 là cửa vào tất cả nhiệm vụ; KTĐG là nhóm chuyên biệt chỉ hiện khi có dữ liệu.
   html+='<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px;background:#f7fbff"><h4 style="margin:0 0 7px;color:#07518d">CÔNG VIỆC ĐƯỢC GIAO</h4><p class="nvs-quick-note" style="margin:0 0 11px">Tiếp nhận, theo dõi tiến độ và báo cáo kết quả các nhiệm vụ được giao.</p><div class="nvs-work-status" aria-label="Bốn trạng thái công việc"><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Chưa tiếp nhận').length:'—')+'</b>Chờ tiếp nhận</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đang thực hiện').length:'—')+'</b>Đang thực hiện</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đã hoàn thành').length:'—')+'</b>Hoàn thành</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Quá hạn').length:'—')+'</b>Quá hạn</div></div><p class="nvs-quick-note" style="font-size:11px;margin:7px 0 11px">'+(generalLoaded?'Số liệu từ Giao việc – Theo dõi; nhiệm vụ KTĐG hiển thị riêng.':'Chưa có dữ liệu xác nhận từ Giao việc – Theo dõi.')+'</p><a href="./NVS_GiaoViec_TheoDoi.html?view=mine" style="display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;background:#0876c9;color:#fff;font-weight:750;text-decoration:none">Mở danh sách nhiệm vụ <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>';
   if(workLoaded&&myTasks.length)html+='<h4 style="margin-top:16px">NHIỆM VỤ KIỂM TRA – ĐÁNH GIÁ</h4>';
@@ -1761,10 +1763,14 @@ document.addEventListener('DOMContentLoaded', initPortal);
     (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> ĐÃ XEM</button>')+
     (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="./KT01_QuanLyDotKiemTraVaThi.html" style="color:#07518d;font-weight:700">Mở KT01 để xử lý</a></div>':'')+'</article>').join('');
  }
+ function overdueNoticeCount(now=Date.now()){
+   if(!loaded||noticeError||noticeLoadedFor!==identity().username)return 0;
+   return bellNotices().filter(n=>{const t=Date.parse(n.thoiGian||n.createdAt||'');return !n.daDoc&&Number.isFinite(t)&&now-t>=21600000;}).length;
+ }
  function updateWorkCount(){
    if(!workLoaded||!generalLoaded)return;
    const unfinished=t=>!['HOÀN THÀNH','ĐÃ HOÀN THÀNH','ĐÃ HỦY','HỦY'].includes(String(t.status||'').trim().toUpperCase());
-   const taskCount=myTasks.filter(unfinished).length+generalTasks.filter(unfinished).length;
+   const taskCount=myTasks.filter(unfinished).length+generalTasks.filter(unfinished).length+(overdueNoticeCount()>0?1:0);
    window.NVS_setQuickCounts({work:taskCount});
  }
  function setQuickStale(key){
@@ -1899,6 +1905,7 @@ detail.addEventListener('click',e=>{
   if(btn&&detail.contains(btn))acceptTask(btn.getAttribute('data-nvs-accept'),btn);
  });
  detail.addEventListener('click',e=>{
+  const overdueLink=e.target.closest('[data-nvs-open-overdue-notices]');if(overdueLink&&detail.contains(overdueLink)){open('notice');return;}
   const history=e.target.closest('[data-nvs-notice-history]');if(history&&detail.contains(history)){noticeHistoryOpen=!noticeHistoryOpen;renderNotice();return;}
   const refresh=e.target.closest('[data-nvs-notice-refresh]');
   if(refresh&&detail.contains(refresh)){refresh.disabled=true;refresh.textContent='Đang kiểm tra...';loadNotices(true);return;}
