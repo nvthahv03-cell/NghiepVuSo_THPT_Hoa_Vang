@@ -621,6 +621,7 @@ body>.shell{padding-bottom:calc(125px + env(safe-area-inset-bottom,0px))!importa
 <style id="nvs-poll-typography-digital-v2">
 /* CHỈ tăng độ tương phản và độ rõ chữ trong bảng nổi Bình chọn; không đổi JS/API. */
 #nvsPollOverlay .nvs-poll-dialog{color:#073c73;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#nvsPollModalTitle .nvs-poll-brand{display:block;font-size:18px;line-height:1.3;color:#fff}#nvsPollModalTitle .nvs-poll-brand span{color:#ffab32!important}#nvsPollModalTitle .nvs-poll-heading{display:block;font-size:14px;line-height:1.5;margin-top:3px}#nvsPollVoteForm>label:nth-of-type(odd){background:#edf5ff!important}#nvsPollVoteForm>label:nth-of-type(even){background:#eaf7f5!important;border-color:#c6e5df!important}#nvsPollVoteForm>label:has(input:checked){outline:2px solid #0874bd;outline-offset:-2px}
 #nvsPollOverlay .nvs-poll-modal-head strong{color:#fff;font-weight:900;letter-spacing:.01em;text-shadow:0 1px 2px #003a6d55}
 #nvsPollOverlay #nvsQuickDetail{font-size:14px;line-height:1.65;color:#123e67}
 #nvsPollOverlay #nvsQuickDetail h3{font-size:16px!important;font-weight:900!important;line-height:1.5!important;color:#064a89!important;letter-spacing:0!important}
@@ -1207,7 +1208,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   <section id="nvsQuickDetail" class="nvs-quick-detail" hidden aria-live="polite"></section>
   <div id="nvsPollOverlay" class="nvs-poll-overlay" aria-hidden="true">
     <section class="nvs-poll-dialog" role="dialog" aria-modal="true" aria-labelledby="nvsPollModalTitle">
-      <header class="nvs-poll-modal-head"><strong id="nvsPollModalTitle"><i class="bi bi-clipboard-data-fill"></i> KHẢO SÁT – BÌNH CHỌN</strong><button id="nvsPollModalClose" class="nvs-poll-modal-close" type="button" aria-label="Đóng bảng bình chọn">&times;</button></header>
+      <header class="nvs-poll-modal-head"><strong id="nvsPollModalTitle"><span class="nvs-poll-brand">HVA–<span>EDOS</span></span><span class="nvs-poll-heading"><i class="bi bi-clipboard-data-fill"></i> KHẢO SÁT – BÌNH CHỌN</span></strong><button id="nvsPollModalClose" class="nvs-poll-modal-close" type="button" aria-label="Đóng bảng bình chọn">&times;</button></header>
       <div id="nvsPollModalBody"></div>
     </section>
   </div>
