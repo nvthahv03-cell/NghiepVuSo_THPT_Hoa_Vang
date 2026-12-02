@@ -2943,76 +2943,11 @@ function dthtLoadAssignedSubjectFromSheet(username){
 
 
 /* 🔴 CORE PASS — IDENTITY LOOKUP: username -> CCCD */
-function dthtVerifyCccdFromSheet(username, inputCccd){
-  const user = String(username || '').trim().toLowerCase();
-  const entered = String(inputCccd || '').replace(/\D/g, '');
-  if(!user || !/^\d{12}$/.test(entered)) return Promise.resolve(false);
-
-  return new Promise(resolve => {
-    const cb = '__dthtCccd_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    const script = document.createElement('script');
-    let finished = false;
-
-    const finish = value => {
-      if(finished) return;
-      finished = true;
-      try{ delete window[cb]; }catch(_){ window[cb] = undefined; }
-      try{ script.remove(); }catch(_){}
-      resolve(value === true);
-    };
-
-    const timer = setTimeout(() => {
-      console.warn('[DTHT CCCD] Quá thời gian phản hồi từ Google Sheets.');
-      finish(false);
-    }, 10000);
-
-    window[cb] = payload => {
-      clearTimeout(timer);
-      try{
-        const rows = payload?.table?.rows || [];
-        console.log('[DTHT CCCD] Tổng số dòng tải về:', rows.length);
-
-        for(const row of rows){
-          const cells = row?.c || [];
-          // Chuyển toàn bộ giá trị các ô trong 1 dòng thành mảng chữ
-          const rowValues = cells.map(c => String(c?.v ?? c?.f ?? '').trim());
-
-          // Kiểm tra xem dòng này có chứa tên đăng nhập (ví dụ: thanv) không
-          const hasUser = rowValues.some(val => val.toLowerCase() === user);
-
-          if(hasUser){
-            // Kiểm tra xem dòng này có ô nào khớp đúng với 12 chữ số CCCD không
-            const isMatch = rowValues.some(val => {
-              const clean = val.replace(/\D/g, '').padStart(12, '0');
-              return clean === entered;
-            });
-
-            console.log('[DTHT CCCD Check]', { user, entered, isMatch, rowValues });
-            finish(isMatch);
-            return;
-          }
-        }
-      }catch(e){
-        console.error('[DTHT CCCD Parse Error]', e);
-      }
-      finish(false);
-    };
-
-    // Bỏ hẳn mệnh đề WHERE, tải thẳng dữ liệu sheet về để JavaScript tự lọc
-    script.src =
-      'https://docs.google.com/spreadsheets/d/17IlljRPaCelw53lgM_71FSvLe_r19Uw5u_DA9LeV1PY/gviz/tq'
-      + '?sheet=' + encodeURIComponent('Du_lieu_NhanSu_THPT_HOA_VANG')
-      + '&tqx=' + encodeURIComponent('responseHandler:' + cb)
-      + '&_=' + Date.now();
-
-    script.async = true;
-    script.onerror = () => {
-      console.error('[DTHT CCCD] Lỗi kết nối Google Sheets.');
-      clearTimeout(timer);
-      finish(false);
-    };
-    document.head.appendChild(script);
-  });
+async function dthtVerifyCccdFromSheet(username, inputCccd){
+  const entered = String(inputCccd || '').replace(/\s+/g, '');
+  if (!String(username || '').trim() || !/^\d{12}$/.test(entered)) return false;
+  const result = await window.HVA_API.dtht.verifySigner(entered);
+  return !!result && (result.ok === true || result.success === true);
 }
 
 /* 🟦 FORM ENGINE — BOOTSTRAP DATA / HISTORY / PERSONNEL BIND */
