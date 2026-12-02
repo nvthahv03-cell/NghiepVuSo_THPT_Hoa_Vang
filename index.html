@@ -1758,7 +1758,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     (n.daDoc?'':' <span style="color:#be123c;font-size:11px;font-weight:800">Chưa đọc</span>')+
     '<div style="margin-top:6px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(n.noiDung||n.content||'')+'</div>'+
     '<div style="margin-top:6px;color:#526b81;font-size:11px">'+esc(n.thoiGian||n.createdAt||'')+'</div>'+
-    (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" style="margin-top:9px;padding:7px 11px;border-radius:8px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;cursor:pointer">ĐÃ XEM</button>')+
+    (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> ĐÃ XEM</button>')+
     (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="./KT01_QuanLyDotKiemTraVaThi.html" style="color:#07518d;font-weight:700">Mở KT01 để xử lý</a></div>':'')+'</article>').join('');
  }
  function updateWorkCount(){
