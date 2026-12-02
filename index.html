@@ -1758,7 +1758,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     (n.daDoc?'':' <span style="color:#be123c;font-size:11px;font-weight:800">Chưa đọc</span>')+
     '<div style="margin-top:6px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(n.noiDung||n.content||'')+'</div>'+
     '<div style="margin-top:6px;color:#526b81;font-size:11px">'+esc(n.thoiGian||n.createdAt||'')+'</div>'+
-    (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" style="margin-top:9px;padding:7px 11px;border-radius:8px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;cursor:pointer">Đánh dấu đã đọc</button>')+
+    (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" style="margin-top:9px;padding:7px 11px;border-radius:8px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;cursor:pointer">ĐÃ XEM</button>')+
     (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="./KT01_QuanLyDotKiemTraVaThi.html" style="color:#07518d;font-weight:700">Mở KT01 để xử lý</a></div>':'')+'</article>').join('');
  }
  function updateWorkCount(){
@@ -1804,18 +1804,18 @@ document.addEventListener('DOMContentLoaded', initPortal);
    }catch(_){if(identity().token===id.token)setQuickStale('calendar')}
    finally{calendarLoading=null}})();return calendarLoading;
   }
+  let noticeHistoryOpen=false;
   function renderNotice(){
-  const id=identity(),items=bellNotices(),unread=items.filter(n=>!n.daDoc).length;
+  const id=identity(),items=bellNotices(),fresh=items.filter(n=>!n.daDoc),history=items.filter(n=>n.daDoc).sort((a,b)=>(Date.parse(b.thoiGian||b.createdAt)||0)-(Date.parse(a.thoiGian||a.createdAt)||0)),unread=fresh.length;
   let html='<h3><i class="bi bi-bell-fill"></i> THÔNG BÁO CỦA TÔI</h3>';
   html+='<div class="nvs-quick-note" role="status" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:10px 0">';
   html+='<span>Tài khoản: <strong>'+esc(id.username||'Chưa đăng nhập')+'</strong>'+
     (loaded?' · '+items.length+' tin ('+unread+' chưa đọc)':'')+
     (noticeCheckedAt?' · Kiểm tra: '+esc(noticeCheckedAt):'')+'</span>';
-  html+='<button type="button" data-nvs-notice-refresh style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800;cursor:pointer">↻ Kiểm tra tin mới</button></div>';
+  html+='<button type="button" data-nvs-notice-refresh style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800;cursor:pointer">↻ Kiểm tra tin mới</button><button type="button" data-nvs-notice-history aria-expanded="'+noticeHistoryOpen+'" style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800">Tra cứu ('+history.length+') '+(noticeHistoryOpen?'▴':'▾')+'</button></div>';
   if(noticeError) html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(noticeError)+'</p>';
   else if(!loaded) html+='<p class="nvs-quick-note">Đang kiểm tra thông báo trên máy chủ...</p>';
-  else if(!items.length) html+='<p class="nvs-quick-note">Máy chủ đã trả kết quả: chưa có thông báo dành cho tài khoản <strong>'+esc(id.username)+'</strong>. Chỉ người có tên trong danh sách phát hành mới nhận được tin.</p>';
-  else html+=noticeCards(items);
+  else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
   detail.innerHTML=html;
  }
  function setNoticeCount(){
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
    const data=await response.json();
    if(!data||data.ok!==true||data.success!==true)throw new Error(data&&data.message||'Không cập nhật được.');
    await loadNotices(true);
-  }catch(e){btn.disabled=false;btn.textContent='Đánh dấu đã đọc';noticeError='Không cập nhật trạng thái: '+(e.message||'Lỗi kết nối.');renderNotice();}
+  }catch(e){btn.disabled=false;btn.textContent='ĐÃ XEM';noticeError='Không cập nhật trạng thái: '+(e.message||'Lỗi kết nối.');renderNotice();}
  }
  async function acceptTask(taskId,btn){
   const id=identity();if(!id.token||!taskId)return;
@@ -1892,13 +1892,14 @@ document.addEventListener('DOMContentLoaded', initPortal);
     body:JSON.stringify({action:'ktScheduleSave',sessionToken:id.token,notificationReadId:notificationId})});
    await loadNotices(true);
    if(!notices.some(n=>n.id===notificationId&&n.daDoc))throw Error('Chưa xác minh được trạng thái đã đọc');
-  }catch(_){btn.disabled=false;btn.textContent='Đánh dấu đã đọc';}
+  }catch(_){btn.disabled=false;btn.textContent='ĐÃ XEM';}
  });
 detail.addEventListener('click',e=>{
   const btn=e.target.closest('[data-nvs-accept]');
   if(btn&&detail.contains(btn))acceptTask(btn.getAttribute('data-nvs-accept'),btn);
  });
  detail.addEventListener('click',e=>{
+  const history=e.target.closest('[data-nvs-notice-history]');if(history&&detail.contains(history)){noticeHistoryOpen=!noticeHistoryOpen;renderNotice();return;}
   const refresh=e.target.closest('[data-nvs-notice-refresh]');
   if(refresh&&detail.contains(refresh)){refresh.disabled=true;refresh.textContent='Đang kiểm tra...';loadNotices(true);return;}
   const btn=e.target.closest('[data-nvs-read]');
@@ -1918,7 +1919,7 @@ detail.addEventListener('click',e=>{
   if(same){detail.hidden=true;detail.dataset.current='';document.body.classList.remove('hva-tv-open');return}
   detail.dataset.current=key;detail.hidden=false;
   document.body.classList.add('hva-tv-open');
-  if(key==='notice'){renderNotice();loadNotices(true);}
+  if(key==='notice'){noticeHistoryOpen=false;renderNotice();loadNotices(true);}
   else if(key==='work'){renderWork();loadWork(true);loadGeneralWork();loadNotices(true);}
   else detail.innerHTML=sections[key]||'';
  }
