@@ -424,7 +424,8 @@ function publish(){
     location.href='TTPhatHanh.html';
   } catch(e){status('CHƯA CHUYỂN ĐIỀU PHỐI: '+e.message)}
 }
-function voice(){if(voiceWanted){voiceWanted=false;try{rec?.stop()}catch(_){}$('voiceBtn').textContent='🎙 NHẬP BẰNG GIỌNG NÓI';return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return status('Trình duyệt chưa hỗ trợ nhận dạng giọng nói.');rec=new SR();rec.lang='vi-VN';rec.continuous=true;rec.interimResults=false;voiceWanted=true;$('voiceBtn').textContent='■ DỪNG GHI ÂM';rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;let t=e.results[i][0].transcript.trim();const stop=/(?:^|[\s,;.!?])hết[\s.!?]*$/iu.test(t);if(stop)t=t.replace(/(?:^|[\s,;.!?])hết[\s.!?]*$/iu,'').trim();if(t)$('aiPrompt').value+=($('aiPrompt').value?' ':'')+t;if(stop)voice()}};rec.onend=()=>{if(voiceWanted){voiceWanted=false;$('voiceBtn').textContent='🎙 NHẬP BẰNG GIỌNG NÓI';status('Micro đã ngắt; bấm để ghi tiếp.')}};rec.onerror=e=>status('Micro: '+e.error);try{rec.start();status('Đang nghe tiếng Việt; nói “Hết” để dừng.')}catch(e){voiceWanted=false;status(e.message)}}
+function voicePaint(active){const b=$('voiceBtn');b.textContent=active?'■ DỪNG GHI ÂM':'🎙 GIỌNG NÓI';b.style.background=active?'#d97706':'';b.style.borderColor=active?'#d97706':'';b.setAttribute('aria-pressed',String(active));}
+function voice(){if(voiceWanted){voiceWanted=false;voicePaint(false);try{rec?.stop()}catch(_){}return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return status('Trình duyệt chưa hỗ trợ nhận dạng giọng nói.');const current=new SR();rec=current;current.lang='vi-VN';current.continuous=true;current.interimResults=false;voiceWanted=true;voicePaint(true);current.onresult=e=>{if(rec!==current)return;for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;let t=e.results[i][0].transcript.trim();const stop=/(?:^|[\s,;.!?])hết[\s.!?]*$/iu.test(t);if(stop)t=t.replace(/(?:^|[\s,;.!?])hết[\s.!?]*$/iu,'').trim();if(t)$('aiPrompt').value+=($('aiPrompt').value?' ':'')+t;if(stop&&voiceWanted)voice()}};current.onend=()=>{if(rec!==current)return;const was=voiceWanted;voiceWanted=false;voicePaint(false);if(was)status('Micro đã ngắt; bấm để ghi tiếp.')};current.onerror=e=>{if(rec!==current)return;voiceWanted=false;voicePaint(false);status('Micro: '+e.error)};try{current.start();status('Đang nghe tiếng Việt; nói “Hết” để dừng.')}catch(e){voiceWanted=false;voicePaint(false);status(e.message)}}
 function cleanJSON(t){const s=String(t||'').replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<=a)throw Error('Trợ lý EDOS chưa trả về biểu mẫu hợp lệ.');return JSON.parse(s.slice(a,b+1))}
 
 // EDOS – đối thoại tạo bình chọn; không tự phát hành.
@@ -467,13 +468,13 @@ function pollNormalizeProposal(raw){
   return {fields:f,options,questions:[],clarification:pollText(raw?.clarification,500)};
 }
 function pollExplicitDeadline(text){
-  // Chỉ nhận ngày và giờ ghi rõ; không suy diễn hạn từ ngày hiện tại.
-  const dates=[...String(text||'').matchAll(/(?:^|[^\d])(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})(?!\d)/g)];
-  const times=[...String(text||'').matchAll(/(?:^|[^\d])(\d{1,2})\s*(?::|h|giờ)\s*(\d{1,2})(?!\d)/giu)];
-  // HH giờ, nếu không ghi phút, nghĩa là đúng giờ.
-  const hours=times.length?times:[...String(text||'').matchAll(/(?:^|[^\d])(\d{1,2})\s*(?:h|giờ)(?![\p{L}\d]|\s*\d)/giu)];
-  if(dates.length!==1||hours.length!==1)return '';
-  const [,day,month,year]=dates[0],hour=hours[0][1],minute=hours[0][2]||'0';
+  let t=String(text||'').normalize('NFC').replace(/(?:ngày\s+)?(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(20\d{2})/giu,'$1/$2/$3');
+  const dates=[...t.matchAll(/(?:^|[^\d])(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})(?!\d)/g)];
+  if(dates.length!==1)return '';
+  const end=t.match(/(?:kết thúc|hết hạn|đóng bình chọn)\s*(?:vào|lúc|đến|:)*\s*(\d{1,2})\s*(?::|h|giờ)\s*(\d{1,2})?/iu);
+  const times=[...t.matchAll(/(?:^|[^\d])(\d{1,2})\s*(?::|h|giờ)\s*(\d{1,2})?(?!\d)/giu)];
+  const h=end||(times.length===1?times[0]:null);if(!h)return '';
+  const [,day,month,year]=dates[0],hour=h[1],minute=h[2]||'0';
   const v=year+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0')+'T'+hour.padStart(2,'0')+':'+minute.padStart(2,'0');
   return Number.isFinite(pollDeadlineMs(v))?v:'';
 }
@@ -503,7 +504,7 @@ async function ai(){
   if(pollTurns.length>8){pollBrief=previousBrief;pollTurns=previousTurns;return aiStatus('Đã có nhiều lượt điều chỉnh. Bấm Tạo mới để bắt đầu bình chọn khác.')}
   const explicit=pollExplicitDeadline(prompt);
   // Bổ sung hạn rõ ràng cho dự thảo đã có: giữ nguyên câu hỏi và phương án, không gọi AI lại.
-  if(prev&&pollAwaiting===pollMissing(prev)&&pollAwaiting.includes('ngày và giờ kết thúc')&&explicit&&/^\s*(?:(?:hạn|kết thúc|ngày|đến|lúc|thời hạn)\s*[:：]?\s*)*(?:\d{1,2}[\/.-]\d{1,2}[\/.-]20\d{2}\s*(?:,|lúc|vào|đến)?\s*\d{1,2}\s*(?::|h|giờ)\s*\d{0,2}|\d{1,2}\s*(?::|h|giờ)\s*\d{0,2}\s*(?:,|ngày|vào ngày)?\s*\d{1,2}[\/.-]\d{1,2}[\/.-]20\d{2})\s*[.!]?\s*$/iu.test(prompt)){
+  if(prev&&pollAwaiting.includes('ngày và giờ kết thúc')&&explicit&&!/(?:thêm phương án|đổi câu hỏi|sửa câu hỏi|ẩn danh|chọn nhiều)/iu.test(prompt)){
     prev.fields.han=explicit;proposal=prev;pollRenderChat();const missing=pollMissing(prev);if(missing)pollAsk(missing);else if(prev.clarification)pollAsk(prev.clarification);else pollReady();return;
   }
   btn.disabled=true;$('applyAI').disabled=true;aiStatus('Trợ lý EDOS đang soạn và rà soát dự thảo…');
