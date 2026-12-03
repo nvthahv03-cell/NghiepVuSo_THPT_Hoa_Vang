@@ -1787,7 +1787,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
    const s=document.createElement('script');let done=false;
    const timer=setTimeout(()=>finish(new Error('KT01 timeout')),12000);
    function finish(err,d){if(done)return;done=true;clearTimeout(timer);s.remove();delete window[cb];
-    if(err)reject(err);else resolve(Array.isArray(d?.inbox)?d.inbox:[]);}
+    if(err)reject(err);else if(!Array.isArray(d?.inbox))reject(new Error('Dữ liệu hộp thư KT01 không hợp lệ'));else resolve(d.inbox);}
    window[cb]=d=>d?.ok&&d?.success?finish(null,d):finish(new Error(d?.message||'KT01 không khả dụng'));
    s.onerror=()=>finish(new Error('Không thể tải KT01'));s.src=u.toString();document.head.appendChild(s);
   });
@@ -1873,33 +1873,37 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(noticeError) html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(noticeError)+'</p>';
  if(noticeError&&loaded){html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới trong lần tải thành công gần nhất.</p>';if(noticeHistoryOpen)html+=noticeCards(history);detail.innerHTML=html;return;}
   else if(!loaded) html+='<p class="nvs-quick-note">Đang kiểm tra thông báo trên máy chủ...</p>';
-  else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới.</p>';if(history.length&&!noticeHistoryOpen)html+='<p style="font-size:14px;font-weight:800;color:#12468a;margin:12px 0">Thầy/cô bấm vào TRA CỨU để xem lại thông báo.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
+  else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">'+(noticeManualBusy?'Đang kiểm tra các nguồn thông báo…':noticeManualFailed?'Chưa có thông báo chưa đọc trong dữ liệu hiện có.':'Không có thông báo mới.')+'</p>';if(history.length&&!noticeHistoryOpen)html+='<p style="font-size:14px;font-weight:800;color:#12468a;margin:12px 0">Thầy/cô bấm vào TRA CỨU để xem lại thông báo.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
   detail.innerHTML=html;
  }
  function setNoticeCount(){
   if(!loaded||noticeError)return;
   window.NVS_setQuickCounts({notice:bellNotices().filter(n=>!n.daDoc).length});updateWorkCount();
  }
- let noticeMain=[],noticeKt=[],noticeOwner='',noticeKtLoading=null,noticeKtLast=0,noticeRetryAt=0,noticeFailures=0;
+ let noticeMain=[],noticeKt=[],noticeOwner='',noticeKtLoading=null,noticeKtLast=0,noticeKtLoaded=false,noticeRetryAt=0,noticeFailures=0;
  let noticeManualBusy=false,noticeManualMessage='',noticeManualFailed=false,noticeManualGeneration=0;
  function noticeSameSession(id){const current=identity();return current.username===id.username&&current.token===id.token;}
  function noticePaint(){if(!detail.hidden&&detail.dataset.current==='notice')renderNotice();if(!detail.hidden&&detail.dataset.current==='work')renderWork();}
  function noticeMerge(){const byId=new Map();for(const n of noticeMain.concat(noticeKt)){if(n&&n.id!=null)byId.set(String(n.id),n);}notices=[...byId.values()];setNoticeCount();noticePaint();}
  function noticeRefreshKt(id,force){
-  if(noticeKtLoading||(!force&&Date.now()-noticeKtLast<90000))return;
+  if(!id.username||!id.token||!noticeSameSession(id))return Promise.resolve({success:false});
+  if(noticeKtLoading)return noticeKtLoading;
+  if(!force&&Date.now()-noticeKtLast<30000)return Promise.resolve({success:noticeKtLoaded,skipped:true});
   const pending=(async()=>{try{
    const result=await nvsKt01Inbox(id.token);
-   if(!noticeSameSession(id))return;
+   if(!noticeSameSession(id))return {success:false};
    noticeKt=result.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN'}));
-   noticeKtLast=Date.now();if(loaded&&noticeLoadedFor===id.username)noticeMerge();
-  }catch(_){if(noticeSameSession(id))noticeKtLast=Date.now();}finally{if(noticeKtLoading===pending)noticeKtLoading=null;}})();
-  noticeKtLoading=pending;
+   noticeKtLoaded=true;noticeKtLast=Date.now();if(loaded&&noticeLoadedFor===id.username)noticeMerge();
+   return {success:true};
+  }catch(_){if(noticeSameSession(id))noticeKtLast=Date.now();return {success:false};}
+  finally{if(noticeKtLoading===pending)noticeKtLoading=null;}})();
+  noticeKtLoading=pending;return pending;
  }
  async function loadNotices(force,manual=false){
   const id=identity();
-  if(!id.username||!id.token){noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];notices=[];window.NVS_setQuickCounts?.({notice:0});noticePaint();return;}
+  if(!id.username||!id.token){noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});noticePaint();return;}
   const owner=id.username+'|'+id.token;
-  if(noticeOwner!==owner){noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});}
+  if(noticeOwner!==owner){noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});}
   if(loading)return loading;
   if(!manual&&Date.now()<noticeRetryAt)return;
   if(loaded&&!force&&noticeLoadedFor===id.username)return;
@@ -1917,7 +1921,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     if(!noticeSameSession(id))return;
     noticeMain=data.notifications;loaded=true;noticeLoadedFor=id.username;noticeCheckedAt=new Date().toLocaleTimeString('vi-VN');noticeError='';noticeFailures=0;noticeRetryAt=0;
     noticeMerge();
-    noticeRefreshKt(id,manual);
+    if(!manual)noticeRefreshKt(id,false);
     return {success:true};
    }catch(e){if(!noticeSameSession(id))return;noticeError='Chưa cập nhật được thông báo. Vui lòng thử lại.';noticeFailures++;noticeRetryAt=Date.now()+Math.min(120000,15000*Math.pow(2,noticeFailures-1));setQuickStale('notice');return {success:false};}
    finally{clearTimeout(timer);if(loading===pending){loading=null;if(noticeSameSession(id))noticePaint();}}
@@ -1926,17 +1930,28 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  async function noticeManualRefresh(){
   if(noticeManualBusy)return;
-  const id=identity(),generation=++noticeManualGeneration,hadBaseline=loaded&&noticeLoadedFor===id.username,baseline=new Set(hadBaseline?noticeMain.map(n=>String(n.id)):[]);
+  const id=identity(),generation=++noticeManualGeneration;
+  const hadBaseline=loaded&&noticeLoadedFor===id.username&&noticeOwner===id.username+'|'+id.token&&noticeKtLoaded;
+  const baseline=new Set(hadBaseline?bellNotices().map(n=>String(n.id)):[]);
   noticeManualBusy=true;noticeManualMessage='';noticeManualFailed=false;noticePaint();
   try{
-   // Reuse an in-flight inbox request, otherwise start a fresh server read.
-   const result=await loadNotices(true,true);
+   if(!id.username||!id.token)throw Error('Phiên đăng nhập không hợp lệ.');
+   // Start both sources together. Main inbox updates immediately when its response arrives.
+   const mainPending=loadNotices(true,true);
+   const ktPending=noticeRefreshKt(id,true);
+   const [mainResult,ktResult]=await Promise.all([mainPending,ktPending]);
    if(generation!==noticeManualGeneration||!noticeSameSession(id))return;
-   if(!result||result.success!==true)throw Error('Không nhận được kết quả kiểm tra.');
-   const added=noticeMain.filter(n=>!baseline.has(String(n.id))).length;
-   const unread=noticeMain.filter(n=>!n.daDoc).length;
+   const mainOK=mainResult?.success===true,ktOK=ktResult?.success===true;
    const at=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
-   noticeManualMessage=(hadBaseline?(added?'Có '+added+' thông báo mới.':'Không có thông báo mới.'):'Đã tải '+noticeMain.length+' thông báo.')+' · '+unread+' chưa đọc · '+at;
+   if(!mainOK||!ktOK){
+    noticeManualFailed=true;
+    noticeManualMessage=(mainOK?'Đã cập nhật thông báo công vụ; chưa kiểm tra được tin KT01.':ktOK?'Chưa kiểm tra được thông báo công vụ; đã nhận dữ liệu KT01.':'Kiểm tra chưa thành công.')+' Bấm lại để thử. · '+at;
+    return;
+   }
+   const items=bellNotices();
+   const added=items.filter(n=>!baseline.has(String(n.id))).length;
+   const unread=items.filter(n=>!n.daDoc).length;
+   noticeManualMessage=(hadBaseline?(added?'Có '+added+' thông báo mới.':'Đã kiểm tra. Không có thông báo mới.'):'Đã tải '+items.length+' thông báo.')+' · '+unread+' chưa đọc · '+at;
   }catch(e){if(generation===noticeManualGeneration&&noticeSameSession(id)){noticeManualFailed=true;noticeManualMessage='Kiểm tra chưa thành công. Bấm lại để thử.';}}
   finally{if(generation===noticeManualGeneration){noticeManualBusy=false;if(noticeSameSession(id))noticePaint();}}
  }
