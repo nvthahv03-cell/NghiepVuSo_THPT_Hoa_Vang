@@ -1781,8 +1781,14 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function ktInboxValidate(d){
   if(!d||typeof d!=='object')throw ktInboxError('KT01-DATA');
   if(!d.ok||!d.success)throw ktInboxError('KT01-API');
-  if(!Array.isArray(d.inbox)||d.inbox.some(n=>!n||n.id==null))throw ktInboxError('KT01-DATA');
-  return d.inbox;
+  if(Array.isArray(d.inbox)){
+   if(d.inbox.some(n=>!n||n.id==null))throw ktInboxError('KT01-DATA');
+   return {kind:'inbox',items:d.inbox};
+  }
+  // Current module 35 provides schedule items and actor metadata, not an inbox.
+  // Recognize this exact contract, never treat arbitrary missing inbox as empty.
+  if(!Object.prototype.hasOwnProperty.call(d,'inbox')&&Array.isArray(d.items)&&typeof d.actor?.username==='string'&&d.actor.username.trim())return {kind:'schedule-only'};
+  throw ktInboxError('KT01-DATA');
  }
  function nvsKt01InboxJsonp(token){
   return new Promise((resolve,reject)=>{
@@ -1906,7 +1912,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(!loaded||noticeError)return;
   window.NVS_setQuickCounts({notice:bellNotices().filter(n=>!n.daDoc).length});updateWorkCount();
  }
- let noticeMain=[],noticeKt=[],noticeOwner='',noticeKtLoading=null,noticeKtLast=0,noticeKtLoaded=false,noticeRetryAt=0,noticeFailures=0;
+ let noticeMain=[],noticeKt=[],noticeOwner='',noticeKtLoading=null,noticeKtLast=0,noticeKtLoaded=false,noticeKtScheduleOnly=false,noticeRetryAt=0,noticeFailures=0;
  let noticeManualBusy=false,noticeManualMessage='',noticeManualFailed=false,noticeManualGeneration=0;
  function noticeSameSession(id){const current=identity();return current.username===id.username&&current.token===id.token;}
  function noticePaint(){if(!detail.hidden&&detail.dataset.current==='notice')renderNotice();if(!detail.hidden&&detail.dataset.current==='work')renderWork();}
@@ -1914,11 +1920,18 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function noticeRefreshKt(id,force){
   if(!id.username||!id.token||!noticeSameSession(id))return Promise.resolve({success:false});
   if(noticeKtLoading)return noticeKtLoading;
+  if(noticeKtScheduleOnly)return Promise.resolve({success:true,scheduleOnly:true});
   if(!force&&Date.now()-noticeKtLast<30000)return Promise.resolve({success:noticeKtLoaded,skipped:true});
   const pending=(async()=>{try{
    const result=await nvsKt01Inbox(id.token);
    if(!noticeSameSession(id))return {success:false};
-   noticeKt=result.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN'}));
+   if(result.kind==='schedule-only'){
+    // Never discard previously received inbox data if the server contract changes.
+    if(noticeKt.length||noticeKtLoaded)return {success:false,code:'KT01-DATA'};
+    noticeKtScheduleOnly=true;noticeKtLast=Date.now();
+    return {success:true,scheduleOnly:true};
+   }
+   noticeKt=result.items.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN'}));
    noticeKtLoaded=true;noticeKtLast=Date.now();if(loaded&&noticeLoadedFor===id.username)noticeMerge();
    return {success:true};
   }catch(e){if(noticeSameSession(id))noticeKtLast=Date.now();return {success:false,code:e.ktCode||'KT01-NET'};}
@@ -1927,9 +1940,9 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  async function loadNotices(force,manual=false){
   const id=identity();
-  if(!id.username||!id.token){noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});noticePaint();return;}
+  if(!id.username||!id.token){noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});noticePaint();return;}
   const owner=id.username+'|'+id.token;
-  if(noticeOwner!==owner){noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});}
+  if(noticeOwner!==owner){noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});}
   if(loading)return loading;
   if(!manual&&Date.now()<noticeRetryAt)return;
   if(loaded&&!force&&noticeLoadedFor===id.username)return;
@@ -1976,13 +1989,16 @@ document.addEventListener('DOMContentLoaded', initPortal);
     const addedMain=noticeMain.filter(n=>!mainBaseline.has(String(n.id))).length;
     const mainSummary=hadMainBaseline?(addedMain?'Công vụ: '+addedMain+' tin mới.':'Công vụ: không có tin mới.'):'Công vụ: đã tải '+noticeMain.length+' thông báo.';
     const ktCode=ktResult?.code||'KT01-NET';
-    noticeManualMessage=(mainOK?mainSummary+' KT01 chưa đồng bộ ('+ktCode+').':ktOK?'Chưa kiểm tra được thông báo công vụ; đã nhận dữ liệu KT01.':'Kiểm tra chưa thành công ('+ktCode+').')+' · '+at;
+    noticeManualMessage=(mainOK?mainSummary+' KT01 chưa đồng bộ ('+ktCode+').':ktOK?(ktResult.scheduleOnly?'Chưa kiểm tra được thông báo công vụ. Bấm lại để thử.':'Chưa kiểm tra được thông báo công vụ; đã nhận dữ liệu KT01.'):'Kiểm tra chưa thành công ('+ktCode+').')+' · '+at;
     return;
    }
-   const items=bellNotices();
-   const added=items.filter(n=>!baseline.has(String(n.id))).length;
+   const items=bellNotices(),scheduleOnly=ktResult.scheduleOnly===true;
+   const knownBaseline=scheduleOnly?hadMainBaseline:hadBaseline;
+   const compare=scheduleOnly?mainBaseline:baseline;
+   const added=items.filter(n=>!compare.has(String(n.id))).length;
    const unread=items.filter(n=>!n.daDoc).length;
-   noticeManualMessage=(hadBaseline?(added?'Có '+added+' thông báo mới.':'Đã kiểm tra. Không có thông báo mới.'):'Đã tải '+items.length+' thông báo.')+' · '+unread+' chưa đọc · '+at;
+   const scope=scheduleOnly?' thông báo công vụ':' thông báo';
+   noticeManualMessage=(knownBaseline?(added?'Có '+added+scope+' mới.':'Đã kiểm tra. Không có'+scope+' mới.'):'Đã tải '+items.length+scope+'.')+' · '+unread+' chưa đọc · '+at;
   }catch(e){if(generation===noticeManualGeneration&&noticeSameSession(id)){noticeManualFailed=true;noticeManualMessage='Kiểm tra chưa thành công. Bấm lại để thử.';}}
   finally{if(generation===noticeManualGeneration){noticeManualBusy=false;if(noticeSameSession(id))noticePaint();}}
  }
