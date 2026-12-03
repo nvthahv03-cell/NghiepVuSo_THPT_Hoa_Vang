@@ -792,4 +792,53 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 <script defer src="./NVS_A22_Controller.js?v=20261126_A22v1"></script>
 <script defer src="./NVS_A21_DangKyLichKT.js?v=20261126-v17"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
-</body></html>
+<style id="hva-a43-compact-style">
+html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
+html.hva-a43-compact #a22SubmissionEditor{display:block!important;max-width:1080px;margin:12px auto!important;padding:24px!important}
+html.hva-a43-compact #a22SubmissionEditor .hva-a-primary-actions{display:flex!important;justify-content:flex-end!important;grid-template-columns:none!important;margin:20px 0 0!important}
+html.hva-a43-compact #a22SubmissionEditor #send{width:100%;min-height:48px;font-size:15px!important}
+#hva-a43-card h2{font-size:20px;color:#1554c8;margin:0 0 8px}#hva-a43-card .a43-sub{color:#405775;font-size:14px;margin:0 0 16px;line-height:1.5}
+#a43-identity{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:12px;background:#eff5ff;border:1px solid #bdd5f4;border-radius:10px;padding:12px;margin:0 0 18px}
+#a43-identity small{display:block;color:#486383;font-size:12px}#a43-identity strong{font-size:14px;color:#173c79;overflow-wrap:anywhere}
+#a43-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}#a43-inputs .wide{grid-column:1/-1}
+#hva-a43-card label{font-size:14px!important;color:#173c79!important;font-weight:650!important;margin-bottom:6px}#hva-a43-card input,#hva-a43-card select,#hva-a43-card textarea{font-size:15px!important;min-height:44px;box-sizing:border-box;width:100%;border:1px solid #b4cdef!important;border-radius:8px!important;background:white!important;padding:10px!important}
+#hva-a43-card textarea{min-height:76px;resize:vertical}#hva-a43-card .a43-help{font-size:12px;color:#526981;line-height:1.5;display:block;margin:5px 0 0}#hva-a43-card .a43-optional{color:#526981;font-weight:400}
+@media(max-width:650px){html.hva-a43-compact #a22SubmissionEditor{padding:14px!important}#a43-inputs{grid-template-columns:1fr}#a43-identity{grid-template-columns:1fr 1fr}#a43-identity>div:first-child{grid-column:1/-1}}
+</style>
+<script id="hva-a43-compact">
+document.addEventListener('DOMContentLoaded',()=>{
+ const by=id=>document.getElementById(id);
+ if(new URLSearchParams(location.search).get('code')!=='A.4.3'||by('code')?.value!=='A.4.3')return;
+ const form=by('form'),editor=by('a22SubmissionEditor'),type=by('a22_loaiHoatDong'),title=by('title'),evidence=by('evidence'),content=by('content');
+ if(!form||!editor||!type||!title||!evidence||!content)return;
+ document.documentElement.classList.add('hva-a43-compact');
+ editor.classList.remove('hidden');
+ const card=document.createElement('section');card.id='hva-a43-card';
+ card.innerHTML='<h2>A.4.3 · Nộp sản phẩm chuyên môn</h2><p class="a43-sub">Chọn loại sản phẩm, nhập tên và dán liên kết tài liệu đã hoàn thiện.</p><div id="a43-identity"><div><small>Người nộp</small><strong id="a43-person"></strong></div><div><small>Tổ / bộ phận</small><strong id="a43-team"></strong></div><div><small>Năm học</small><strong id="a43-year"></strong></div></div><div id="a43-inputs"></div>';
+ form.prepend(card);
+ const grid=by('a43-inputs');
+ function move(el,label,wide){const cell=el.parentElement;const l=cell.querySelector('label');if(l)l.textContent=label;cell.classList.toggle('wide',wide);grid.append(cell);}
+ move(type,'Loại sản phẩm *',false);type.required=true;type.setAttribute('aria-required','true');
+ move(title,'Tên sản phẩm *',false);title.value='';title.placeholder='Nhập tên chuyên đề, tham luận hoặc sản phẩm…';
+ move(evidence,'Liên kết sản phẩm trên Google Drive / Docs *',true);evidence.parentElement.querySelector('small').textContent='Chia sẻ quyền xem cho BGH và TTCM; có thể dùng liên kết thư mục chứa các tệp sản phẩm.';
+ move(content,'Thông tin bổ sung (không bắt buộc)',true);content.placeholder='Ghi chú ngắn nếu cần…';content.rows=2;
+ const sync=()=>{by('a22_tenChuyenDe').value=title.value.trim();by('a22_sanPhamUrl').value=evidence.value.trim();};
+ const syncIdentity=()=>{by('a43-person').textContent=by('owner').value||'Chưa xác định';by('a43-team').textContent=by('team').value||'Chưa xác định';by('a43-year').textContent=by('schoolYear').value;};
+ syncIdentity();
+ by('a22MoreFields').open=false;
+ // Generic controller toggles extras required by details state; native capture check
+ // keeps the product type mandatory without requiring a duplicated description.
+ form.addEventListener('input',sync,true);
+ by('send').addEventListener('click',event=>{
+  sync();
+  if(!type.value||!title.value.trim()||!by('owner').value.trim()||!by('team').value.trim()){
+   event.preventDefault();event.stopImmediatePropagation();
+   by('feedback').textContent=!type.value?'Vui lòng chọn loại sản phẩm.':!title.value.trim()?'Vui lòng nhập tên sản phẩm.':'Chưa xác định người nộp hoặc tổ chuyên môn. Vui lòng đăng nhập lại EDOS.';
+   by('feedback').style.color='#a22532';
+   if(!type.value)type.focus();else if(!title.value.trim())title.focus();
+  }
+ },true);
+ for(const a of document.querySelectorAll('a[href="./NghiepVu.html"]'))a.href='./NghiepVu.html#space=GV';
+ sync();
+});
+</script></body></html>
