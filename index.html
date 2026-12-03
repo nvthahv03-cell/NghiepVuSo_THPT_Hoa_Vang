@@ -613,7 +613,13 @@ body>.shell{padding-bottom:calc(125px + env(safe-area-inset-bottom,0px))!importa
 .nvs-poll-status{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:850;border:1px solid}
 .nvs-poll-status.is-voted{background:#e8fbf2;border-color:#9ce6c5;color:#087b56}
 .nvs-poll-status.is-pending{background:#fff7e6;border-color:#f7d995;color:#a66509}
-.nvs-poll-status.is-closed{background:#edf3f8;border-color:#cbdbe8;color:#60758b}
+.nvs-poll-status.is-closed{background:#fff1f2;border-color:#f5b8c0;color:#b91c1c;font-weight:800}
+.nvs-poll-reopen{margin-top:12px;border:1px solid #bdd5f4;border-radius:12px;padding:14px;background:#f8fbff;color:#16466f;font-size:13px;line-height:1.55}
+.nvs-poll-reopen h4{font-size:15px;color:#1554c8;margin:0 0 8px}.nvs-poll-reopen p{margin:8px 0}
+.nvs-poll-reopen textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #b4cdef;border-radius:8px;font:inherit;resize:vertical;min-height:80px;background:#fff;color:#173b60}
+.nvs-poll-reopen label{display:flex;align-items:flex-start;gap:8px;margin:10px 0}.nvs-poll-reopen label input{margin-top:4px}
+.nvs-poll-reopen button:disabled{opacity:.55;cursor:not-allowed}.nvs-poll-reopen-state{font-weight:800}
+.nvs-poll-reopen-required{color:#dc2626;font-weight:800}
 .nvs-poll-item-action{margin-top:11px;padding:10px 15px;border:1px solid #118bd4;border-radius:11px;background:linear-gradient(115deg,#075cac,#078bda);color:#fff;font-size:12px;font-weight:850;box-shadow:0 5px 13px #087ac526;cursor:pointer}
 .nvs-poll-item-action:hover{background:linear-gradient(115deg,#064a91,#0875c3)}
 @media(max-width:480px){.nvs-poll-list-item{gap:9px}.nvs-poll-ordinal{flex-basis:32px;width:32px;height:32px;font-size:12px}.nvs-poll-item-title{font-size:12px}}
@@ -1618,12 +1624,14 @@ document.addEventListener('DOMContentLoaded', initPortal);
  
 
  let polls=[],pollLoaded=false,pollLoading=null,pollError='',activePoll=null,activePollId='';
+ const pollEnded=p=>p.closed===true||(Number.isFinite(Date.parse(p.deadline))&&Date.parse(p.deadline)<=Date.now());
+ function pollReopenLabel(p){return p.voted?'Xem phiếu đã gửi':pollEnded(p)?'Đề nghị mở lại bình chọn':'Tham gia bình chọn';}
  function renderPolls(){
   let h='<h3><i class="bi bi-clipboard-data-fill"></i> KHẢO SÁT – BÌNH CHỌN</h3>';
   if(pollError)h+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(pollError)+'</p>';
   else if(!pollLoaded)h+='<p class="nvs-quick-note">Đang tải bình chọn được giao...</p>';
   else if(!polls.length)h+='<p class="nvs-quick-note">Chưa có bình chọn nào được giao cho tài khoản này.</p>';
-  else h+=polls.map((p,i)=>'<article class="nvs-poll-list-item"><span class="nvs-poll-ordinal">'+String(i+1).padStart(2,'0')+'</span><div class="nvs-poll-item-main"><strong class="nvs-poll-item-title">'+esc(p.title)+'</strong><div class="nvs-poll-item-meta"><span>Hạn: '+esc(p.deadline?new Date(p.deadline).toLocaleString('vi-VN'):'Chưa xác định')+'</span><span class="nvs-poll-status '+(p.voted?'is-voted':p.closed?'is-closed':'is-pending')+'">'+(p.voted?'✓ Đã bình chọn':p.closed?'Đã hết hạn':'● Chưa bình chọn')+'</span></div><button type="button" data-nvs-poll="'+esc(p.pollId)+'" class="nvs-poll-item-action">'+(p.voted?'Xem phiếu đã gửi':p.closed?'Xem bình chọn':'Tham gia bình chọn')+'</button></div></article>').join('');
+  else h+=polls.map((p,i)=>'<article class="nvs-poll-list-item"><span class="nvs-poll-ordinal">'+String(i+1).padStart(2,'0')+'</span><div class="nvs-poll-item-main"><strong class="nvs-poll-item-title">'+esc(p.title)+'</strong><div class="nvs-poll-item-meta"><span>Hạn: '+esc(p.deadline?new Date(p.deadline).toLocaleString('vi-VN'):'Chưa xác định')+'</span><span class="nvs-poll-status '+(p.voted?'is-voted':pollEnded(p)?'is-closed':'is-pending')+'">'+(p.voted?'✓ Đã bình chọn':pollEnded(p)?'HẾT HẠN – CHƯA BÌNH CHỌN':'● Chưa bình chọn')+'</span></div><button type="button" data-nvs-poll="'+esc(p.pollId)+'" class="nvs-poll-item-action">'+pollReopenLabel(p)+'</button></div></article>').join('');
   detail.innerHTML=h;
  }
  async function loadPolls(force){
@@ -1634,7 +1642,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     const res=await fetch(url.toString(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);
     const d=await res.json();if(!d||d.ok!==true||!Array.isArray(d.polls))throw Error(d&&d.message||'API danh sách bình chọn chưa được triển khai.');
     if(identity().token!==id.token)return;polls=d.polls;pollLoaded=true;pollError='';
-    window.NVS_setQuickCounts({survey:polls.filter(p=>!p.voted&&!p.closed).length});
+    window.NVS_setQuickCounts({survey:polls.filter(p=>!p.voted&&!pollEnded(p)).length});
   }catch(e){pollLoaded=false;pollError=e.message||'Không thể tải bình chọn.';if(identity().token===id.token)setQuickStale('survey')}
   finally{pollLoading=null;if(!detail.hidden&&detail.dataset.current==='survey')renderPolls()}})();return pollLoading;
  }
@@ -1645,12 +1653,42 @@ document.addEventListener('DOMContentLoaded', initPortal);
     const res=await fetch(url.toString(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);
     const d=await res.json();if(!d||d.ok!==true||!d.poll)throw Error(d&&d.message||'Không đọc được bình chọn.');
     if(identity().token!==id.token||activePollId!==pollId)return;activePoll=d;
-    const p=d.poll,closed=new Date(p.deadline).getTime()<=Date.now()||p.status!=='ĐÃ PHÁT HÀNH';
+    const p=d.poll,closed=pollEnded(p)||!Number.isFinite(Date.parse(p.deadline))||p.status!=='ĐÃ PHÁT HÀNH';
     let h='<button type="button" data-nvs-poll-back style="border:0;background:#e9f5ff;color:#075cad;padding:8px 13px;border-radius:9px;font-weight:800;cursor:pointer">← Danh sách</button><h3 style="margin-top:14px">'+esc(p.title)+'</h3><p class="nvs-quick-note" style="white-space:pre-wrap">'+esc(p.content)+'</p><p class="nvs-quick-note">Hạn: '+esc(new Date(p.deadline).toLocaleString('vi-VN'))+'</p>';
     h+='<form id="nvsPollVoteForm">'+p.options.map((o,i)=>'<label style="display:flex;align-items:center;gap:10px;margin:9px 0;padding:12px;border:1px solid #c4e0f4;border-radius:11px;background:#f8fcff"><input type="'+(p.selection==='multi'?'checkbox':'radio')+'" name="nvsPollOption" value="'+i+'" '+(d.voted||closed?'disabled':'')+'><span>'+esc(o)+'</span></label>').join('');
-    h+=(d.voted?'<p style="color:#087a54;font-weight:800">Tài khoản đã gửi phiếu; không thể gửi lại.</p>':closed?'<p style="color:#a35a00;font-weight:800">Bình chọn đã hết hạn.</p>':'<button type="submit" style="margin-top:9px;padding:11px 20px;border:0;border-radius:11px;background:#0673c4;color:white;font-weight:800;cursor:pointer">GỬI PHIẾU BÌNH CHỌN</button>')+'</form><p id="nvsPollVoteStatus" role="status" class="nvs-quick-note"></p>';
+    h+=(d.voted?'<p style="color:#087a54;font-weight:800">Tài khoản đã gửi phiếu; không thể gửi lại.</p>':closed?'<p style="color:#b91c1c;font-weight:800">HẾT HẠN – CHƯA BÌNH CHỌN.</p>':'<button type="submit" style="margin-top:9px;padding:11px 20px;border:0;border-radius:11px;background:#0673c4;color:white;font-weight:800;cursor:pointer">GỬI PHIẾU BÌNH CHỌN</button>')+'</form><p id="nvsPollVoteStatus" role="status" class="nvs-quick-note"></p>';
     detail.innerHTML=h;
+    if(closed&&!d.voted)void renderHomePollReopen(pollId,id.token);
   }catch(e){detail.innerHTML='<button type="button" data-nvs-poll-back>← Danh sách</button><p role="alert" style="color:#b42332">'+esc(e.message)+'</p>'}
+ }
+ async function homeReopenApi(action,pollId,token,extra={}){
+  if(!token||identity().token!==token)throw Error('Phiên đăng nhập đã thay đổi.');
+  const res=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,sessionToken:token,kind:'POLL',targetId:pollId,...extra}),cache:'no-store'});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const d=await res.json();if(d?.ok!==true||d.supported!==true)throw Error(d?.message||'Máy chủ chưa hỗ trợ.');
+  if(identity().token!==token)throw Error('Phiên đăng nhập đã thay đổi.');
+  return d;
+ }
+ async function renderHomePollReopen(pollId,token){
+  const box=document.createElement('section');box.className='nvs-poll-reopen';
+  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
+  box.append(node('h4','ĐỀ NGHỊ MỞ LẠI BÌNH CHỌN'));
+  const msg=node('p','Đang kiểm tra quyền đề nghị…','nvs-poll-reopen-state');msg.setAttribute('role','status');box.append(msg);detail.append(box);
+  const valid=()=>box.isConnected&&activePollId===pollId&&identity().token===token;
+  let d;try{d=await homeReopenApi('nvReopenMine',pollId,token)}catch(e){if(valid())msg.textContent='Chưa kết nối chức năng đề nghị mở lại. Không có đề nghị nào được gửi.';return;}
+  if(!valid())return;
+  if(d.request){const q=d.request;const states={PENDING:['ĐANG CHỜ PHÊ DUYỆT','#b45309'],APPROVED:['ĐÃ ĐƯỢC CHẤP THUẬN','#087a54'],REJECTED:['KHÔNG ĐƯỢC CHẤP THUẬN','#b91c1c'],COMPLETED:['ĐÃ HOÀN THÀNH BỔ SUNG','#087a54'],EXPIRED:['HẾT HẠN BỔ SUNG','#b91c1c']};const v=states[q.status]||['Chưa xác định trạng thái','#52677e'];msg.textContent=v[0];msg.style.color=v[1];if(q.reviewNote)box.append(node('p','Phản hồi của BGH: '+q.reviewNote));if(q.expiresAt)box.append(node('p','Hạn bổ sung: '+new Date(q.expiresAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})));if(q.status==='APPROVED')box.append(node('p','Quyền gửi phiếu bổ sung phải được máy chủ xác nhận trước khi thực hiện.'));return;}
+  if(d.canRequest!==true){msg.textContent='Không đủ điều kiện đề nghị mở lại bình chọn.';return;}
+  msg.textContent='Kính gửi: Ban Giám hiệu Trường THPT Hòa Vang';
+  box.append(node('p','Tôi kính đề nghị được tham gia bình chọn bổ sung vì lý do sau:'));
+  const lab=node('label','Lý do ');lab.htmlFor='nvsHomePollReason';lab.append(node('span','*','nvs-poll-reopen-required'));box.append(lab);
+  const reason=node('textarea');reason.id='nvsHomePollReason';reason.rows=3;reason.maxLength=1500;reason.required=true;reason.placeholder='Ghi rõ lý do chưa tham gia đúng hạn…';box.append(reason);
+  box.append(node('p','Tôi xin rút kinh nghiệm và thực hiện đúng thời hạn trong những lần tiếp theo, nếu việc chậm thực hiện thuộc trách nhiệm của tôi.'));
+  const label=node('label'),check=node('input');check.type='checkbox';label.append(check,node('span','Tôi xác nhận nội dung đề nghị.'));box.append(label);
+  const btn=node('button','Gửi đề nghị','nvs-poll-item-action');btn.type='button';btn.disabled=true;
+  const feedback=node('p','');feedback.setAttribute('role','status');box.append(btn,feedback);
+  const sync=()=>btn.disabled=!reason.value.trim()||!check.checked;reason.oninput=check.onchange=sync;
+  btn.onclick=async()=>{if(btn.disabled||!valid())return;btn.disabled=true;reason.disabled=check.disabled=true;btn.textContent='Đang gửi đề nghị…';try{const x=await homeReopenApi('nvReopenCreate',pollId,token,{reason:reason.value.trim(),confirmed:true});if(!x.requestId)throw Error('Chưa có mã đề nghị.');if(valid()){btn.textContent='Đã gửi đề nghị';feedback.textContent='Đã tiếp nhận · '+x.requestId+' · Chờ phê duyệt';msg.textContent='ĐANG CHỜ PHÊ DUYỆT';msg.style.color='#b45309';}}catch(e){if(valid()){btn.textContent='Chờ đối soát';feedback.textContent='Chưa xác nhận tiếp nhận: '+e.message+'. Vui lòng mở lại để kiểm tra trước khi gửi tiếp.';}}};
  }
  async function sendPollVote(form){
   if(!activePoll||!activePollId||activePoll.voted)return;
