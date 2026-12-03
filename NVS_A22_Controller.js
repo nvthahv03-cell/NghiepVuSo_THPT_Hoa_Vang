@@ -5,6 +5,7 @@ const names=Object.keys(D);
 const ids=['code','schoolYear','owner','team','date','subject','title','content','result','evidence'];
 const by=id=>document.getElementById(id);
 let canSubmit=false,clientRequestId=null,submittedId="";
+let a43Busy=false,a43Frozen=false,a43Fields=[];
 let a21VerifiedActor=null;
 const usesSignStandard=code=>['A.2.1','A.2.2'].includes(code);
 // A21 signing is staged until the server advertises support specifically for A.2.1.
@@ -46,6 +47,21 @@ function a22SetConnection(status,message){
  if(!box||!label)return;
  box.dataset.status=status;label.textContent=message;
 }
+function a43Lock(lock){
+ const card=by('hva-a43-card');if(!card)return;
+ if(lock){if(!a43Fields.length)a43Fields=[...card.querySelectorAll('input,select,textarea,button')].map(el=>[el,el.disabled]);a43Fields.forEach(([el])=>el.disabled=true);}
+ else{a43Fields.forEach(([el,was])=>el.disabled=was);a43Fields=[];}
+}
+function a43Receipt(r){
+ const card=by('hva-a43-card');if(!card)return;
+ let box=by('a43-receipt');if(!box){box=document.createElement('section');box.id='a43-receipt';box.setAttribute('role','status');box.style.cssText='margin:16px 0 0;padding:14px;border:1px solid #86bda7;border-radius:10px;background:#effaf5;color:#176044';card.append(box);}
+ box.replaceChildren();
+ const strong=document.createElement('strong');strong.textContent='ĐÃ TIẾP NHẬN · '+r.recordId;
+ const info=document.createElement('p');info.textContent='Trạng thái: '+(r.status||'Đã tiếp nhận')+' · BGH: '+r.bghCount+' · TTCM: '+r.ccCount;
+ const note=document.createElement('p');note.textContent='Hồ sơ đã khóa. Chức năng đề nghị chỉnh sửa / bổ sung chưa được máy chủ hỗ trợ.';
+ const link=document.createElement('a');link.href='./NVS_TraCuu_CaNhan.html?view=files';link.textContent='Tra cứu hồ sơ đã nộp';link.style.cssText='color:#1554c8;font-weight:700';
+ box.append(strong,info,note,link);
+}
 function a22RefreshPresentation(){
  const code=by('code').value,plan=code==='A.1.3-KH',a21=code==='A.2.1',a1=/^A[.]1[.](?:3|4)(?:-|$)/.test(code),def=D[code];
  const official=a22OfficialTemplateUrl(code),templateButton=by('a22TemplateDownload');
@@ -76,7 +92,7 @@ function a22RefreshPresentation(){
   if(small)small.textContent='Dán liên kết · Xem trước · Gửi';
  }
  const btn=by('send'),planBtn=by('a22PlanSend');
- if(btn){btn.classList.remove('hidden');if(!btn.disabled)btn.textContent=code==='A.4.3'?'XÁC NHẬN NỘP SẢN PHẨM':'Xác nhận nộp liên kết hồ sơ';}
+ if(btn){btn.classList.remove('hidden');if(code==='A.4.3'&&(a43Busy||a43Frozen||submittedId)){btn.disabled=true;btn.textContent=submittedId?'ĐÃ TIẾP NHẬN · '+submittedId:a43Busy?'ĐANG GỬI HỒ SƠ...':'CHỜ XÁC MINH TIẾP NHẬN';}else if(!btn.disabled)btn.textContent=code==='A.4.3'?'XÁC NHẬN NỘP SẢN PHẨM':'Xác nhận nộp liên kết hồ sơ';}
  if(planBtn)planBtn.disabled=true;
  if(a21){
   const source=by('a22_nguonDe'),state=by('a22A21Policy');
@@ -451,7 +467,7 @@ async function probeBackend(){
   notice('Chưa thể nộp hồ sơ: '+err.message+' Có thể lưu nháp và xuất JSON.');
  }
 }
-by('form').addEventListener('input',()=>{clientRequestId=null;submittedId='';by('previewPanel').classList.add('hidden');by('send').disabled=!canSubmit;a22RefreshPresentation();});
+by('form').addEventListener('input',()=>{if(by('code').value==='A.4.3'&&(a43Busy||a43Frozen||submittedId))return;clientRequestId=null;submittedId='';by('previewPanel').classList.add('hidden');by('send').disabled=!canSubmit;a22RefreshPresentation();});
 by('a22MoreFields')?.addEventListener('toggle',()=>{
  const more=by('a22MoreFields');for(const spec of D[by('code').value].fields){const el=by('a22_'+spec.key);if(el)el.required=!!spec.required&&(baseIsA21()||more.open);}
 });
@@ -459,6 +475,7 @@ select.addEventListener('change',()=>{clientRequestId=null;submittedId='';by('se
 by('file').addEventListener('change',()=>{clientRequestId=null;submittedId=''});
 by('restoreSession').addEventListener('click',()=>{clientRequestId=null;submittedId=''});
 by('send').addEventListener('click',async()=>{
+ if(by('code').value==='A.4.3'&&(a43Busy||submittedId))return;
  if(baseIsA21()){notice('Chưa kết nối tuyến ký '+by('code').value+'. Hồ sơ chưa gửi.');return;}
  if(!canSubmit){notice('Chưa có Backend A22 đã xác thực; hồ sơ chưa được gửi.');return}
  if(submittedId){notice('Hồ sơ đã có mã tiếp nhận: '+submittedId+'. Hãy chỉnh sửa nội dung trước khi tạo lần nộp mới.',true);return}
@@ -471,7 +488,8 @@ by('send').addEventListener('click',async()=>{
   if(!await window.hvaA21Dialog('XÁC NHẬN NỘP SẢN PHẨM',message,'Xác nhận nộp'))return;
  }else if(!window.confirm('Xác nhận nộp hồ sơ '+confirmedCode+' vào hộp tiếp nhận BGH và đồng nhận TTCM?'))return;
  if(by('send').disabled||confirmedCode!==by('code').value||confirmedData!==JSON.stringify(collect()))return;
- const btn=by('send');btn.disabled=true;btn.textContent='Đang kiểm tra tiếp nhận...';
+ const btn=by('send');btn.disabled=true;btn.textContent=confirmedCode==='A.4.3'?'ĐANG GỬI HỒ SƠ...':'Đang kiểm tra tiếp nhận...';
+ if(confirmedCode==='A.4.3'){a43Busy=true;a43Lock(true);notice('Đang gửi hồ sơ đến máy chủ. Không đóng trang hoặc gửi lại.',true);}
  if(by('a22PlanSend'))by('a22PlanSend').disabled=true;
  try{
   if(!clientRequestId)clientRequestId=newRequestId();
@@ -482,9 +500,10 @@ by('send').addEventListener('click',async()=>{
   by('preview').textContent=linesFor(data).map(x=>x==='BẢN DỰ THẢO — CHƯA KÝ — CHƯA GỬI'?'ĐÃ TIẾP NHẬN — CHỜ PHÊ DUYỆT — CHƯA KÝ SỐ':x).join('\n')+'\n\nMÃ TIẾP NHẬN: '+r.recordId+'\nTRẠNG THÁI: '+r.status;
   by('previewPanel').classList.remove('hidden');by('previewPanel').scrollIntoView({behavior:'smooth'});
   submittedId=r.recordId;
+  if(confirmedCode==='A.4.3'){a43Frozen=true;a43Receipt(r);by('previewPanel').classList.add('hidden');by('send').textContent='ĐÃ TIẾP NHẬN · '+submittedId;}
   if(confirmedCode==='A.2.1'||confirmedCode==='A.4.3')await window.hvaA21Dialog('Gửi hồ sơ thành công','Mã tiếp nhận: '+r.recordId+'\nTrạng thái: '+r.status,'Đóng',true);
- }catch(err){notice('CHƯA XÁC NHẬN NỘP HỒ SƠ: '+err.message+' Nếu mạng gián đoạn, hãy thử lại mà không sửa nội dung để tránh gửi trùng.')}
- finally{btn.disabled=!canSubmit||!!submittedId;btn.textContent=submittedId?'Đã tiếp nhận hồ sơ · '+submittedId:canSubmit?(by('code').value==='A.1.3-KH'?'Gửi liên kết kế hoạch đến BGH / TTCM':'Nộp hồ sơ đến BGH / TTCM'):'Gửi hồ sơ · Chờ kết nối';a22RefreshPresentation()}
+ }catch(err){if(confirmedCode==='A.4.3'){a43Frozen=true;notice('CHƯA XÁC NHẬN TIẾP NHẬN: '+err.message+' Hồ sơ được giữ nguyên. Kiểm tra Tra cứu hồ sơ trước khi thử lại cùng mã yêu cầu.');let retry=by('a43-retry');if(!retry){retry=document.createElement('button');retry.type='button';retry.id='a43-retry';retry.className='secondary';retry.textContent='Thử lại cùng yêu cầu';by('feedback').after(retry);retry.addEventListener('click',()=>{if(a43Busy||submittedId)return;retry.remove();a43Frozen=false;btn.disabled=false;btn.click();});}}else notice('CHƯA XÁC NHẬN NỘP HỒ SƠ: '+err.message+' Nếu mạng gián đoạn, hãy thử lại mà không sửa nội dung để tránh gửi trùng.')}
+ finally{if(confirmedCode==='A.4.3'){a43Busy=false;if(!a43Frozen&&!submittedId)a43Lock(false);}btn.disabled=!canSubmit||!!submittedId||a43Frozen;btn.textContent=submittedId?'Đã tiếp nhận hồ sơ · '+submittedId:canSubmit?(by('code').value==='A.1.3-KH'?'Gửi liên kết kế hoạch đến BGH / TTCM':'Nộp hồ sơ đến BGH / TTCM'):'Gửi hồ sơ · Chờ kết nối';a22RefreshPresentation()}
 });
 probeBackend();
 
