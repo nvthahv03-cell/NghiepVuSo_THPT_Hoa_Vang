@@ -789,7 +789,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 };
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
-<script defer src="./NVS_A22_Controller.js?v=20261126_A22v1"></script>
+<script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
 <script defer src="./NVS_A21_DangKyLichKT.js?v=20261126-v17"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
@@ -797,7 +797,11 @@ html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEdit
 html.hva-a43-compact #a22SubmissionEditor{display:block!important;max-width:1080px;margin:12px auto!important;padding:24px!important}
 html.hva-a43-compact #a22SubmissionEditor .hva-a-primary-actions{display:flex!important;justify-content:flex-end!important;grid-template-columns:none!important;margin:20px 0 0!important}
 html.hva-a43-compact #a22SubmissionEditor #send{width:100%;min-height:48px;font-size:15px!important}
-#a43-other-cell[hidden]{display:none!important}#a43-template-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}#a43-template-row button{min-height:40px;padding:8px 16px;border:1px solid #1d65ed;border-radius:8px;background:#eff5ff!important;color:#1554c8!important;font-weight:700}#a43-template-row button:disabled{opacity:.65;cursor:not-allowed}#a43-template-note{font-size:12px;color:#526981}
+#a43-other-cell[hidden]{display:none!important}
+#a43-template-row button small{display:none!important}#a43-template-row button{display:inline-flex!important;align-items:center;gap:8px}#a43-template-row button i{font-style:normal}
+#hva-a43-card .a43-required{color:#dc2626!important;font-weight:800}#a43-recipients{border:1px solid #bdd5f4;border-radius:10px;padding:12px;background:#f8fbff;margin:16px 0 0}#a43-recipients h3{margin:0 0 9px;font-size:15px;color:#173c79}#a43-recipients .a43-recipient-row{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:14px;color:#173c79}#a43-recipients .a43-recipient-row i{color:#1d65ed}
+html.hva-a43-compact #a11ConfirmDialog{width:min(540px,calc(100vw - 28px));border-radius:14px;overflow:hidden}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-head{background:#1554c8;color:#fff;padding:18px 22px}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-head h3{color:#fff;font-size:17px}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-body{padding:20px 22px;color:#173c59;font-size:15px;line-height:1.8;overflow-wrap:anywhere}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-actions button{min-height:42px;border-radius:8px}html.hva-a43-compact #a11ConfirmAccept{background:#1d65ed!important;color:#fff!important}
+#a43-template-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}#a43-template-row button{min-height:40px;padding:8px 16px;border:1px solid #1d65ed;border-radius:8px;background:#eff5ff!important;color:#1554c8!important;font-weight:700}#a43-template-row button:disabled{opacity:.65;cursor:not-allowed}#a43-template-note{font-size:12px;color:#526981}
 #hva-a43-card h2{font-size:20px;color:#1554c8;margin:0 0 8px}#hva-a43-card .a43-sub{color:#405775;font-size:14px;margin:0 0 16px;line-height:1.5}
 #a43-identity{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:12px;background:#eff5ff;border:1px solid #bdd5f4;border-radius:10px;padding:12px;margin:0 0 18px}
 #a43-identity small{display:block;color:#486383;font-size:12px}#a43-identity strong{font-size:14px;color:#173c79;overflow-wrap:anywhere}
@@ -835,6 +839,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(template){const updateTemplate=()=>{const strong=template.querySelector('strong');if(strong&&strong.textContent!=='Tải biểu mẫu')strong.textContent='Tải biểu mẫu';templateNote.textContent=template.disabled?'Chưa cập nhật biểu mẫu.':'Mở biểu mẫu do nhà trường cung cấp.';};updateTemplate();new MutationObserver(updateTemplate).observe(template,{attributes:true,attributeFilter:['disabled'],childList:true,subtree:true});}
  move(evidence,'Liên kết sản phẩm trên Google Drive / Docs *',true);evidence.parentElement.querySelector('small').textContent='Chia sẻ quyền xem cho BGH và TTCM; có thể dùng liên kết thư mục chứa các tệp sản phẩm.';
  move(content,'Thông tin bổ sung (không bắt buộc)',true);content.placeholder='Ghi chú ngắn nếu cần…';content.rows=2;
+ for(const label of card.querySelectorAll('label')){const t=label.textContent.trim();if(t.endsWith('*')){const star=document.createElement('span');star.className='a43-required';star.textContent='*';label.replaceChildren(document.createTextNode(t.slice(0,-1).trimEnd()+' '),star);}}
+ const recipients=document.createElement('section');recipients.id='a43-recipients';
+ recipients.innerHTML='<h3>Nơi tiếp nhận hồ sơ</h3><div class="a43-recipient-row"><i class="bi bi-check-square-fill" aria-hidden="true"></i> Ban giám hiệu</div><div class="a43-recipient-row"><i class="bi bi-check-square-fill" aria-hidden="true"></i> Tổ trưởng chuyên môn (đồng nhận)</div><small class="a43-help">Tuyến tiếp nhận hiện hành do máy chủ xác định. Chưa hỗ trợ chọn riêng nơi nhận.</small>';
+ card.append(recipients);
+
  const sync=()=>{by('a22_tenChuyenDe').value=title.value.trim();by('a22_sanPhamUrl').value=evidence.value.trim();
  // Preserve the existing server schema and enum; store the specific type in
  // the existing supplementary result field, separately from the exact title.
