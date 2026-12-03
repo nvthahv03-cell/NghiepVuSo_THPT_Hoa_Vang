@@ -4641,7 +4641,7 @@ form?.addEventListener('submit',async e=>{
   <div class="hva-lt-home-top"><div><h2 id="hvaLtHomeHeading">LỊCH – THỜI KHÓA BIỂU</h2><p>Tra cứu lịch công tác và thời khóa biểu · Trường THPT Hòa Vang</p></div><button class="hva-lt-home-close" type="button" id="hvaLtHomeClose" aria-label="Đóng">&times;</button></div>
   <div class="hva-lt-home-content">
    <nav class="hva-lt-groups" aria-label="Danh mục Lịch và Thời khóa biểu">
-    <section class="hva-lt-group"><div class="hva-lt-calendar-head"><h3 class="hva-lt-group-title"><i class="bi bi-calendar3"></i> LỊCH</h3><button type="button" class="hva-lt-my-calendar" data-calendar-view="mycalendar" aria-label="Mở Lịch của tôi"><i class="bi bi-calendar-check" aria-hidden="true"></i> Lịch của tôi</button></div><div class="hva-lt-tabgrid" role="group" aria-label="Loại lịch">
+    <section class="hva-lt-group"><div class="hva-lt-calendar-head"><h3 class="hva-lt-group-title"><i class="bi bi-calendar3"></i> LỊCH CÔNG TÁC</h3><button type="button" class="hva-lt-my-calendar" data-calendar-view="mycalendar" aria-label="Mở Lịch của tôi"><i class="bi bi-calendar-check" aria-hidden="true"></i> Lịch của tôi</button></div><div class="hva-lt-tabgrid" role="group" aria-label="Loại lịch">
       <button type="button" class="hva-lt-tab" data-calendar-view="week" aria-selected="true">Tuần</button><button type="button" class="hva-lt-tab" data-calendar-view="month" aria-selected="false">Tháng</button><button type="button" class="hva-lt-tab" data-calendar-view="department" aria-selected="false">Sở</button><button type="button" class="hva-lt-tab" data-calendar-view="urgent" aria-selected="false">Đột xuất</button>
     </div></section>
     <section class="hva-lt-group"><div class="hva-lt-tkb-header"><h3 class="hva-lt-group-title"><i class="bi bi-table"></i> THỜI KHÓA BIỂU</h3><a class="hva-lt-tkb-download" href="https://docs.google.com/spreadsheets/d/176tICCCsDPOnffCH4GAKO1p9YEcyc2ODEEaOa39Gyg4/export?format=xlsx" target="_blank" rel="noopener noreferrer" download aria-label="Tải Excel TKB lần 2, ngày 02/11/2026"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Tải Excel TKB <small>(Lần 2 · 02/11/2026)</small></a></div><div class="hva-lt-tabgrid" role="group" aria-label="Tra cứu thời khóa biểu">
@@ -5354,6 +5354,19 @@ html body .edos-home-ai-top #edosGreetingRole,html body .edos-home-ai-top #edosG
 <style id="home-ai-brand-wrap-v2">
 html body .edos-home-ai-top .hva-home-ai-label,html body .edos-home-ai-top .hva-home-ai-name{display:inline!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;background:none!important;color:inherit!important;font:inherit!important;padding:0!important;margin:0!important;border:0!important}
 @media(max-width:600px){html body .edos-home-ai-top .hva-home-ai-label,html body .edos-home-ai-top .hva-home-ai-name{display:block!important}html body .edos-home-ai-top .edos-v33-brand strong{font-size:clamp(10px,2.8vw,12px)!important}html body .edos-home-ai-top .edos-v33-brand>div{flex:1;min-width:0}html body .edos-home-ai-top #edosAssistantOpen{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important}}
+</style>
+<style id="hva-lt-readable-20261203">
+/* Scope to the existing Lich–TKB overlay; no routing or data changes. */
+#hvaLtHomeOverlay .hva-lt-group-title{font-family:"Segoe UI",Arial,sans-serif!important;font-weight:800!important;font-size:16px!important;line-height:1.35!important;letter-spacing:.15px!important;white-space:normal!important}
+#hvaLtHomeOverlay .hva-lt-calendar-head{flex-wrap:wrap!important}
+#hvaLtHomeOverlay .hva-lt-calendar-head .hva-lt-group-title{color:#b91c1c!important;-webkit-text-fill-color:#b91c1c!important}
+#hvaLtHomeOverlay .hva-lt-tkb-header .hva-lt-group-title{color:#b45309!important;-webkit-text-fill-color:#b45309!important}
+#hvaLtHomeOverlay .hva-lt-group:nth-child(1) .hva-lt-tab,#hvaLtHomeOverlay .hva-lt-group:nth-child(2) .hva-lt-tab{font:700 13px/1.35 "Segoe UI",Arial,sans-serif!important;padding:10px 4px!important;min-height:42px!important;white-space:normal!important;overflow-wrap:normal!important}
+#hvaLtHomeOverlay .hva-lt-tab[aria-selected="true"]{outline:2px solid #e58a16;outline-offset:1px}
+#hvaLtHomeOverlay .hva-lt-home-status,#hvaLtHomeOverlay .hva-lt-home-note,#hvaLtHomeOverlay .hva-lt-home-item small{font-size:13px!important;color:#334155!important;line-height:1.55!important}
+#hvaLtHomeOverlay .hva-lt-home-item>strong,#hvaLtHomeOverlay .hva-lt-home-detail>strong{color:#b91c1c!important;font-size:16px!important;font-weight:800!important}
+#hvaLtHomeOverlay .hva-lt-week-table{font-size:15px!important;color:#172b42!important}
+@media(max-width:480px){#hvaLtHomeOverlay .hva-lt-group-title{font-size:15px!important}#hvaLtHomeOverlay .hva-lt-group:nth-child(2) .hva-lt-tab{font-size:12px!important}#hvaLtHomeOverlay .hva-lt-my-calendar{min-height:40px}}
 </style>
 </body>
 </html>
