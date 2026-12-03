@@ -67,7 +67,7 @@
   const duty=substitute&&['CONGTAC','TAPHUAN','NHIEMVU'].includes($('reasonCategory').value);$('dutyRefLabel').hidden=!duty;$('dutyRef').disabled=!duty;
   $('generalFlow').hidden=substitute;$('generalPolicy').hidden=substitute;$('substituteFlow').hidden=!substitute;
   $('submitDraft').textContent=substitute?'Gửi TTCM (chưa mở)':'Gửi đề nghị (chưa mở)';
-  if(substitute)$('a52DraftInfo').textContent='GV chỉ khai báo; TTCM duyệt và phân công người dạy thay, báo cáo BGH và đồng gửi hai GV. Hiện chỉ lưu bản nháp.';
+  if(substitute)$('a52DraftInfo').textContent='Dùng khi được điều động, phân công nhiệm vụ hoặc có tình huống đột xuất. Khi đã có đơn xin nghỉ liên thông trên EDOS, không báo cáo lại. TTCM tham mưu; PHT chuyên môn chỉ đạo phương án. Hiện chỉ lưu bản nháp.';
   $('relatedTeacherLabel').hidden=!related;
   $('relatedTeacher').required=related;
  }
@@ -94,7 +94,7 @@
  }
  function preview(){
   if(!validate())return;
-  const labels={DAYBU:'Báo cáo tiết thiếu',DAYTHAY:'Dạy thay',XINTIET:'Mượn tiết',DOITIET:'Đổi tiết'};
+  const labels={DAYBU:'Báo cáo tiết thiếu',DAYTHAY:'Báo cáo nhu cầu dạy thay',XINTIET:'Mượn tiết',DOITIET:'Đổi tiết'};
   const a=snapshot(),pairs=[
    ['Người đăng ký',actor.name],['Tổ chuyên môn',actor.team||'—'],
    ['Nghiệp vụ',labels[a.type]],['Lớp / môn',a.className+' / '+a.subject],
@@ -149,7 +149,7 @@
   const mine=data.items.filter(x=>String(x.owner||'').toLowerCase()===String(actor?.account||'').toLowerCase());
   el.replaceChildren();
   if(!mine.length){el.textContent='Chưa có hồ sơ của tôi trên EDOS.';return}
-  for(const item of mine){const line=document.createElement('div');line.textContent=[item.id,({DAYBU:'Báo cáo tiết thiếu',DAYTHAY:'Dạy thay',XINTIET:'Mượn tiết',DOITIET:'Đổi tiết'})[item.type]||item.type,item.status].join(' · ');el.append(line)}
+  for(const item of mine){const line=document.createElement('div');line.textContent=[item.id,({DAYBU:'Báo cáo tiết thiếu',DAYTHAY:'Báo cáo nhu cầu dạy thay',XINTIET:'Mượn tiết',DOITIET:'Đổi tiết'})[item.type]||item.type,item.status].join(' · ');el.append(line)}
  }catch(e){el.textContent='Chưa truy cập được hồ sơ EDOS: '+e.message}
 };
  async function a52Api(action){
