@@ -4,7 +4,7 @@
  * Chỉ gọi trong nvA52Route_ sau xác thực actor, đọc lại rows và giữ script lock.
  * Không khai báo doGet/doPost.
  */
-const NV_A52_SUB_WORKFLOW_ACTIONS_=['nvA52SubstitutePropose','nvA52SubstituteReturn','nvA52SubstituteReview'];
+const NV_A52_SUB_WORKFLOW_ACTIONS_=['nvA52SubstitutePropose','nvA52SubstituteReturn','nvA52SubstituteReview','nvA52SubstituteCapabilities'];
 function nvA52SubWorkflowCore_(action,p,a,people,rows,preview,authority,now){
  const need=nvA52SubAssert_,key=nvA52SubKey_;
  need(NV_A52_SUB_WORKFLOW_ACTIONS_.includes(action),'Action không hợp lệ.');
@@ -16,6 +16,7 @@ function nvA52SubWorkflowCore_(action,p,a,people,rows,preview,authority,now){
  const isPHT=role==='PHT'&&!!authority&&key(a.username)===key(authority);
  const isHead=role==='TTCM'&&key(a.team)===key(h[3])&&key(a.username)!==key(h[2]);
  need(isPHT||isHead,'Không có quyền xử lý hồ sơ.');
+ if(action==='nvA52SubstituteCapabilities')return {success:true,staging:true,assignmentEnabled:false,id,status:h[4],canPropose:h[4]==='CHO_TTCM',canReturn:isPHT&&h[4]==='CHO_PHT_CM',canReview:h[4]==='CHO_PHT_CM'};
  if(action==='nvA52SubstituteReview'){
    need(h[4]==='CHO_PHT_CM'&&data.substituteProposal,'Chưa có phương án trình PHT CM.');
    return {success:true,staging:true,assignmentEnabled:false,id,status:h[4],proposal:data.substituteProposal};
@@ -67,6 +68,8 @@ function nvA52SubWorkflow_(action,p,a,people,sh,rows){
  // Cấu hình máy chủ phải do quản trị viên xác nhận bằng username chính thức.
  // Không có cấu hình => khóa mọi thao tác PHT; không mặc định mọi PHT đều có quyền.
  const authority=String(PropertiesService.getScriptProperties().getProperty('EDOS_PHT_CM_USERNAME')||'').trim();
+ const enabled=PropertiesService.getScriptProperties().getProperty('EDOS_A52_WORKFLOW_STAGING_ENABLED')==='TRUE';
+ nvA52SubAssert_(enabled&&authority,'Luồng trình phương án chưa được mở thử nghiệm.');
  const result=nvA52SubWorkflowCore_(action,p,a,people,rows,nvA52SubstitutePreview_,authority,new Date().toISOString());
  if(result.write){
    sh.getRange(result.write.row,5,1,3).setValues([result.write.values]);
