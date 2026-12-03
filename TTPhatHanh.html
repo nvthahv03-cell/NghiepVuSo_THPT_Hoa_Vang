@@ -449,6 +449,24 @@ const StorageEngine = {
     // =================================================================
     // 4. MODULE ADAPTER (DATA NORMALIZATION LAYER)
     // =================================================================
+    function hvaTtphDateVN(raw){
+        if(!raw)return 'Chưa xác định';
+        const value=String(raw).trim();
+        const simple=value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if(simple)return simple[3]+'/'+simple[2]+'/'+simple[1];
+        if(!/^\d{4}-\d{2}-\d{2}T/.test(value))return value;
+        const d=new Date(value);if(!Number.isFinite(d.getTime()))return 'Chưa xác định';
+        const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+        return parts.day+'/'+parts.month+'/'+parts.year+' – '+parts.hour+':'+parts.minute+':'+parts.second;
+    }
+    function hvaTtphCalendarTitle(doc){
+        const d=doc.data||{},week=Number(d.tuanThu),start=String(d.tuanBatDau||''),end=String(d.tuanKetThuc||'');
+        if(!Number.isInteger(week)||week<1||week>53||!/^\d{4}-\d{2}-\d{2}$/.test(start))return doc.title;
+        let last=end;
+        if(!last){const date=new Date(start+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.getUTCDay()!==1)return doc.title;date.setUTCDate(date.getUTCDate()+6);last=date.toISOString().slice(0,10);}
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(last)||last<start)return doc.title;
+        return 'LỊCH CÔNG TÁC TUẦN '+week+' ('+hvaTtphDateVN(start)+' – '+hvaTtphDateVN(last)+')';
+    }
     const ModuleAdapter = {
         toStandardDocument: (rawSource) => {
             const raw = (rawSource && typeof rawSource === 'object') ? rawSource : {};
@@ -2015,14 +2033,17 @@ ContentViewerRouter.register(['NhacNhoCongVu','NHẮC NHỞ CÔNG VỤ'],{
             document.getElementById('source-module-name').innerText = documentState.moduleSource;
             document.getElementById('doc-type-badge').innerText = isBatch ? 'PHÁT HÀNH THEO LÔ' : documentState.type;
             document.getElementById('doc-id-badge').innerText = isBatch ? `${docs.length} văn bản` : `Mã: ${documentState.docId}`;
-            document.getElementById('doc-version-badge').innerText = documentState.version || 'v1.0.0';
+            const isCalendar=String(documentState.moduleSource||'')==='LichTuanEDOS';
+            const ver=String(documentState.version||'').match(/^v?(\d+)$/i);
+            document.getElementById('doc-version-badge').innerText = isCalendar&&ver?'Phiên bản '+ver[1].padStart(2,'0'):(documentState.version || 'v1.0.0');
 
             const titleEl = document.getElementById('doc-title-display');
             const summaryEl = document.getElementById('doc-summary-display');
 
             if (!isBatch) {
-                titleEl.innerText = documentState.title;
-                summaryEl.innerText = `Người soạn: ${documentState.author} | Ngày tạo: ${documentState.createdAt}`;
+                titleEl.innerText = isCalendar?hvaTtphCalendarTitle(documentState):documentState.title;
+                const author=isCalendar&&(!documentState.author||documentState.author==='HVA')?'Chưa xác định người soạn':documentState.author;
+                summaryEl.innerText = 'Người soạn: '+author+' | Ngày tạo: '+hvaTtphDateVN(documentState.createdAt);
                 const old = document.getElementById('batch-documents-list');
                 if (old) old.remove();
                 return;
