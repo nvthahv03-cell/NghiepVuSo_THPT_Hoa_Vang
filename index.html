@@ -1870,7 +1870,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   html+='<button type="button" data-nvs-notice-refresh style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800;cursor:pointer">↻ Kiểm tra tin mới</button><button type="button" data-nvs-notice-history aria-expanded="'+noticeHistoryOpen+'" style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800">Tra cứu ('+history.length+') '+(noticeHistoryOpen?'▴':'▾')+'</button></div>';
   if(noticeError) html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(noticeError)+'</p>';
   else if(!loaded) html+='<p class="nvs-quick-note">Đang kiểm tra thông báo trên máy chủ...</p>';
-  else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
+  else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới.</p>';if(history.length&&!noticeHistoryOpen)html+='<p style="font-size:14px;font-weight:800;color:#12468a;margin:12px 0">Thầy/cô bấm vào TRA CỨU để xem lại thông báo.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
   detail.innerHTML=html;
  }
  function setNoticeCount(){
