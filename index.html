@@ -1087,7 +1087,7 @@ body .edos-ai-heading .edos-v33-robot .hva-edos-assistant-mascot{width:100%;heig
 body .edos-ai-heading .edos-v33-brand strong{white-space:normal!important;line-height:1.3!important;overflow-wrap:anywhere}
 body #nvsAiTitle .hva-edos-assistant-mascot{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
 body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:0 0 37px}
-</style><style id="hva-ai-brand-orange-v1">html body .hva-ai-brand-orange{display:inline!important;color:#ff9b25!important;-webkit-text-fill-color:#ff9b25!important;background:transparent!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important}html body .hva-ai-brand-title{font:inherit!important;color:inherit!important;background:none!important;padding:0!important;margin:0!important}</style></head>
+</style><style id="hva-ai-brand-orange-v1">html body .hva-ai-brand-orange{display:inline!important;color:#ff9b25!important;-webkit-text-fill-color:#ff9b25!important;background:transparent!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important}html body .hva-ai-brand-title{font:inherit!important;color:inherit!important;background:none!important;padding:0!important;margin:0!important}</style><style id="nvs-inbox-polish-20261203">.nvs-inbox-card{padding:16px!important;margin:10px 0!important;border:1px solid #b9cfe4!important;border-radius:12px!important;background:#fff!important;color:#173650!important}.nvs-inbox-link{color:#1255ad!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px;overflow-wrap:anywhere}.nvs-inbox-docs{display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid #d8e5f2;margin-top:12px;padding-top:10px}.nvs-inbox-docs strong{width:100%;color:#12468a}.nvs-inbox-deadline{margin-top:12px;font-size:14px;font-weight:700;color:#824b06}</style></head>
 <body>
 
 <div id="hvaLogoutModal" class="hva-logout-overlay" role="dialog" aria-modal="true" aria-labelledby="hvaLogoutTitle">
@@ -1798,12 +1798,19 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function noticeDate(value){const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false})+' – '+d.toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):String(value||'');}
  function noticeThanks(n){return /^HVA[-–]EDOS đã ghi nhận bình chọn$/i.test(String(n.tieuDe||n.title||'').trim());}
  function noticeThanksText(){let u={};try{u=JSON.parse(NVS_localStore.getItem('user')||NVS_sessionStore.getItem('user')||'{}')||{}}catch(_){}const name=String(u.hoTen||u.fullName||u.hoVaTen||u.name||identity().username||'').trim();const title=typeof nvsHonorific==='function'?nvsHonorific(u):'Thầy/Cô';return 'Cảm ơn '+(['Thầy','Cô'].includes(title)?title:'Thầy/Cô')+(name?' '+name:'')+' đã tham gia bình chọn đúng thời hạn quy định.';}
+ function noticeSafeUrl(value){const u=String(value||'').trim();return /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?(?:[/?#][^\s<>"'\\]*)?$/i.test(u)?u:'';}
+ function noticeLinkName(url){return /https:\/\/(?:forms\.gle\/|docs\.google\.com\/forms\/)/i.test(url)?'Mở biểu mẫu':/https:\/\/(?:drive|docs)\.google\.com\//i.test(url)?'Mở tài liệu':'Mở liên kết';}
+ function noticeLinkedText(value){const raw=String(value||''),rx=/https:\/\/[^\s<>"']+/g;let out='',last=0;for(const m of raw.matchAll(rx)){const token=m[0],clean=token.replace(/[.,;!?]+$/,'');out+=noticeBrand(raw.slice(last,m.index));const url=noticeSafeUrl(clean);out+=url?'<a class="nvs-inbox-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+esc(noticeLinkName(url))+'</a>'+esc(token.slice(clean.length)):esc(token);last=m.index+token.length;}return out+noticeBrand(raw.slice(last));}
+ function noticeSortTime(n){const t=Date.parse(n.thoiGian||n.createdAt||'');return Number.isFinite(t)?t:-Infinity;}
+ function noticeDeadline(n){const raw=String(n.han||n.deadline||n.dueDate||'');const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(raw);return m?m[4]+':'+m[5]+' – '+m[3]+'/'+m[2]+'/'+m[1]:raw;}
+ function noticeAttachments(n){const body=String(n.noiDung||n.content||'');const existing=new Set([...body.matchAll(/https:\/\/[^\s<>"']+/g)].map(m=>noticeSafeUrl(m[0].replace(/[.,;!?]+$/,''))));const urls=[...new Set([n.link,n.documentUrl,n.dich].map(noticeSafeUrl).filter(u=>u&&!existing.has(u)))];return urls.length?'<div class="nvs-inbox-docs"><strong>Tài liệu đính kèm</strong>'+urls.map((u,i)=>'<a class="nvs-inbox-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(noticeLinkName(u))+(urls.length>1?' '+(i+1):'')+'</a>').join('')+'</div>':'';}
  function noticeCards(list){
-   return list.map(n=>'<article style="padding:12px 2px;border-top:1px solid #e1ebf3">'+
-    '<strong style="color:#074b88;font-size:13px">'+noticeBrand(n.tieuDe||n.title||'Thông tin công vụ')+'</strong>'+
+   return list.slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a)).map(n=>'<article class="nvs-inbox-card">'+
+    '<strong style="color:#12468a;font-size:16px">'+noticeBrand(n.tieuDe||n.title||'Thông tin công vụ')+'</strong>'+
     (n.daDoc?'':' <span style="color:#be123c;font-size:11px;font-weight:800">Chưa đọc</span>')+
-    '<div style="margin-top:6px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):noticeBrand(n.noiDung||n.content||''))+'</div>'+
-    '<div style="margin-top:6px;color:#d97706;font-size:11px">'+esc(noticeDate(n.thoiGian||n.createdAt||''))+'</div>'+
+    '<div style="margin-top:9px;font-size:14px;line-height:1.65;color:#173650;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):noticeLinkedText(n.noiDung||n.content||''))+'</div>'+
+    '<div style="margin-top:8px;color:#536980;font-size:12px">'+esc(noticeDate(n.thoiGian||n.createdAt||''))+'</div>'+
+    (noticeDeadline(n)?'<div class="nvs-inbox-deadline">Hạn thực hiện: '+esc(noticeDeadline(n))+'</div>':'')+noticeAttachments(n)+
     (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> ĐÃ XEM</button>')+
     (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="./KT01_QuanLyDotKiemTraVaThi.html" style="color:#07518d;font-weight:700">Mở KT01 để xử lý</a></div>':'')+'</article>').join('');
  }
@@ -1859,9 +1866,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   const id=identity(),items=bellNotices(),fresh=items.filter(n=>!n.daDoc),history=items.filter(n=>n.daDoc).sort((a,b)=>(Date.parse(b.thoiGian||b.createdAt)||0)-(Date.parse(a.thoiGian||a.createdAt)||0)),unread=fresh.length;
   let html='<h3><i class="bi bi-bell-fill"></i> THÔNG BÁO CỦA TÔI</h3>';
   html+='<div class="nvs-quick-note" role="status" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:10px 0">';
-  html+='<span style="color:#d97706">Tài khoản: <strong>'+esc(id.username||'Chưa đăng nhập')+'</strong>'+
-    (loaded?' · '+items.length+' tin ('+unread+' chưa đọc)':'')+
-    (noticeCheckedAt?' · Kiểm tra: '+esc(noticeCheckedAt):'')+'</span>';
+  html+='<span style="color:#173650;font-weight:700">'+(loaded?items.length+' thông báo · '+unread+' chưa đọc':'Thông báo cá nhân')+'</span>';
   html+='<button type="button" data-nvs-notice-refresh style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800;cursor:pointer">↻ Kiểm tra tin mới</button><button type="button" data-nvs-notice-history aria-expanded="'+noticeHistoryOpen+'" style="padding:8px 12px;border-radius:9px;background:#e7f6ff;border:1px solid #a5d8f4;color:#07518d;font-weight:800">Tra cứu ('+history.length+') '+(noticeHistoryOpen?'▴':'▾')+'</button></div>';
   if(noticeError) html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(noticeError)+'</p>';
   else if(!loaded) html+='<p class="nvs-quick-note">Đang kiểm tra thông báo trên máy chủ...</p>';
