@@ -79,7 +79,7 @@ function VT_TU_KIEM_THU_ANH(){
  * NVS_VT_USERNAMES: danh sách văn thư được phép ghi; NVS_VT_DEV_VIEWERS: người được thử tra cứu.
  * NVS_VT_KHO_PUBLISH_ENABLED=YES chỉ sau kiểm thử. Không tự mở quyền Drive.
  */
-const VT_DEV_HEAD_=['ID văn bản','Nhóm','Số hiệu VB','Ngày ban hành','Loại VB','Cơ quan ban hành','Trích yếu','Người ký','Mã HSCV','ID PDF','Phụ lục JSON','Người phát hành','Ngày phát hành','Phạm vi','SHA256 PDF','Số đến HSCV','Ngày đến HSCV','Mức độ khẩn','Trạng thái','Nguồn','Xác nhận đối chiếu'];
+const VT_DEV_HEAD_=['ID văn bản','Nhóm','Số hiệu VB','Ngày ban hành','Loại VB','Cơ quan ban hành','Trích yếu','Người ký','Mã HSCV','ID PDF','Phụ lục JSON','Người phát hành','Ngày phát hành','Phạm vi','SHA256 PDF','Số đến HSCV','Ngày đến HSCV','Mức độ khẩn','Trạng thái','Nguồn','Xác nhận đối chiếu','Họ tên người phát hành'];
 function vtKhoDevContext_(p){
  const db=p.getProperty('NVS_VT_DEV_DB_ID'),folder=p.getProperty('NVS_VT_DEV_FOLDER_ID');
  if(!db||!folder||[p.getProperty('NVS_KHO_DB_ID'),p.getProperty('EDOS_NV_DB_ID'),p.getProperty('EDOS_DH_DB_ID'),p.getProperty('EDOS_QT_DB_ID')].includes(db)||[p.getProperty('NVS_KHO_DEN_FOLDER_ID'),p.getProperty('NVS_KHO_DI_FOLDER_ID'),p.getProperty('NVS_KHO_NOIBO_FOLDER_ID')].includes(folder))throw Error('Kho phát triển chưa sẵn sàng.');
@@ -141,6 +141,15 @@ function vtKhoVtInfo_(q,m){
  if(m.group==='DI'&&(soDen||ngayDen))throw Error('Văn bản đi không có số đến, ngày đến.');
  return {soDen,ngayDen,khan};
 }
+function vtKhoIdentity_(actor){
+ const u=String(actor&&actor.username||'').trim().toLowerCase();
+ if(!u||typeof nvsPCDKReadPeople_!=='function')throw Error('Chưa xác minh hồ sơ nhân sự.');
+ const matches=nvsPCDKReadPeople_().filter(x=>String(x.username||'').trim().toLowerCase()===u);
+ if(matches.length!==1)throw Error('Không xác định duy nhất người phát hành.');
+ const who=matches[0],name=String(who.hoTen||'').trim();
+ if(!name||name.length>120||/^[=+@-]/.test(name))throw Error('Họ tên nhân sự chưa hợp lệ.');
+ return {name,position:String(who.viTriViecLam||who.chucVu||who.vaiTro||'').trim().slice(0,120),team:String(who.toBoPhan||'').trim().slice(0,100)};
+}
 function vtKhoPublishRoute_(q){
  const reply=o=>hvaJSON_(Object.assign({ok:o.success===true},o));let lock=null,created=null,writeAttempted=false;
  try{
@@ -149,10 +158,10 @@ function vtKhoPublishRoute_(q){
   if(!(reading?vtKhoDevViewer_(actor,p):vtKhoPublisher_(actor,p)))throw Error('Bạn chưa được phân quyền sử dụng Kho phát triển.');
   const ctx=vtKhoDevContext_(p),enabled=p.getProperty('NVS_VT_KHO_PUBLISH_ENABLED')==='YES';
   if(reading){const group=String(q.group||'ALL');if(!['ALL','DEN','DI'].includes(group))throw Error('Nhóm không hợp lệ.');return reply({success:true,documents:vtKhoDevRows_(ctx.sh).map(vtKhoDevDoc_).filter(d=>d&&(group==='ALL'||d.group===group))});}
-  if(q.action==='vtKhoPublishHistory'){return reply({success:true,documents:vtKhoDevRows_(ctx.sh).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],soHieu:r[2],trichYeu:r[6],publishedBy:r[11],publishedAt:r[12],status:r[18]}))});}
-  if(q.action==='vtKhoPublishStatus')return reply({success:true,enabled,version:'VT_KHO_DEV_2'});
+  if(q.action==='vtKhoPublishHistory'){return reply({success:true,documents:vtKhoDevRows_(ctx.sh).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],soHieu:r[2],trichYeu:r[6],publishedBy:r[21]||r[11],publishedAt:r[12],status:r[18]}))});}
+  if(q.action==='vtKhoPublishStatus')return reply({success:true,enabled,version:'VT_KHO_DEV_3',publisher:vtKhoIdentity_(actor)});
   if(q.action!=='vtKhoPublish'||!enabled)throw Error('Chưa kích hoạt phát hành.');
-  const m=vtKhoMeta_(q),info=vtKhoVtInfo_(q,m),bytes=vtKhoPdf_(q.pdf),hash=vtKhoDevHash_(bytes);
+  const publisher=vtKhoIdentity_(actor),m=vtKhoMeta_(q),info=vtKhoVtInfo_(q,m),bytes=vtKhoPdf_(q.pdf),hash=vtKhoDevHash_(bytes);
   const extras=q.appendices===undefined?[]:q.appendices;
   if(!Array.isArray(extras)||extras.length>8)throw Error('Tối đa 8 phụ lục PDF.');
   const parts=extras.map(a=>({name:String(a.name||'').normalize('NFC').replace(/[\\/\u0000-\u001f]/g,'_').slice(0,160),bytes:vtKhoPdf_(a)}));
@@ -164,9 +173,9 @@ function vtKhoPublishRoute_(q){
   created=ctx.root.createFolder(id);
   const main=created.createFile(Utilities.newBlob(bytes,'application/pdf',name));if(vtKhoDevHash_(main.getBlob().getBytes())!==hash)throw Error('Tệp PDF lưu chưa toàn vẹn.');
   const attachments=parts.map((a,i)=>{const name='PL'+String(i+1).padStart(2,'0')+'_'+a.name;const file=created.createFile(Utilities.newBlob(a.bytes,'application/pdf',name));if(vtKhoDevHash_(file.getBlob().getBytes())!==vtKhoDevHash_(a.bytes))throw Error('Phụ lục lưu chưa toàn vẹn.');return {id:file.getId(),name:a.name,sha256:vtKhoDevHash_(a.bytes)};});
-  const values=[id,m.group,m.soHieu,m.ngayBanHanh,m.loai,m.coQuan,m.trichYeu,m.nguoiKy,m.hscvId,main.getId(),JSON.stringify(attachments),String(actor.username),new Date().toISOString(),'TOAN_TRUONG',hash,info.soDen,info.ngayDen,info.khan,'DA_PHAT_HANH','HSCV','DA_DOI_CHIEU'];
+  const values=[id,m.group,m.soHieu,m.ngayBanHanh,m.loai,m.coQuan,m.trichYeu,m.nguoiKy,m.hscvId,main.getId(),JSON.stringify(attachments),String(actor.username),new Date().toISOString(),'TOAN_TRUONG',hash,info.soDen,info.ngayDen,info.khan,'DA_PHAT_HANH','HSCV','DA_DOI_CHIEU',publisher.name];
   const range=ctx.sh.getRange(ctx.sh.getLastRow()+1,1,1,VT_DEV_HEAD_.length);range.setNumberFormat('@');writeAttempted=true;range.setValues([values.map(v=>/^[=+@-]/.test(v)?"'"+v:v)]);SpreadsheetApp.flush();
-  const got=range.getDisplayValues()[0];if(got[0]!==id||got[9]!==main.getId()||got[6]!==m.trichYeu||got[10]!==values[10])throw Error('Chưa xác minh bản ghi. Cần đối soát.');
+  const got=range.getDisplayValues()[0];if(got[0]!==id||got[9]!==main.getId()||got[6]!==m.trichYeu||got[10]!==values[10]||got[21]!==publisher.name)throw Error('Chưa xác minh bản ghi. Cần đối soát.');
   return reply({success:true,fileId:main.getId(),documentId:id,soHieu:m.soHieu,group:m.group});
  }catch(e){if(created&&!writeAttempted){try{created.setTrashed(true);}catch(ignore){}}return reply({success:false,message:String(e.message||e).slice(0,300)});}
  finally{if(lock&&lock.hasLock())lock.releaseLock();}
