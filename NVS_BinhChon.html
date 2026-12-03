@@ -597,6 +597,23 @@ async function pollLoadMine(){
   if(pollVoting)return;const seq=++pollReadVersion;$('pollMineMsg').textContent='Đang tải bình chọn…';const root=$('pollMineList');root.replaceChildren();
   try{const d=await pollRequest('listMyPolls');if(seq!==pollReadVersion||pollTab!=='mine')return;if(!Array.isArray(d.polls))throw Error('Danh sách chưa hợp lệ.');$('pollMineMsg').textContent=d.polls.length+' bình chọn';if(!d.polls.length){root.append(pollElement('p','Chưa có bình chọn được giao.','poll-msg'));return}for(const p of d.polls){const entry=pollElement('article',undefined,'poll-entry');entry.append(pollElement('h3',p.title||'Bình chọn'),pollElement('div',(p.voted?'Đã gửi phiếu':pollClosed(p)?'Đã hết hạn':'Chưa bình chọn')+' · '+pollTimeVN(p.deadline),'poll-meta'),pollAction(p.voted||pollClosed(p)?'Xem nội dung':'Tham gia',()=>pollOpenMine(p.pollId)));root.append(entry)}}catch(e){if(seq===pollReadVersion&&pollTab==='mine')$('pollMineMsg').textContent=e.message}
 }
+async function pollReopenPanel(entry,p,id){
+ const box=pollElement('section',undefined,'poll-detail');entry.append(box);
+ box.append(pollElement('h3','Đề nghị được bình chọn bổ sung'));
+ const msg=pollElement('p','Đang kiểm tra quyền đề nghị…','poll-msg');box.append(msg);
+ let d;try{d=await pollRequest('nvReopenMine',{kind:'POLL',targetId:id},true);if(d.supported!==true)throw Error('Chưa hỗ trợ');}catch(e){msg.textContent='Chưa kết nối chức năng đề nghị mở lại. Không có đề nghị nào được gửi.';return;}
+ if(!box.isConnected)return;
+ if(d.request){const r=d.request;msg.textContent=({PENDING:'Đang chờ phê duyệt',APPROVED:'Đã chấp thuận',REJECTED:'Không chấp thuận',COMPLETED:'Đã hoàn thành bổ sung',EXPIRED:'Hết hạn bổ sung'})[r.status]||'Trạng thái chưa xác định';if(r.reviewNote)box.append(pollElement('p','Phản hồi: '+r.reviewNote));if(r.expiresAt)box.append(pollElement('p','Hạn bổ sung: '+pollTimeVN(r.expiresAt)));return;}
+ if(d.canRequest!==true){msg.textContent='Không đủ điều kiện đề nghị mở lại bình chọn.';return;}
+ msg.textContent='Kính gửi: Ban Giám hiệu Trường THPT Hòa Vang';
+ box.append(pollElement('p','Tôi kính đề nghị được tham gia bình chọn bổ sung vì lý do sau:'));
+ const reason=pollElement('textarea');reason.className='field';reason.rows=3;reason.maxLength=1500;reason.placeholder='Ghi rõ lý do chưa tham gia đúng hạn';reason.setAttribute('aria-label','Lý do đề nghị');box.append(reason);
+ box.append(pollElement('p','Tôi xin rút kinh nghiệm và thực hiện đúng thời hạn trong những lần tiếp theo, nếu việc chậm thực hiện thuộc trách nhiệm của tôi.'));
+ const label=pollElement('label',undefined,'poll-opt'),check=pollElement('input');check.type='checkbox';label.append(check,pollElement('span','Tôi xác nhận nội dung đề nghị.'));box.append(label);
+ const feedback=pollElement('p','','poll-msg');feedback.setAttribute('role','status');
+ const btn=pollAction('Gửi đề nghị',async()=>{if(btn.disabled)return;btn.disabled=true;reason.disabled=check.disabled=true;feedback.textContent='Đang gửi đề nghị…';try{const x=await pollRequest('nvReopenCreate',{kind:'POLL',targetId:id,reason:reason.value.trim(),confirmed:true},true);if(!x.requestId)throw Error('Chưa có mã đề nghị');feedback.textContent='Đã tiếp nhận đề nghị · '+x.requestId+' · Chờ phê duyệt';}catch(e){feedback.textContent='Chưa xác nhận tiếp nhận: '+e.message+'. Tải lại để đối soát.';}});
+ btn.disabled=true;const sync=()=>btn.disabled=!reason.value.trim()||!check.checked;reason.oninput=check.onchange=sync;box.append(btn,feedback);
+}
 async function pollOpenMine(id){
   if(pollVoting)return;const seq=++pollReadVersion,root=$('pollMineList');root.replaceChildren();$('pollMineMsg').textContent='Đang tải nội dung…';
   try{const d=await pollRequest('getPoll',{pollId:id});if(seq!==pollReadVersion||pollTab!=='mine')return;const p=d.poll;if(!p||!Array.isArray(p.options)||!p.options.length)throw Error('Nội dung bình chọn chưa hợp lệ.');$('pollMineMsg').textContent='';root.append(pollAction('← Danh sách',pollLoadMine));const entry=pollElement('article',undefined,'poll-entry'),closed=pollClosed(p);entry.append(pollElement('h3',p.title),pollElement('p',p.content||'','poll-note'),pollElement('div','Kết thúc: '+pollTimeVN(p.deadline)+(p.anonymous?' · Ẩn danh':''),'poll-meta'));
@@ -604,6 +621,7 @@ async function pollOpenMine(id){
     const msg=pollElement('p',d.voted?'Đã ghi nhận phiếu của tài khoản này.':closed?'Bình chọn đã hết hạn.':'','poll-msg');msg.setAttribute('role','status');form.append(msg);
     if(!d.voted&&!closed){const btn=pollElement('button','Gửi phiếu','btn blue');btn.type='submit';form.append(btn);form.onsubmit=async e=>{e.preventDefault();if(pollVoting)return;const selections=[...form.querySelectorAll('input:checked')].map(x=>Number(x.value));if(!selections.length){msg.textContent='Vui lòng chọn phương án.';return}if(pollClosed(p)){msg.textContent='Bình chọn đã hết hạn.';return}if(!confirm('Xác nhận gửi phiếu? Phiếu đã gửi không thể thay đổi.'))return;pollVoting=true;btn.disabled=true;msg.textContent='Đang gửi phiếu…';try{await pollRequest('submitPollVote',{pollId:id,selections},true);form.querySelectorAll('input').forEach(x=>x.disabled=true);btn.remove();msg.textContent='Đã ghi nhận phiếu bình chọn.'}catch(e){msg.textContent='Chưa xác nhận phiếu: '+e.message+'. Hãy tải lại nội dung trước khi thử lại.';btn.disabled=true}finally{pollVoting=false}}}
     entry.append(form);
+    if(closed&&!d.voted)void pollReopenPanel(entry,p,id);
     if(p.showResults===true){const result=pollElement('div',undefined,'poll-detail'),b=pollAction('Xem kết quả',async()=>{b.disabled=true;result.textContent='Đang tải…';try{const x=await pollRequest('getPollResults',{pollId:id});if(!x.results||!Array.isArray(x.results.counts))throw Error('Chưa có kết quả hợp lệ.');result.replaceChildren(pollElement('p',String(x.results.totalVotes||0)+' phiếu đã gửi','poll-meta'));pollRenderCounts(result,x.results.counts,Number(x.results.totalVotes)||0)}catch(e){result.textContent=e.message}finally{b.disabled=false}});entry.append(b,result)}
     root.append(entry);
   }catch(e){if(seq===pollReadVersion&&pollTab==='mine'){$('pollMineMsg').textContent=e.message;root.append(pollAction('← Danh sách',pollLoadMine))}}
