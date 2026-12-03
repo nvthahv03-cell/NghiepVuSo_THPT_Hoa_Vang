@@ -1,5 +1,5 @@
 # A.5.2 – Điều chỉnh tiết dạy
-Đặc tả nghiệp vụ chốt ngày 27/11/2026. Chưa nghiệm thu triển khai.
+Đặc tả nghiệp vụ chốt ngày 27/11/2026; cập nhật luồng bố trí – phân công dạy thay ngày 03/12/2026 theo phương án đã thống nhất. Chưa nghiệm thu triển khai.
 
 ## Quy trình
 BGH mở đợt, đặt hạn, xác định danh sách GV. GV xác nhận không thiếu hoặc kê khai tiết thiếu (môn, lớp, ngày, tiết gốc, nội dung, số tiết, nguyên nhân), không tự chọn lịch bù. EDOS tổng hợp theo tổ, phân biệt chưa báo cáo và không thiếu. Hết hạn khóa sửa; TTCM rà soát, xử lý báo cáo quá hạn theo thẩm quyền, chỉ chốt khi đủ 100% xác nhận; xuất Excel/PDF trình BGH, kể cả tổ không thiếu. Mở lại phải lưu nhật ký.
@@ -13,7 +13,36 @@ BGH mở đợt, đặt hạn, xác định danh sách GV. GV xác nhận không
 - GV tối đa 9 tiết thực dạy/ngày, 4 tiết bù/ngày, 5 tiết thực dạy/buổi; ưu tiên không quá 3 tiết liên tục. Đây là tham số nội bộ, không thay đổi định mức pháp lý; kiểm tra quy định hiện hành khi triển khai.
 - Không xếp được phải báo lý do; không tự nới ràng buộc.
 ## Bốn nghiệp vụ
-Báo cáo tiết thiếu; Đề nghị dạy thay; Đề nghị mượn tiết (thay Xin tiết, theo dõi hoàn trả); Đề nghị đổi tiết. Dạy thay áp dụng tiết chính khóa hoặc lịch bù đã duyệt; GV khai báo kể cả công tác, không chọn người thay. TTCM rà soát, duyệt và phân công, báo cáo BGH và đồng gửi hai GV; GV được phân công tiếp nhận, thực hiện, TTCM xác nhận kết quả. Nếu GV tự dạy ngày khác thì đề nghị điều chỉnh lịch bù. Lưu người có tiết thiếu và người thực dạy riêng; chỉ giảm tiết thiếu sau xác nhận thực hiện. Ngoại trừ dạy thay do TTCM duyệt theo luồng riêng, các điều chỉnh khác phải được PHT phê duyệt trước khi thực hiện.
+Báo cáo tiết thiếu; Bố trí – phân công dạy thay; Đề nghị mượn tiết (thay Xin tiết, theo dõi hoàn trả); Đề nghị đổi tiết. Dạy thay áp dụng tiết chính khóa hoặc lịch bù đã duyệt. Nếu GV tự dạy ngày khác thì đề nghị điều chỉnh lịch bù. Lưu người có tiết thiếu và người thực dạy riêng; chỉ giảm tiết thiếu sau xác nhận thực hiện. PHT phụ trách chuyên môn phê duyệt hoặc chỉ đạo phương án điều chỉnh trước khi thực hiện. Luồng dạy thay dưới đây thay thế nội dung TTCM tự duyệt và phân công trong đặc tả ngày 27/11/2026.
+
+## 1.2.2 – Bố trí – phân công dạy thay (liên thông A.5.2)
+### Nguồn khởi tạo
+1. Giáo viên đề nghị cho bản thân.
+2. Báo cáo thay giáo viên khác: TTCM, TPCM hoặc GV khác khi cần thiết (có tang, ốm đau, tai nạn, đột xuất); báo cáo thông tin, không ký đơn hoặc xác nhận nhân danh GV. TPCM không phải mắt xích bắt buộc; tổ không có TPCM vẫn vận hành đầy đủ.
+3. Lãnh đạo chỉ đạo: BGH chủ động khởi tạo khi có điều động, phân công nhiệm vụ, nghỉ theo chế độ hoặc tình huống khẩn cấp; quyền chỉ đạo phải được máy chủ xác thực.
+Lưu riêng người khởi tạo, GV có tiết, người xem xét, người được phân công và người quyết định. Không tạo nhiều hồ sơ cho cùng tiết gốc; đối chiếu, bổ sung thông tin vào hồ sơ hiện có theo quyền. Khi báo cáo thay, xác minh thông tin cần thiết, không yêu cầu GV đang chịu tang hoặc gặp tình huống khẩn cấp tự làm lại hồ sơ.
+
+### Nhóm lý do và tuyến xử lý
+- Điều động, phân công: Sở GDĐT, nhà trường hoặc cơ quan/đơn vị có thẩm quyền; ghi căn cứ, thời gian và phạm vi nhiệm vụ. Chủ động rà soát TKB, trình PHT phương án bố trí.
+- Nghỉ theo chế độ (hiếu, hỷ...): bảo đảm quyền lợi theo quy định và hoàn cảnh thực tế; không coi là xin nghỉ vì việc riêng cần khắc phục. Với tang tứ thân phụ mẫu, người tiếp nhận thông tin có thể báo cáo thay, ưu tiên bố trí kịp thời.
+- Ốm đau, tai nạn, tình huống khẩn cấp: ưu tiên hỗ trợ, báo cáo lãnh đạo; PHT có thể tiếp nhận, chỉ đạo trực tiếp nếu TTCM vắng mặt. Không bắt buộc có TPCM.
+- Việc riêng: TTCM xem xét hoàn cảnh, căn cứ. Nếu có khả năng chủ động sắp xếp, trợ lý soạn tin nhắn để TTCM kiểm tra, sửa và gửi lại GV. GV phản hồi đã khắc phục được (rút đề nghị, giữ nhật ký) hoặc đã cố gắng nhưng không thể khắc phục (tiếp tục đề nghị). Khi không thể khắc phục, trợ lý tổng hợp diễn biến và soạn dự thảo trình PHT chuyên môn. Nếu việc riêng cấp thiết hoặc có căn cứ phù hợp, TTCM có thể trình PHT ngay.
+- Khác/chưa đủ căn cứ: TTCM ghi nhận, đề xuất bổ sung hoặc trình PHT xin ý kiến; không tự bác hồ sơ. AI không phán định quyền nghỉ hay tính chính đáng của hoàn cảnh cá nhân.
+
+### Rà soát TKB và tham mưu
+- Chọn GV có tiết và khoảng ngày; lấy các tiết từ TKB chính thức có hiệu lực theo từng ngày hoặc lịch bù đã duyệt. Xác minh tiết gốc, không nhập lại dữ liệu đã có.
+- Máy chủ kiểm tra chuyên môn/PCCM, định danh GV bằng username, trùng tiết, công tác, dạy thay, dạy bù, khối lượng và điều kiện phù hợp. Bao gồm TTCM/TPCM nếu đủ điều kiện. Không lấy việc trống tiết làm bằng chứng duy nhất.
+- Hiển thị từng tiết, ứng viên, căn cứ loại trừ/ưu tiên, phiên bản TKB và thời điểm kiểm tra. Nếu thiếu nguồn hoặc trùng tên chưa phân giải, ghi rõ chưa xác minh; không suy diễn dữ liệu. Không có ứng viên phù hợp: báo rõ lý do, trình PHT chỉ đạo phương án khác.
+- Trợ lý AI chỉ tham mưu, soạn dự thảo trên dữ liệu đã xác minh; người có trách nhiệm duyệt nội dung trước khi gửi. Hạn chế đưa thông tin cá nhân nhạy cảm vào AI, thông báo và nhật ký.
+
+### Quyết định và thực hiện
+PHT chuyên môn xem hồ sơ gốc, phản hồi GV, ý kiến TTCM và kết quả rà soát; quyết định phương án dạy thay, chỉ đạo bố trí khác, yêu cầu bổ sung hoặc xử lý theo thẩm quyền. Kiểm tra lại xung đột trước khi chốt; không sửa TKB chính khóa. Thông báo GV có tiết, GV được phân công, TTCM và người liên quan theo phạm vi cần biết; đưa nhiệm vụ vào Việc của tôi. GV thực hiện, TTCM xác nhận minh chứng/Sổ ghi đầu bài, lưu trữ.
+
+### Trạng thái và kiểm soát
+Trạng thái nghiệp vụ dự kiến: chờ TTCM xem xét; chờ GV phản hồi; GV đã phản hồi; GV rút đề nghị; chờ PHT chỉ đạo; yêu cầu bổ sung; đã phê duyệt phương án; không chấp thuận; đã thông báo phân công; đã thực hiện; hoàn thành. Đối chiếu mã trạng thái A.5.2 hiện có trước khi bổ sung, không tự đổi hoặc di chuyển dữ liệu cũ.
+Máy chủ phải xác thực vai trò, phạm vi tổ, người có tiết, quyền lãnh đạo, chuyển trạng thái, chống trùng, nhật ký và chống gửi lặp. Không coi hồ sơ báo cáo thay là đơn có chữ ký của GV. Không phát hành hoặc tự phân công qua AI. 
+### Phạm vi nghiệm thu
+Kiểm thử riêng: GV tự đề nghị; GV khác báo cáo thay; tổ không có TPCM; BGH chỉ đạo; TTCM nằm trong danh sách ứng viên; việc riêng khắc phục được/không được; tang hoặc khẩn cấp; không có ứng viên; thiếu TKB; trùng tên; phát sinh xung đột trước phê duyệt; tài khoản sai quyền; gửi trùng. Giữ Head và dải danh tính EDOS dùng chung. Chỉ mở ghi hồ sơ, chuyển xử lý, thông báo chính thức sau khi xác minh Backend và kiểm thử tích hợp.
 ## Chuyển tiếp HKI 2026–2027
 GV linh hoạt lập phương án dạy bù trực tiếp/trực tuyến, TTCM chủ động theo dõi, rà soát và phối hợp lịch phòng; tiết thực hành dạy trực tiếp; minh chứng và Sổ ghi đầu bài đúng thực tế; TTCM gửi báo cáo tổng hợp ngày 09/01/2027. Không phụ thuộc việc hoàn thiện EDOS.
 ## Triển khai
