@@ -5,7 +5,8 @@
 (()=>{'use strict';
  const ID='hva-edos-identity-bar';
  const portal=decodeURIComponent(location.pathname).split('/').pop();
- const welcome=portal==='NghiepVu.html'||portal==='DieuHanh.html';
+ const welcomeSpace=document.body.dataset.hvaIdentityWelcome==='dieuhanh'?'điều hành':'';
+ const welcome=portal==='NghiepVu.html'||portal==='DieuHanh.html'||!!welcomeSpace;
  if(document.getElementById(ID))return;
  const get=(storage,key)=>{try{return window[storage].getItem(key)||''}catch(_){return''}};
  const validExpiry=raw=>{const n=Number(raw);if(Number.isFinite(n)&&n>0)return (n<1e12?n*1000:n)>Date.now();const t=Date.parse(raw);return Number.isFinite(t)&&t>Date.now()};
@@ -74,7 +75,7 @@
  if(welcome){bar.classList.add('hva-welcome');fields.append(name,subtitle,role)}else fields.append(name,role);person.append(avatar,fields);
  const aside=document.createElement('div');aside.className='hva-id-tag';
  bar.append(person,aside);
- const workspace=document.querySelector('body > main.shell > .workspace')||(portal==='DieuHanh.html'?document.querySelector('body > main.wrap'):null);
+ const workspace=(welcomeSpace?document.querySelector('body > main[data-hva-identity-mount]'):null)||document.querySelector('body > main.shell > .workspace')||(portal==='DieuHanh.html'?document.querySelector('body > main.wrap'):null);
  const header=document.querySelector('body > header');
  // Trang danh muc NVS co main.shell overlap header: dat danh tinh TRONG workspace
  // de khong bi che phu va cho du cho ho ten, vai tro, to chuyen mon tren mobile.
@@ -90,7 +91,7 @@
   const teacher=/giao vien|hieu truong|cbql|teacher|quan ly|\bgv\b/.test(category);
   const honor=u&&(employee||teacher)?(/^(nam|male)$/.test(u.gender)?(teacher?'thầy ':'anh '):/^(nữ|nu|female)$/.test(u.gender)?(teacher?'cô ':'chị '):''):'';
   name.textContent=u?(welcome?'Chào mừng '+honor+u.name+'!':u.name):'Chưa đăng nhập HVA–EDOS';
-  subtitle.textContent=welcome&&u?'Đến với không gian '+(portal==='DieuHanh.html'?'điều hành':'nghiệp vụ')+' HVA–EDOS':'';
+  subtitle.textContent=welcome&&u?'Đến với không gian '+(welcomeSpace||(portal==='DieuHanh.html'?'điều hành':'nghiệp vụ'))+' HVA–EDOS':'';
   setAvatar(u);
   role.textContent=u?[u.position,u.team].filter(Boolean).join(' · ')||'Hồ sơ người dùng':'Chưa có phiên đăng nhập hợp lệ trên thiết bị';
   aside.replaceChildren();
