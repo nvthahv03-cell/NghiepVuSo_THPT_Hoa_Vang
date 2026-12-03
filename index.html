@@ -1777,7 +1777,14 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  
  // Merge KT01's targeted notifications into EDOS's existing personal-notice view.
- function nvsKt01Inbox(token){
+ function ktInboxError(code){const e=new Error(code);e.ktCode=code;return e;}
+ function ktInboxValidate(d){
+  if(!d||typeof d!=='object')throw ktInboxError('KT01-DATA');
+  if(!d.ok||!d.success)throw ktInboxError('KT01-API');
+  if(!Array.isArray(d.inbox)||d.inbox.some(n=>!n||n.id==null))throw ktInboxError('KT01-DATA');
+  return d.inbox;
+ }
+ function nvsKt01InboxJsonp(token){
   return new Promise((resolve,reject)=>{
    const cb='nvsKT01Inbox'+Date.now()+'_'+Math.floor(Math.random()*1000000);
    const u=new URL(DTHT_STANDALONE_BACKEND);
@@ -1785,12 +1792,31 @@ document.addEventListener('DOMContentLoaded', initPortal);
    u.searchParams.set('sessionToken',token);
    u.searchParams.set('callback',cb);
    const s=document.createElement('script');let done=false;
-   const timer=setTimeout(()=>finish(new Error('KT01 timeout')),12000);
+   const timer=setTimeout(()=>finish(ktInboxError('KT01-TIMEOUT')),7000);
    function finish(err,d){if(done)return;done=true;clearTimeout(timer);s.remove();delete window[cb];
-    if(err)reject(err);else if(!Array.isArray(d?.inbox))reject(new Error('Dữ liệu hộp thư KT01 không hợp lệ'));else resolve(d.inbox);}
-   window[cb]=d=>d?.ok&&d?.success?finish(null,d):finish(new Error(d?.message||'KT01 không khả dụng'));
-   s.onerror=()=>finish(new Error('Không thể tải KT01'));s.src=u.toString();document.head.appendChild(s);
+    if(err){reject(err);return;}try{resolve(ktInboxValidate(d));}catch(e){reject(e);}}
+   window[cb]=d=>finish(null,d);
+   s.onerror=()=>finish(ktInboxError('KT01-NET'));s.src=u.toString();document.head.appendChild(s);
   });
+ }
+ async function nvsKt01Inbox(token){
+  // Prefer the same authenticated GET/JSON transport as the main inbox.
+  // Only transport/format failures fall back to the existing JSONP route.
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),5000);
+  let data;
+  try{
+   const url=new URL(DTHT_STANDALONE_BACKEND);
+   url.searchParams.set('action','ktScheduleList');
+   url.searchParams.set('sessionToken',token);
+   const response=await fetch(url.toString(),{cache:'no-store',signal:ctrl.signal});
+   if(!response.ok)throw ktInboxError('KT01-HTTP');
+   data=await response.json();
+  }catch(e){
+   clearTimeout(timer);
+   return nvsKt01InboxJsonp(token);
+  }finally{clearTimeout(timer);}
+  // A server rejection or missing inbox is not an empty mailbox.
+  return ktInboxValidate(data);
  }
 // Chuông hiển thị mọi thông báo đã gửi cho chính tài khoản (API đã lọc username).
  function bellNotices(){return notices.slice();}
@@ -1895,7 +1921,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
    noticeKt=result.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN'}));
    noticeKtLoaded=true;noticeKtLast=Date.now();if(loaded&&noticeLoadedFor===id.username)noticeMerge();
    return {success:true};
-  }catch(_){if(noticeSameSession(id))noticeKtLast=Date.now();return {success:false};}
+  }catch(e){if(noticeSameSession(id))noticeKtLast=Date.now();return {success:false,code:e.ktCode||'KT01-NET'};}
   finally{if(noticeKtLoading===pending)noticeKtLoading=null;}})();
   noticeKtLoading=pending;return pending;
  }
@@ -1931,7 +1957,9 @@ document.addEventListener('DOMContentLoaded', initPortal);
  async function noticeManualRefresh(){
   if(noticeManualBusy)return;
   const id=identity(),generation=++noticeManualGeneration;
-  const hadBaseline=loaded&&noticeLoadedFor===id.username&&noticeOwner===id.username+'|'+id.token&&noticeKtLoaded;
+  const hadMainBaseline=loaded&&noticeLoadedFor===id.username&&noticeOwner===id.username+'|'+id.token;
+  const hadBaseline=hadMainBaseline&&noticeKtLoaded;
+  const mainBaseline=new Set(hadMainBaseline?noticeMain.map(n=>String(n.id)):[]);
   const baseline=new Set(hadBaseline?bellNotices().map(n=>String(n.id)):[]);
   noticeManualBusy=true;noticeManualMessage='';noticeManualFailed=false;noticePaint();
   try{
@@ -1945,7 +1973,10 @@ document.addEventListener('DOMContentLoaded', initPortal);
    const at=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
    if(!mainOK||!ktOK){
     noticeManualFailed=true;
-    noticeManualMessage=(mainOK?'Đã cập nhật thông báo công vụ; chưa kiểm tra được tin KT01.':ktOK?'Chưa kiểm tra được thông báo công vụ; đã nhận dữ liệu KT01.':'Kiểm tra chưa thành công.')+' Bấm lại để thử. · '+at;
+    const addedMain=noticeMain.filter(n=>!mainBaseline.has(String(n.id))).length;
+    const mainSummary=hadMainBaseline?(addedMain?'Công vụ: '+addedMain+' tin mới.':'Công vụ: không có tin mới.'):'Công vụ: đã tải '+noticeMain.length+' thông báo.';
+    const ktCode=ktResult?.code||'KT01-NET';
+    noticeManualMessage=(mainOK?mainSummary+' KT01 chưa đồng bộ ('+ktCode+').':ktOK?'Chưa kiểm tra được thông báo công vụ; đã nhận dữ liệu KT01.':'Kiểm tra chưa thành công ('+ktCode+').')+' · '+at;
     return;
    }
    const items=bellNotices();
