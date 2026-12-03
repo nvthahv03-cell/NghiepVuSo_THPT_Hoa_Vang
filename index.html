@@ -1624,14 +1624,15 @@ document.addEventListener('DOMContentLoaded', initPortal);
  
 
  let polls=[],pollLoaded=false,pollLoading=null,pollError='',activePoll=null,activePollId='';
- const pollEnded=p=>p.closed===true||(Number.isFinite(Date.parse(p.deadline))&&Date.parse(p.deadline)<=Date.now());
- function pollReopenLabel(p){return p.voted?'Xem phiếu đã gửi':pollEnded(p)?'Đề nghị mở lại bình chọn':'Tham gia bình chọn';}
+ const pollGrant=p=>!p.voted&&Number.isFinite(Date.parse(p.reopenUntil))&&Date.parse(p.reopenUntil)>Date.now();
+ const pollEnded=p=>!pollGrant(p)&&(p.closed===true||(Number.isFinite(Date.parse(p.deadline))&&Date.parse(p.deadline)<=Date.now()));
+ function pollReopenLabel(p){return p.voted?'Xem phiếu đã gửi':pollGrant(p)?'Bình chọn bổ sung':pollEnded(p)?'Đề nghị mở lại bình chọn':'Tham gia bình chọn';}
  function renderPolls(){
   let h='<h3><i class="bi bi-clipboard-data-fill"></i> KHẢO SÁT – BÌNH CHỌN</h3>';
   if(pollError)h+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(pollError)+'</p>';
   else if(!pollLoaded)h+='<p class="nvs-quick-note">Đang tải bình chọn được giao...</p>';
   else if(!polls.length)h+='<p class="nvs-quick-note">Chưa có bình chọn nào được giao cho tài khoản này.</p>';
-  else h+=polls.map((p,i)=>'<article class="nvs-poll-list-item"><span class="nvs-poll-ordinal">'+String(i+1).padStart(2,'0')+'</span><div class="nvs-poll-item-main"><strong class="nvs-poll-item-title">'+esc(p.title)+'</strong><div class="nvs-poll-item-meta"><span>Hạn: '+esc(p.deadline?new Date(p.deadline).toLocaleString('vi-VN'):'Chưa xác định')+'</span><span class="nvs-poll-status '+(p.voted?'is-voted':pollEnded(p)?'is-closed':'is-pending')+'">'+(p.voted?'✓ Đã bình chọn':pollEnded(p)?'HẾT HẠN – CHƯA BÌNH CHỌN':'● Chưa bình chọn')+'</span></div><button type="button" data-nvs-poll="'+esc(p.pollId)+'" class="nvs-poll-item-action">'+pollReopenLabel(p)+'</button></div></article>').join('');
+  else h+=polls.map((p,i)=>'<article class="nvs-poll-list-item"><span class="nvs-poll-ordinal">'+String(i+1).padStart(2,'0')+'</span><div class="nvs-poll-item-main"><strong class="nvs-poll-item-title">'+esc(p.title)+'</strong><div class="nvs-poll-item-meta"><span>Hạn: '+esc(p.deadline?new Date(p.deadline).toLocaleString('vi-VN'):'Chưa xác định')+'</span><span class="nvs-poll-status '+(p.voted?'is-voted':pollEnded(p)?'is-closed':'is-pending')+'">'+(p.voted?'✓ Đã bình chọn':pollGrant(p)?'ĐƯỢC BÌNH CHỌN BỔ SUNG':pollEnded(p)?'HẾT HẠN – CHƯA BÌNH CHỌN':'● Chưa bình chọn')+'</span></div><button type="button" data-nvs-poll="'+esc(p.pollId)+'" class="nvs-poll-item-action">'+pollReopenLabel(p)+'</button></div></article>').join('');
   detail.innerHTML=h;
  }
  async function loadPolls(force){
@@ -1657,6 +1658,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     let h='<button type="button" data-nvs-poll-back style="border:0;background:#e9f5ff;color:#075cad;padding:8px 13px;border-radius:9px;font-weight:800;cursor:pointer">← Danh sách</button><h3 style="margin-top:14px">'+esc(p.title)+'</h3><p class="nvs-quick-note" style="white-space:pre-wrap">'+esc(p.content)+'</p><p class="nvs-quick-note">Hạn: '+esc(new Date(p.deadline).toLocaleString('vi-VN'))+'</p>';
     h+='<form id="nvsPollVoteForm">'+p.options.map((o,i)=>'<label style="display:flex;align-items:center;gap:10px;margin:9px 0;padding:12px;border:1px solid #c4e0f4;border-radius:11px;background:#f8fcff"><input type="'+(p.selection==='multi'?'checkbox':'radio')+'" name="nvsPollOption" value="'+i+'" '+(d.voted||closed?'disabled':'')+'><span>'+esc(o)+'</span></label>').join('');
     h+=(d.voted?'<p style="color:#087a54;font-weight:800">Tài khoản đã gửi phiếu; không thể gửi lại.</p>':closed?'<p style="color:#b91c1c;font-weight:800">HẾT HẠN – CHƯA BÌNH CHỌN.</p>':'<button type="submit" style="margin-top:9px;padding:11px 20px;border:0;border-radius:11px;background:#0673c4;color:white;font-weight:800;cursor:pointer">GỬI PHIẾU BÌNH CHỌN</button>')+'</form><p id="nvsPollVoteStatus" role="status" class="nvs-quick-note"></p>';
+    if(pollGrant(p)&&!d.voted)h+='<p style="color:#087a54;font-weight:800">Hạn bổ sung: '+esc(new Date(p.reopenUntil).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))+'</p>';
     detail.innerHTML=h;
     if(closed&&!d.voted)void renderHomePollReopen(pollId,id.token);
   }catch(e){detail.innerHTML='<button type="button" data-nvs-poll-back>← Danh sách</button><p role="alert" style="color:#b42332">'+esc(e.message)+'</p>'}
