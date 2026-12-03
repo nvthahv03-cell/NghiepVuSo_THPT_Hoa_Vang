@@ -68,7 +68,7 @@ function a22RefreshPresentation(){
  if(note&&a21)note.textContent='Nguồn đề do Sở cung cấp: không yêu cầu giáo viên nộp lại. Việc tiếp nhận đề của Sở thực hiện theo quy trình bảo mật và Điều hành. Với đề của trường/tổ, hồ sơ chỉ được ghi nhận sau khi EDOS trả mã tiếp nhận.';
  const quick=by('a22QuickTools');if(quick)quick.hidden=true;
  const evidence=by('evidence'),evidenceLabel=document.querySelector('label[for="evidence"]');
- if(evidenceLabel)evidenceLabel.textContent=a1?'Liên kết hồ sơ đã hoàn thiện trên Google Drive / Docs *':'Liên kết hồ sơ đã hoàn thiện trên Google Drive / Docs *';
+ if(evidenceLabel&&code!=='A.4.3')evidenceLabel.textContent=a1?'Liên kết hồ sơ đã hoàn thiện trên Google Drive / Docs *':'Liên kết hồ sơ đã hoàn thiện trên Google Drive / Docs *';
  if(evidence){evidence.required=true;evidence.placeholder='https://drive.google.com/...';}
  const openLabel=by('a22OpenSubmission');
  if(openLabel){const strong=openLabel.querySelector('strong'),small=openLabel.querySelector('small');
@@ -76,7 +76,7 @@ function a22RefreshPresentation(){
   if(small)small.textContent='Dán liên kết · Xem trước · Gửi';
  }
  const btn=by('send'),planBtn=by('a22PlanSend');
- if(btn){btn.classList.remove('hidden');if(!btn.disabled)btn.textContent='Xác nhận nộp liên kết hồ sơ';}
+ if(btn){btn.classList.remove('hidden');if(!btn.disabled)btn.textContent=code==='A.4.3'?'XÁC NHẬN NỘP SẢN PHẨM':'Xác nhận nộp liên kết hồ sơ';}
  if(planBtn)planBtn.disabled=true;
  if(a21){
   const source=by('a22_nguonDe'),state=by('a22A21Policy');
@@ -465,7 +465,11 @@ by('send').addEventListener('click',async()=>{
  if(!validate())return;
  const confirmedCode=by('code').value,confirmedData=JSON.stringify(collect());
  if(confirmedCode==='A.2.1'){if(!await window.hvaA21Dialog('Xác nhận nộp hồ sơ','Thầy/Cô xác nhận nộp hồ sơ đợt kiểm tra đến BGH và đồng nhận TTCM?','Xác nhận gửi'))return;}
- else if(!window.confirm('Xác nhận nộp hồ sơ '+confirmedCode+' vào hộp tiếp nhận BGH và đồng nhận TTCM?'))return;
+ else if(confirmedCode==='A.4.3'){
+  const data=collect();
+  const message='Loại sản phẩm: '+data.extras.loaiHoatDong+(data.base.result?' · '+data.base.result:'')+'\nTên sản phẩm: '+data.base.title+'\nNgười nộp: '+data.base.owner+'\nNơi tiếp nhận: Ban giám hiệu và đồng nhận TTCM (tuyến hiện hành).\n\nThầy/Cô kiểm tra thông tin và quyền chia sẻ tài liệu trước khi xác nhận.';
+  if(!await window.hvaA21Dialog('XÁC NHẬN NỘP SẢN PHẨM',message,'Xác nhận nộp'))return;
+ }else if(!window.confirm('Xác nhận nộp hồ sơ '+confirmedCode+' vào hộp tiếp nhận BGH và đồng nhận TTCM?'))return;
  if(by('send').disabled||confirmedCode!==by('code').value||confirmedData!==JSON.stringify(collect()))return;
  const btn=by('send');btn.disabled=true;btn.textContent='Đang kiểm tra tiếp nhận...';
  if(by('a22PlanSend'))by('a22PlanSend').disabled=true;
@@ -478,7 +482,7 @@ by('send').addEventListener('click',async()=>{
   by('preview').textContent=linesFor(data).map(x=>x==='BẢN DỰ THẢO — CHƯA KÝ — CHƯA GỬI'?'ĐÃ TIẾP NHẬN — CHỜ PHÊ DUYỆT — CHƯA KÝ SỐ':x).join('\n')+'\n\nMÃ TIẾP NHẬN: '+r.recordId+'\nTRẠNG THÁI: '+r.status;
   by('previewPanel').classList.remove('hidden');by('previewPanel').scrollIntoView({behavior:'smooth'});
   submittedId=r.recordId;
-  if(confirmedCode==='A.2.1')await window.hvaA21Dialog('Gửi hồ sơ thành công','Mã tiếp nhận: '+r.recordId+'\nTrạng thái: '+r.status,'Đóng',true);
+  if(confirmedCode==='A.2.1'||confirmedCode==='A.4.3')await window.hvaA21Dialog('Gửi hồ sơ thành công','Mã tiếp nhận: '+r.recordId+'\nTrạng thái: '+r.status,'Đóng',true);
  }catch(err){notice('CHƯA XÁC NHẬN NỘP HỒ SƠ: '+err.message+' Nếu mạng gián đoạn, hãy thử lại mà không sửa nội dung để tránh gửi trùng.')}
  finally{btn.disabled=!canSubmit||!!submittedId;btn.textContent=submittedId?'Đã tiếp nhận hồ sơ · '+submittedId:canSubmit?(by('code').value==='A.1.3-KH'?'Gửi liên kết kế hoạch đến BGH / TTCM':'Nộp hồ sơ đến BGH / TTCM'):'Gửi hồ sơ · Chờ kết nối';a22RefreshPresentation()}
 });
