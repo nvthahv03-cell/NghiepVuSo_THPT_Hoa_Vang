@@ -1645,7 +1645,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     if(identity().token!==id.token)return;polls=d.polls;pollLoaded=true;pollError='';
     window.NVS_setQuickCounts({survey:polls.filter(p=>!p.voted&&!pollEnded(p)).length});
   }catch(e){pollLoaded=false;pollError=e.message||'Không thể tải bình chọn.';if(identity().token===id.token)setQuickStale('survey')}
-  finally{pollLoading=null;if(!detail.hidden&&detail.dataset.current==='survey')renderPolls()}})();return pollLoading;
+  finally{pollLoading=null;updateWorkCount();if(!detail.hidden&&detail.dataset.current==='survey'&&!activePollId)renderPolls();else if(!detail.hidden&&detail.dataset.current==='work')renderWork()}})();return pollLoading;
  }
  async function openPoll(pollId){
   const id=identity();activePollId=pollId;activePoll=null;
@@ -1712,6 +1712,14 @@ document.addEventListener('DOMContentLoaded', initPortal);
           token:String(NVS_localStore.getItem('hvaSessionToken')||NVS_sessionStore.getItem('hvaSessionToken')||'').trim()};
  }
 
+ function pollWorkState(p){return p.voted===true?'Đã hoàn thành':pollGrant(p)?'Đang thực hiện':pollEnded(p)?'Quá hạn':'Chưa tiếp nhận';}
+ function renderPollWork(){
+  if(!pollLoaded)return '<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px"><h4 style="color:#07518d">NHIỆM VỤ BÌNH CHỌN</h4><p class="nvs-quick-note">'+esc(pollError?'Chưa cập nhật được dữ liệu bình chọn: '+pollError:'Đang tải nhiệm vụ bình chọn…')+'</p></section>';
+  const unique=[...new Map(polls.filter(p=>p.pollId).map(p=>[String(p.pollId),p])).values()];
+  if(!unique.length)return '';
+  const states=['Chưa tiếp nhận','Đang thực hiện','Đã hoàn thành','Quá hạn'],labels=['Chờ tiếp nhận','Đang thực hiện','Hoàn thành','Quá hạn'];
+  return '<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px;background:#f7fbff"><h4 style="color:#07518d">NHIỆM VỤ BÌNH CHỌN</h4><p class="nvs-quick-note">Đồng bộ trực tiếp từ Bình chọn; đã gửi phiếu được ghi nhận hoàn thành tự động.</p><div class="nvs-work-status">'+states.map((st,i)=>'<div><b>'+unique.filter(p=>pollWorkState(p)===st).length+'</b>'+labels[i]+'</div>').join('')+'</div>'+unique.map(p=>{const st=pollWorkState(p),color=st==='Quá hạn'?'#b91c1c':st==='Đã hoàn thành'?'#087a54':'#07518d';return '<article data-nvs-work-item style="padding:13px 2px;border-top:1px solid #d2e5f6"><strong style="color:#074b88">'+esc(p.title)+'</strong><div class="nvs-quick-note">Hạn: '+esc(p.deadline?new Date(p.deadline).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'Chưa xác định')+'</div><p style="font-weight:800;color:'+color+'">'+esc(st)+'</p>'+(pollGrant(p)?'<p class="nvs-quick-note">Hạn bổ sung: '+esc(new Date(p.reopenUntil).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))+'</p>':'')+'<button type="button" class="nvs-poll-item-action" data-nvs-work-poll="'+esc(p.pollId)+'">'+esc(pollReopenLabel(p))+'</button></article>'}).join('')+'</section>';
+ }
  function renderWork(){
   const count=st=>myTasks.filter(t=>String(t.status||'').toUpperCase()===st).length;
   const complete=count('HOÀN THÀNH')+count('ĐÃ HOÀN THÀNH');
@@ -1723,6 +1731,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(pendingNotices)html+='<section style="margin:12px 0;padding:14px;border:1px solid #f0d3a0;border-radius:12px;background:#fff9ed"><h4 style="color:#a65b08;font-weight:800"><i class="bi bi-bell-fill"></i> NHẮC NHỞ CÔNG VỤ</h4><p style="margin:8px 0;color:#123e67">Thầy/Cô có <strong>'+pendingNotices+' thông báo chưa xem từ 6 giờ trở lên</strong>. Đề nghị Thầy/Cô kiểm tra và cập nhật thông tin công vụ.</p><button type="button" data-nvs-open-overdue-notices style="background:#1556cb!important;color:#fff!important;border:0;border-radius:8px;padding:8px 12px;font-size:12px!important;font-weight:800!important"><i class="bi bi-bell"></i> Xem thông báo</button></section>';
   // TV01 là cửa vào tất cả nhiệm vụ; KTĐG là nhóm chuyên biệt chỉ hiện khi có dữ liệu.
   html+='<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px;background:#f7fbff"><h4 style="margin:0 0 7px;color:#07518d">CÔNG VIỆC ĐƯỢC GIAO</h4><p class="nvs-quick-note" style="margin:0 0 11px">Tiếp nhận, theo dõi tiến độ và báo cáo kết quả các nhiệm vụ được giao.</p><div class="nvs-work-status" aria-label="Bốn trạng thái công việc"><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Chưa tiếp nhận').length:'—')+'</b>Chờ tiếp nhận</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đang thực hiện').length:'—')+'</b>Đang thực hiện</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đã hoàn thành').length:'—')+'</b>Hoàn thành</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Quá hạn').length:'—')+'</b>Quá hạn</div></div><p class="nvs-quick-note" style="font-size:11px;margin:7px 0 11px">'+(generalLoaded?'Số liệu từ Giao việc – Theo dõi; nhiệm vụ KTĐG hiển thị riêng.':'Chưa có dữ liệu xác nhận từ Giao việc – Theo dõi.')+'</p><a href="./NVS_GiaoViec_TheoDoi.html?view=mine" style="display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;background:#0876c9;color:#fff;font-weight:750;text-decoration:none">Mở danh sách nhiệm vụ <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>';
+  html+=renderPollWork();
   if(workLoaded&&myTasks.length)html+='<h4 style="margin-top:16px">NHIỆM VỤ KIỂM TRA – ĐÁNH GIÁ</h4>';
   if(workError)html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(workError)+'</p>';
   else if(!workLoaded)html+='<p class="nvs-quick-note">Đang tải nhiệm vụ...</p>';
@@ -2052,6 +2061,7 @@ detail.addEventListener('click',e=>{
   if(btn&&detail.contains(btn))acceptTask(btn.getAttribute('data-nvs-accept'),btn);
  });
  detail.addEventListener('click',e=>{
+  const pollLink=e.target.closest('[data-nvs-work-poll]');if(pollLink&&detail.contains(pollLink)){const pollId=pollLink.getAttribute('data-nvs-work-poll');open('survey');void openPoll(pollId);return;}
   const overdueLink=e.target.closest('[data-nvs-open-overdue-notices]');if(overdueLink&&detail.contains(overdueLink)){open('notice');return;}
   const opener=e.target.closest('[data-nvs-notice-open]');if(opener&&detail.contains(opener)){const key=opener.getAttribute('data-nvs-notice-open');if(noticeExpanded.has(key))noticeExpanded.delete(key);else noticeExpanded.add(key);renderNotice();return;}
   const history=e.target.closest('[data-nvs-notice-history]');if(history&&detail.contains(history)){noticeHistoryOpen=!noticeHistoryOpen;renderNotice();return;}
@@ -2075,7 +2085,7 @@ detail.addEventListener('click',e=>{
   detail.dataset.current=key;detail.hidden=false;
   document.body.classList.add('hva-tv-open');
   if(key==='notice'){noticeHistoryOpen=false;noticeExpanded.clear();renderNotice();loadNotices(true);}
-  else if(key==='work'){renderWork();loadWork(true);loadGeneralWork();loadNotices(true);}
+  else if(key==='work'){renderWork();loadWork(true);loadGeneralWork();loadNotices(true);loadPolls(true);}
   else detail.innerHTML=sections[key]||'';
  }
  window.NVS_setQuickCounts=function(counts){
