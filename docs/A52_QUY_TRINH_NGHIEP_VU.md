@@ -13,14 +13,21 @@ BGH mở đợt, đặt hạn, xác định danh sách GV. GV xác nhận không
 - GV tối đa 9 tiết thực dạy/ngày, 4 tiết bù/ngày, 5 tiết thực dạy/buổi; ưu tiên không quá 3 tiết liên tục. Đây là tham số nội bộ, không thay đổi định mức pháp lý; kiểm tra quy định hiện hành khi triển khai.
 - Không xếp được phải báo lý do; không tự nới ràng buộc.
 ## Bốn nghiệp vụ
-Báo cáo tiết thiếu; Bố trí – phân công dạy thay; Đề nghị mượn tiết (thay Xin tiết, theo dõi hoàn trả); Đề nghị đổi tiết. Dạy thay áp dụng tiết chính khóa hoặc lịch bù đã duyệt. Nếu GV tự dạy ngày khác thì đề nghị điều chỉnh lịch bù. Lưu người có tiết thiếu và người thực dạy riêng; chỉ giảm tiết thiếu sau xác nhận thực hiện. PHT phụ trách chuyên môn phê duyệt hoặc chỉ đạo phương án điều chỉnh trước khi thực hiện. Luồng dạy thay dưới đây thay thế nội dung TTCM tự duyệt và phân công trong đặc tả ngày 27/11/2026.
+Báo cáo tiết thiếu; Báo cáo nhu cầu dạy thay; Đề nghị mượn tiết (thay Xin tiết, theo dõi hoàn trả); Đề nghị đổi tiết. Dạy thay áp dụng tiết chính khóa hoặc lịch bù đã duyệt. Nếu GV tự dạy ngày khác thì đề nghị điều chỉnh lịch bù. Lưu người có tiết thiếu và người thực dạy riêng; chỉ giảm tiết thiếu sau xác nhận thực hiện. PHT phụ trách chuyên môn phê duyệt hoặc chỉ đạo phương án điều chỉnh trước khi thực hiện. Luồng dạy thay dưới đây thay thế nội dung TTCM tự duyệt và phân công trong đặc tả ngày 27/11/2026.
 
 ## 1.2.2 – Bố trí – phân công dạy thay (liên thông A.5.2)
 ### Nguồn khởi tạo
-1. Giáo viên đề nghị cho bản thân.
+1. Đơn xin nghỉ của GV là hồ sơ nguồn; TTCM căn cứ đơn để tham mưu bố trí dạy thay. GV không khai lại A.5.2. Báo cáo nhu cầu dạy thay trực tiếp trong A.5.2 chỉ dùng khi thực hiện nhiệm vụ điều động/phân công hoặc tình huống đột xuất chưa có hồ sơ nguồn.
 2. Báo cáo thay giáo viên khác: TTCM, TPCM hoặc GV khác khi cần thiết (có tang, ốm đau, tai nạn, đột xuất); báo cáo thông tin, không ký đơn hoặc xác nhận nhân danh GV. TPCM không phải mắt xích bắt buộc; tổ không có TPCM vẫn vận hành đầy đủ.
 3. Lãnh đạo chỉ đạo: BGH chủ động khởi tạo khi có điều động, phân công nhiệm vụ, nghỉ theo chế độ hoặc tình huống khẩn cấp; quyền chỉ đạo phải được máy chủ xác thực.
 Lưu riêng người khởi tạo, GV có tiết, người xem xét, người được phân công và người quyết định. Không tạo nhiều hồ sơ cho cùng tiết gốc; đối chiếu, bổ sung thông tin vào hồ sơ hiện có theo quyền. Khi báo cáo thay, xác minh thông tin cần thiết, không yêu cầu GV đang chịu tang hoặc gặp tình huống khẩn cấp tự làm lại hồ sơ.
+
+### Liên thông Đơn xin nghỉ và điều phối công việc — phương án chốt
+- GV, NV lập một đơn xin nghỉ (hoặc hồ sơ thông báo nghỉ theo chế độ phù hợp); người quản lý căn cứ hồ sơ nguồn để xử lý. Không bắt GV/NV lập thêm phiếu dạy thay/làm thay. Không biến quyền nghỉ theo chế độ thành xin phép tùy nghi.
+- TTCM rà soát TKB theo khoảng thời gian nghỉ, đề xuất phương án tại Điều hành 1.2.2. TTVP/người phụ trách bộ phận căn cứ đơn của NV để điều phối công việc tại 1.2.3, không truy xuất TKB đối với NV. Lãnh đạo giải quyết việc nghỉ theo thẩm quyền; PHT CM chỉ đạo phương án dạy thay.
+- A.5.2 giữ mã DAYTHAY, đổi nhãn thành Báo cáo nhu cầu dạy thay. Dùng khi có điều động, phân công nhiệm vụ hoặc tình huống đột xuất chưa có hồ sơ nghỉ liên thông. Không khai báo lại hồ sơ đã tồn tại. Dữ liệu nguồn, tiết gốc và lịch sử liên kết bằng mã hồ sơ; thay đổi/rút đơn phải rà soát các phương án liên quan, không tự hủy phân công đã ban hành.
+- Xin phép vắng cuộc họp thực hiện ngay tại thông báo mời họp, không mở tác vụ riêng; nếu đã có hồ sơ nghỉ được giải quyết trùng thời gian thì liên kết căn cứ, tránh xin phép lần nữa.
+- Hiện chỉ chốt đặc tả và đổi nhãn; chưa có tuyến ghi/liên thông được nghiệm thu. Không xóa mã, trạng thái hay hồ sơ cũ.
 
 ### Nhóm lý do và tuyến xử lý
 - Điều động, phân công: Sở GDĐT, nhà trường hoặc cơ quan/đơn vị có thẩm quyền; ghi căn cứ, thời gian và phạm vi nhiệm vụ. Chủ động rà soát TKB, trình PHT phương án bố trí.
