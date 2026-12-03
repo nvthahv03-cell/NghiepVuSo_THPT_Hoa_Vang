@@ -701,7 +701,7 @@ function noticeDeadlineDisplay(){$('hanVN').value=noticeVNDisplay($('han').value
 function noticeAddLinkRow(item={}){const row=document.createElement('div');row.className='notice-link-row';const name=document.createElement('input');name.className='field notice-link-name';name.placeholder='Tên / trích yếu văn bản';name.value=item.name||'';const url=document.createElement('input');url.className='field notice-link-url';url.type='url';url.placeholder='https://...';url.value=item.url||'';const btn=document.createElement('button');btn.type='button';btn.className='btn pale';btn.textContent='Xóa';btn.onclick=()=>row.remove();row.append(name,url,btn);$('noticeExtraLinks').append(row);}
 function noticeLinks(){return [...$('noticeExtraLinks').querySelectorAll('.notice-link-row')].map(row=>({name:row.querySelector('.notice-link-name').value.trim(),url:row.querySelector('.notice-link-url').value.trim()})).filter(x=>x.name||x.url);}
 function noticeCheckLinks(items,primary){const seen=new Set(primary?[new URL(primary).href]:[]);for(const x of items){if(!x.url)throw Error('Văn bản đính kèm chưa có liên kết.');let u;try{u=new URL(x.url);}catch(_){throw Error('Liên kết văn bản không hợp lệ.');}if(u.protocol!=='https:'||u.username||u.password)throw Error('Liên kết phải là HTTPS hợp lệ.');if(seen.has(u.href))throw Error('Liên kết văn bản bị trùng.');seen.add(u.href);}}
-function noticeBodyWithLinks(d){const a=d.fields.extraLinks||[];return d.fields.noiDung+(a.length?'\n\nVĂN BẢN ĐÍNH KÈM:\n'+a.map((x,i)=>(i+1)+'. '+(x.name||'Văn bản '+(i+1))+'\n'+x.url).join('\n'):'');}
+function noticeBodyWithLinks(d){const a=[...(d.fields.link?[{name:'Văn bản chính',url:d.fields.link}]:[]),...(d.fields.extraLinks||[])];return d.fields.noiDung+(a.length?'\n\nVĂN BẢN ĐÍNH KÈM:\n'+a.map((x,i)=>(i+1)+'. '+(x.name||'Văn bản '+(i+1))+'\n'+x.url).join('\n'):'');}
 
 function noticeInitPickers(){
  const cal=$('hanCalendar'),clock=$('hanClock'),date=$('hanVN'),time=$('hanTimeVN'),pad=n=>String(n).padStart(2,'0');
@@ -738,7 +738,7 @@ function preview(){try{const d=validate(collect());$('previewText').textContent=
   d.fields.tieuDe.toUpperCase(),'',
   noticeBodyWithLinks(d),
   d.fields.han?'\nHạn thực hiện: '+noticeVNDisplay(d.fields.han)+' '+d.fields.han.slice(11,16):'',
-  d.fields.link?'\nTài liệu: '+d.fields.link:'',
+
   '\nNgười nhận: '+d.recipients.length+' tài khoản','CHƯA GỬI TRIỂN KHAI'
 ].filter(Boolean).join('\n');$('previewModal').classList.add('open')}catch(e){status(e.message)}}
 function reset(){if(!confirm('Hủy toàn bộ nội dung đang nhập?'))return;for(const id of defs[MOD]){const n=$(id);if(n.type==='checkbox')n.checked=false;else n.value=''}noticeDeadlineDisplay();$('noticeExtraLinks').replaceChildren();chosen.clear();if(MOD==='BinhChon'){$('pollOptions').replaceChildren();addOption($('pollOptions'));addOption($('pollOptions'))}if(MOD==='KhaoSat'){$('questions').replaceChildren();addQuestion()}renderPeople();status('Đã xóa nội dung trên form; bản nháp lưu trước đó không bị xóa.')}
