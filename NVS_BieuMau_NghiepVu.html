@@ -617,7 +617,55 @@ html.edos-a31-blue #a22SubmissionEditor input:focus,html.edos-a31-blue #a22Submi
 <!-- A1–A6 screen-only visual standard; independent of existing workflow. -->
 <script>if(["A.1.3-KH","A.1.3-BC","A.1.4","A.2.1","A.2.2","A.2.3","A.2.4","A.3.2","A.3.3","A.3.4","A.4.1","A.4.2","A.4.3","A.4.4","A.5.1","A.5.3","A.5.4","A.6.1","A.6.2","A.6.3","A.6.4"].includes(new URLSearchParams(location.search).get('code')))document.documentElement.classList.add('edos-a16-visual');</script>
 <link rel="stylesheet" href="./HVA_EDOS_A1_A6_Visual_Standard.css?v=20261128-r1" media="screen">
-</head><body><script>{const code=new URLSearchParams(location.search).get('code');if(['A.2.1','A.2.2'].includes(code))document.body.classList.add('hva-a21-standard');if(code==='A.2.2')document.body.classList.add('hva-a22-direct');}</script>
+<style id="hva-a31-submit-compact-20261204">
+@media screen{
+html.hva-a31-compact .hva-report-head{background:#1C6BFF!important}
+html.hva-a31-compact .hva-report-brand b{color:#FF9B25!important}
+html.hva-a31-compact .hva-report-head:before{display:none!important}
+html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact main{width:calc(100% - 32px)!important;max-width:1100px!important;margin:12px auto 0!important;padding:0!important}
+html.hva-a31-compact .hva-a-header-bottom{padding:15px 18px!important;box-shadow:none!important;border-radius:12px!important}
+html.hva-a31-compact #a22HeaderTitle{font-size:clamp(20px,2.6vw,27px)!important;color:#1C6BFF!important}
+html.hva-a31-compact .hva-a-flow,html.hva-a31-compact .hva-a-brief,html.hva-a31-compact #a22TemplateLanding,html.hva-a31-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a31-compact #a22SubmissionEditor .hva-a-section-name,html.hva-a31-compact #a22CodeCell,html.hva-a31-compact #a22PreviewBackToLanding{display:none!important}
+html.hva-a31-compact #a22Connection{margin:0 0 10px!important;padding:9px 12px!important;font-size:14px!important;line-height:1.5!important}
+html.hva-a31-compact #a22ConnectionText{font-size:14px!important}
+html.hva-a31-compact #a22SubmissionEditor{padding:18px!important;margin:0 0 14px!important;border:1px solid #d5e2f5!important;border-radius:14px!important;box-shadow:none!important;scroll-margin-top:12px}
+html.hva-a31-compact #a31Top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+html.hva-a31-compact #a31Top h2{font-size:19px;color:#1C6BFF;margin:0;font-weight:750}
+html.hva-a31-compact #a31Top p{font-size:13px;color:#4a627b;margin:4px 0 0}
+html.hva-a31-compact #a31Top #a22TemplateDownload{display:inline-flex!important;align-items:center;gap:8px;width:auto!important;min-height:44px!important;padding:8px 13px!important;box-shadow:none!important;border:1px solid #1C6BFF!important;border-radius:9px!important;background:#fff!important;color:#1C6BFF!important}
+html.hva-a31-compact #a31Top #a22TemplateDownload:disabled{border-color:#d4dfeb!important;color:#526a80!important;background:#f6f8fb!important}
+html.hva-a31-compact #a31Top #a22TemplateDownload i{font-style:normal;width:auto!important;height:auto!important;background:none!important}
+html.hva-a31-compact #a31Top #a22TemplateDownload strong{font-size:14px!important}
+html.hva-a31-compact #a31Top #a22TemplateDownload small{display:block;font-size:11px!important;font-weight:500}
+html.hva-a31-compact #a22SubmissionEditor #form>.cols{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 16px!important}
+html.hva-a31-compact #a22SubmissionEditor #form>.cols>div{min-width:0!important;margin:0!important}
+html.hva-a31-compact #a22SubmissionEditor .hva-a-link-field{grid-column:1/-1!important;background:#f2f7ff!important;border:1px solid #a9c8ff!important;border-radius:12px!important;padding:14px!important}
+html.hva-a31-compact #a22SubmissionEditor .hva-a-link-field label{color:#1C6BFF!important;font-size:16px!important}
+html.hva-a31-compact #evidence{font-size:16px!important;background:#fff!important;width:100%!important;min-height:48px!important}
+html.hva-a31-compact #a22SubmissionEditor label{font-size:14px!important;color:#244663!important;margin-bottom:5px!important}
+html.hva-a31-compact #a22SubmissionEditor input:not([type=hidden]):not([type=radio]):not([type=checkbox]),html.hva-a31-compact #a22SubmissionEditor textarea,html.hva-a31-compact #a22SubmissionEditor select{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:16px!important;border:1px solid #c5d5e9!important;border-radius:9px!important;padding:10px 12px!important}
+html.hva-a31-compact #a22SubmissionEditor :is(input,textarea,select):focus{outline:2px solid #FF9B25!important;outline-offset:1px}
+html.hva-a31-compact #a31Optional{grid-column:1/-1;margin:0!important;border:1px solid #d9e3f0;border-radius:10px;padding:0 12px;background:#fff}
+html.hva-a31-compact #a31Optional summary,html.hva-a31-compact #a22MoreFields summary{font-weight:700;color:#1C6BFF!important;font-size:14px!important;padding:10px 0;cursor:pointer}
+html.hva-a31-compact #a31Optional>div{padding-bottom:10px}
+html.hva-a31-compact #a31Recipients{margin:14px 0 10px;padding:10px 12px;border-radius:9px;background:#f2f7ff;color:#244663;font-size:14px;line-height:1.5}
+html.hva-a31-compact #a31Recipients strong{color:#1C6BFF}
+html.hva-a31-compact #a22SubmissionEditor .hva-a-primary-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important;gap:10px!important;margin:12px 0!important}
+html.hva-a31-compact #a22SubmissionEditor #a22PreviewBtn{background:white!important;color:#1C6BFF!important;border:1px solid #1C6BFF!important;box-shadow:none!important}
+html.hva-a31-compact #a22SubmissionEditor #send:not(:disabled){background:#1C6BFF!important;color:white!important;border:1px solid #FF9B25!important}
+html.hva-a31-compact #a22SubmissionEditor .hva-a-primary-actions button{min-height:48px!important;font-size:15px!important;white-space:normal!important;line-height:1.4!important;border-radius:9px!important}
+html.hva-a31-compact #feedback{overflow-wrap:anywhere;font-size:14px!important;line-height:1.5}
+html.hva-a31-compact footer{margin:10px 0 20px!important;font-size:12px!important}
+@media(max-width:650px){
+html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact main{width:calc(100% - 20px)!important}
+html.hva-a31-compact #a22SubmissionEditor{padding:12px!important}
+html.hva-a31-compact #a22SubmissionEditor #form>.cols{grid-template-columns:minmax(0,1fr)!important}
+html.hva-a31-compact #a22SubmissionEditor .hva-a-primary-actions{grid-template-columns:minmax(0,1fr)!important}
+html.hva-a31-compact #a31Top{align-items:flex-start}
+html.hva-a31-compact #a31Top #a22TemplateDownload{width:100%!important;justify-content:center}
+}
+}
+</style></head><body><script>{const code=new URLSearchParams(location.search).get('code');if(['A.2.1','A.2.2'].includes(code))document.body.classList.add('hva-a21-standard');if(code==='A.2.2')document.body.classList.add('hva-a22-direct');}</script>
 <div class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./NghiepVu.html" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></div><header class="hva-report-legacy-header hva-a-header"><div class="hva-a-header-top"><a class="hva-a-back" href="./NghiepVu.html" aria-label="Quay lại Nghiệp vụ số" title="Quay lại Nghiệp vụ số">←</a><div class="hva-a-identity"><div class="hva-a-school">TRƯỜNG THPT HÒA VANG</div><div class="hva-a-brand"><span class="hva-a-brand-hva">HVA</span><span class="hva-a-brand-dash">–</span><b class="hva-a-brand-edos">EDOS</b></div></div></div><div class="hva-a-header-bottom"><div class="hva-a-section-code" id="a22HeaderCode">HỒ SƠ CHUYÊN MÔN</div><h1 id="a22HeaderTitle">Biểu mẫu nghiệp vụ số</h1><p>Soạn hồ sơ · Kiểm tra nội dung · Nộp theo quyền được cấp</p></div></header>
 <main><div class="hva-a-flow" aria-label="Quy trình hồ sơ"><span><b>1</b> Mở mẫu Drive</span><span><b>2</b> Nộp liên kết Drive</span><span><b>3</b> Nhận mã tiếp nhận</span></div><div class="hva-a-status" id="a22Connection" role="status" aria-live="polite"><span class="hva-a-status-dot" aria-hidden="true"></span><span id="a22ConnectionText">Đang kiểm tra quyền nộp hồ sơ…</span></div><div class="note hva-a-brief" role="note"><i class="hva-brief-icon" aria-hidden="true">i</i><span>Hồ sơ chỉ được coi là <b>đã nộp</b> khi máy chủ trả <b>mã tiếp nhận</b>. Nếu chưa kết nối, thầy/cô vẫn có thể soạn và lưu bản nháp. Không đưa thông tin cá nhân nhạy cảm của học sinh vào biểu mẫu.</span></div>
 
@@ -867,5 +915,33 @@ document.addEventListener('DOMContentLoaded',()=>{
  },true);
  for(const a of document.querySelectorAll('a[href="./NghiepVu.html"]'))a.href='./NghiepVu.html#space=GV';
  sync();
+});
+</script><script id="hva-a31-submit-compact">
+document.addEventListener('DOMContentLoaded',()=>{
+ const by=id=>document.getElementById(id),code=by('code'),form=by('form'),editor=by('a22SubmissionEditor');
+ if(!code||!form||!editor||new URLSearchParams(location.search).get('code')!=='A.3.1'||code.value!=='A.3.1')return;
+ const grid=form.querySelector('.cols'),link=by('evidence')?.closest('.hva-a-link-field'),template=by('a22TemplateDownload'),connection=by('a22Connection');
+ if(!grid||!link||!template||!connection)return;
+ const original=[...grid.children],templateParent=template.parentNode,templateNext=template.nextSibling,help=link.querySelector('small'),label=link.querySelector('label'),oldHelp=help?.textContent,oldLabel=label?.textContent;
+ const top=document.createElement('div');top.id='a31Top';top.innerHTML='<div><h2>Nộp hồ sơ</h2><p>Dán liên kết kế hoạch bài dạy đã hoàn thiện và kiểm tra thông tin trước khi gửi.</p></div>';
+ const optional=document.createElement('details');optional.id='a31Optional';optional.innerHTML='<summary>Thông tin bổ sung (không bắt buộc)</summary>';
+ const recipient=document.createElement('p');recipient.id='a31Recipients';recipient.innerHTML='<strong>Nơi tiếp nhận:</strong> BGH và TTCM theo tuyến được máy chủ xác nhận. Hồ sơ chỉ được ghi nhận khi có mã tiếp nhận.';
+ const status=document.querySelector('.hva-report-online'),originalStatus=status?.textContent;
+ let active=false;
+ function syncStatus(){if(active&&status){const state=connection.dataset.status;status.textContent=state==='ready'?'TRỰC TUYẾN':state==='offline'?'CHƯA KẾT NỐI':'ĐANG KIỂM TRA';status.dataset.a31Status=state||'pending';}}
+ function enable(){
+ if(active)return;active=true;document.documentElement.classList.add('hva-a31-compact');editor.classList.remove('hidden');
+ editor.prepend(top);top.append(template);grid.prepend(link);
+ for(const id of ['subject','content','result']){const cell=by(id)?.parentElement;if(cell&&cell.parentElement===grid)optional.append(cell);}
+ grid.append(optional);form.querySelector('.hva-a-primary-actions')?.before(recipient);
+ if(label)label.textContent='Liên kết Google Drive / Docs *';if(help)help.textContent='Dán liên kết tệp hoặc thư mục kế hoạch bài dạy. Cấp quyền xem cho BGH và TTCM; không cần công khai liên kết.';
+ by('evidence').setAttribute('inputmode','url');by('evidence').setAttribute('autocapitalize','off');by('evidence').setAttribute('spellcheck','false');
+ by('a22MoreFields').open=false;syncStatus();
+ }
+ function disable(){if(!active)return;active=false;document.documentElement.classList.remove('hva-a31-compact');
+ for(const cell of original)grid.append(cell);optional.remove();templateParent.insertBefore(template,templateNext);top.remove();recipient.remove();if(label)label.textContent=oldLabel;if(help)help.textContent=oldHelp;if(status){status.textContent=originalStatus;delete status.dataset.a31Status;}
+ }
+ enable();new MutationObserver(()=>{if(code.value==='A.3.1')enable();else disable();}).observe(by('heading'),{childList:true,subtree:true,characterData:true});
+ new MutationObserver(syncStatus).observe(connection,{attributes:true,attributeFilter:['data-status']});
 });
 </script></body></html>
