@@ -23,7 +23,7 @@ function showBook(){const type=document.getElementById("numType").value;document
 document.getElementById("numType").addEventListener("change",showBook);showBook();
 document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-panel]").forEach(x=>{const selected=x===b;x.setAttribute("aria-selected",String(selected));document.getElementById(x.dataset.panel).hidden=!selected;});}));
 const initialTab=[...document.querySelectorAll("[data-panel]")].find(b=>b.dataset.panel===location.hash.slice(1));if(initialTab)initialTab.click();else document.querySelector('[data-panel="upload"]').click();
-const vtApi="https://script.google.com/macros/s/AKfycbzTRkdqyYYI8LQo9MkiTjEIXkAC7BWK1MroUXPuvKMl9Yu_o9gXFS8QCcyQmq78-ikvvg/exec";
+const vtApi="https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec";
 function vtToken(){return String(localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken')||'').trim();}
 async function vtPost(action,extra,signal){const sessionToken=vtToken();if(!sessionToken)throw Error('Vui lòng đăng nhập lại EDOS.');const response=await fetch(vtApi,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,sessionToken,...extra}),signal});const data=await response.json();if(!response.ok||data.success!==true)throw Error(data.message||'Backend chưa hỗ trợ nhận diện ảnh.');return data;}
 function vtNorm(s){return String(s||'').normalize('NFC').toLocaleLowerCase('vi').trim();}
@@ -55,7 +55,7 @@ document.querySelectorAll("[data-assist]").forEach(root=>{
 });
 
 for(const [v,l] of [['TT','Thông tư'],['NĐ','Nghị định'],['L','Luật'],['PL','Pháp lệnh'],['ĐA','Đề án'],['PA','Phương án'],['QĐLT','Quyết định liên tịch']])document.getElementById('vtType').add(new Option(l,v));
-const vtKhoApi='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
+const vtKhoApi=vtApi;
 const vtEl=id=>document.getElementById(id),vtForm=vtEl('vtPublishForm'),vtBtn=vtEl('vtPublish'),vtMsg=vtEl('vtPublishStatus');let vtReady=false,vtBusy=false,vtProbeSeq=0;
 async function vtKhoPost(action,extra={}){const sessionToken=vtToken();if(!sessionToken)throw Error('Vui lòng đăng nhập lại EDOS.');const r=await fetch(vtKhoApi,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,sessionToken,...extra})});const d=await r.json();if(!r.ok||d.success!==true)throw Error(d.message||'Không kết nối được Kho văn bản.');return d;}
 async function vtKhoProbe(){const seq=++vtProbeSeq;vtReady=false;vtBtn.disabled=true;vtEl('vtPublisher').hidden=true;vtMsg.textContent='Đang kiểm tra quyền phát hành…';try{const d=await vtKhoPost('vtKhoPublishStatus');if(seq!==vtProbeSeq)return;vtReady=d.enabled===true&&d.version==='VT_KHO_DEV_4'&&!!d.publisher?.name;if(d.version==='VT_KHO_DEV_4'&&d.publisher?.name){vtEl('vtPublisherName').textContent=d.publisher.name;vtEl('vtPublisherRole').textContent=[d.publisher.position,d.publisher.team].filter(Boolean).join(' · ');vtEl('vtPublisher').hidden=false;}vtMsg.textContent=vtReady?'Sẵn sàng phát hành vào Kho phát triển.':'Chưa đưa vào sử dụng.';}catch(e){if(seq!==vtProbeSeq)return;vtMsg.textContent='Chưa đưa vào sử dụng.';}vtBtn.disabled=!vtReady||vtBusy;}
