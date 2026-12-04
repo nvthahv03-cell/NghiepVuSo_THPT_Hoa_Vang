@@ -442,7 +442,7 @@ body[data-mod="ThongBao"] .notice-vn-hint{margin:5px 0 12px!important}
 <div id="hvaAttachMenu" class="hva-attach-menu" hidden><label class="hva-attach-choice" for="hvaAttachFile"><i class="bi bi-paperclip"></i> Chọn PDF, Word (.docx), TXT</label><button type="button" id="hvaAttachFromKho" class="hva-attach-choice"><i class="bi bi-folder2-open"></i> Văn bản đã có trong Kho</button></div>
 <span class="hva-ai-attachment-caption" id="hvaAttachCaption">Chưa có tài liệu đính kèm</span></div>
 <input id="hvaAttachFile" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
-<div id="hvaFileReadStatus" class="hva-file-status" aria-live="polite"></div><div id="noticeHeaderConfirm" hidden style="padding:10px;margin-top:8px;border:1px solid #d9ad69;border-radius:10px;background:#fffaf1;color:#704400"><strong>Xác nhận căn cứ văn bản</strong><p style="margin:5px 0;font-size:12px">PDF chưa cung cấp đủ số hoặc ngày ban hành. Đối chiếu bản gốc trước khi nhập.</p><label>Số/ký hiệu văn bản<input id="noticeConfirmedNumber" class="field" style="width:100%;box-sizing:border-box" placeholder="Nhập số/ký hiệu đầy đủ"></label><label>Ngày ban hành<input id="noticeConfirmedDateVN" type="text" inputmode="numeric" class="field" placeholder="dd/mm/yyyy" style="width:100%;box-sizing:border-box"><input id="noticeConfirmedDate" type="date" hidden style="display:none"></label><label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="noticeHeaderVerified">Đã đối chiếu số và ngày với bản gốc</label></div></div><p class="hint">Đính kèm văn bản làm căn cứ. Kiểm tra dự thảo trước khi điền form và gửi.</p><div class="inline"><button type="button" class="btn blue" id="voiceBtn"><i class="bi bi-mic-fill"></i> NHẬP BẰNG GIỌNG NÓI</button><button type="button" class="btn blue" id="aiBtn"><i class="bi bi-stars"></i> TẠO DỰ THẢO BẰNG AI</button></div><div id="hvaVipAIStatus" class="hva-file-status" role="status" aria-live="polite">Sẵn sàng soạn thông báo từ yêu cầu và văn bản thầy chọn.</div>
+<dialog id="hvaKhoDialog" aria-labelledby="hvaKhoTitle" style="width:min(760px,calc(100vw - 24px));max-height:85vh;border:1px solid #CFE0F5;border-radius:14px;padding:18px;color:#173956"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong id="hvaKhoTitle" style="color:#1C6BFF;font-size:17px">CHỌN VĂN BẢN TRONG KHO PHÁT TRIỂN</strong><button type="button" class="btn pale" id="hvaKhoClose" aria-label="Đóng">✕</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="hvaKhoSearch" class="field" type="search" placeholder="Số, ký hiệu, trích yếu..." style="flex:1;min-width:150px"><select id="hvaKhoGroup" class="field" style="width:auto"><option value="ALL">Tất cả VB</option><option value="DEN">Văn bản đến</option><option value="DI">Văn bản đi</option></select></div><p id="hvaKhoStatus" role="status" style="color:#526c85;font-size:13px"></p><div id="hvaKhoResults" style="max-height:50vh;overflow:auto"></div><button type="button" class="btn pale" id="hvaKhoLegacy" style="margin-top:10px">Mở Kho hiện hành</button></dialog><div id="hvaFileReadStatus" class="hva-file-status" aria-live="polite"></div><div id="noticeHeaderConfirm" hidden style="padding:10px;margin-top:8px;border:1px solid #d9ad69;border-radius:10px;background:#fffaf1;color:#704400"><strong>Xác nhận căn cứ văn bản</strong><p style="margin:5px 0;font-size:12px">PDF chưa cung cấp đủ số hoặc ngày ban hành. Đối chiếu bản gốc trước khi nhập.</p><label>Số/ký hiệu văn bản<input id="noticeConfirmedNumber" class="field" style="width:100%;box-sizing:border-box" placeholder="Nhập số/ký hiệu đầy đủ"></label><label>Ngày ban hành<input id="noticeConfirmedDateVN" type="text" inputmode="numeric" class="field" placeholder="dd/mm/yyyy" style="width:100%;box-sizing:border-box"><input id="noticeConfirmedDate" type="date" hidden style="display:none"></label><label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="noticeHeaderVerified">Đã đối chiếu số và ngày với bản gốc</label></div></div><p class="hint">Đính kèm văn bản làm căn cứ. Kiểm tra dự thảo trước khi điền form và gửi.</p><div class="inline"><button type="button" class="btn blue" id="voiceBtn"><i class="bi bi-mic-fill"></i> NHẬP BẰNG GIỌNG NÓI</button><button type="button" class="btn blue" id="aiBtn"><i class="bi bi-stars"></i> TẠO DỰ THẢO BẰNG AI</button></div><div id="hvaVipAIStatus" class="hva-file-status" role="status" aria-live="polite">Sẵn sàng soạn thông báo từ yêu cầu và văn bản thầy chọn.</div>
 </div>
 <div class="hva-assistant-output" aria-label="Phản hồi của Trợ lý AI HVA-EDOS">
 <div class="hva-assistant-output-head">
@@ -455,7 +455,7 @@ const $=id=>document.getElementById(id), MOD=document.body.dataset.mod, KEY='NVS
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const defs={ThongBao:['tieuDe','noiDung','han','link','xacNhan'],BinhChon:['tieuDe','noiDung','luaChon','han','link','anDanh','xemKetQua'],KhaoSat:['tieuDe','noiDung','han','link','anDanh']};
 let groups=[],people=new Map(),chosen=new Map(),proposal=null,rec=null,voiceWanted=false;
-let hvaVipDocumentText='',hvaVipDocumentName='',hvaVipDocumentError='';
+let hvaVipDocumentText='',hvaVipDocumentName='',hvaVipDocumentError='',hvaKhoSource=null,hvaKhoReadSeq=0,hvaKhoPickSeq=0,hvaKhoDocs=[];
 function hvaVipStatus(t){$('hvaFileReadStatus').textContent=t;}
 function hvaVipLoadScript(url,test){
  if(test())return Promise.resolve();
@@ -532,14 +532,14 @@ function noticeRequireConfirmedDate(draft,header){
  const patterns=[new RegExp('\\b0?'+d+'\\s*[/.-]\\s*0?'+m+'\\s*[/.-]\\s*'+y+'\\b'),new RegExp('\\b0?'+d+'\\s+tháng\\s+0?'+m+'\\s+năm\\s+'+y+'\\b','iu')];
  if(!patterns.some(p=>p.test(draft)))throw Error('Thiếu ngày ban hành đã xác nhận: '+header.date);
 }
-async function hvaVipFileChanged(){
- const file=$('hvaAttachFile').files[0];if(!file)return;
+async function hvaVipFileChanged(selectedFile,source=null){
+ const file=selectedFile||$('hvaAttachFile').files[0];if(!file)return;const seq=++hvaKhoReadSeq;hvaKhoSource=source;proposal=null;$('applyAI').disabled=true;
  noticeResetHeader();
  hvaVipDocumentText='';hvaVipDocumentError='';hvaVipDocumentName='';
  $('hvaAttachCaption').textContent=file.name+' · đang đọc...';
  hvaVipStatus('Đang đọc chữ trên thiết bị. Tệp chưa được chuyển lên máy chủ.');
  try{
-  const text=(await hvaVipReadFile(file)).trim();
+  const text=(await hvaVipReadFile(file)).trim();if(seq!==hvaKhoReadSeq)return;
   if(!text)throw Error('Không tìm được nội dung chữ trong tệp.');
   if(text.length>22000)throw Error('Tài liệu vượt 22.000 ký tự; không tự cắt nội dung.');
   hvaVipDocumentText=text;hvaVipDocumentName=file.name;
@@ -547,9 +547,39 @@ async function hvaVipFileChanged(){
   $('hvaAttachCaption').textContent='Đã chọn: '+file.name;
   hvaVipStatus('Đọc được '+text.length.toLocaleString('vi-VN')+' ký tự. '+(text.length>22000?'Chỉ lấy phần đầu vì tài liệu quá dài; cần đọc lại văn bản gốc.':'Nội dung chữ sẽ được gửi tới Trợ lý khi thầy yêu cầu tạo dự thảo.'));
  }catch(e){
-  hvaVipDocumentError=String(e.message||e);hvaVipStatus(hvaVipDocumentError);
+  if(seq!==hvaKhoReadSeq)return;hvaVipDocumentError=String(e.message||e);hvaVipStatus(hvaVipDocumentError);
   $('hvaAttachCaption').textContent='Chưa đọc được tài liệu';
  }
+}
+function hvaKhoNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().trim();}
+function hvaKhoSafeLink(s){return /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(String(s||''));}
+async function hvaKhoPost(extra){const r=await noticeAuth().postJson(WEB_APP_URL,{action:'vtKhoDevList',...extra});const d=await r.json();if(!r.ok||d.success!==true)throw Error(d.message||'Chưa kết nối Kho phát triển.');return d;}
+async function hvaKhoOpen(){
+ const dialog=$('hvaKhoDialog');if(!dialog.open)dialog.showModal();const seq=++hvaKhoPickSeq;hvaKhoDocs=[];$('hvaKhoResults').replaceChildren();$('hvaKhoStatus').textContent='Đang tải văn bản…';
+ try{const d=await hvaKhoPost({purpose:'NOTICE_PICK',group:'ALL'});if(seq!==hvaKhoPickSeq||!dialog.open)return;
+ hvaKhoDocs=(Array.isArray(d.documents)?d.documents:[]).filter(x=>x&&['DEN','DI'].includes(x.group)&&typeof x.id==='string'&&hvaKhoSafeLink(x.url));hvaKhoRender();}
+ catch(e){if(seq===hvaKhoPickSeq)$('hvaKhoStatus').textContent=e.message;}
+}
+function hvaKhoRender(){
+ const root=$('hvaKhoResults'),q=hvaKhoNorm($('hvaKhoSearch').value),g=$('hvaKhoGroup').value;
+ const list=hvaKhoDocs.filter(d=>(g==='ALL'||d.group===g)&&hvaKhoNorm([d.soHieu,d.trichYeu,d.coQuan].join(' ')).includes(q));root.replaceChildren();
+ $('hvaKhoStatus').textContent=list.length?list.length+' văn bản':'Không có văn bản phù hợp.';
+ for(const d of list){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px;border:1px solid #CFE0F5;background:#F3F8FF;border-radius:9px;color:#173956;cursor:pointer';const title=document.createElement('strong'),desc=document.createElement('div'),meta=document.createElement('small');title.style.color='#1C6BFF';title.textContent=d.soHieu;desc.style.cssText='font-weight:600;line-height:1.5;margin:4px 0';desc.textContent=d.trichYeu;meta.textContent=[String(d.ngayBanHanh||'').split('-').reverse().join('/'),d.coQuan].filter(Boolean).join(' · ');b.append(title,desc,meta);b.onclick=()=>hvaKhoChoose(d);root.append(b);}
+}
+async function hvaKhoChoose(doc){
+ const dialog=$('hvaKhoDialog'),seq=++hvaKhoPickSeq,session=token(),prior=$('link').value.trim();
+ if(prior&&prior!==doc.url&&!confirm('Thay liên kết văn bản chính bằng văn bản vừa chọn?'))return;
+ if($('aiBtn').disabled){$('hvaKhoStatus').textContent='Trợ lý đang xử lý dự thảo. Chọn văn bản sau khi hoàn tất.';return;}
+ $('hvaKhoStatus').textContent='Đang lấy PDF từ Kho…';$('hvaKhoResults').querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{const d=await hvaKhoPost({purpose:'NOTICE_PDF',documentId:doc.id});
+ if(seq!==hvaKhoPickSeq||!dialog.open||session!==token())return;
+ if(!d.pdf||typeof d.pdf.base64!=='string'||d.document?.id!==doc.id||d.document?.url!==doc.url)throw Error('Backend chưa hỗ trợ đọc PDF trực tiếp từ Kho. Cần cập nhật module Văn thư.');
+ const raw=atob(d.pdf.base64),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),file=new File([bytes],String(d.pdf.name||'van-ban.pdf'),{type:'application/pdf'});
+ $('hvaAttachFile').value='';$('link').value=doc.url;
+ $('link').dispatchEvent(new Event('change',{bubbles:true}));
+ dialog.close();await hvaVipFileChanged(file,doc);
+ if(hvaKhoSource===doc&&!hvaVipDocumentError)hvaVipStatus('Đã đọc PDF chính từ Kho. Liên kết văn bản đã được điền vào form.');
+ }catch(e){if(seq===hvaKhoPickSeq&&dialog.open){$('hvaKhoStatus').textContent=e.message;$('hvaKhoResults').querySelectorAll('button').forEach(b=>b.disabled=false);}}
 }
 function hvaVipInitAttach(){
  for(const id of ['noticeConfirmedNumber','noticeConfirmedDate','noticeHeaderVerified'])$(id).addEventListener('change',()=>{if(id!=='noticeHeaderVerified')$('noticeHeaderVerified').checked=false;proposal=null;$('applyAI').disabled=true;$('noticeFormHint').textContent='Căn cứ đã thay đổi. Tạo lại dự thảo.';});
@@ -558,10 +588,12 @@ function hvaVipInitAttach(){
  $('hvaAttachFile').onchange=()=>{menu.hidden=true;button.setAttribute('aria-expanded','false');hvaVipFileChanged();};
  $('hvaAttachFromKho').onclick=()=>{
   menu.hidden=true;button.setAttribute('aria-expanded','false');
-  window.open('./VanBan_QuyDinh.html','_blank','noopener,noreferrer');
-  hvaVipStatus('Kho văn bản mở ở thẻ khác. Thầy sao chép liên kết vào ô “Liên kết văn bản trong Kho EDOS”. Nếu muốn AI đọc, hãy tải tài liệu vào dấu +.');
-  $('link').focus();
+  hvaKhoOpen();
  };
+ $('hvaKhoClose').onclick=()=>$('hvaKhoDialog').close();
+ $('hvaKhoDialog').addEventListener('close',()=>{hvaKhoPickSeq++;});
+ $('hvaKhoSearch').oninput=hvaKhoRender;$('hvaKhoGroup').onchange=hvaKhoRender;
+ $('hvaKhoLegacy').onclick=()=>window.open('./VanBan_QuyDinh.html','_blank','noopener,noreferrer');
 }
 async function hvaVipAsk(question){
  if(typeof question!=='string'||question.length>30000)throw Error('Yêu cầu vượt 30.000 ký tự; không tự cắt văn bản.');
@@ -920,6 +952,7 @@ async function ai(){
  const prompt=$('aiPrompt').value.trim();
  if(!prompt&&!hvaVipDocumentText)return status('Hãy nhập yêu cầu hoặc đính kèm văn bản bằng dấu +.');
  if(hvaVipDocumentError)return status('Tài liệu chưa đọc được: '+hvaVipDocumentError);
+ if(hvaKhoSource&&$('link').value.trim()!==hvaKhoSource.url)return status('Liên kết văn bản đã thay đổi. Chọn lại đúng văn bản từ Kho.');
  if(!token())return status('Chưa có phiên đăng nhập EDOS; vui lòng đăng nhập lại.');
  const button=$('aiBtn');
  if(button.disabled)return;
@@ -1017,6 +1050,7 @@ function applyAI(){
   return status('Chưa có bản thông báo đầy đủ để điền form. Hãy bấm TẠO DỰ THẢO BẰNG AI để Trợ lý soạn tin triển khai.');
  for(const [k,v] of Object.entries(proposal.fields)){
   const n=$(k);if(!n)continue;
+  if(k==='link'&&hvaKhoSource)continue;
   if(n.type==='checkbox')n.checked=Boolean(v);
   else n.value=v;
   n.dispatchEvent(new Event('input',{bubbles:true}));
