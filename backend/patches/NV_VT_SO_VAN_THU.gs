@@ -188,13 +188,24 @@ function vtKhoCreateFlatPdf_(folder,bytes,name,created){
  const it=folder.getFilesByName(name);while(it.hasNext()){if(!it.next().isTrashed())throw Error('Tên tệp đã có trong thư mục. Chọn PDF có sẵn hoặc kiểm tra tệp trùng.');}
  const file=folder.createFile(Utilities.newBlob(bytes,'application/pdf',name));created.push(file);return file;
 }
+function vtKhoNoticeManager_(a){return !!(a&&a.username&&/^(hiệu trưởng|phó hiệu trưởng|hiệu phó)$/i.test(String(a.chucVu||'').trim()));}
 function vtKhoPublishRoute_(q){
  const reply=o=>hvaJSON_(Object.assign({ok:o.success===true},o));let lock=null,created=[],writeAttempted=false;
  try{
   const p=PropertiesService.getScriptProperties(),actor=nvsActor_(q);
-  const reading=q.action==='vtKhoDevList';
-  if(!(reading?vtKhoDevViewer_(actor,p):vtKhoPublisher_(actor,p)))throw Error('Bạn chưa được phân quyền sử dụng Kho phát triển.');
+  const reading=q.action==='vtKhoDevList',noticeMode=reading&&['NOTICE_PICK','NOTICE_PDF'].includes(q.purpose);
+  if(!(noticeMode?vtKhoNoticeManager_(actor):reading?vtKhoDevViewer_(actor,p):vtKhoPublisher_(actor,p)))throw Error('Bạn chưa được phân quyền sử dụng Kho phát triển.');
   const ctx=vtKhoDevContext_(p),enabled=p.getProperty('NVS_VT_KHO_PUBLISH_ENABLED')==='YES';
+  if(noticeMode&&q.purpose==='NOTICE_PDF'){
+   const row=vtKhoDevRows_(ctx.sh).find(r=>r[0]===String(q.documentId||'')&&r[18]==='DA_PHAT_HANH'&&r[13]==='TOAN_TRUONG'&&['DEN','DI'].includes(r[1]));
+   if(!row||!row[9])throw Error('Văn bản không có hoặc không được phép sử dụng.');
+   const file=DriveApp.getFileById(row[9]);if(file.isTrashed()||file.getMimeType()!=='application/pdf'||file.getSize()>8*1024*1024)throw Error('PDF không hợp lệ hoặc vượt 8 MB.');
+   const folder=ctx.folders[row[1]],parents=file.getParents();let valid=false;
+   while(parents.hasNext()){const parent=parents.next();if(parent.getId()===folder.getId()){valid=true;break;}if(parent.getName()===row[0]){const pp=parent.getParents();if(pp.hasNext()&&pp.next().getId()===folder.getId()&&!pp.hasNext()){valid=true;break;}}}
+   if(!valid)throw Error('PDF nằm ngoài thư mục Kho phát triển.');
+   const bytes=file.getBlob().getBytes();if(!row[14]||vtKhoDevHash_(bytes)!==row[14])throw Error('PDF không khớp mã kiểm tra toàn vẹn.');
+   return reply({success:true,document:vtKhoDevDoc_(row),pdf:{name:file.getName(),base64:Utilities.base64Encode(bytes)}});
+  }
   if(reading){const group=String(q.group||'ALL');if(!['ALL','DEN','DI'].includes(group))throw Error('Nhóm không hợp lệ.');return reply({success:true,documents:vtKhoDevRows_(ctx.sh).map(vtKhoDevDoc_).filter(d=>d&&(group==='ALL'||d.group===group))});}
   if(q.action==='vtKhoPublishHistory'){return reply({success:true,documents:vtKhoDevRows_(ctx.sh).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],soHieu:r[2],trichYeu:r[6],publishedBy:r[21]||r[11],publishedAt:r[12],status:r[18]}))});}
   if(q.action==='vtKhoExistingList'){if(!['DEN','DI'].includes(q.group))throw Error('Chọn nhóm văn bản.');const used=vtKhoDevUsedIds_(vtKhoDevRows_(ctx.sh)),it=ctx.folders[q.group].getFilesByType(MimeType.PDF),files=[];while(it.hasNext()&&files.length<200){const f=it.next();if(!f.isTrashed()&&!used.has(f.getId())&&f.getSize()<=8*1024*1024)files.push({id:f.getId(),name:f.getName()});}return reply({success:true,files});}
