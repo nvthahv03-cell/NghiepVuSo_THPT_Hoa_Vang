@@ -179,8 +179,17 @@ function vtKhoExistingFile_(folder,id){
  const bytes=f.getBlob().getBytes();if(bytes.length<8||String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error('Tệp không đúng định dạng PDF.');
  return {file:f,bytes};
 }
+// Chỉ lưu trực tiếp vào thư mục nhóm; không tạo thư mục VT cho từng văn bản.
+function vtKhoDevUsedIds_(rows){
+ const ids=new Set();for(const r of rows){if(r[9])ids.add(r[9]);try{const a=JSON.parse(r[10]||'[]');if(Array.isArray(a))for(const f of a)if(f&&f.id)ids.add(f.id);}catch(e){}}
+ return ids;
+}
+function vtKhoCreateFlatPdf_(folder,bytes,name,created){
+ const it=folder.getFilesByName(name);while(it.hasNext()){if(!it.next().isTrashed())throw Error('Tên tệp đã có trong thư mục. Chọn PDF có sẵn hoặc kiểm tra tệp trùng.');}
+ const file=folder.createFile(Utilities.newBlob(bytes,'application/pdf',name));created.push(file);return file;
+}
 function vtKhoPublishRoute_(q){
- const reply=o=>hvaJSON_(Object.assign({ok:o.success===true},o));let lock=null,created=null,writeAttempted=false;
+ const reply=o=>hvaJSON_(Object.assign({ok:o.success===true},o));let lock=null,created=[],writeAttempted=false;
  try{
   const p=PropertiesService.getScriptProperties(),actor=nvsActor_(q);
   const reading=q.action==='vtKhoDevList';
@@ -188,7 +197,7 @@ function vtKhoPublishRoute_(q){
   const ctx=vtKhoDevContext_(p),enabled=p.getProperty('NVS_VT_KHO_PUBLISH_ENABLED')==='YES';
   if(reading){const group=String(q.group||'ALL');if(!['ALL','DEN','DI'].includes(group))throw Error('Nhóm không hợp lệ.');return reply({success:true,documents:vtKhoDevRows_(ctx.sh).map(vtKhoDevDoc_).filter(d=>d&&(group==='ALL'||d.group===group))});}
   if(q.action==='vtKhoPublishHistory'){return reply({success:true,documents:vtKhoDevRows_(ctx.sh).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],soHieu:r[2],trichYeu:r[6],publishedBy:r[21]||r[11],publishedAt:r[12],status:r[18]}))});}
-  if(q.action==='vtKhoExistingList'){if(!['DEN','DI'].includes(q.group))throw Error('Chọn nhóm văn bản.');const used=new Set(vtKhoDevRows_(ctx.sh).map(r=>r[9])),it=ctx.folders[q.group].getFilesByType(MimeType.PDF),files=[];while(it.hasNext()&&files.length<200){const f=it.next();if(!f.isTrashed()&&!used.has(f.getId())&&f.getSize()<=8*1024*1024)files.push({id:f.getId(),name:f.getName()});}return reply({success:true,files});}
+  if(q.action==='vtKhoExistingList'){if(!['DEN','DI'].includes(q.group))throw Error('Chọn nhóm văn bản.');const used=vtKhoDevUsedIds_(vtKhoDevRows_(ctx.sh)),it=ctx.folders[q.group].getFilesByType(MimeType.PDF),files=[];while(it.hasNext()&&files.length<200){const f=it.next();if(!f.isTrashed()&&!used.has(f.getId())&&f.getSize()<=8*1024*1024)files.push({id:f.getId(),name:f.getName()});}return reply({success:true,files});}
   if(q.action==='vtKhoPublishStatus')return reply({success:true,enabled,version:'VT_KHO_DEV_4',publisher:vtKhoIdentity_(actor)});
   if(q.action!=='vtKhoPublish'||!enabled)throw Error('Chưa kích hoạt phát hành.');
   const publisher=vtKhoIdentity_(actor),m=vtKhoMeta_(q),info=vtKhoVtInfo_(q,m);
@@ -204,14 +213,15 @@ function vtKhoPublishRoute_(q){
   const duplicate=vtKhoDevFindDuplicate_(vtKhoDevRows_(ctx.sh),m,hash,existing?existing.file.getId():'');
   if(duplicate)return reply({success:false,code:'VT_DUPLICATE',message:'Văn bản đã có trong Kho phát triển. Không phát hành trùng: '+duplicate.soHieu+'.',duplicate});
   const id='VT-'+Utilities.getUuid(),name=m.soHieu.replace(/\//g,'.')+'.'+m.ngayBanHanh.split('-').reverse().join('.')+'.pdf';
-  if(!existing||parts.length)created=ctx.folders[m.group].createFolder(id);
-  const main=existing?vtKhoExistingFile_(ctx.folders[m.group],q.existingFileId).file:created.createFile(Utilities.newBlob(bytes,'application/pdf',name));if(vtKhoDevHash_(main.getBlob().getBytes())!==hash)throw Error('Tệp PDF lưu chưa toàn vẹn.');
-  const attachments=parts.map((a,i)=>{const name='PL'+String(i+1).padStart(2,'0')+'_'+a.name;const file=created.createFile(Utilities.newBlob(a.bytes,'application/pdf',name));if(vtKhoDevHash_(file.getBlob().getBytes())!==vtKhoDevHash_(a.bytes))throw Error('Phụ lục lưu chưa toàn vẹn.');return {id:file.getId(),name:a.name,sha256:vtKhoDevHash_(a.bytes)};});
+  const folder=ctx.folders[m.group];
+  const main=existing?vtKhoExistingFile_(folder,q.existingFileId).file:vtKhoCreateFlatPdf_(folder,bytes,name,created);
+  if(vtKhoDevHash_(main.getBlob().getBytes())!==hash)throw Error('Tệp PDF lưu chưa toàn vẹn.');
+  const attachments=parts.map((a,i)=>{const attachmentName=name.slice(0,-4)+'_PL'+String(i+1).padStart(2,'0')+'_'+a.name;const file=vtKhoCreateFlatPdf_(folder,a.bytes,attachmentName,created);if(vtKhoDevHash_(file.getBlob().getBytes())!==vtKhoDevHash_(a.bytes))throw Error('Phụ lục lưu chưa toàn vẹn.');return {id:file.getId(),name:a.name,sha256:vtKhoDevHash_(a.bytes)};});
   const values=[id,m.group,m.soHieu,m.ngayBanHanh,m.loai,m.coQuan,m.trichYeu,m.nguoiKy,m.hscvId,main.getId(),JSON.stringify(attachments),String(actor.username),new Date().toISOString(),'TOAN_TRUONG',hash,info.soDen,info.ngayDen,info.khan,'DA_PHAT_HANH','HSCV','DA_DOI_CHIEU',publisher.name];
   const range=ctx.sh.getRange(ctx.sh.getLastRow()+1,1,1,VT_DEV_HEAD_.length);range.setNumberFormat('@');writeAttempted=true;range.setValues([values.map(v=>/^[=+@-]/.test(v)?"'"+v:v)]);SpreadsheetApp.flush();
   const got=range.getDisplayValues()[0];if(got[0]!==id||got[9]!==main.getId()||got[6]!==m.trichYeu||got[10]!==values[10]||got[21]!==publisher.name)throw Error('Chưa xác minh bản ghi. Cần đối soát.');
   return reply({success:true,fileId:main.getId(),documentId:id,soHieu:m.soHieu,group:m.group});
- }catch(e){if(created&&!writeAttempted){try{created.setTrashed(true);}catch(ignore){}}return reply({success:false,message:String(e.message||e).slice(0,300)});}
+ }catch(e){if(!writeAttempted){for(const file of created.reverse()){try{file.setTrashed(true);}catch(ignore){}}}return reply({success:false,message:String(e.message||e).slice(0,300)});}
  finally{if(lock&&lock.hasLock())lock.releaseLock();}
 }
 /** Chạy thủ công sau khi tạo riêng tài nguyên thử; không tự tạo Drive/DB. */
