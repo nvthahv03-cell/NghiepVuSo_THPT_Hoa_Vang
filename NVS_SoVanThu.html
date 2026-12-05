@@ -146,13 +146,24 @@ vtEl('vtExisting').addEventListener('change',()=>{
  vtEl('vtConfirmed').checked=false;vtEl('vtSafe').checked=false;vtCatalogShow();
 });
 vtEl('vtSelectedRemove').onclick=()=>{vtEl('vtExisting').value='';vtEl('vtExisting').dispatchEvent(new Event('change',{bubbles:true}));};
+async function vtLoadCatalogCompatible(group){
+ const response=await vtKhoPost('vtKhoExistingList',{group});
+ if(!Array.isArray(response.files))throw Error('Máy chủ chưa trả danh sách PDF hợp lệ.');
+ if(Array.isArray(response.documents))return {files:response.files,documents:response.documents,catalogError:''};
+ // Backend cũ: vẫn giữ danh sách PDF chờ phát hành; BGH dùng tuyến chọn Kho hiện hữu.
+ // Không dùng danh sách công khai của giáo viên để suy ra danh mục nội bộ.
+ try{
+  const catalog=await vtKhoPost('vtKhoDevList',{purpose:'NOTICE_PICK',group});
+  if(!Array.isArray(catalog.documents))throw Error('Chưa có danh mục văn bản.');
+  return {files:response.files,documents:catalog.documents,catalogError:''};
+ }catch(e){return {files:response.files,documents:[],catalogError:'Chưa đọc được danh mục văn bản đã có: '+String(e.message||e)};}
+}
 vtEl('vtLoadExisting').addEventListener('click',async()=>{
  const seq=++vtExistingSeq,group=vtEl('vtGroup').value,st=vtEl('vtExistingStatus'),button=vtEl('vtLoadExisting'),sel=vtEl('vtExisting'),prior=sel.value;
  if(!['DEN','DI'].includes(group)){st.textContent='Chọn nhóm văn bản trước.';return;}
  st.textContent='Đang tải văn bản trong Kho phát triển…';button.disabled=true;button.textContent='ĐANG TẢI…';
  try{
-  const d=await vtKhoPost('vtKhoExistingList',{group});if(seq!==vtExistingSeq||vtEl('vtGroup').value!==group)return;
-  if(!Array.isArray(d.files)||!Array.isArray(d.documents))throw Error('Cần cập nhật Backend Sổ văn thư để đọc danh mục Kho phát triển.');
+  const session=vtToken(),d=await vtLoadCatalogCompatible(group);if(seq!==vtExistingSeq||vtEl('vtGroup').value!==group||session!==vtToken())return;
   const docs=d.documents.filter(x=>x&&x.group===group&&typeof x.id==='string'&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(x.url||''));
   const files=d.files.filter(x=>x&&/^[A-Za-z0-9_-]+$/.test(x.id||''));
   vtCatalogDocs=new Map(docs.map(x=>['DOC:'+x.id,x]));
@@ -161,7 +172,7 @@ vtEl('vtLoadExisting').addEventListener('click',async()=>{
   for(const file of files)sel.append(new Option('[PDF chờ phát hành] '+file.name,file.id));
   if(prior&&[...sel.options].some(x=>x.value===prior))sel.value=prior;else if(prior){vtEl('vtConfirmed').checked=false;vtEl('vtSafe').checked=false;}
   vtEl('vtExistingWrap').hidden=!(docs.length+files.length);vtCatalogShow();
-  st.textContent=docs.length+' văn bản đã có trong Kho phát triển'+(files.length?' · '+files.length+' PDF chờ phát hành':'')+'.';
+  st.textContent=d.catalogError?files.length+' PDF chờ phát hành. '+d.catalogError:docs.length+' văn bản đã có trong Kho phát triển'+(files.length?' · '+files.length+' PDF chờ phát hành':'')+'.';
  }catch(e){if(seq===vtExistingSeq)st.textContent='Chưa tải được danh mục: '+String(e.message||e);}
  finally{button.disabled=vtBusy;button.textContent='Chọn văn bản từ Kho phát triển';}
 });
