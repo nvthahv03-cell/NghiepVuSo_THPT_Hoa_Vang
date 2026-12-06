@@ -14,7 +14,7 @@ function edosPushPilotRoute_(p){
   const allow=String(props.getProperty('EDOS_PUSH_PILOT_USERS')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const cfg=edosPushPilotConfig_(props);
   const enabled=props.getProperty('EDOS_PUSH_PILOT_ENABLED')==='YES'&&allow.includes(user)&&cfg.ready;
-  if(p.action==='edosPushPilotStatus')return reply({success:true,enabled,version:'EDOS_PUSH_PILOT_1',publicKey:enabled?cfg.publicKey:''});
+  if(p.action==='edosPushPilotStatus')return reply({success:true,enabled,version:'EDOS_PUSH_PILOT_1',publicKey:enabled?cfg.publicKey:'',autoAvailable:enabled&&props.getProperty('EDOS_PUSH_PILOT_AUTO')==='YES'});
   if(!enabled&&p.action!=='edosPushPilotUnregister')throw Error('Chưa mở kiểm thử Web Push cho tài khoản.');
   if(!['edosPushPilotRegister','edosPushPilotUnregister','edosPushPilotTest'].includes(p.action))throw Error('Tác vụ không hợp lệ.');
   const lock=LockService.getScriptLock();
@@ -36,8 +36,9 @@ function edosPushPilotRoute_(p){
     const active=Object.keys(props.getProperties()).filter(k=>k.indexOf('EDOS_PUSH_PILOT_SUB_')===0);
     if(!current&&active.length>=20)throw Error('Đã đạt giới hạn thiết bị kiểm thử.');
     if(entry&&entry.user!==user&&entry.expiresAt>Date.now())throw Error('Thiết bị đang liên kết tài khoản khác; hủy liên kết trước.');
-    props.setProperty(key,JSON.stringify({user,subscription:{endpoint,keys:{p256dh:s.keys.p256dh,auth:s.keys.auth}},expiresAt:Date.now()+86400000,lastTest:0}));
-    return reply({success:true,version:'EDOS_PUSH_PILOT_1'});
+    const now=Date.now(),auto=p.auto===true&&props.getProperty('EDOS_PUSH_PILOT_AUTO')==='YES';
+    props.setProperty(key,JSON.stringify({user,subscription:{endpoint,keys:{p256dh:s.keys.p256dh,auth:s.keys.auth}},expiresAt:now+86400000,lastTest:0,autoFrom:auto?now:0,autoUntil:auto?now+3600000:0,seen:[],attempts:{}}));
+    return reply({success:true,version:'EDOS_PUSH_PILOT_1',autoEnabled:auto});
    }
    if(!entry||entry.user!==user||entry.expiresAt<=Date.now())throw Error('Chưa đăng ký thiết bị hoặc đăng ký hết hạn.');
    if(Date.now()-Number(entry.lastTest||0)<30000)throw Error('Mỗi thiết bị chỉ gửi thử một lần trong 30 giây.');
