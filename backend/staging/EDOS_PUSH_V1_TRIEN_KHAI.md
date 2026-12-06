@@ -15,3 +15,10 @@
 6. Production chưa được nối: cần đọc chính xác luồng publishDocument đã commit người nhận; bổ sung outbox bền vững + idempotency, retry giới hạn, xóa endpoint 404/410, hủy subscription khi logout/đổi tài khoản, kiểm tra phiên/lease thiết bị và kiểm thử nhiều người nhận. Chỉ phát push từ danh sách người nhận đã được Backend lưu thành công, không lấy danh sách từ request phía client. Không đưa session token, tiêu đề nội bộ hoặc nội dung hồ sơ vào push. Không bật tự động gửi đại trà trước khi đạt nghiệm thu.
 ## Giới hạn pilot
 Tối đa 20 endpoint; lease 24h, mỗi thiết bị thử một lần/30s; registry pilot không phải CSDL production. Hủy đăng ký ở trang thử nghiệm sau khi hoàn thành. Không có cloud relay đã triển khai hoặc VAPID đã cấu hình trong repo; không xác nhận delivery chỉ dựa trên phản hồi relay.
+
+## Pilot thông báo tự động từ dữ liệu thật (bổ sung)
+- Đã đối chiếu metadata bảng Điều hành DB_04_ThongBao, sheetId 1180970305: A mã thông báo, D username người nhận, I thời gian tạo, J đã đọc, M trạng thái. Module chỉ đọc các cột này và dòng tiêu đề, không sửa dữ liệu nguồn.
+- Cài thêm EDOS_PUSH_AUTO_PILOT.gs. Sau khi Web Push thủ công PASS, bật EDOS_PUSH_PILOT_AUTO=YES. Chỉ tài khoản pilot được phép tích chọn nhận tự động trong 60 phút trên trang test. Tạo trigger thời gian 1 phút cho edosPushPilotDispatch_ bằng Apps Script. Kiểm thử một thông báo gửi riêng tài khoản pilot khi ứng dụng đóng; kiểm tra một tài khoản khác không nhận nhầm. Không gửi lại lịch sử trước lúc đăng ký.
+- Giới hạn pilot: 20 thông báo đã tiếp nhận mỗi lease 60 phút, tối đa 3 thử cho mỗi thông báo; quét 2.000 dòng cuối; từ chối ngày giờ không phải Date hoặc trạng thái không đúng MỚI. Không dùng pilot cho tải toàn trường. Dịch vụ push chấp nhận không đồng nghĩa thiết bị nhận.
+- Trước khi đổi tài khoản hoặc đăng xuất trong pilot, hủy đăng ký trên trang test. Chưa có cơ chế thu hồi liên kết tự động xuyên tất cả luồng logout; do đó tuyệt đối chưa bật production. Tắt EDOS_PUSH_PILOT_AUTO để dừng gửi tự động.
+- Chưa có quyền triển khai trực tiếp Apps Script hoặc cloud relay từ phiên này. Không xác nhận đã cài trigger/khóa VAPID. Không commit bí mật.
