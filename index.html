@@ -1173,7 +1173,72 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 <div class="nvs-v10-ticker" aria-label="Lịch ngày và tuần học"><i class="bi bi-calendar3" aria-hidden="true"></i><div class="nvs-v10-ticker-window"><span id="nvsV10TickerText">Hôm nay là thứ Năm, ngày 15/10/2026 • Tuần học thứ 6 • HKI • Năm học 2026–2027</span></div></div>
 
 <aside id="nvsMenuPanel" class="nvs-menu-panel" hidden aria-label="Danh mục nghiệp vụ"><h3><i class="bi bi-list-nested"></i> Danh mục nghiệp vụ</h3><details><summary>Điều hành – Quản trị</summary><a href="./DieuHanh.html">Vào không gian điều hành</a></details><details><summary>Tác nghiệp số</summary><a href="./NghiepVu.html?edrev=20261105a1a6">Vào không gian tác nghiệp</a></details><details><summary>Kho văn bản</summary><a href="./VanBan_QuyDinh.html">Tra cứu văn bản – Quy định</a><a href="https://drive.google.com/drive/folders/1mbCDN7oKZn8ZEqDXCfRryKgFUuS4Z3PY" target="_blank" rel="noopener noreferrer">Văn bản đến</a><a href="https://drive.google.com/drive/folders/1VS3eL_Ygck5MGClvdCPz3Na3jCkmmOwg" target="_blank" rel="noopener noreferrer">Văn bản đi</a><a href="https://drive.google.com/drive/folders/1FQYvyL-cKQoXQFri-TP_JkcvEePJH0f2" target="_blank" rel="noopener noreferrer">Biểu mẫu</a><a href="https://drive.google.com/drive/folders/1FmkmfQfi9ZgdgBECk__C--PzMxC1cZWK" target="_blank" rel="noopener noreferrer">Tài liệu hướng dẫn</a></details></aside>
-<script id="nvs-v1-menu-safe">(()=>{const b=document.getElementById('nvsMenuToggle'),p=document.getElementById('nvsMenuPanel');if(!b||!p)return;b.addEventListener('click',()=>{window.HVA_refreshDieuHanhGate?.();p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))});document.addEventListener('keydown',e=>{if(e.key==='Escape'){p.hidden=true;b.setAttribute('aria-expanded','false')}});document.addEventListener('click',e=>{if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target)){p.hidden=true;b.setAttribute('aria-expanded','false')}})})();</script>
+<script id="hva-edos-app-badge-v1">
+/* EDOS BADGE V1: only OS badge; no push subscriptions, no new backend calls,
+   no storage of message content or unread counts. */
+(function(){
+ const supported=typeof navigator.setAppBadge==='function';
+ let latest=null,queue=Promise.resolve(),generation=0;
+ function session(){
+  try{
+   for(const st of [window.NVS_localStore||localStorage,window.NVS_sessionStore||sessionStorage]){
+    const token=String(st.getItem('hvaSessionToken')||'').trim(),expiry=Number(st.getItem('hvaSessionExpiresAt')||0),u=JSON.parse(st.getItem('user')||'{}');
+    const username=String(u.tenDangNhap||u.username||'').trim().toLowerCase();
+    if(token&&username&&Number.isFinite(expiry)&&expiry>Date.now())return {username,token};
+   }
+  }catch(_){}
+  return null;
+ }
+ function equal(a,b){return !!a&&!!b&&a.username===b.username&&a.token===b.token}
+ function submit(value,owner){
+  if(!supported)return Promise.resolve(false);
+  const seq=++generation;
+  queue=queue.catch(()=>{}).then(async()=>{
+   if(seq!==generation)return false;
+   if(value>0&&!equal(owner,session()))return false;
+   try{if(value===0&&typeof navigator.clearAppBadge==='function')await navigator.clearAppBadge();else await navigator.setAppBadge(value);return true}catch(_){return false}
+  });
+  return queue;
+ }
+ function sync(value,owner){
+  if(!Number.isSafeInteger(value)||value<0)return;
+  const current=session();
+  if(!equal(owner,current)){if(!current)clear();return;}
+  latest={value,owner};return submit(value,owner);
+ }
+ function clear(){latest=null;return submit(0,null)}
+ function checkSession(){if(!session()||(latest&&!equal(latest.owner,session())))clear();}
+ function permissionUI(){
+  if(!supported||typeof Notification==='undefined')return '';
+  if(Notification.permission==='granted')return '';
+  return '<div class="hva-app-badge-option"><button type="button" data-hva-app-badge-enable>Cho phép huy hiệu trên biểu tượng EDOS</button><small role="status" data-hva-app-badge-status>Hiển thị số thông báo chưa đọc trên thiết bị hỗ trợ.</small></div>';
+ }
+ document.addEventListener('click',async e=>{
+  const btn=e.target.closest?.('[data-hva-app-badge-enable]');if(!btn||!supported)return;
+  const host=btn.parentElement,info=host.querySelector('[data-hva-app-badge-status]');
+  if(!session()){info.textContent='Vui lòng đăng nhập EDOS.';return;}
+  if(Notification.permission==='denied'){info.textContent='Mở Cài đặt thông báo của thiết bị và cho phép EDOS hiển thị huy hiệu.';return;}
+  btn.disabled=true;
+  try{
+   const granted=await Notification.requestPermission();
+   if(granted==='granted'){if(latest&&equal(latest.owner,session()))await submit(latest.value,latest.owner);window.NVS_refreshNotifications?.();info.textContent='Đã cấp quyền. Huy hiệu sẽ cập nhật theo thông báo chưa đọc.';btn.hidden=true;}
+   else info.textContent='Chưa cấp quyền hiển thị huy hiệu.';
+  }catch(_){info.textContent='Thiết bị chưa cho phép hiển thị huy hiệu.';}
+  finally{btn.disabled=false;}
+ });
+ window.addEventListener('storage',e=>{if(e.key===null||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key))checkSession()});
+ window.addEventListener('pageshow',checkSession);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession()});
+ window.HVA_EDOS_BADGE=Object.freeze({sync,clear,permissionUI,checkSession});
+ // Only clear an old badge when no valid local session exists.
+ if(!session())clear();
+})();
+</script>
+<style id="hva-app-badge-option-style">
+.hva-app-badge-option{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin:10px 0;padding:10px 12px;border:1px solid #c9dcfa;border-radius:10px;background:#f5f9ff}
+.hva-app-badge-option button{min-height:42px;padding:8px 12px;border:1px solid #1C6BFF;border-radius:8px;background:#fff;color:#1C6BFF;font:700 13px/1.4 Arial,sans-serif}
+.hva-app-badge-option button:hover{border-color:#FF9B25}.hva-app-badge-option small{font-size:12px;color:#475569}
+</style><script id="nvs-v1-menu-safe">(()=>{const b=document.getElementById('nvsMenuToggle'),p=document.getElementById('nvsMenuPanel');if(!b||!p)return;b.addEventListener('click',()=>{window.HVA_refreshDieuHanhGate?.();p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))});document.addEventListener('keydown',e=>{if(e.key==='Escape'){p.hidden=true;b.setAttribute('aria-expanded','false')}});document.addEventListener('click',e=>{if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target)){p.hidden=true;b.setAttribute('aria-expanded','false')}})})();</script>
 <main class="shell">
   <section class="hero">
     <div>
@@ -1351,7 +1416,7 @@ function confirmLogoutHVA(){
     NVS_sessionStore.removeItem('user');
     NVS_sessionStore.removeItem('hvaSessionToken');
     NVS_sessionStore.removeItem('hvaSessionExpiresAt');
-    location.reload();
+    Promise.resolve(window.HVA_EDOS_BADGE?.clear()).finally(()=>location.reload());
   }
 }
 
@@ -1911,6 +1976,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   let html='<h3><i class="bi bi-bell-fill"></i> THÔNG BÁO CỦA TÔI</h3>';
   html+='<div class="nvs-inbox-toolbar"><span class="nvs-inbox-count" role="status">'+(loaded?items.length+' thông báo · '+unread+' chưa đọc':'Thông báo cá nhân')+'</span>';
   html+='<div class="nvs-inbox-actions"><button type="button" data-nvs-notice-refresh class="nvs-inbox-action nvs-inbox-refresh" '+(noticeManualBusy?'disabled aria-busy="true"':'')+'><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> '+(noticeManualBusy?'ĐANG KIỂM TRA…':'KIỂM TRA TIN MỚI')+'</button><button type="button" data-nvs-notice-history class="nvs-inbox-action nvs-inbox-history" aria-expanded="'+noticeHistoryOpen+'"><i class="bi bi-clock-history" aria-hidden="true"></i> TRA CỨU ('+history.length+') <i class="bi '+(noticeHistoryOpen?'bi-chevron-up':'bi-chevron-down')+'" aria-hidden="true"></i></button></div></div>';
+  html+=window.HVA_EDOS_BADGE?.permissionUI()||'';
   if(noticeManualMessage)html+='<p class="nvs-inbox-refresh-result" role="status" style="font-size:13px;font-weight:700;color:'+(noticeManualFailed?'#b42332':'#17633b')+';margin:4px 0 12px">'+esc(noticeManualMessage)+'</p>';
   if(noticeError) html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(noticeError)+'</p>';
  if(noticeError&&loaded){html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới trong lần tải thành công gần nhất.</p>';if(noticeHistoryOpen)html+=noticeCards(history);detail.innerHTML=html;return;}
@@ -1920,7 +1986,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  function setNoticeCount(){
   if(!loaded||noticeError)return;
-  window.NVS_setQuickCounts({notice:bellNotices().filter(n=>!n.daDoc).length});updateWorkCount();
+  const unread=bellNotices().filter(n=>!n.daDoc).length;window.NVS_setQuickCounts({notice:unread});window.HVA_EDOS_BADGE?.sync(unread,identity());updateWorkCount();
  }
  let noticeMain=[],noticeKt=[],noticeOwner='',noticeKtLoading=null,noticeKtLast=0,noticeKtLoaded=false,noticeKtScheduleOnly=false,noticeRetryAt=0,noticeFailures=0;
  let noticeManualBusy=false,noticeManualMessage='',noticeManualFailed=false,noticeManualGeneration=0;
@@ -1950,9 +2016,9 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  async function loadNotices(force,manual=false){
   const id=identity();
-  if(!id.username||!id.token){noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});noticePaint();return;}
+  if(!id.username||!id.token){noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();noticePaint();return;}
   const owner=id.username+'|'+id.token;
-  if(noticeOwner!==owner){noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});}
+  if(noticeOwner!==owner){noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();}
   if(loading)return loading;
   if(!manual&&Date.now()<noticeRetryAt)return;
   if(loaded&&!force&&noticeLoadedFor===id.username)return;
@@ -4396,7 +4462,7 @@ const resp=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-
 if(!resp.ok){status.textContent='Máy chủ phản hồi HTTP '+resp.status+'. Vui lòng quản trị viên kiểm tra bản triển khai Backend.';return;}
 let d;
 try{d=await resp.json()}catch(_){status.textContent='Backend chưa trả dữ liệu JSON hợp lệ. Kiểm tra phiên bản Web App đã triển khai.';return;}
-if(d?.ok===true||d?.success===true){notice.hidden=true;busy=false;close();NVS_localStore.removeItem('user');NVS_localStore.removeItem('hvaSessionToken');NVS_localStore.removeItem('hvaSessionExpiresAt');NVS_sessionStore.removeItem('user');NVS_sessionStore.removeItem('hvaSessionToken');NVS_sessionStore.removeItem('hvaSessionExpiresAt');status.textContent='Đổi mật khẩu thành công. Đang chuyển sang đăng nhập bằng mật khẩu mới...';setTimeout(()=>location.reload(),850);}
+if(d?.ok===true||d?.success===true){notice.hidden=true;busy=false;close();NVS_localStore.removeItem('user');NVS_localStore.removeItem('hvaSessionToken');NVS_localStore.removeItem('hvaSessionExpiresAt');NVS_sessionStore.removeItem('user');NVS_sessionStore.removeItem('hvaSessionToken');NVS_sessionStore.removeItem('hvaSessionExpiresAt');window.HVA_EDOS_BADGE?.clear();status.textContent='Đổi mật khẩu thành công. Đang chuyển sang đăng nhập bằng mật khẩu mới...';setTimeout(()=>location.reload(),850);}
 else {
  const m=String(d?.thongBao||d?.message||'Backend chưa hỗ trợ đổi mật khẩu; chưa lưu thay đổi.');
  const code=String(d?.errorCode||d?.code||'');
