@@ -1177,7 +1177,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 (function(){
  'use strict';
  const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
- let busy=false,epoch=0,expires=0,owner='',message='Chỉ dành cho tài khoản được Backend cho phép kiểm thử.';
+ let busy=false,epoch=0,expires=0,owner='',approvedToken='',message='Chỉ dành cho tài khoản được Backend cho phép kiểm thử.';
  const supported=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
  const token=()=>{try{return typeof authToken==='function'?authToken():''}catch(_){return ''}};
  const valid=(t,e)=>!!t&&token()===t&&epoch===e;
@@ -1191,7 +1191,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   if(!supported()||!token())return '';
   if(owner&&owner!==token()){owner='';expires=0;message='Phiên đăng nhập đã thay đổi. Kiểm tra lại đăng ký thiết bị.';}
   if(expires&&expires<=Date.now()){expires=0;message='Thời gian nhận thử đã hết. Bấm bật để đăng ký lại.';}
-  return '<details class="edos-push-pilot-setting" '+(busy?'open':'')+'><summary><i class="bi bi-phone" aria-hidden="true"></i> Nhận thông báo trên thiết bị <span>Kiểm thử</span></summary><div class="edos-push-controls"><p>Cho phép EDOS báo tin khi không mở ứng dụng. Giai đoạn kiểm thử: 60 phút, chỉ tài khoản được phép.</p><div class="edos-push-actions"><button type="button" data-edos-push-action="enable" '+(busy?'disabled':'')+'>BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-push-action="disable" '+(busy?'disabled':'')+'>TẮT NHẬN</button></div><p data-edos-push-status role="status"></p></div></details>';
+  return '<details class="edos-push-pilot-setting" '+(busy||document.querySelector('.edos-push-pilot-setting')?.open?'open':'')+'><summary><i class="bi bi-phone" aria-hidden="true"></i> Nhận thông báo trên thiết bị <span>Kiểm thử</span></summary><div class="edos-push-controls"><p>Cho phép EDOS báo tin khi không mở ứng dụng. Giai đoạn kiểm thử: 60 phút, chỉ tài khoản được phép.</p><div class="edos-push-actions"><button type="button" data-edos-push-action="enable" '+(busy?'disabled':'')+'>BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-push-action="disable" '+(busy?'disabled':'')+'>TẮT NHẬN</button></div><p data-edos-push-status role="status"></p></div></details>';
  }
  async function post(action,extra,t,ms=25000){
   if(!t)throw Error('Vui lòng đăng nhập lại EDOS.');
@@ -1243,6 +1243,12 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   try{
    if(b.dataset.edosPushAction==='enable'){
     // Permission request is initiated directly by user interaction.
+    if(Notification.permission!=='granted'&&approvedToken!==t){
+     const d=await post('edosPushPilotStatus',{},t);guard(t,e);
+     if(d.version!=='EDOS_PUSH_PILOT_1'||d.enabled!==true||d.autoAvailable!==true)throw Error('Backend chưa cho phép nhận tự động với tài khoản này.');
+     approvedToken=t;status('Backend đã cho phép. Bấm BẬT NHẬN THÔNG BÁO lần nữa để cấp quyền thiết bị.');
+     return;
+    }
     const p=Notification.permission==='granted'?Promise.resolve('granted'):Notification.permission==='denied'?Promise.resolve('denied'):Notification.requestPermission();
     await enable(t,e,p);
    }else{
@@ -1252,7 +1258,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   finally{busy=false;paint();}
  });
  function refresh(){paint();}
- function invalidate(){++epoch;owner='';expires=0;}
+ function invalidate(){++epoch;owner='';expires=0;approvedToken='';}
  async function beforeLogout(){
   invalidate();const t=token();
   let timer;
@@ -2085,7 +2091,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   window.HVA_EDOS_PUSH_UI?.refresh();return;}
   else if(!loaded) html+='<p class="nvs-quick-note">Đang kiểm tra thông báo trên máy chủ...</p>';
   else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">'+(noticeManualBusy?'Đang kiểm tra các nguồn thông báo…':noticeManualFailed?'Chưa có thông báo chưa đọc trong dữ liệu hiện có.':'Không có thông báo mới.')+'</p>';if(history.length&&!noticeHistoryOpen)html+='<p style="font-size:14px;font-weight:800;color:#12468a;margin:12px 0">Thầy/cô bấm vào TRA CỨU để xem lại thông báo.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
-  detail.innerHTML=html;
+  detail.innerHTML=html;window.HVA_EDOS_PUSH_UI?.refresh();
  }
  function setNoticeCount(){
   if(!loaded||noticeError)return;
