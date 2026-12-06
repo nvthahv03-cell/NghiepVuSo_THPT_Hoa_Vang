@@ -1173,6 +1173,107 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 <div class="nvs-v10-ticker" aria-label="Lịch ngày và tuần học"><i class="bi bi-calendar3" aria-hidden="true"></i><div class="nvs-v10-ticker-window"><span id="nvsV10TickerText">Hôm nay là thứ Năm, ngày 15/10/2026 • Tuần học thứ 6 • HKI • Năm học 2026–2027</span></div></div>
 
 <aside id="nvsMenuPanel" class="nvs-menu-panel" hidden aria-label="Danh mục nghiệp vụ"><h3><i class="bi bi-list-nested"></i> Danh mục nghiệp vụ</h3><details><summary>Điều hành – Quản trị</summary><a href="./DieuHanh.html">Vào không gian điều hành</a></details><details><summary>Tác nghiệp số</summary><a href="./NghiepVu.html?edrev=20261206a13r2">Vào không gian tác nghiệp</a></details><details><summary>Kho văn bản</summary><a href="./VanBan_QuyDinh.html">Tra cứu văn bản – Quy định</a><a href="https://drive.google.com/drive/folders/1mbCDN7oKZn8ZEqDXCfRryKgFUuS4Z3PY" target="_blank" rel="noopener noreferrer">Văn bản đến</a><a href="https://drive.google.com/drive/folders/1VS3eL_Ygck5MGClvdCPz3Na3jCkmmOwg" target="_blank" rel="noopener noreferrer">Văn bản đi</a><a href="https://drive.google.com/drive/folders/1FQYvyL-cKQoXQFri-TP_JkcvEePJH0f2" target="_blank" rel="noopener noreferrer">Biểu mẫu</a><a href="https://drive.google.com/drive/folders/1FmkmfQfi9ZgdgBECk__C--PzMxC1cZWK" target="_blank" rel="noopener noreferrer">Tài liệu hướng dẫn</a></details></aside>
+<script id="hva-edos-push-pilot-ui-v1">
+(function(){
+ 'use strict';
+ const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
+ let busy=false,epoch=0,expires=0,owner='',message='Chỉ dành cho tài khoản được Backend cho phép kiểm thử.';
+ const supported=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ const token=()=>{try{return typeof authToken==='function'?authToken():''}catch(_){return ''}};
+ const valid=(t,e)=>!!t&&token()===t&&epoch===e;
+ function guard(t,e){if(!valid(t,e))throw Error('Phiên đăng nhập đã thay đổi.');}
+ function paint(){
+  document.querySelectorAll('[data-edos-push-status]').forEach(n=>{n.textContent=message;});
+  document.querySelectorAll('[data-edos-push-action]').forEach(n=>{n.disabled=busy;});
+ }
+ function status(v){message=v;paint();}
+ function ui(){
+  if(!supported()||!token())return '';
+  if(owner&&owner!==token()){owner='';expires=0;message='Phiên đăng nhập đã thay đổi. Kiểm tra lại đăng ký thiết bị.';}
+  if(expires&&expires<=Date.now()){expires=0;message='Thời gian nhận thử đã hết. Bấm bật để đăng ký lại.';}
+  return '<details class="edos-push-pilot-setting" '+(busy?'open':'')+'><summary><i class="bi bi-phone" aria-hidden="true"></i> Nhận thông báo trên thiết bị <span>Kiểm thử</span></summary><div class="edos-push-controls"><p>Cho phép EDOS báo tin khi không mở ứng dụng. Giai đoạn kiểm thử: 60 phút, chỉ tài khoản được phép.</p><div class="edos-push-actions"><button type="button" data-edos-push-action="enable" '+(busy?'disabled':'')+'>BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-push-action="disable" '+(busy?'disabled':'')+'>TẮT NHẬN</button></div><p data-edos-push-status role="status"></p></div></details>';
+ }
+ async function post(action,extra,t,ms=25000){
+  if(!t)throw Error('Vui lòng đăng nhập lại EDOS.');
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...extra,sessionToken:t}),signal:c.signal});const d=await r.json();if(!r.ok||d.success!==true)throw Error(d.message||'Backend chưa xác nhận yêu cầu.');return d;}
+  finally{clearTimeout(timer);}
+ }
+ function bytes(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
+ async function reg(){
+  await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  let timer;
+  try{return await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Service Worker chưa sẵn sàng.')),12000))]);}
+  finally{clearTimeout(timer);}
+ }
+ async function enable(t,e,permissionPromise){
+  const p=await permissionPromise;guard(t,e);if(p!=='granted')throw Error('Chưa cấp quyền thông báo. Kiểm tra cài đặt trình duyệt.');
+  const d=await post('edosPushPilotStatus',{},t);guard(t,e);
+  if(d.version!=='EDOS_PUSH_PILOT_1'||d.enabled!==true||d.autoAvailable!==true||!(/^[A-Za-z0-9_-]{87}$/.test(d.publicKey||'')))throw Error('Backend chưa cho phép nhận tự động với tài khoản này.');
+  const r=await reg();guard(t,e);
+  let sub=await r.pushManager.getSubscription(),created=false;guard(t,e);
+  if(sub&&sub.options.applicationServerKey&&Array.from(new Uint8Array(sub.options.applicationServerKey)).join(',')!==Array.from(bytes(d.publicKey)).join(','))throw Error('Thiết bị đang dùng khóa khác. Tắt nhận trước khi đăng ký lại.');
+  if(!sub){sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(d.publicKey)});created=true;}
+  let attempted=false;
+  try{
+   guard(t,e);attempted=true;
+   const response=await post('edosPushPilotRegister',{subscription:sub.toJSON(),auto:true},t);
+   guard(t,e);if(response.autoEnabled!==true)throw Error('Backend chưa bật nhận tự động.');
+   owner=t;expires=Date.now()+3600000;status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
+  }catch(err){
+   if(created||!valid(t,e)){try{await sub.unsubscribe()}catch(_){}}
+   if(attempted&&!valid(t,e)){try{await post('edosPushPilotUnregister',{endpoint:sub.endpoint},t,4000)}catch(_){}}
+   throw err;
+  }
+ }
+ async function revoke(t){
+  if(!('serviceWorker' in navigator))return {local:true,server:false};
+  const r=await navigator.serviceWorker.getRegistration('./');if(!r?.pushManager)return {local:true,server:false};
+  const sub=await r.pushManager.getSubscription();if(!sub)return {local:true,server:false};
+  const endpoint=sub.endpoint;
+  const local=await sub.unsubscribe();
+  let server=false;try{if(t){await post('edosPushPilotUnregister',{endpoint},t,4000);server=true;}}catch(_){}
+  try{for(const n of await r.getNotifications())if(n.data?.kind==='EDOS_PUSH_V1')n.close()}catch(_){}
+  return {local,server};
+ }
+ document.addEventListener('click',async ev=>{
+  const b=ev.target.closest?.('[data-edos-push-action]');if(!b||busy||!supported())return;
+  const t=token(),e=++epoch;if(!t)return;
+  busy=true;status('Đang xử lý…');
+  try{
+   if(b.dataset.edosPushAction==='enable'){
+    // Permission request is initiated directly by user interaction.
+    const p=Notification.permission==='granted'?Promise.resolve('granted'):Notification.permission==='denied'?Promise.resolve('denied'):Notification.requestPermission();
+    await enable(t,e,p);
+   }else{
+    const d=await revoke(t);guard(t,e);owner='';expires=0;status(d.local?(d.server?'Đã tắt nhận thông báo trên thiết bị và Backend.':'Đã hủy hoặc không còn đăng ký tại trình duyệt; chưa xác nhận bản ghi Backend.'):'Trình duyệt chưa xác nhận hủy đăng ký.');
+   }
+  }catch(err){if(valid(t,e))status(String(err.message||err).slice(0,200));}
+  finally{busy=false;paint();}
+ });
+ function refresh(){paint();}
+ function invalidate(){++epoch;owner='';expires=0;}
+ async function beforeLogout(){
+  invalidate();const t=token();
+  let timer;
+  try{await Promise.race([revoke(t).catch(()=>{}),new Promise(resolve=>timer=setTimeout(resolve,5500))]);}
+  finally{clearTimeout(timer);}
+ }
+ window.addEventListener('storage',e=>{if(e.key===null||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key)){if(!token()||(owner&&owner!==token())){invalidate();revoke('').catch(()=>{});}}});
+ window.HVA_EDOS_PUSH_UI=Object.freeze({ui,refresh,beforeLogout});
+ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.kind==='EDOS_OPEN_NOTICE'&&token())document.querySelector('[data-nvs-quick="notice"]')?.click()});
+})();
+</script>
+<style id="edos-push-pilot-ui-style">
+.edos-push-pilot-setting{margin:10px 0 12px;border:1px solid #c9dcfa;border-radius:10px;background:#f5f9ff;color:#183b60}
+.edos-push-pilot-setting summary{cursor:pointer;padding:12px;font:700 14px/1.4 Arial,sans-serif;color:#1C6BFF}
+.edos-push-pilot-setting summary span{font-size:11px;color:#64748b;margin-left:6px}
+.edos-push-controls{padding:0 12px 12px}.edos-push-controls p{margin:6px 0;font:13px/1.5 Arial,sans-serif}
+.edos-push-actions{display:flex;flex-wrap:wrap;gap:8px}
+.edos-push-actions button{min-height:42px;flex:1 1 auto;border:1px solid #1C6BFF;border-radius:8px;background:#fff;color:#1C6BFF;font:700 12px/1.4 Arial,sans-serif;padding:8px 12px}
+.edos-push-actions button[data-edos-push-action="enable"]{background:#1C6BFF;color:#fff;border-color:#FF9B25}
+.edos-push-actions button:disabled{opacity:.55;cursor:wait}
+</style>
 <script id="hva-edos-app-badge-v1">
 /* EDOS BADGE V1: only OS badge; no push subscriptions, no new backend calls,
    no storage of message content or unread counts. */
@@ -1408,8 +1509,9 @@ function logoutHVA(){
   document.getElementById('hvaLogoutModal').classList.add('is-open');
 }
 function closeLogoutHVA(){document.getElementById('hvaLogoutModal').classList.remove('is-open')}
-function confirmLogoutHVA(){
+async function confirmLogoutHVA(){
   {
+    try{await window.HVA_EDOS_PUSH_UI?.beforeLogout();}catch(_){}
     NVS_localStore.removeItem('user');
     NVS_localStore.removeItem('hvaSessionToken');
     NVS_localStore.removeItem('hvaSessionExpiresAt');
@@ -1976,10 +2078,11 @@ document.addEventListener('DOMContentLoaded', initPortal);
   let html='<h3><i class="bi bi-bell-fill"></i> THÔNG BÁO CỦA TÔI</h3>';
   html+='<div class="nvs-inbox-toolbar"><span class="nvs-inbox-count" role="status">'+(loaded?items.length+' thông báo · '+unread+' chưa đọc':'Thông báo cá nhân')+'</span>';
   html+='<div class="nvs-inbox-actions"><button type="button" data-nvs-notice-refresh class="nvs-inbox-action nvs-inbox-refresh" '+(noticeManualBusy?'disabled aria-busy="true"':'')+'><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> '+(noticeManualBusy?'ĐANG KIỂM TRA…':'KIỂM TRA TIN MỚI')+'</button><button type="button" data-nvs-notice-history class="nvs-inbox-action nvs-inbox-history" aria-expanded="'+noticeHistoryOpen+'"><i class="bi bi-clock-history" aria-hidden="true"></i> TRA CỨU ('+history.length+') <i class="bi '+(noticeHistoryOpen?'bi-chevron-up':'bi-chevron-down')+'" aria-hidden="true"></i></button></div></div>';
-  html+=window.HVA_EDOS_BADGE?.permissionUI()||'';
+  html+=window.HVA_EDOS_PUSH_UI?.ui()||window.HVA_EDOS_BADGE?.permissionUI()||'';
   if(noticeManualMessage)html+='<p class="nvs-inbox-refresh-result" role="status" style="font-size:13px;font-weight:700;color:'+(noticeManualFailed?'#b42332':'#17633b')+';margin:4px 0 12px">'+esc(noticeManualMessage)+'</p>';
   if(noticeError) html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(noticeError)+'</p>';
- if(noticeError&&loaded){html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới trong lần tải thành công gần nhất.</p>';if(noticeHistoryOpen)html+=noticeCards(history);detail.innerHTML=html;return;}
+ if(noticeError&&loaded){html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">Không có thông báo mới trong lần tải thành công gần nhất.</p>';if(noticeHistoryOpen)html+=noticeCards(history);detail.innerHTML=html;
+  window.HVA_EDOS_PUSH_UI?.refresh();return;}
   else if(!loaded) html+='<p class="nvs-quick-note">Đang kiểm tra thông báo trên máy chủ...</p>';
   else {html+=fresh.length?noticeCards(fresh):'<p class="nvs-quick-note">'+(noticeManualBusy?'Đang kiểm tra các nguồn thông báo…':noticeManualFailed?'Chưa có thông báo chưa đọc trong dữ liệu hiện có.':'Không có thông báo mới.')+'</p>';if(history.length&&!noticeHistoryOpen)html+='<p style="font-size:14px;font-weight:800;color:#12468a;margin:12px 0">Thầy/cô bấm vào TRA CỨU để xem lại thông báo.</p>';if(noticeHistoryOpen)html+='<section style="margin-top:14px;border-top:1px solid #dbe8f2;padding-top:12px"><h4 style="color:#07518d;font-weight:800">Thông báo đã xem</h4>'+(history.length?noticeCards(history):'<p class="nvs-quick-note">Chưa có thông báo đã xem.</p>')+'</section>';}
   detail.innerHTML=html;
