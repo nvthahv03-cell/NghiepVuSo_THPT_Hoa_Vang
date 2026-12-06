@@ -399,15 +399,24 @@ function render(){
  status.textContent=requestedId?(items.length?'Văn bản được triển khai đến tài khoản này.':'Văn bản chưa được triển khai hoặc bạn không có quyền xem.'):items.length?'Hiển thị '+items.length+' / '+docs.length+' văn bản.':'Không có văn bản phù hợp.';el('vtDevAllDocs').hidden=!requestedId;
 }
 function fillOptions(select,values,label){const prior=select.value;select.replaceChildren(new Option(label,''));for(const v of values)select.append(new Option(v==='__OTHER__'?'Nhập năm khác…':v,v));select.value=values.includes(prior)?prior:'';}
+function vtDevFailure(d,httpOk){
+ const m=String(d?.message||'').normalize('NFC');
+ if(/Action POST không hợp lệ:\s*vtKhoDevList|vtKhoPublishRoute_ is not defined|Chưa cài module (?:Backend )?(?:Văn thư|Sổ văn thư)/i.test(m))return 'VT01 · Backend chưa có tuyến Kho phát triển. Liên hệ quản trị viên.';
+ if(/phiên (?:đăng nhập )?(?:không hợp lệ|hết hạn)|chưa đăng nhập/i.test(m))return 'VT02 · Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';
+ if(/chưa được phân quyền|không có quyền/i.test(m))return 'VT03 · Máy chủ chưa xác nhận quyền tra cứu. Kiểm tra tài khoản và phiên đăng nhập.';
+ if(/Kho phát triển chưa (?:sẵn sàng|được chuẩn bị)|thư mục thử không độc lập|sai thư mục nhóm/i.test(m))return 'VT04 · Cấu hình Kho phát triển chưa hợp lệ. Liên hệ quản trị viên.';
+ if(/nhật ký triển khai/i.test(m))return 'VT05 · Chưa xác minh nhật ký triển khai. Danh mục được tạm ẩn để bảo đảm phân quyền.';
+ return httpOk?'VT06 · Máy chủ chưa trả về danh mục hợp lệ.':'VT07 · Máy chủ chưa phản hồi thành công.';
+}
 async function load(){
  const n=++seq;loaded=false;docs=[];linkPolicy='';out.replaceChildren();clearPending();status.textContent='Đang tải…';
  try{const sessionToken=localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken');if(!sessionToken)throw Error('Bạn chưa đăng nhập.');
  const r=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'vtKhoDevList',sessionToken,group:'ALL'})});
- const d=await r.json();if(n!==seq)return;if(!r.ok||d.success!==true||!Array.isArray(d.documents))throw Error('Chưa sẵn sàng hoặc bạn chưa được phân quyền.');if(d.visibilityPolicy!=='VT_DEPLOYMENT_1')throw Error('Chưa cập nhật quyền xem văn bản.');
+ const d=await r.json();if(n!==seq)return;if(!r.ok||d.success!==true||!Array.isArray(d.documents))throw Error(vtDevFailure(d,r.ok));if(d.visibilityPolicy!=='VT_DEPLOYMENT_1')throw Error('VT08 · Backend chưa cập nhật quyền xem văn bản.');
  if(sessionToken!==(localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken')))throw Error('Phiên đăng nhập đã thay đổi.');
  linkPolicy=d.linkPolicy||'';docs=d.documents.filter(x=>x&&['DEN','DI'].includes(x.group)&&typeof x.soHieu==='string'&&typeof x.ngayBanHanh==='string'&&typeof x.loai==='string'&&typeof x.trichYeu==='string'&&safeUrl(x.url));loaded=true;
  showPending(d.pendingCount);refreshFilters();render();
- }catch(e){if(n===seq){clearPending();status.textContent=['Bạn chưa đăng nhập.','Chưa cập nhật quyền xem văn bản.'].includes(e.message)?e.message:'Kho phát triển chưa sẵn sàng hoặc bạn chưa được phân quyền.';}}
+ }catch(e){if(n===seq){clearPending();status.textContent=/^VT0[1-8] · /.test(e.message)||['Bạn chưa đăng nhập.','Phiên đăng nhập đã thay đổi.'].includes(e.message)?e.message:'VT09 · Chưa kết nối được Kho phát triển. Bấm Làm mới để thử lại.';}}
 }
 root.querySelectorAll('[data-dev-group]').forEach(b=>b.addEventListener('click',()=>{group=b.dataset.devGroup;root.querySelectorAll('[data-dev-group]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));render();}));
 el('kvbDevBtn').addEventListener('click',load);el('kvbCurrentBtn').addEventListener('click',()=>{seq++;loaded=false;docs=[];out.replaceChildren();clearPending();});
