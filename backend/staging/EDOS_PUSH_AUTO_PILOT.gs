@@ -6,7 +6,7 @@
  */
 function edosPushPilotCandidates_(rows,entry,now){
  const seen=new Set(entry.seen||[]),attempts=entry.attempts||{};
- return rows.filter(r=>typeof r.id==='string'&&r.id&&r.user===entry.user&&r.created instanceof Date&&Number.isFinite(r.created.getTime())&&r.created.getTime()>entry.autoFrom&&r.created.getTime()<=now&&r.created.getTime()>now-3600000&&r.read===false&&r.status==='MỚI'&&!seen.has(r.id)&&(!attempts[r.id]||attempts[r.id].count<3)).sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));
+ return rows.filter(r=>typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(r.id)&&r.user===entry.user&&r.created instanceof Date&&Number.isFinite(r.created.getTime())&&r.created.getTime()>entry.autoFrom&&r.created.getTime()<=now&&r.created.getTime()>now-3600000&&r.read===false&&r.status==='MỚI'&&!seen.has(r.id)&&(!attempts[r.id]||attempts[r.id].count<3)).sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));
 }
 function edosPushPilotDispatch_(){
  const props=PropertiesService.getScriptProperties();
@@ -31,12 +31,12 @@ function edosPushPilotDispatch_(){
    if(e.expiresAt<=now){props.deleteProperty(key);continue;}
    if(!allowed.has(e.user)||!e.autoFrom||e.autoUntil<=now||!edosPushPilotEndpoint_(e.subscription&&e.subscription.endpoint))continue;
    if(e.claim&&e.claim.until>now)continue;
-   if((e.seen||[]).length>=100){e.autoUntil=0;props.setProperty(key,JSON.stringify(e));continue;}
+   if((e.seen||[]).length>=20){e.autoUntil=0;props.setProperty(key,JSON.stringify(e));continue;}
    const candidate=edosPushPilotCandidates_(rows,e,now)[0];if(!candidate)continue;
-   const id=candidate.id;if(id.length>200)continue;
+   const id=candidate.id;
    e.attempts=e.attempts||{};
    // Bound property size: never store notification text; expire pilot rather than drop dedupe history.
-   if(Object.keys(e.attempts).length>=30&&!e.attempts[id]){e.autoUntil=0;props.setProperty(key,JSON.stringify(e));continue;}
+   if(Object.keys(e.attempts).length>=10&&!e.attempts[id]){e.autoUntil=0;props.setProperty(key,JSON.stringify(e));continue;}
    const prior=e.attempts[id]||{count:0};e.attempts[id]={count:prior.count+1};
    claim={id,nonce:Utilities.getUuid(),until:now+90000,registeredAt:e.autoFrom};e.claim=claim;props.setProperty(key,JSON.stringify(e));item=e;
   }finally{lock.releaseLock();}
