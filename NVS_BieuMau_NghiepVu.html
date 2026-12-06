@@ -1006,7 +1006,28 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const a of document.querySelectorAll('a[href="./NghiepVu.html"]'))a.href='./NghiepVu.html#space=GV';
  sync();
 });
-</script><script id="hva-a31-submit-compact">
+</script><style id="hva-a31-head-template-20261206">
+@media screen{
+ #a31StandardHead .a31-head-state[data-state="ready"] .a31-head-dot{background:#29e39a;animation:a31OnlinePulse 1.4s ease-in-out infinite}
+ @keyframes a31OnlinePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #29e39a70}50%{opacity:.48;box-shadow:0 0 0 4px #29e39a22}}
+ #a31StandardHead .a31-head-label{white-space:nowrap}
+ @media(max-width:650px){#a31StandardHead .a31-head-row{grid-template-columns:84px minmax(0,1fr) minmax(90px,auto)}#a31StandardHead .a31-head-state{padding:6px 5px;gap:4px}}
+ html.hva-a31-compact #a31Top #a22TemplateDownload:disabled{display:none!important}
+ html.hva-a31-compact #a31Top #a31TemplatePending{display:none!important}
+ html.hva-a31-compact #a31Top #a22TemplateDownload:disabled + #a31TemplatePending{display:inline-flex!important;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid #1C6BFF;border-radius:10px;background:#fff;color:#1C6BFF;font:700 15px/1.4 "Segoe UI",Arial,sans-serif;cursor:pointer;transition:transform .12s ease,background .12s ease}
+ #a31TemplatePending small{display:block;font-size:12px;font-weight:500;color:#526a80}
+ #a31TemplatePending:active{transform:scale(.96);background:#eef4ff}
+ #a31TemplatePending:focus-visible{outline:2px solid #FF9B25;outline-offset:2px}
+ @media(max-width:650px){#a31TemplatePending{width:100%}}
+ #a31TemplateDialog{width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:0;border:1px solid #1C6BFF;border-radius:14px;color:#173653;background:#fff;box-shadow:0 12px 36px #12365340;font:15px/1.55 "Segoe UI",Arial,sans-serif}
+ #a31TemplateDialog::backdrop{background:#12284680}
+ #a31TemplateDialog h3{margin:0;padding:14px 18px;background:#1C6BFF;color:#fff;font-size:17px}
+ #a31TemplateDialog p{margin:0;padding:18px;line-height:1.6}
+ #a31TemplateDialog .a31-dialog-actions{padding:0 18px 18px;display:flex;justify-content:flex-end}
+ #a31TemplateDialog button{min-height:42px;padding:9px 24px;border:0;border-radius:9px;background:#1C6BFF;color:#fff;font:700 15px "Segoe UI",Arial,sans-serif;cursor:pointer}
+ @media(prefers-reduced-motion:reduce){#a31StandardHead .a31-head-dot{animation:none!important}#a31TemplatePending{transition:none!important}#a31TemplatePending:active{transform:none}}
+}
+</style><script id="hva-a31-submit-compact">
 document.addEventListener('DOMContentLoaded',()=>{
  const by=id=>document.getElementById(id),code=by('code'),form=by('form'),editor=by('a22SubmissionEditor');
  if(!code||!form||!editor||new URLSearchParams(location.search).get('code')!=='A.3.1'||code.value!=='A.3.1')return;
@@ -1014,11 +1035,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(!grid||!link||!template||!connection)return;
  const original=[...grid.children],templateParent=template.parentNode,templateNext=template.nextSibling,help=link.querySelector('small'),label=link.querySelector('label'),oldHelp=help?.textContent,oldLabel=label?.textContent;
  const top=document.createElement('div');top.id='a31Top';top.innerHTML='<div><h2>Nộp hồ sơ</h2><p>Dán liên kết kế hoạch bài dạy đã hoàn thiện và kiểm tra thông tin trước khi gửi.</p></div>';
+ const pendingTemplate=document.createElement('button');pendingTemplate.type='button';pendingTemplate.id='a31TemplatePending';pendingTemplate.innerHTML='<i class="bi bi-download" aria-hidden="true"></i><span><strong>Tải mẫu KHBD tham khảo</strong><small>Không bắt buộc sử dụng</small></span>';pendingTemplate.setAttribute('aria-haspopup','dialog');
+ const templateMessage='Chức năng tải mẫu kế hoạch bài dạy tham khảo đang được phát triển. Thầy/cô tiếp tục sử dụng kế hoạch bài dạy đã xây dựng, không cần làm lại theo mẫu mới.';
+ const templateDialog=document.createElement('dialog');templateDialog.id='a31TemplateDialog';templateDialog.setAttribute('aria-labelledby','a31TemplateDialogTitle');templateDialog.setAttribute('aria-describedby','a31TemplateDialogBody');templateDialog.innerHTML='<h3 id="a31TemplateDialogTitle">CHỨC NĂNG ĐANG PHÁT TRIỂN</h3><p id="a31TemplateDialogBody"></p><div class="a31-dialog-actions"><button type="button">Đóng</button></div>';templateDialog.querySelector('p').textContent=templateMessage;
+ templateDialog.querySelector('button').addEventListener('click',()=>templateDialog.close());
+ templateDialog.addEventListener('close',()=>{if(active)pendingTemplate.focus()});
+ pendingTemplate.addEventListener('click',()=>{if(!active||!template.disabled)return;if(typeof templateDialog.showModal!=='function'){window.alert(templateMessage);return;}if(!templateDialog.isConnected)document.body.append(templateDialog);if(!templateDialog.open){templateDialog.showModal();templateDialog.querySelector('button').focus();}});
  const optional=document.createElement('details');optional.id='a31Optional';optional.innerHTML='<summary>Thông tin bổ sung (không bắt buộc)</summary>';
  const recipient=document.createElement('p');recipient.id='a31Recipients';recipient.innerHTML='<strong>Nơi nhận:</strong> BGH và TTCM. Chỉ xác nhận đã nộp khi có mã tiếp nhận.';
  const status=document.querySelector('.hva-report-online'),originalStatus=status?.textContent;
  const standardHead=document.createElement('section');standardHead.id='a31StandardHead';standardHead.setAttribute('role','banner');
- standardHead.innerHTML='<div class="a31-head-inner"><div class="a31-head-row"><div class="a31-head-nav" role="navigation" aria-label="Điều hướng"><a href="./NghiepVu.html#space=GV" aria-label="Quay lại" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></div><div class="a31-head-brand"><strong>HVA-<b>EDOS</b></strong><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><div class="a31-head-state" role="status" aria-live="polite"><span class="a31-head-dot" aria-hidden="true"></span><span class="a31-head-label">ĐANG KIỂM TRA</span></div></div></div>';
+ standardHead.innerHTML='<div class="a31-head-inner"><div class="a31-head-row"><div class="a31-head-nav" role="navigation" aria-label="Điều hướng"><a href="./NghiepVu.html#space=GV" aria-label="Quay lại" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></div><div class="a31-head-brand"><strong>HVA-<b>EDOS</b></strong></div><div class="a31-head-state" role="status" aria-live="polite"><span class="a31-head-dot" aria-hidden="true"></span><span class="a31-head-label">ĐANG KIỂM TRA</span></div></div></div>';
  const newStatus=standardHead.querySelector('.a31-head-state'),newStatusText=standardHead.querySelector('.a31-head-label'),feedback=by('feedback');
  function syncFeedback(){feedback.dataset.a31Initial=String(/^Tuyến tiếp nhận A22 đã xác thực\./.test(feedback.textContent.trim()));}
  new MutationObserver(syncFeedback).observe(feedback,{childList:true,subtree:true,characterData:true});
@@ -1041,7 +1068,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('offline',syncStatus);window.addEventListener('online',syncStatus);
  function enable(){
  if(active)return;active=true;document.documentElement.classList.add('hva-a31-compact');editor.classList.remove('hidden');
- editor.prepend(top);document.body.insertBefore(standardHead,document.querySelector('body > .hva-report-head'));standardHead.querySelector('.a31-head-inner').append(userBar);userBar.hidden=false;syncUser();syncFeedback();top.append(template);grid.prepend(link);date.before(dateShell);dateShell.append(date,dateText,dateIcon);syncDate();const brand=document.querySelector('.hva-report-brand');if(brand?.firstChild?.nodeType===3)brand.firstChild.nodeValue='HVA-';
+ editor.prepend(top);document.body.insertBefore(standardHead,document.querySelector('body > .hva-report-head'));standardHead.querySelector('.a31-head-inner').append(userBar);userBar.hidden=false;syncUser();syncFeedback();top.append(template,pendingTemplate);grid.prepend(link);date.before(dateShell);dateShell.append(date,dateText,dateIcon);syncDate();const brand=document.querySelector('.hva-report-brand');if(brand?.firstChild?.nodeType===3)brand.firstChild.nodeValue='HVA-';
  for(const id of ['subject','content','result']){const cell=by(id)?.parentElement;if(cell&&cell.parentElement===grid)optional.append(cell);}
  grid.append(optional);form.querySelector('.hva-a-primary-actions')?.before(recipient);
  if(label)label.textContent='Liên kết Google Drive / Docs *';if(help)help.textContent='Dán liên kết tệp hoặc thư mục kế hoạch bài dạy. Cấp quyền xem cho BGH và TTCM; không cần công khai liên kết.';
@@ -1049,7 +1076,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  by('a22MoreFields').open=false;syncStatus();
  }
  function disable(){if(!active)return;active=false;document.documentElement.classList.remove('hva-a31-compact');
- if(dateShell.contains(date)){dateShell.before(date);dateShell.remove();}owner.readOnly=saved.ownerRead;team.readOnly=saved.teamRead;userBar.hidden=saved.userHidden;saved.userParent.insertBefore(userBar,saved.userNext);standardHead.remove();const brand=document.querySelector('.hva-report-brand');if(brand?.firstChild?.nodeType===3)brand.firstChild.nodeValue=saved.brand;for(const cell of original)grid.append(cell);optional.remove();templateParent.insertBefore(template,templateNext);top.remove();recipient.remove();if(label)label.textContent=oldLabel;if(help)help.textContent=oldHelp;if(status){status.textContent=originalStatus;delete status.dataset.a31Status;}
+ if(dateShell.contains(date)){dateShell.before(date);dateShell.remove();}owner.readOnly=saved.ownerRead;team.readOnly=saved.teamRead;userBar.hidden=saved.userHidden;saved.userParent.insertBefore(userBar,saved.userNext);standardHead.remove();const brand=document.querySelector('.hva-report-brand');if(brand?.firstChild?.nodeType===3)brand.firstChild.nodeValue=saved.brand;for(const cell of original)grid.append(cell);optional.remove();templateParent.insertBefore(template,templateNext);if(templateDialog.open)templateDialog.close();templateDialog.remove();top.remove();recipient.remove();if(label)label.textContent=oldLabel;if(help)help.textContent=oldHelp;if(status){status.textContent=originalStatus;delete status.dataset.a31Status;}
  }
  enable();new MutationObserver(()=>{if(code.value==='A.3.1')enable();else disable();}).observe(by('heading'),{childList:true,subtree:true,characterData:true});
  new MutationObserver(syncStatus).observe(connection,{attributes:true,attributeFilter:['data-status']});
