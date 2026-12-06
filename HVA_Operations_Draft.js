@@ -21,7 +21,7 @@ function set(v){
 function reset(){set({people:[],leader:'',rows:[]})}
 function personSummary(){const names=[...chosen.values()].map(p=>p.hoTen||p.username);return names.length?names.join(', '):'Chưa chọn nhân sự'}
 function summary(){
- let line='\n\nNGUỒN NHÂN SỰ VIP\n';
+ let line='\n\nNGUỒN NHÂN SỰ EDOS\n';
  line+='Người được chọn: '+personSummary();
  line+='\nChủ trì: '+(chosen.get(leader)?.hoTen||'Chưa chọn');
  if(rows.length){line+='\n\nPHÂN CHIA ĐẦU VIỆC';rows.forEach((r,i)=>{line+='\n'+(i+1)+'. '+(r.name||'Chưa ghi đầu việc')+(r.owner?' — '+(people.get(r.owner)?.hoTen||r.owner):'')+(r.due?' — Hạn: '+r.due.replace('T',' '):'')+(r.result?' — Kết quả: '+r.result:'')})}
@@ -51,13 +51,13 @@ function render(){
   }
   details.append(body);rootEl.append(details);
  }
- if(!rootEl.children.length)rootEl.textContent=people.size?'Không tìm thấy nhân sự phù hợp.':'Chưa tải nguồn nhân sự VIP.';
+ if(!rootEl.children.length)rootEl.textContent=people.size?'Không tìm thấy nhân sự phù hợp.':'Chưa tải nguồn nhân sự EDOS.';
  const select=$('opsLeader');if(select){select.replaceChildren();const placeholder=new Option('Chọn người chủ trì từ danh sách đã chọn','');select.add(placeholder);for(const [id,p] of chosen)select.add(new Option(p.hoTen||id,id));select.value=chosen.has(leader)?leader:''}
  $('opsCount').textContent=chosen.size+' nhân sự đã chọn · '+groups.length+' nhóm';
 }
 async function loadPeople(){
- const build=root.HVAPersonnel?.buildGroups;if(typeof build!=='function'){message('Không tìm thấy nguồn nhân sự VIP dùng chung.');return}
- $('opsReload').disabled=true;message('Đang tải nguồn nhân sự VIP...');
+ const build=root.HVAPersonnel?.buildGroups;if(typeof build!=='function'){message('Không tìm thấy nguồn nhân sự EDOS dùng chung.');return}
+ $('opsReload').disabled=true;message('Đang tải nguồn nhân sự EDOS...');
  try{
   groups=await build();people=new Map();
   for(const g of groups)for(const p of g.members||[]){const id=pickId(p);if(id&&!people.has(id))people.set(id,{...p,username:id})}
