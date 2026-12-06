@@ -86,11 +86,12 @@ function VT_TU_KIEM_THU_ANH(){
  * NVS_VT_KHO_PUBLISH_ENABLED=YES chỉ sau kiểm thử. Không tự mở quyền Drive.
  */
 const VT_DEV_HEAD_=['ID văn bản','Nhóm','Số hiệu VB','Ngày ban hành','Loại VB','Cơ quan ban hành','Trích yếu','Người ký','Mã HSCV','ID PDF','Phụ lục JSON','Người phát hành','Ngày phát hành','Phạm vi','SHA256 PDF','Số đến HSCV','Ngày đến HSCV','Mức độ khẩn','Trạng thái','Nguồn','Xác nhận đối chiếu','Họ tên người phát hành'];
-function vtKhoDevContext_(p){
+function vtKhoDevContext_(p,metadataOnly=false){
  const db=p.getProperty('NVS_VT_DEV_DB_ID'),folder=p.getProperty('NVS_VT_DEV_FOLDER_ID');
  if(!db||!folder||[p.getProperty('NVS_KHO_DB_ID'),p.getProperty('EDOS_NV_DB_ID'),p.getProperty('EDOS_DH_DB_ID'),p.getProperty('EDOS_QT_DB_ID')].includes(db)||[p.getProperty('NVS_KHO_DEN_FOLDER_ID'),p.getProperty('NVS_KHO_DI_FOLDER_ID'),p.getProperty('NVS_KHO_NOIBO_FOLDER_ID')].includes(folder))throw Error('Kho phát triển chưa sẵn sàng.');
  const ss=SpreadsheetApp.openById(db),sh=ss.getSheetByName('VT_KHO_PHAT_TRIEN');
  if(!sh||sh.getLastColumn()!==VT_DEV_HEAD_.length||JSON.stringify(sh.getRange(1,1,1,VT_DEV_HEAD_.length).getDisplayValues()[0])!==JSON.stringify(VT_DEV_HEAD_))throw Error('Kho phát triển chưa được chuẩn bị.');
+ if(metadataOnly)return {sh}; // Danh mục chỉ đọc CSDL; PDF và phát hành vẫn kiểm tra thư mục thật.
  const root=DriveApp.getFolderById(folder);
  if(root.isTrashed())throw Error('Kho phát triển chưa sẵn sàng.');
  // Không đặt thư mục thử bên trong thư mục của Kho hiện hành.
@@ -243,13 +244,18 @@ function vtKhoCatalogView_(rows,index,actor,privileged,group){
  if(privileged)result.pendingCount=pendingCount;
  return result;
 }
+function vtKhoPendingView_(rows,index,group){
+ const documents=[];for(const r of rows){const d=vtKhoDevDoc_(r);if(!d||!['DEN','DI'].includes(d.group)||(group!=='ALL'&&d.group!==group))continue;const recipients=index.get(r[9]);if(!recipients||!recipients.size)documents.push(d);}
+ return {success:true,pendingPolicy:'VT_PENDING_1',visibilityPolicy:'VT_DEPLOYMENT_1',linkPolicy:'VT_EDOS_LINK_1',pendingCount:documents.length,documents};
+}
 function vtKhoPublishRoute_(q){
  const reply=o=>hvaJSON_(Object.assign({ok:o.success===true},o));let lock=null,created=[],writeAttempted=false;
  try{
   const p=PropertiesService.getScriptProperties(),actor=nvsActor_(q);
   const reading=q.action==='vtKhoDevList',noticeMode=reading&&['NOTICE_PICK','NOTICE_PDF'].includes(q.purpose);
   if(!(noticeMode?vtKhoNoticeManager_(actor):reading?!!(actor&&actor.username):vtKhoPublisher_(actor,p)))throw Error('Bạn chưa được phân quyền sử dụng Kho phát triển.');
-  const ctx=vtKhoDevContext_(p),enabled=p.getProperty('NVS_VT_KHO_PUBLISH_ENABLED')==='YES';
+  const metadataOnly=reading&&(!q.purpose||q.purpose==='NOTICE_PICK');
+  const ctx=vtKhoDevContext_(p,metadataOnly),enabled=p.getProperty('NVS_VT_KHO_PUBLISH_ENABLED')==='YES';
   if(reading&&q.purpose==='VIEW_PDF'){
    const rows=vtKhoDevRows_(ctx.sh),row=rows.find(r=>r[0]===String(q.documentId||'')&&vtKhoDevDoc_(r)&&['DEN','DI'].includes(r[1]));
    if(!row)throw Error('Văn bản không có hoặc không được phép xem.');
@@ -273,7 +279,7 @@ function vtKhoPublishRoute_(q){
    const bytes=file.getBlob().getBytes();if(!row[14]||vtKhoDevHash_(bytes)!==row[14])throw Error('PDF không khớp mã kiểm tra toàn vẹn.');
    return reply({success:true,document:vtKhoDevDoc_(row),pdf:{name:file.getName(),base64:Utilities.base64Encode(bytes)}});
   }
-  if(reading){const group=String(q.group||'ALL');if(!['ALL','DEN','DI'].includes(group))throw Error('Nhóm không hợp lệ.');const rows=vtKhoDevRows_(ctx.sh);if(noticeMode)return reply({success:true,documents:rows.map(vtKhoDevDoc_).filter(d=>d&&['DEN','DI'].includes(d.group)&&(group==='ALL'||d.group===group))});const privileged=vtKhoNoticeManager_(actor)||vtKhoPublisher_(actor,p);return reply(vtKhoCatalogView_(rows,vtKhoReadDeploymentIndex_(p,rows),actor,privileged,group));}
+  if(reading){const group=String(q.group||'ALL');if(!['ALL','DEN','DI'].includes(group))throw Error('Nhóm không hợp lệ.');const rows=vtKhoDevRows_(ctx.sh);if(noticeMode&&q.pendingOnly===true)return reply(vtKhoPendingView_(rows,vtKhoReadDeploymentIndex_(p,rows),group));if(noticeMode)return reply({success:true,documents:rows.map(vtKhoDevDoc_).filter(d=>d&&['DEN','DI'].includes(d.group)&&(group==='ALL'||d.group===group))});const privileged=vtKhoNoticeManager_(actor)||vtKhoPublisher_(actor,p);return reply(vtKhoCatalogView_(rows,vtKhoReadDeploymentIndex_(p,rows),actor,privileged,group));}
   if(q.action==='vtKhoPublishHistory'){return reply({success:true,documents:vtKhoDevRows_(ctx.sh).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],soHieu:r[2],trichYeu:r[6],publishedBy:r[21]||r[11],publishedAt:r[12],status:r[18]}))});}
   if(q.action==='vtKhoExistingList'){if(!['DEN','DI'].includes(q.group))throw Error('Chọn nhóm văn bản.');const rows=vtKhoDevRows_(ctx.sh),used=vtKhoDevUsedIds_(rows),it=ctx.folders[q.group].getFilesByType(MimeType.PDF),files=[];while(it.hasNext()&&files.length<200){const f=it.next();if(!f.isTrashed()&&!used.has(f.getId())&&f.getSize()<=8*1024*1024)files.push({id:f.getId(),name:f.getName()});}const documents=vtKhoExistingCatalog_(rows,q.group);return reply({success:true,files,documents});}
   if(q.action==='vtKhoPublishStatus')return reply({success:true,enabled,version:'VT_KHO_DEV_4',publisher:vtKhoIdentity_(actor)});
