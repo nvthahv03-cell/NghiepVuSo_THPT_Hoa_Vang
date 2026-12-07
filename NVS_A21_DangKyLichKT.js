@@ -8,7 +8,7 @@ if(!btn||!panel||!form)return;
 const info=$('a21ScheduleMessage'),table=$('a21ScheduleDrafts');
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-let remote=[],actor=null,ready=false,busy=false,editingId='';
+let remote=[],actor=null,ready=false,busy=false,editingId='',registration=null;
 const labels={DRAFT:'Bản nháp – chưa gửi TTCM',WAIT_TTCM:'Đã gửi TTCM – chờ xác nhận',WAIT_BGH:'Đã gửi BGH',APPROVED:'Đã được BGH duyệt'};
 const byCode=()=>$('code')?.value==='A.2.1';
 const needsActor=()=>['A.2.1','A.2.2'].includes($('code')?.value);
@@ -28,14 +28,36 @@ function setRoomMode(){
 $('a21Room')?.addEventListener('change',setRoomMode);
 $('a21RoomOther')?.addEventListener('input',updatePreview);
 
-const classMax=Object.freeze({'10':9,'11':9,'12':12});
-const gradeSelect=$('a21Grade'),classSelect=$('a21Class'),dateInput=$('a21Date');
-function buildClassSelect(grade,selected=''){
- classSelect.replaceChildren(new Option(grade?'Chọn lớp':'Chọn khối trước',''));
- const max=classMax[grade]||0;
- for(let i=1;i<=max;i++)classSelect.add(new Option(grade+'/'+i,grade+'/'+i));
- classSelect.disabled=!max;
- if(selected&&[...classSelect.options].some(o=>o.value===selected))classSelect.value=selected;
+const gradeSelect=$('a21Grade'),classSelect=$('a21Class'),dateInput=$('a21Date'),subjectSelect=$('a21Subject');
+const slots=()=>Array.isArray(registration?.slots)?registration.slots:[];
+const sortedUnique=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'vi',{numeric:true}));
+function buildGrades(selected=''){
+ const grades=sortedUnique(slots().map(s=>s.className.split('/')[0]));
+ gradeSelect.replaceChildren(new Option('Chọn khối được phân công',''));
+ grades.forEach(g=>gradeSelect.add(new Option('Khối '+g,g)));
+ gradeSelect.disabled=!grades.length;
+ if(grades.includes(selected))gradeSelect.value=selected;
+}
+function buildSubjects(selected=''){
+ const subjects=sortedUnique(slots().filter(s=>s.className===classSelect.value).map(s=>s.subject));
+ subjectSelect.replaceChildren(new Option('Chọn môn theo TKB',''));
+ subjects.forEach(s=>subjectSelect.add(new Option(s,s)));
+ subjectSelect.disabled=!subjects.length;
+ if(subjects.includes(selected))subjectSelect.value=selected;
+}
+function buildClassSelect(grade,selected='',subject=''){
+ classSelect.replaceChildren(new Option(grade?'Chọn lớp giảng dạy':'Chọn khối trước',''));
+ const classes=sortedUnique(slots().filter(s=>s.className.split('/')[0]===grade).map(s=>s.className));
+ classes.forEach(x=>classSelect.add(new Option(x,x)));
+ classSelect.disabled=!classes.length;
+ if(classes.includes(selected))classSelect.value=selected;
+ buildSubjects(subject);
+}
+function applyRegistration(){
+ const grade=gradeSelect.value,cls=classSelect.value,sub=subjectSelect.value;
+ buildGrades(grade);buildClassSelect(gradeSelect.value,cls,sub);
+ const note=$('a31TkbSource');if(note)note.textContent=registration?.error?'Chưa xác minh được TKB: '+registration.error:registration?.version==='A31_TKB_R2'?(registration.source+' · '+(slots().length?sortedUnique(slots().map(s=>s.className)).length+' lớp có tiết kiểm tra không tập trung':'Không có tiết thuộc đợt kiểm tra trong nguồn TKB. Liên hệ TTCM nếu thiếu dữ liệu.')):'Chưa kết nối nguồn TKB; chưa thể đăng ký.';
+ updatePreview();
 }
 function isoToVi(s){
  const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -65,6 +87,7 @@ function updateActorCard(d){
  }
 }
 gradeSelect?.addEventListener('change',()=>{buildClassSelect(gradeSelect.value);updatePreview();});
+classSelect?.addEventListener('change',()=>{buildSubjects();updatePreview();});
 // In-page calendar guarantees an open picker on click, including browsers that
 // restrict showPicker() on invisible/overlaid native date inputs.
 const calPopup=$('a21CalendarPopup'),calToggle=$('a21CalendarToggle'),
@@ -127,8 +150,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!calPopup.hidden){calendarClose();calToggle.focus();}
 });
-buildClassSelect('');
-
+buildGrades();buildClassSelect('');
+const sourceNote=document.createElement('p');sourceNote.id='a31TkbSource';sourceNote.setAttribute('role','status');sourceNote.style.cssText='color:#1C6BFF;font-size:.85rem;font-weight:600;margin:8px 0';sourceNote.textContent='Đang xác minh nguồn TKB…';
+$('a21ActorName')?.parentElement?.insertAdjacentElement('afterend',sourceNote);
 const relogin=$('a21LoginAgain');
 let requestId=0;
 function status(s,err=false){info.textContent=s;info.style.color=err?'#a22732':'#086e57';}
@@ -187,6 +211,13 @@ async function post(action,data){
 }
 function localCheck(r){
  const problems=[];
+ if(r.className&&r.subject&&r.date&&r.session&&r.start&&r.end){
+  if(registration?.version==='A31_TKB_R2'&&!registration.error){
+   const day=new Date(r.date+'T00:00:00Z').getUTCDay();
+   const available=slots().filter(s=>s.className===r.className&&s.subject===r.subject&&s.day===day&&s.session===r.session);
+   for(let p=Number(r.start);p<=Number(r.end);p++)if(!available.some(s=>s.period===p)){problems.push('Không khớp TKB: chọn đúng buổi/tiết hoặc nhờ Trợ lý đề xuất lịch.');break;}
+  }
+ }
  const centralized=['ngữ văn','toán','tiếng anh','lịch sử'];
  if(centralized.includes(String(r.subject||'').trim().toLocaleLowerCase('vi')))
   problems.push('Môn này kiểm tra tập trung cuối kỳ I theo Kế hoạch 400; không đăng ký lịch không tập trung trong đợt này.');
@@ -263,19 +294,20 @@ function render(){
 }
 async function refresh(){
  const turn=++requestId;
- ready=false;render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
+ ready=false;registration=null;render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
  if(relogin)relogin.hidden=true;
  try{
   // Kiểm tra phiên trước khi mở kết nối, không để người dùng chờ timeout vô ích.
   auth();
-  const d=await get('ktScheduleList');
+  const d=await get('ktScheduleList',{registrationContext:1});
   if(turn!==requestId)return;
-  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');ready=true;updateActorCard(actor);
+  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;updateActorCard(actor);applyRegistration();
+  ready=registration?.version==='A31_TKB_R2'&&!registration.error;
   render();
-  status('');$('a21ConnectionActions').hidden=true;
+  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=true;
  }catch(e){
   if(turn!==requestId)return;
-  ready=false;render();updateActorCard(null);$('a21ConnectionActions').hidden=false;
+  ready=false;registration=null;applyRegistration();render();updateActorCard(null);$('a21ConnectionActions').hidden=false;
   const msg=String(e.message||e);
   const expired=/phiên|đăng nhập|hết hạn|AUTH_REQUIRED|SESSION_INVALID/i.test(msg);
   if(relogin)relogin.hidden=!expired;
@@ -323,7 +355,7 @@ table.addEventListener('click',async e=>{
  if(save)save.textContent=x.status==='WAIT_TTCM'?'Cập nhật phòng cho lịch đã gửi':'Lưu nháp trên EDOS';
  editingId=x.id;
  gradeSelect.value=String(x.className||'').split('/')[0];
- buildClassSelect(gradeSelect.value,x.className);
+ buildClassSelect(gradeSelect.value,x.className,x.subject);
  const vals={a21Subject:x.subject,a21Date:isoToVi(x.date),a21Session:x.session,a21Start:x.start,a21End:x.end,a21Assessment:x.assessment,a21RoomType:x.roomType||'CLASSROOM',a21Room: /^P\.\s*(?:0[1-9]|1[0-7])$/.test(x.room||'')?x.room:'OTHER'};
  $('a21RoomOther').value=vals.a21Room==='OTHER'?(x.room||''):'';
  for(const [k,v] of Object.entries(vals))$(k).value=String(v);
@@ -365,9 +397,39 @@ form.addEventListener('submit',async e=>{
   form.reset();buildClassSelect('');calendarClose();setRoomMode();updatePreview();
   status(saved.status==='DRAFT'?'✓ Đã lưu bản nháp với phòng '+saved.room+'. Chọn Gửi TTCM trong danh sách bên dưới.':
    '✓ Đã cập nhật phòng '+saved.room+' cho lịch ĐÃ GỬI TTCM; không cần gửi lại.');
- }catch(err){status('CHƯA xác nhận cập nhật phòng: '+String(err.message||err),true);}
+ }catch(err){status('CHƯA lưu được lịch: '+String(err.message||err)+' Thầy/cô có thể điều chỉnh hoặc bấm Trợ lý đề xuất lịch.',true);}
  finally{busy=false;form.querySelector('button[type="submit"]').disabled=false;}
 });
+const suggestBox=document.createElement('section');suggestBox.style.cssText='margin:12px 0;padding:12px;border:1px solid #b8d7fc;border-radius:10px;background:#f6faff';
+const suggestBtn=document.createElement('button');suggestBtn.type='button';suggestBtn.className='secondary';suggestBtn.textContent='✦ Trợ lý đề xuất lịch';suggestBtn.style.cssText='color:#1C6BFF;font-weight:700';
+const suggestions=document.createElement('div');suggestions.setAttribute('role','status');suggestions.style.marginTop='8px';
+suggestBox.append(suggestBtn,suggestions);$('a21SaveDraft')?.parentElement?.insertAdjacentElement('beforebegin',suggestBox);
+const proposalKey=()=>JSON.stringify({id:editingId,record:currentDraft()});
+form.addEventListener('input',()=>{suggestions.replaceChildren();});
+form.addEventListener('change',()=>{suggestions.replaceChildren();});
+suggestBtn.onclick=async()=>{
+ if(busy)return;
+ suggestions.textContent='';
+ if(!ready){suggestions.textContent='Chưa xác minh nguồn TKB và Backend.';return;}
+ if(form.dataset.editingLegacy==='true'){suggestions.textContent='Lịch đã gửi chỉ được bổ sung phòng, không được thay đổi ca.';return;}
+ const record={...currentDraft(),id:editingId,start:Number($('a21Start').value),end:Number($('a21End').value)};
+ if(!record.className||!record.subject||!record.room||!record.assessment||!record.start||!record.end||record.start>record.end){suggestions.textContent='Chọn lớp, môn, hình thức, phòng và khoảng tiết để xác định số tiết cần kiểm tra.';return;}
+ const key=proposalKey(),turn=requestId;busy=true;suggestBtn.disabled=true;suggestions.textContent='Đang đối chiếu TKB và đăng ký toàn trường…';
+ try{
+  const d=await post('ktScheduleSuggest',{record});
+  if(key!==proposalKey()||turn!==requestId){suggestions.textContent='Thông tin đã thay đổi. Bấm đề xuất lại.';return;}
+  const rows=Array.isArray(d.suggestions)?d.suggestions:[];
+  suggestions.textContent=rows.length?'Chọn một ca đề xuất; hệ thống kiểm tra lại khi lưu.':'Không tìm thấy ca phù hợp với số tiết và phòng đã chọn. Liên hệ TTCM nếu cần điều chỉnh.';
+  rows.forEach(r=>{
+   const b=document.createElement('button');b.type='button';b.className='secondary';b.style.cssText='display:block;margin:6px 0;text-align:left';
+   b.textContent=displayDate(r.date)+' · '+r.session+' · Tiết '+r.start+(r.end!==r.start?'–'+r.end:'')+' · '+r.room;
+   b.onclick=()=>{if(busy||proposalKey()!==key||turn!==requestId){suggestions.textContent='Thông tin đã thay đổi. Bấm đề xuất lại.';return;}
+    dateInput.value=isoToVi(r.date);$('a21Session').value=r.session;$('a21Start').value=String(r.start);$('a21End').value=String(r.end);
+    calendarClose();updatePreview();suggestions.textContent='Đã điền ca đề xuất. Rà soát và lưu nháp nếu phù hợp.';};
+   suggestions.appendChild(b);
+  });
+ }catch(e){suggestions.textContent='Chưa lấy được đề xuất: '+e.message;}finally{busy=false;suggestBtn.disabled=false;}
+};
 async function refreshSubmissionActor(){const turn=++requestId;updateActorCard(null);try{auth();const d=await get('ktScheduleList');if(turn!==requestId||!needsActor())return;const a=d.actor||{};if(!a.username||!(a.name||a.hoTen)||!(a.team||a.toBoPhan))throw Error('Thiếu thông tin nhân sự từ máy chủ.');updateActorCard(a);}catch(e){if(turn===requestId&&needsActor())updateActorCard(null);}}
 function refreshForCode(){if(byCode())refresh();else if(needsActor())refreshSubmissionActor();else{requestId++;updateActorCard(null);}}
 $('code')?.addEventListener('change',()=>{sync();refreshForCode();});sync();render();updateActorCard(null);setRoomMode();updatePreview();refreshForCode();
