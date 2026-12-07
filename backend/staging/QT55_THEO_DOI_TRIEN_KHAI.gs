@@ -24,7 +24,7 @@ function qt55Rows_(ss,name,headers,gid){
 }
 function qt55Core_(action,p,people,pubs,notices){
  const key=qt55Key_,need=qt55Need_;
- need(['qt55NoticeList','qt55NoticeDetail'].includes(action),'Action không hợp lệ.');
+ need(['qt55NoticeList','qt55NoticeDetail','qt55ReminderDraft'].includes(action),'Action không hợp lệ.');
  const published=pubs.filter(r=>r[0]&&r[2]==='ThongBao'&&r[12]==='ĐÃ PHÁT HÀNH');
  const seen=new Set();
  for(const r of published){need(!seen.has(r[0]),'Trùng mã phát hành; cần đối soát.');seen.add(r[0]);}
@@ -57,6 +57,23 @@ function qt55Core_(action,p,people,pubs,notices){
  if(action==='qt55NoticeList')return {success:true,version:'QT55-R1',items:published.slice().reverse().map(x=>summarize(x,false))};
  const id=String(p.publishId||'').trim();need(id&&id.length<=150,'Thiếu mã phát hành.');
  const pub=published.find(x=>x[0]===id);need(pub,'Không tìm thấy phát hành thuộc Thông báo – triển khai.');
+ if(action==='qt55ReminderDraft'){
+   const d=summarize(pub,true);
+   need(d.confirm&&!d.discrepancy,'Đợt triển khai chưa đủ căn cứ để nhắc nhở.');
+   const recipients=[];
+   for(const r of by.get(pub[0])||[]){
+     if(key(r[9])!=='false'||r[10]||key(r[12])!=='mới')continue;
+     const matches=staff.get(key(r[3]))||[];
+     need(matches.length===1&&matches[0].username,'Chưa đối chiếu được tài khoản người nhận; cần rà soát.');
+     recipients.push(String(matches[0].username));
+   }
+   need(recipients.length===d.unread,'Danh sách chưa xem không khớp.');
+   const title=String(pub[5]||'').trim();
+   const match=/^THÔNG BÁO TRIỂN KHAI VĂN BẢN SỐ\s+([0-9]+\/[A-ZÀ-ỸĐ0-9&._\/-]+)$/iu.exec(title);
+   const ref=match?'văn bản số '+match[1]:'thông báo “'+title+'”';
+   need(title&&title.length<=400,'Tiêu đề không hợp lệ.');
+   return {success:true,version:'QT55-R1',draft:{publishId:pub[0],title:'Nhắc xác nhận đã xem – '+(match?match[1]:title),content:'Thầy/cô hoặc anh/chị chưa xác nhận đã xem '+ref+' do nhà trường triển khai. Ban Giám hiệu đề nghị thầy/cô, anh/chị đọc và xác nhận đã xem theo quy định.\n\nTrân trọng!',recipients,unread:d.unread,sourceTitle:title}};
+ }
  return {success:true,version:'QT55-R1',item:summarize(pub,true)};
 }
 function qt55NoticeRoute_(action,p){
