@@ -759,9 +759,9 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 <style id="a31MatrixStyles">
 .a31-matrix-section{margin:16px 0;padding:14px;border:1px solid #c3d8ee;border-radius:12px;background:#f8fbff;color:#173b5e}
 .a31-matrix-section [hidden]{display:none!important}
-.a31-matrix-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.a31-matrix-intro{display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;flex-direction:column;min-width:0}.a31-matrix-intro>div{max-width:100%;overflow-wrap:anywhere}
 .a31-matrix-intro strong{color:#1C6BFF;font-size:14px}.a31-matrix-intro p,.a31-matrix-note{font-size:12px;line-height:1.55;margin:6px 0;color:#48647c}
-.a31-matrix-open{background:#1C6BFF!important;color:white!important;border:1px solid #1C6BFF!important;border-radius:9px;padding:10px 20px;font-weight:800}
+#a21SchedulePanel #a31MatrixOpen{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;flex:none;min-width:160px;min-height:44px;max-width:100%;background:#1C6BFF!important;color:white!important;border:1px solid #1C6BFF!important;border-radius:9px;padding:10px 20px;font-weight:800} #a21SchedulePanel #a31MatrixSection{min-width:0;max-width:100%;box-sizing:border-box} #a21SchedulePanel #a21LoginAgain[hidden]{display:none!important} #a21SchedulePanel #a21SaveDraft:disabled{opacity:.55;cursor:not-allowed}
 .a31-matrix-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:14px 0}
 .a31-matrix-controls label{display:flex;flex-direction:column;gap:4px;min-width:140px;font-size:12px;font-weight:700}.a31-matrix-controls select{min-height:38px}
 .a31-matrix-legend{display:flex;gap:6px;flex-wrap:wrap}.a31-matrix-legend span{border-radius:5px;padding:5px 8px;font-size:11px;font-weight:700}
@@ -858,7 +858,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
  <div class="a21-room-detail" id="a21RoomWrap"><label for="a21Room">Phòng kiểm tra *</label><select id="a21Room" required><option value="">Chọn phòng kiểm tra</option><option value="P. 01">P. 01</option><option value="P. 02">P. 02</option><option value="P. 03">P. 03</option><option value="P. 04">P. 04</option><option value="P. 05">P. 05</option><option value="P. 06">P. 06</option><option value="P. 07">P. 07</option><option value="P. 08">P. 08</option><option value="P. 09">P. 09</option><option value="P. 10">P. 10</option><option value="P. 11">P. 11</option><option value="P. 12">P. 12</option><option value="P. 13">P. 13</option><option value="P. 14">P. 14</option><option value="P. 15">P. 15</option><option value="P. 16">P. 16 – Phòng bộ môn Vật lí</option><option value="P. 17">P. 17 – Phòng Hội đồng</option><option value="OTHER">Khu vực / phòng khác (ghi rõ)</option></select><input id="a21RoomOther" hidden maxlength="90" placeholder="Nhập tên phòng / khu vực khác" autocomplete="off"><small class="a21-field-help">Danh mục chuẩn P. 01–P. 17. Phòng khác phải ghi rõ để đối chiếu.</small></div>
  </div>
  <section id="a31MatrixSection" aria-label="Đăng ký trực tiếp trên ma trận TKB" class="a31-matrix-section">
-  <div class="a31-matrix-intro"><div><strong>ĐĂNG KÝ TRỰC TIẾP TRÊN MA TRẬN TKB</strong><p>Chọn lớp, môn, hình thức và phòng kiểm tra; sau đó chọn số tiết và bấm Đăng ký.</p></div><button type="button" id="a31MatrixOpen" class="a31-matrix-open"><i class="bi bi-calendar-plus" aria-hidden="true"></i> ĐĂNG KÝ</button></div>
+  <div class="a31-matrix-intro"><div><strong>ĐĂNG KÝ TRỰC TIẾP TRÊN MA TRẬN TKB</strong><p>Chọn lớp, môn, hình thức và phòng kiểm tra; bấm Đăng ký để mở ma trận và chọn số tiết.</p></div><button type="button" id="a31MatrixOpen" class="a31-matrix-open"><i class="bi bi-calendar-plus" aria-hidden="true"></i> ĐĂNG KÝ</button></div>
   <div id="a31MatrixPanel" hidden>
    <div class="a31-matrix-controls"><label>Tuần kiểm tra<select id="a31MatrixWeek"><option value="2026-12-14">14/12 – 20/12/2026</option><option value="2026-12-21">21/12 – 27/12/2026</option><option value="2026-12-28">28/12/2026 – 03/01/2027</option><option value="2027-01-04">04/01 – 05/01/2027</option></select></label><label>Số tiết liên tiếp<select id="a31MatrixLength"><option value="1">1 tiết</option><option value="2">2 tiết</option><option value="3">3 tiết</option><option value="4">4 tiết</option><option value="5">5 tiết</option></select></label><button type="button" id="a31MatrixRefresh" class="secondary">↻ Kiểm tra lại</button><button type="button" id="a31MatrixClose" class="secondary">Đóng bảng</button></div>
    <div class="a31-matrix-legend" aria-label="Chú giải"><span data-state="AVAILABLE">Có thể chọn</span><span data-state="BLOCKED">Không đủ điều kiện</span><span data-state="OTHER">Lớp/môn khác</span><span data-state="NO_TKB">Chưa có tiết phù hợp</span><span data-state="EXCLUDED">Ngoài khung/ngày loại trừ</span><span class="a31-selected-legend">Đang chọn</span></div>
@@ -873,7 +873,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
   <div class="a21-preview-scroll"><table class="a21-preview-table"><thead><tr><th>Lớp</th><th>Môn kiểm tra</th><th>Ngày</th><th>Buổi</th><th>Tiết</th><th>Hình thức</th><th>Địa điểm</th></tr></thead><tbody id="a21PreviewBody"><tr><td colspan="7">Chọn môn, lớp, ngày và tiết để xem trước.</td></tr></tbody></table></div>
   <p id="a21PreviewWarning" role="status" aria-live="polite">Bảng xem trước chỉ là thông tin đang nhập, chưa được lưu lên EDOS. Backend sẽ đối chiếu lịch toàn trường trước khi nhận đăng ký.</p>
  </section>
- <div class="actions"><button type="submit" id="a21SaveDraft">Lưu nháp trên EDOS</button><span style="font-size:12px;color:#51738d;align-self:center">Sau khi lưu, chọn <strong>Gửi TTCM</strong> tại danh sách bên dưới.</span></div>
+ <div class="actions"><button type="submit" id="a21SaveDraft" disabled>Lưu nháp trên EDOS</button><span style="font-size:12px;color:#51738d;align-self:center">Sau khi lưu, chọn <strong>Gửi TTCM</strong> tại danh sách bên dưới.</span></div>
  </form>
  <div id="a21ScheduleMessage" role="status" aria-live="polite" style="font-size:13px;font-weight:700;margin:12px 0"></div>
  <div id="a21ConnectionActions" class="actions" style="margin:8px 0 10px">
@@ -966,7 +966,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-r3"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-r4"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
