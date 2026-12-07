@@ -536,9 +536,9 @@ if(matrixOpen){
 
 /* A.3.1 TEST R1 — completely separate dialog; only read-only test requests. */
 const testEntry=$('a31TestEntry'),testDialog=$('a31TestDialog'),testTeacher=$('a31TestTeacher'),testClass=$('a31TestClass'),testStatus=$('a31TestStatus'),testResult=$('a31TestResult'),testTables=$('a31TestTables');
-let testRoster=[],testSeq=0,testCap=false;
+let testRoster=[],testSeq=0,testCheckSeq=0,testCap=false;
 function testMsg(s,error=false){if(testStatus){testStatus.textContent=s;testStatus.style.color=error?'#a22732':'#17467b';}}
-function testInvalidate(){testSeq++;if(testTables){testTables.replaceChildren();testTables.hidden=true;}if(testResult)testResult.replaceChildren();}
+function testInvalidate(){testSeq++;testCheckSeq++;if(testTables){testTables.replaceChildren();testTables.hidden=true;}if(testResult)testResult.replaceChildren();}
 function testClose(){testInvalidate();testRoster=[];if(testDialog?.open)testDialog.close();}
 function testSetAllowed(allowed){testCap=allowed===true;if(testEntry)testEntry.hidden=!testCap;if(!testCap)testClose();}
 async function testProbe(turn){try{const d=await post('ktScheduleSuggest',{view:'testCapability'});if(turn===requestId&&byCode())testSetAllowed(d.mode==='A31_TEST_R1'&&d.readOnly===true);}catch(_){if(turn===requestId)testSetAllowed(false);}}
@@ -574,22 +574,23 @@ function testDrawMatrix(m,seq){
   const h=el('thead'),hr=el('tr');hr.append(el('th','Tiết'));m.dates.forEach((d,i)=>{const th=el('th',['T2','T3','T4','T5','T6','T7','CN'][i]);th.append(el('div',displayDate(d).slice(0,5)));hr.append(th);});h.append(hr);t.append(h);
   const body=el('tbody');for(let p=1;p<=5;p++){const row=el('tr');row.append(el('th',String(p)));for(const d of m.dates){const td=el('td'),x=map.get(d+'|'+session+'|'+p);if(!x){td.textContent='—';row.append(td);continue;}
    const b=el('button');b.type='button';b.className='a31-matrix-cell';b.dataset.state=x.state;b.title=x.reason||'';b.append(el('strong',x.label||'—'),el('small',matrixLabels[x.state]||'Không xác định'));b.disabled=!['AVAILABLE','BLOCKED'].includes(x.state);
-   b.onclick=()=>{if(seq!==testSeq||!testDialog.open)return;if(x.state==='BLOCKED'){testResult.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+': '+x.reason;testResult.style.color='#a22732';}else{testTables.querySelectorAll('[aria-pressed]').forEach(z=>z.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');void testCheck(x,seq);}};
+   b.onclick=()=>{if(seq!==testSeq||!testDialog.open)return;if(x.state==='BLOCKED'){testCheckSeq++;testResult.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+': '+x.reason;testResult.style.color='#a22732';}else{testTables.querySelectorAll('[aria-pressed]').forEach(z=>z.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');void testCheck(x,seq);}};
    td.append(b);row.append(td);
   }body.append(row);}t.append(body);wrap.append(t);testTables.append(wrap);
  }
  const n=m.cells.filter(x=>x.state==='AVAILABLE').length;testMsg('Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Không có ca nào được lưu.');
 }
 async function testCheck(x,seq){
+ const checkTurn=++testCheckSeq;
  testResult.textContent='Đang kiểm tra lại ca đã chọn…';testResult.style.color='#17467b';
- try{const p=testPayload('testCheck',{date:x.date,session:x.session,start:x.start,end:x.end});const d=testValidate(await post('ktScheduleSuggest',p));if(seq!==testSeq||!testDialog.open)return;
+ try{const p=testPayload('testCheck',{date:x.date,session:x.session,start:x.start,end:x.end});const d=testValidate(await post('ktScheduleSuggest',p));if(seq!==testSeq||checkTurn!==testCheckSeq||!testDialog.open)return;
   testResult.style.color=d.allowed===true?'#096947':'#a22732';testResult.textContent=(d.allowed===true?'ĐẠT – ':'KHÔNG ĐẠT – ')+displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+'–'+x.end+' · '+d.message+' (Kiểm thử, không ghi CSDL).';
- }catch(e){if(seq===testSeq&&testDialog.open){testResult.style.color='#a22732';testResult.textContent=e.message;}}
+ }catch(e){if(seq===testSeq&&checkTurn===testCheckSeq&&testDialog.open){testResult.style.color='#a22732';testResult.textContent=e.message;}}
 }
 async function testRun(view){
  testInvalidate();const seq=testSeq;try{const p=testPayload(view);testMsg('Đang đối chiếu TKB và lịch kiểm tra chung…');const d=testValidate(await post('ktScheduleSuggest',p));if(seq!==testSeq||!testDialog.open)return;
   if(view==='testMatrix'){testDrawMatrix(d.matrix,seq);return;}
-  const rows=Array.isArray(d.suggestions)?d.suggestions:[];testMsg(rows.length?'Chọn một ca để kiểm tra lại.':'Không có ca đề xuất trong kịch bản này. Kịch bản giả lập tạo xung đột ở mọi ca.');
+  const rows=Array.isArray(d.suggestions)?d.suggestions:[];testMsg(rows.length?'Chọn một ca để kiểm tra lại.':p.scenario==='REAL'?'Không tìm được ca phù hợp với dữ liệu hiện có.':'Kịch bản giả lập tạo xung đột ở mọi ca; không có đề xuất.');
   testResult.style.color='#17467b';rows.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+'–'+x.end;b.onclick=()=>{if(seq===testSeq&&testDialog.open)void testCheck(x,seq);};testResult.append(b);});
  }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa thực hiện được kiểm thử: '+e.message,true);}
 }
