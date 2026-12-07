@@ -188,8 +188,12 @@ function hvaKTLCheckTkb_(r,ctx){
  var day=new Date(r.date+'T00:00:00Z').getUTCDay();
  var mine=ctx.slots.filter(function(s){return s.className===r.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(r.subject);});
  if(!mine.length)throw Error('Lớp/môn không có trong TKB của tài khoản. Nếu dữ liệu thiếu, báo TTCM/BGH xác minh.');
- for(var p=r.start;p<=r.end;p++)if(!mine.some(function(s){return s.day===day&&s.session===r.session&&s.period===p;}))
-  throw Error('Không khớp TKB giáo viên tại tiết '+p+' ('+r.session+'). Chọn đúng tiết hoặc dùng Trợ lý đề xuất lịch.');
+ for(var p=r.start;p<=r.end;p++){
+  if(!mine.some(function(s){return s.day===day&&s.session===r.session&&s.period===p;}))
+   throw Error('Không khớp TKB giáo viên tại tiết '+p+' ('+r.session+'). Chọn đúng tiết hoặc dùng Trợ lý đề xuất lịch.');
+  if(ctx.slots.some(function(s){return s.day===day&&s.session===r.session&&s.period===p&&(s.className!==r.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(r.subject));}))
+   throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết '+p+'; cần xác minh.');
+ }
 }
 function hvaKTLSuggest_(raw,ctx,items,user,except,today){
  var first=Number(raw.start),last=Number(raw.end),length=last-first+1;
