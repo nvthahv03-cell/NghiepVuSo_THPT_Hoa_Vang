@@ -209,6 +209,47 @@ function hvaKTLSuggest_(raw,ctx,items,user,except,today){
  return out.sort(function(a,b){return a.date.localeCompare(b.date)||(a.session===b.session?0:a.session==='Sáng'?-1:1)||a.start-b.start;}).slice(0,5);
 }
 
+
+/* A.3.1 R3: one read-only weekly matrix; only own TKB and conflict reasons.
+ * No mutation, no reservation. Save/send must recheck in the existing lock.
+ */
+function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
+ var weeks=['2026-12-14','2026-12-21','2026-12-28','2027-01-04'];
+ if(weeks.indexOf(week)<0)throw Error('Tuần kiểm tra không hợp lệ.');
+ if(!Number.isInteger(length)||length<1||length>5)throw Error('Chọn số tiết liên tiếp từ 1 đến 5.');
+ if(!raw.className||!raw.subject||!raw.room||!raw.assessment)throw Error('Chọn lớp, môn, hình thức và phòng trước khi mở ma trận.');
+ if(!ctx.slots.some(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);}))throw Error('Lớp/môn chưa có trong TKB của tài khoản.');
+ var cells=[],dates=[],d=new Date(week+'T00:00:00Z');
+ for(var i=0;i<7;i++,d.setUTCDate(d.getUTCDate()+1)){
+  var date=d.toISOString().slice(0,10),day=d.getUTCDay();dates.push(date);
+  ['Sáng','Chiều'].forEach(function(session){
+   for(var p=1;p<=5;p++){
+    var own=ctx.slots.filter(function(s){return s.day===day&&s.session===session&&s.period===p;});
+    var mine=own.filter(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);});
+    var cell={date:date,session:session,start:p,end:p+length-1,state:'NO_TKB',label:'—',reason:'Không có tiết trong nguồn TKB của tài khoản.'};
+    if(date<'2026-12-14'||date>'2027-01-05'||['2026-12-24','2026-12-25'].indexOf(date)>=0){
+     cell.state='EXCLUDED';cell.reason=date>'2027-01-05'?'Ngoài đợt kiểm tra.':'Ngày không tổ chức kiểm tra.';
+    }else if(!mine.length&&own.length){
+     cell.state='OTHER';cell.label=own.map(function(s){return s.className;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ');
+     cell.reason='Tiết dạy lớp/môn khác.';
+    }else if(mine.length){
+     cell.label=raw.className;
+     try{
+      if(own.some(function(s){return s.className!==raw.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(raw.subject);}))throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết; cần xác minh.');
+      var r=hvaKTLTime_(Object.assign({},raw,{date:date,session:session,start:p,end:p+length-1}));
+      hvaKTLCheckTkb_(r,ctx);
+      for(var q=r.start;q<=r.end;q++)if(ctx.slots.some(function(s){return s.day===day&&s.session===session&&s.period===q&&(s.className!==r.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(r.subject));}))throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết; cần xác minh.');
+      hvaKTLClash_(Object.assign({},r,{username:user}),items,except);
+      cell.state='AVAILABLE';cell.reason='Phù hợp dữ liệu tại thời điểm kiểm tra; chưa giữ chỗ.';
+     }catch(e){cell.state='BLOCKED';cell.reason=String(e.message||e);}
+    }
+    cells.push(cell);
+   }
+  });
+ }
+ return {version:'A31_MATRIX_R3',week:week,length:length,dates:dates,cells:cells};
+}
+
 function hvaKTLClash_(r,items,except){
  if(!r.username)throw Error('Thiếu tài khoản giáo viên khi kiểm tra lịch.');
  var clash=items.map(function(x){return x.data;}).find(function(x){
@@ -285,7 +326,9 @@ function hvaKTLPost_(action,p){
   if(action==='ktScheduleSuggest'){
    var raw=p.record||{},id=String(raw.id||''),hit=id?hvaKTLFind_(items,id):null;
    if(id&&(!hit||hit.data.username!==actor.username||hit.data.status!=='DRAFT'))throw Error('Chỉ đề xuất cho đăng ký mới hoặc bản nháp của mình.');
-   return {ok:true,success:true,suggestions:hvaKTLSuggest_(raw,hvaKTLRegistration_(actor),items,actor.username,id,Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd'))};
+   var context=hvaKTLRegistration_(actor);
+   if(p.view==='matrix')return {ok:true,success:true,matrix:hvaKTLMatrix_(raw,context,items,actor.username,id,String(p.week||''),Number(p.length))};
+   return {ok:true,success:true,suggestions:hvaKTLSuggest_(raw,context,items,actor.username,id,Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd'))};
   }
   if(action==='ktScheduleSave'){
    if(p.notificationReadId)return hvaKTLMarkNotice_(actor,String(p.notificationReadId));
