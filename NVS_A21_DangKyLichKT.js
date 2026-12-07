@@ -170,7 +170,7 @@ function markAction(which){
  submitAction?.setAttribute('aria-pressed',String(which==='submission'));
 }
 function sync(){
- matrixInvalidate(true);
+ testSetAllowed(false);matrixInvalidate(true);
  const active=byCode();btn.hidden=!active;
  if(!active){
   panel.hidden=true;
@@ -312,7 +312,7 @@ function render(){
 }
 async function refresh(){
  const turn=++requestId;
- ready=false;registration=null;matrixInvalidate(true);render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
+ ready=false;registration=null;testSetAllowed(false);matrixInvalidate(true);render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
  if(relogin)relogin.hidden=true;
  $('a21SaveDraft').disabled=true;
  try{
@@ -320,13 +320,13 @@ async function refresh(){
   auth();
   const d=await get('ktScheduleList',{registrationContext:1});
   if(turn!==requestId)return;
-  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;updateActorCard(actor);applyRegistration();
+  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;updateActorCard(actor);applyRegistration();testSetAllowed(actor.testAllowed===true);
   ready=registration?.version==='A31_TKB_R2'&&!registration.error;
   render();
   status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready;
  }catch(e){
   if(turn!==requestId)return;
-  ready=false;registration=null;applyRegistration();render();updateActorCard(null);$('a21ConnectionActions').hidden=false;
+  ready=false;registration=null;applyRegistration();render();updateActorCard(null);$('a21ConnectionActions').hidden=false;void testProbe(turn);
   const msg=String(e.message||e);
   const expired=/phiên.*(?:hết hạn|không hợp lệ|chưa hợp lệ)|cần đăng nhập|AUTH_REQUIRED|SESSION_INVALID/i.test(msg);
   if(relogin)relogin.hidden=!expired;
@@ -348,7 +348,7 @@ submitAction?.addEventListener('click',()=>{
  // The original NVS_A22_Controller listener still opens the existing submission form.
 });
 
-$('a21ScheduleClose')?.addEventListener('click',()=>{matrixInvalidate(true);panel.hidden=true;btn.classList.remove('a21-action-active');btn.setAttribute('aria-pressed','false');});
+$('a21ScheduleClose')?.addEventListener('click',()=>{testClose();matrixInvalidate(true);panel.hidden=true;btn.classList.remove('a21-action-active');btn.setAttribute('aria-pressed','false');});
 table.addEventListener('click',async e=>{
  const sendId=e.target.closest('[data-send]')?.dataset.send;
  if(sendId){
@@ -531,6 +531,75 @@ if(matrixOpen){
  const watch=new Set(['a21Grade','a21Class','a21Subject','a21Assessment','a21Room','a21RoomType','a21RoomOther']);
  for(const evt of ['input','change'])form.addEventListener(evt,e=>{if(watch.has(e.target.id))matrixInvalidate();});
  form.addEventListener('reset',()=>matrixInvalidate(true));
+}
+
+
+/* A.3.1 TEST R1 — completely separate dialog; only read-only test requests. */
+const testEntry=$('a31TestEntry'),testDialog=$('a31TestDialog'),testTeacher=$('a31TestTeacher'),testClass=$('a31TestClass'),testStatus=$('a31TestStatus'),testResult=$('a31TestResult'),testTables=$('a31TestTables');
+let testRoster=[],testSeq=0,testCap=false;
+function testMsg(s,error=false){if(testStatus){testStatus.textContent=s;testStatus.style.color=error?'#a22732':'#17467b';}}
+function testInvalidate(){testSeq++;if(testTables){testTables.replaceChildren();testTables.hidden=true;}if(testResult)testResult.replaceChildren();}
+function testClose(){testInvalidate();testRoster=[];if(testDialog?.open)testDialog.close();}
+function testSetAllowed(allowed){testCap=allowed===true;if(testEntry)testEntry.hidden=!testCap;if(!testCap)testClose();}
+async function testProbe(turn){try{const d=await post('ktScheduleSuggest',{view:'testCapability'});if(turn===requestId&&byCode())testSetAllowed(d.mode==='A31_TEST_R1'&&d.readOnly===true);}catch(_){if(turn===requestId)testSetAllowed(false);}}
+function testValidate(d){if(d?.mode!=='A31_TEST_R1'||d.readOnly!==true)throw Error('Backend chưa triển khai tuyến kiểm thử chỉ đọc.');return d;}
+function testPerson(){return testRoster.find(t=>t.username===testTeacher.value);}
+function testClassOptions(){
+ testClass.replaceChildren(new Option('Chọn lớp – môn',''));const t=testPerson();
+ (t?.classes||[]).forEach((x,i)=>testClass.add(new Option(x.className+' – '+x.subject,String(i))));
+ testClass.disabled=!t?.classes?.length;
+}
+async function testCatalog(){
+ testInvalidate();const seq=testSeq;testRoster=[];testTeacher.replaceChildren(new Option('Đang tải danh mục…',''));testTeacher.disabled=true;testClassOptions();testMsg('Đang đối chiếu nhân sự và TKB chính thức…');
+ try{const d=testValidate(await post('ktScheduleSuggest',{view:'testCatalog'}));if(seq!==testSeq||!testDialog.open)return;
+  testRoster=Array.isArray(d.teachers)?d.teachers:[];testTeacher.replaceChildren(new Option('Chọn giáo viên',''));let group=null,last='';
+  testRoster.forEach(t=>{if(!group||last!==t.team){group=document.createElement('optgroup');group.label=t.team;testTeacher.append(group);last=t.team;}group.append(new Option(t.name,t.username));});
+  testTeacher.disabled=!testRoster.length;testMsg(testRoster.length?'Đã tải '+testRoster.length+' giáo viên có lớp/môn phù hợp trong nguồn TKB.':'Không có giáo viên phù hợp trong nguồn TKB.',!testRoster.length);
+ }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa tải được danh mục: '+e.message,true);}
+}
+function testPayload(view,extra={}){
+ const t=testPerson(),x=t?.classes?.[Number(testClass.value)];
+ if(!t||testClass.value===''||!x)throw Error('Chọn giáo viên và lớp – môn.');
+ const room=$('a31TestRoom').value==='OTHER'?$('a31TestRoomOther').value.trim():$('a31TestRoom').value;
+ if(!room)throw Error('Chọn phòng / khu vực kiểm thử.');
+ const length=Number($('a31TestLength').value);
+ return {view,targetUsername:t.username,week:$('a31TestWeek').value,length,scenario:$('a31TestScenario').value,record:{className:x.className,subject:x.subject,assessment:$('a31TestAssessment').value,roomType:$('a31TestRoomType').value,room,start:1,end:length,...extra}};
+}
+function testDrawMatrix(m,seq){
+ if(m?.version!=='A31_MATRIX_R3'||m.dates?.length!==7||m.cells?.length!==70)throw Error('Ma trận kiểm thử chưa đầy đủ.');
+ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
+ const map=new Map(m.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));testTables.replaceChildren();testTables.hidden=false;
+ for(const session of ['Sáng','Chiều']){
+  const wrap=el('div');wrap.className='a31-matrix-scroll';const t=el('table');t.className='a31-matrix-table';t.append(el('caption','BUỔI '+session.toLocaleUpperCase('vi')));
+  const h=el('thead'),hr=el('tr');hr.append(el('th','Tiết'));m.dates.forEach((d,i)=>{const th=el('th',['T2','T3','T4','T5','T6','T7','CN'][i]);th.append(el('div',displayDate(d).slice(0,5)));hr.append(th);});h.append(hr);t.append(h);
+  const body=el('tbody');for(let p=1;p<=5;p++){const row=el('tr');row.append(el('th',String(p)));for(const d of m.dates){const td=el('td'),x=map.get(d+'|'+session+'|'+p);if(!x){td.textContent='—';row.append(td);continue;}
+   const b=el('button');b.type='button';b.className='a31-matrix-cell';b.dataset.state=x.state;b.title=x.reason||'';b.append(el('strong',x.label||'—'),el('small',matrixLabels[x.state]||'Không xác định'));b.disabled=!['AVAILABLE','BLOCKED'].includes(x.state);
+   b.onclick=()=>{if(seq!==testSeq||!testDialog.open)return;if(x.state==='BLOCKED'){testResult.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+': '+x.reason;testResult.style.color='#a22732';}else{testTables.querySelectorAll('[aria-pressed]').forEach(z=>z.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');void testCheck(x,seq);}};
+   td.append(b);row.append(td);
+  }body.append(row);}t.append(body);wrap.append(t);testTables.append(wrap);
+ }
+ const n=m.cells.filter(x=>x.state==='AVAILABLE').length;testMsg('Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Không có ca nào được lưu.');
+}
+async function testCheck(x,seq){
+ testResult.textContent='Đang kiểm tra lại ca đã chọn…';testResult.style.color='#17467b';
+ try{const p=testPayload('testCheck',{date:x.date,session:x.session,start:x.start,end:x.end});const d=testValidate(await post('ktScheduleSuggest',p));if(seq!==testSeq||!testDialog.open)return;
+  testResult.style.color=d.allowed===true?'#096947':'#a22732';testResult.textContent=(d.allowed===true?'ĐẠT – ':'KHÔNG ĐẠT – ')+displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+'–'+x.end+' · '+d.message+' (Kiểm thử, không ghi CSDL).';
+ }catch(e){if(seq===testSeq&&testDialog.open){testResult.style.color='#a22732';testResult.textContent=e.message;}}
+}
+async function testRun(view){
+ testInvalidate();const seq=testSeq;try{const p=testPayload(view);testMsg('Đang đối chiếu TKB và lịch kiểm tra chung…');const d=testValidate(await post('ktScheduleSuggest',p));if(seq!==testSeq||!testDialog.open)return;
+  if(view==='testMatrix'){testDrawMatrix(d.matrix,seq);return;}
+  const rows=Array.isArray(d.suggestions)?d.suggestions:[];testMsg(rows.length?'Chọn một ca để kiểm tra lại.':'Không có ca đề xuất trong kịch bản này. Kịch bản giả lập tạo xung đột ở mọi ca.');
+  testResult.style.color='#17467b';rows.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+'–'+x.end;b.onclick=()=>{if(seq===testSeq&&testDialog.open)void testCheck(x,seq);};testResult.append(b);});
+ }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa thực hiện được kiểm thử: '+e.message,true);}
+}
+if(testEntry&&testDialog){
+ $('a31TestRoom').replaceChildren(...Array.from($('a21Room').options).map(o=>new Option(o.textContent,o.value)));
+ $('a31TestOpen').onclick=()=>{if(!testCap)return;if(typeof testDialog.showModal!=='function'){status('Trình duyệt chưa hỗ trợ cửa sổ kiểm thử.',true);return;}if(!testDialog.open)testDialog.showModal();void testCatalog();};
+ $('a31TestClose').onclick=testClose;testDialog.addEventListener('close',()=>{testInvalidate();testRoster=[];});
+ testTeacher.onchange=()=>{testClassOptions();testInvalidate();testMsg('Chọn lớp – môn và mở ma trận.');};
+ for(const id of ['a31TestClass','a31TestWeek','a31TestLength','a31TestAssessment','a31TestRoomType','a31TestRoom','a31TestRoomOther','a31TestScenario']){const e=$(id);e.addEventListener('change',()=>{if(id==='a31TestRoom')$('a31TestRoomOther').hidden=e.value!=='OTHER';testInvalidate();testMsg('Đã đổi thông tin. Mở lại ma trận hoặc đề xuất lịch.');});if(id==='a31TestRoomOther')e.addEventListener('input',testInvalidate);}
+ $('a31TestMatrix').onclick=()=>void testRun('testMatrix');$('a31TestSuggest').onclick=()=>void testRun('testSuggest');$('a31TestReload').onclick=()=>void testCatalog();
 }
 
 async function refreshSubmissionActor(){const turn=++requestId;updateActorCard(null);try{auth();const d=await get('ktScheduleList');if(turn!==requestId||!needsActor())return;const a=d.actor||{};if(!a.username||!(a.name||a.hoTen)||!(a.team||a.toBoPhan))throw Error('Thiếu thông tin nhân sự từ máy chủ.');updateActorCard(a);}catch(e){if(turn===requestId&&needsActor())updateActorCard(null);}}
