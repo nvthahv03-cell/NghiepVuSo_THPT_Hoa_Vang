@@ -96,7 +96,8 @@ function hvaKTLActor_(p){
  var role=hvaKTLNorm_([x.viTriViecLam,x.chucVu,x.vaiTro].join(' '));
  return {username:String(x.username),name:String(x.hoTen||''),team:String(x.toBoPhan||''),
   chief:/(^| )(to truong|to truong chuyen mon|ttcm)( |$)/.test(role),
-  bgh:/(^| )(pho hieu truong|hieu truong|hieu pho|bgh|pht|ht)( |$)/.test(role)};
+  bgh:/(^| )(pho hieu truong|hieu truong|hieu pho|bgh|pht|ht)( |$)/.test(role),
+  testAllowed:/(^| )(pho hieu truong|hieu truong|hieu pho|bgh|pht|ht|admin|quan tri he thong)( |$)/.test(role)};
 }
 function hvaKTLRead_(sheet,n){var last=sheet.getLastRow();if(last<=1)return [];
  return sheet.getRange(2,1,last-1,n).getValues().map(function(v,i){try{return {row:i+2,data:JSON.parse(v[n-1])};}catch(_){return null;}}).filter(Boolean);}
@@ -313,13 +314,89 @@ function hvaKTLList_(action,p){
     confirmedAt:b.submittedAt||'',approver:b.approver||'',approverName:b.approverName||b.approver||'',
     approvedAt:b.decidedAt||'',comment:b.comment||'',batchStatus:b.status||''};}
    return d;
-  }),registration:registration,inbox:hvaKTLInbox_(actor),pccm:actor.chief?hvaKTLPccmReview_(actor.team,items):null,actor:{username:actor.username,team:actor.team,name:actor.name,chief:actor.chief,bgh:actor.bgh}};
+  }),registration:registration,inbox:hvaKTLInbox_(actor),pccm:actor.chief?hvaKTLPccmReview_(actor.team,items):null,actor:{username:actor.username,team:actor.team,name:actor.name,chief:actor.chief,bgh:actor.bgh,testAllowed:actor.testAllowed===true}};
  }
  if(!actor.bgh&&!actor.chief)throw Error('Chỉ TTCM/BGH xem được hồ sơ trình duyệt.');
  var bs=batches.filter(function(x){return actor.bgh||hvaKTLNorm_(x.data.team)===hvaKTLNorm_(actor.team);}).map(function(x){return x.data;});
  return {ok:true,success:true,batches:bs,actor:{username:actor.username,team:actor.team,chief:actor.chief,bgh:actor.bgh}};
 }
+
+/* A.3.1 TEST R1: explicit read-only route, before CommonDb.ensureSheet and lock.
+ * Actor remains the authenticated manager; target username is only a simulation parameter.
+ * No mutation, no notifications, no impersonated sessions.
+ */
+function hvaKTLTestRoster_(grid){
+ if(typeof nvsGetPeople_!=='function')throw Error('Chưa có danh mục nhân sự chuẩn V5.');
+ var people=nvsGetPeople_(),out=[],counts=Object.create(null),users=Object.create(null);
+ if(!Array.isArray(people))throw Error('Danh mục nhân sự không hợp lệ.');
+ people.forEach(function(p){var n=hvaKTLNameKey_(p.hoTen),u=hvaKTLNameKey_(p.username);if(n)counts[n]=(counts[n]||0)+1;if(u)users[u]=(users[u]||0)+1;});
+ people.forEach(function(p){
+  var name=String(p.hoTen||'').trim(),username=String(p.username||'').trim(),team=String(p.to||p.toBoPhan||'').trim();
+  if(!name||!username||!team||counts[hvaKTLNameKey_(name)]!==1||users[hvaKTLNameKey_(username)]!==1)return;
+  var slots;try{slots=hvaKTLParseTkb_(grid,name);}catch(e){return;}
+  if(slots.length)out.push({username:username,name:name,team:team,slots:slots});
+ });
+ return out.sort(function(a,b){return a.team.localeCompare(b.team,'vi')||a.name.localeCompare(b.name,'vi');});
+}
+function hvaKTLTestRead_(){
+ if(typeof hvaEdosDatabaseForSheet_!=='function')throw Error('Chưa xác định được CSDL Điều hành chuẩn.');
+ var sh=SpreadsheetApp.openById(hvaEdosDatabaseForSheet_('DH_KT01_LICH_KTTT')).getSheetByName('DH_KT01_LICH_KTTT');
+ if(!sh)throw Error('Chưa có bảng đăng ký thực; chế độ kiểm thử không tự tạo bảng.');
+ var head=sh.getRange(1,1,1,15).getDisplayValues()[0];
+ if(head.join('|')!==HVA_KTL_HEADERS_.join('|'))throw Error('Cấu trúc bảng lịch không khớp module 35.');
+ var n=sh.getLastRow();if(n<=1)return [];
+ return sh.getRange(2,1,n-1,15).getValues().map(function(v,i){
+  if(!v.some(function(x){return x!==''&&x!==null;}))return null;
+  var d;try{d=JSON.parse(v[14]);}catch(e){throw Error('Có đăng ký không đọc được tại dòng '+(i+2)+'. Không thể kiểm thử trên nguồn thiếu.');}
+  if(!d||!d.id||!d.username||!d.status)throw Error('Đăng ký thiếu định danh tại dòng '+(i+2)+'.');
+  return {row:i+2,data:d};
+ }).filter(Boolean);
+}
+function hvaKTLTestRoute_(actor,p){
+ if(!actor||actor.testAllowed!==true)throw Error('Chỉ BGH hoặc Admin được kiểm thử A.3.1.');
+ var view=String(p.view||'');
+ if(view==='testCapability')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true};
+ if(['testCatalog','testMatrix','testSuggest','testCheck'].indexOf(view)<0)throw Error('Tác vụ kiểm thử không hợp lệ.');
+ var grid=hvaKTLTkbGrid_(),roster=hvaKTLTestRoster_(grid);
+ if(view==='testCatalog')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,teachers:roster.map(function(t){return {username:t.username,name:t.name,team:t.team,classes:t.slots.reduce(function(a,s){if(!a.some(function(x){return x.className===s.className&&x.subject===s.subject;}))a.push({className:s.className,subject:s.subject});return a;},[])};})};
+ var target=roster.find(function(t){return t.username===String(p.targetUsername||'');});
+ if(!target)throw Error('Giáo viên mô phỏng không có trong danh mục TKB đã xác minh.');
+ var ctx={slots:target.slots},items=hvaKTLTestRead_(),raw=Object.assign({},p.record||{});
+ // Ignore all client IDs/status/actor values. Never exclude real records.
+ delete raw.id;delete raw.username;delete raw.status;
+ var scenario=String(p.scenario||'REAL'),length=Number(p.length);
+ if(['REAL','TEACHER','CLASS','LIMIT','ROOM'].indexOf(scenario)<0)throw Error('Kịch bản kiểm thử không hợp lệ.');
+ // Optional synthetic collision on each candidate independently. In-memory only.
+ function inject(r){
+  var copy=items.slice(),base={id:'TEST_ONLY',username:'__TEST__',className:'12/999',subject:'__TEST__',date:r.date,session:r.session,start:r.start,end:r.end,room:'__TEST_ROOM__',status:'DRAFT'};
+  if(scenario==='TEACHER')copy.push({data:Object.assign({},base,{username:target.username})});
+  if(scenario==='CLASS')copy.push({data:Object.assign({},base,{className:r.className})});
+  if(scenario==='ROOM')copy.push({data:Object.assign({},base,{room:r.room})});
+  if(scenario==='LIMIT')copy.push({data:Object.assign({},base,{id:'TEST_ONLY_1',className:r.className,subject:'__TEST_1__',start:1,end:1})},{data:Object.assign({},base,{id:'TEST_ONLY_2',className:r.className,subject:'__TEST_2__',start:2,end:2})});
+  return copy;
+ }
+ var result={ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,scenario:scenario,source:'TKB lần 2 – 02/11/2026',target:{name:target.name,team:target.team}};
+ if(view==='testMatrix'){
+  var m=hvaKTLMatrix_(raw,ctx,items,target.username,'',String(p.week||''),length);
+  if(scenario!=='REAL')m.cells.forEach(function(cell){if(cell.state==='AVAILABLE'){var r=Object.assign({},raw,{date:cell.date,session:cell.session,start:cell.start,end:cell.end,username:target.username});try{hvaKTLClash_(r,inject(r),'');}catch(e){cell.state='BLOCKED';cell.reason='[Mô phỏng] '+String(e.message||e);}}});
+  result.matrix=m;return result;
+ }
+ if(view==='testSuggest'){
+  result.suggestions=scenario==='REAL'?hvaKTLSuggest_(raw,ctx,items,target.username,'',Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd')):[];
+  return result;
+ }
+ try{var checked=hvaKTLTime_(raw);hvaKTLCheckTkb_(checked,ctx);hvaKTLClash_(Object.assign({},checked,{username:target.username}),inject(checked),'');result.allowed=true;result.message='Ca phù hợp tại thời điểm kiểm tra. Không lưu dữ liệu.';}catch(e){result.allowed=false;result.message=String(e.message||e);}
+ return result;
+}
+
 function hvaKTLPost_(action,p){
+ // Test requests exit before any write-capable sheet helper or lock.
+ if(String(p&&p.view||'').indexOf('test')===0){
+  try{
+   if(action!=='ktScheduleSuggest')throw Error('Chế độ kiểm thử không cho phép lưu hoặc gửi.');
+   return hvaKTLTestRoute_(hvaKTLActor_(p),p);
+  }catch(e){return {ok:false,success:false,message:String(e.message||e)};}
+ }
  var lock=LockService.getScriptLock();try{
  var actor=hvaKTLActor_(p),now=new Date().toISOString();
  lock.waitLock(20000);
