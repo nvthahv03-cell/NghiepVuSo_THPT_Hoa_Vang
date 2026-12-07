@@ -20,7 +20,14 @@ function qt55Rows_(ss,name,headers,gid){
  qt55Need_(sh.getRange(1,1,1,headers.length).getDisplayValues()[0].every((x,i)=>x===headers[i]),'Sai cấu trúc '+name+'.');
  const n=sh.getLastRow()-1;
  qt55Need_(n<=20000,'Nguồn vượt giới hạn truy vấn; cần phân trang phía máy chủ.');
- return n>0?sh.getRange(2,1,n,headers.length).getDisplayValues():[];
+ if(n<=0)return [];
+ const rows=sh.getRange(2,1,n,headers.length).getDisplayValues();
+ // Lấy thời điểm gốc, không phụ thuộc định dạng chỉ hiện ngày của cột K.
+ if(name==='DB_04_ThongBao'){
+   const times=sh.getRange(2,11,n,1).getValues();
+   for(let i=0;i<n;i++){const v=times[i][0];if(v instanceof Date&&!isNaN(v.getTime()))rows[i][10]=Utilities.formatDate(v,'Asia/Ho_Chi_Minh','dd/MM/yyyy HH:mm');}
+ }
+ return rows;
 }
 function qt55Core_(action,p,people,pubs,notices){
  const key=qt55Key_,need=qt55Need_;
