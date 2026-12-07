@@ -1,15 +1,17 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),root=$('qt55Monitor');if(!root)return;
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
-let items=[],detail=null,filter='ALL',epoch=0,controller=null,detailToken='',snapshotAt='';
+let items=[],detail=null,filter='ALL',epoch=0,controller=null,detailToken='',snapshotAt='',busy=false;
 function fold(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim()}
 function auth(){return window.HVAPersonnel?.ensureAuth?.();}
 function token(){try{const a=auth();if(!a?.getSessionState?.().validLocal)return '';return String(a.withAuthBody({}).sessionToken||'')}catch(_){return ''}}
 function connection(state,label){const node=$('qt55Connection');if(!node)return;node.dataset.state=state;$('qt55ConnectionLabel').textContent=label;node.title=state==='online'?'QT55 đã phản hồi hợp lệ từ máy chủ':label;}
 function el(tag,value){const n=document.createElement(tag);if(value!=null)n.textContent=String(value);return n}
 function clear(){detail=null;detailToken='';snapshotAt='';$('qt55Detail').hidden=true;$('qt55People').replaceChildren();$('qt55Remind').disabled=true;root.querySelectorAll('[data-qt55-export]').forEach(b=>b.disabled=true);$('qt55ExportStatus').textContent='';}
-function status(msg){$('qt55Status').textContent=msg}
-function begin(){if(controller)controller.abort();controller=new AbortController();return {seq:++epoch,ctl:controller}}
+function status(msg,kind='info'){const n=$('qt55Status');n.textContent=msg;n.dataset.kind=kind;}
+function setBusy(value){busy=!!value;root.setAttribute('aria-busy',String(busy));root.classList.toggle('qt55-busy',busy);const banner=$('qt55LoadingBanner');if(banner)banner.hidden=!busy;$('qt55Load').disabled=busy;const work=$('qt55Workspace');work.inert=busy;const actions=root.querySelector('.qt55-source-actions');if(actions)actions.inert=busy;if(busy)window.HVA_VoiceSearch?.stop?.();}
+function finish(seq){if(seq===epoch)setBusy(false);}
+function begin(){if(controller)controller.abort();controller=new AbortController();const seq=++epoch;setBusy(true);return {seq,ctl:controller}}
 async function api(action,props,signal){
  if(navigator.onLine===false){connection('offline','Ngoại tuyến');throw Error('Thiết bị đang mất kết nối mạng.');}
  const sessionToken=token(),a=auth();if(!window.HVA_QUANTRI_ACCESS?.viewer()||!sessionToken||!a?.postJson){connection('offline','Chưa xác thực');throw Error('Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại EDOS.');}
@@ -24,8 +26,19 @@ async function api(action,props,signal){
  }catch(e){if(!signal.aborted)connection('offline','Chưa kết nối');throw e;}
 }
 function valid(v){return v&&typeof v.id==='string'&&[v.total,v.read,v.unread,v.unknown].every(n=>Number.isInteger(n)&&n>=0)&&v.total===v.read+v.unread+v.unknown}
-function selectOptions(){const prior=$('qt55Publish').value,q=fold($('qt55Search').value),matched=items.filter(x=>fold([x.title,x.publishedAt,x.id].join(' ')).includes(q));const sel=$('qt55Publish');sel.replaceChildren();const first=el('option','Chọn văn bản / thông báo ('+matched.length+')');first.value='';sel.append(first);for(const x of matched){const o=el('option',x.title+' · '+x.publishedAt+' · '+x.read+'/'+x.total+' đã xem');o.value=x.id;sel.append(o)}if(matched.some(x=>x.id===prior))sel.value=prior;else{if(controller)controller.abort();epoch++;clear()} }
-async function load(){const {seq,ctl}=begin();clear();items=[];$('qt55Workspace').hidden=true;$('qt55Load').disabled=true;status('Đang xác thực và tải dữ liệu...');const timeout=setTimeout(()=>ctl.abort(),30000);try{const d=await api('qt55NoticeList',{},ctl.signal);if(seq!==epoch||ctl.signal.aborted)return;if(!Array.isArray(d.items)||!d.items.every(valid))throw Error('Dữ liệu phản hồi không hợp lệ.');connection('online','Trực tuyến');items=d.items;$('qt55Search').value='';selectOptions();$('qt55Workspace').hidden=false;status('Đã tải '+items.length+' đợt triển khai. Chọn văn bản cần theo dõi.');if($('qt55Publish').value)loadDetail();}catch(e){if(seq===epoch){connection('offline',navigator.onLine===false?'Ngoại tuyến':'Chưa kết nối');status('Chưa tải được: '+(ctl.signal.aborted?'Hết thời gian chờ.':e.message));}}finally{clearTimeout(timeout);$('qt55Load').disabled=false}}
+function selectOptions(){const prior=$('qt55Publish').value,q=fold($('qt55Search').value),matched=items.filter(x=>fold([x.title,x.publishedAt,x.id].join(' ')).includes(q));const sel=$('qt55Publish');sel.replaceChildren();const first=el('option','Chọn văn bản / thông báo ('+matched.length+')');first.value='';sel.append(first);for(const x of matched){const o=el('option',x.title+' · '+x.publishedAt+' · '+x.read+'/'+x.total+' đã xem');o.value=x.id;sel.append(o)}if(matched.some(x=>x.id===prior))sel.value=prior;else{clear()} }
+async function load(){
+ if(busy)return;
+ const {seq,ctl}=begin();clear();items=[];$('qt55Workspace').hidden=true;status('Đang xác thực và tải dữ liệu...','loading');const timeout=setTimeout(()=>ctl.abort(),30000);
+ try{
+ const d=await api('qt55NoticeList',{},ctl.signal);if(seq!==epoch||ctl.signal.aborted)return;
+ if(!Array.isArray(d.items)||!d.items.every(valid))throw Error('Dữ liệu phản hồi không hợp lệ.');
+ connection('online','Trực tuyến');items=d.items;$('qt55Search').value='';selectOptions();$('qt55Workspace').hidden=false;
+ if($('qt55Publish').value){clearTimeout(timeout);await loadDetail(true);}
+ else status('Đã tải '+items.length+' đợt triển khai. Chọn văn bản cần theo dõi.','success');
+ }catch(e){if(seq===epoch){connection('offline',navigator.onLine===false?'Ngoại tuyến':'Chưa kết nối');status('Chưa tải được: '+(ctl.signal.aborted?'Hết thời gian chờ.':e.message),'error');}}
+ finally{clearTimeout(timeout);finish(seq)}
+}
 function stateLabel(v){return v==='READ'?'Đã xem':v==='UNREAD'?'Chưa xem':'Cần đối soát'}
 function readTime(x){if(x.state!=='READ')return '—';const v=String(x.readAt||'').trim();return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v)?v+' (chưa hiển thị giờ, phút)':v||'Chưa có thời gian'}
 function pct(d,n){return d&&!d.discrepancy&&d.total>0&&Number.isInteger(n)&&n>=0&&n<=d.total?(n*100/d.total).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—'}
@@ -63,7 +76,7 @@ function printPDF(report,name){
 function exportList(state,format){
  const msg=$('qt55ExportStatus');
  try{
-  if(!detail||!detailToken||token()!==detailToken||!window.HVA_QUANTRI_ACCESS?.viewer()||$('qt55Publish').value!==detail.id)throw Error('Phiên hoặc dữ liệu đã thay đổi. Hãy tải lại.');
+  if(busy||!detail||!detailToken||token()!==detailToken||!window.HVA_QUANTRI_ACCESS?.viewer()||$('qt55Publish').value!==detail.id)throw Error('Phiên hoặc dữ liệu đã thay đổi. Hãy tải lại.');
   const report=exportRows(detail,state,snapshotAt,nowVN()),name=exportName(detail,state);
   if(format==='xlsx'){saveExcel(report,name);msg.textContent='Đã yêu cầu tải Excel: '+report.rows.length+' người.';}
   else if(format==='pdf'){printPDF(report,name);msg.textContent='Đã mở bản in: '+report.rows.length+' người. Chọn Lưu dưới dạng PDF.';}
@@ -75,14 +88,26 @@ function show(d){detail=d;detailToken=token();snapshotAt=nowVN();$('qt55ExportSt
 const hasRate=typeof d.rate==='number'&&Number.isFinite(d.rate)&&d.rate>=0&&d.rate<=100&&!d.discrepancy;$('qt55Bar').hidden=!hasRate;$('qt55Fill').style.width=hasRate?d.rate+'%':'0';$('qt55Rate').textContent=hasRate?'Đã xem: '+pct(d,d.read)+' · Chưa xem: '+pct(d,d.unread):'Chưa đủ căn cứ tính tỷ lệ.';
 $('qt55Warn').hidden=!d.discrepancy&&d.confirm;$('qt55Warn').textContent=[d.discrepancy?'Cần đối soát: số người nhận khi phát hành '+(d.expected??'chưa xác định')+'; số ghi nhận '+d.total+'; dòng trùng '+d.duplicates+'; dòng thiếu định danh '+d.invalid+'.':'',!d.confirm?'Phát hành không yêu cầu xác nhận đọc.':''].filter(Boolean).join(' ');
 const sel=$('qt55Team');sel.replaceChildren();const all=el('option','Tất cả tổ / bộ phận');all.value='';sel.append(all);for(const t of [...new Set(d.recipients.map(x=>x.team))].sort((a,b)=>a.localeCompare(b,'vi'))){const o=el('option',t);o.value=t;sel.append(o)}$('qt55Person').value='';filter='ALL';root.querySelectorAll('[data-qt55]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.qt55==='ALL')));$('qt55Detail').hidden=false;people()}
-async function loadDetail(){const id=$('qt55Publish').value,{seq,ctl}=begin();clear();if(!id)return;status('Đang tải danh sách người nhận...');const timeout=setTimeout(()=>ctl.abort(),30000);try{const d=await api('qt55NoticeDetail',{publishId:id},ctl.signal);if(seq!==epoch||ctl.signal.aborted)return;const x=d.item;if(!valid(x)||x.id!==id||!Array.isArray(x.recipients)||x.recipients.length!==x.total||!x.recipients.every(y=>['READ','UNREAD','UNKNOWN'].includes(y.state)&&typeof y.name==='string'&&typeof y.team==='string'))throw Error('Dữ liệu chi tiết không hợp lệ.');show(x);connection('online','Trực tuyến');status('Đã đối chiếu dữ liệu người nhận.');}catch(e){if(seq===epoch){connection('offline',navigator.onLine===false?'Ngoại tuyến':'Chưa kết nối');status('Chưa tải được chi tiết: '+(ctl.signal.aborted?'Hết thời gian chờ.':e.message));}}finally{clearTimeout(timeout)}}
-$('qt55Remind').onclick=()=>{if(!window.HVA_QUANTRI_ACCESS?.viewer()||!canRemind(detail)||$('qt55Publish').value!==detail.id)return;window.location.href='./NhacNho.html?qt55PublishId='+encodeURIComponent(detail.id);};
+async function loadDetail(internal=false){if(busy&&internal!==true)return;const id=$('qt55Publish').value;if(!id){clear();return;}const {seq,ctl}=begin();clear();status('Đang tải danh sách người nhận...','loading');const timeout=setTimeout(()=>ctl.abort(),30000);try{const d=await api('qt55NoticeDetail',{publishId:id},ctl.signal);if(seq!==epoch||ctl.signal.aborted)return;const x=d.item;if(!valid(x)||x.id!==id||!Array.isArray(x.recipients)||x.recipients.length!==x.total||!x.recipients.every(y=>['READ','UNREAD','UNKNOWN'].includes(y.state)&&typeof y.name==='string'&&typeof y.team==='string'))throw Error('Dữ liệu chi tiết không hợp lệ.');show(x);connection('online','Trực tuyến');status('Đã tải và đối chiếu dữ liệu người nhận.','success');}catch(e){if(seq===epoch){connection('offline',navigator.onLine===false?'Ngoại tuyến':'Chưa kết nối');status('Chưa tải được chi tiết: '+(ctl.signal.aborted?'Hết thời gian chờ.':e.message),'error');}}finally{clearTimeout(timeout);finish(seq)}}
+$('qt55Remind').onclick=()=>{if(busy||!window.HVA_QUANTRI_ACCESS?.viewer()||!canRemind(detail)||$('qt55Publish').value!==detail.id)return;window.location.href='./NhacNho.html?qt55PublishId='+encodeURIComponent(detail.id);};
 root.querySelectorAll('[data-qt55-export]').forEach(b=>b.onclick=()=>{const [state,format]=b.dataset.qt55Export.split(':');exportList(state,format)});
-$('qt55Load').onclick=load;$('qt55Search').oninput=selectOptions;$('qt55Publish').onchange=loadDetail;$('qt55Team').onchange=people;$('qt55Person').oninput=people;root.querySelectorAll('[data-qt55]').forEach(b=>b.onclick=()=>{filter=b.dataset.qt55;root.querySelectorAll('[data-qt55]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));people()});
+$('qt55Load').onclick=load;
+function bindSearch(inputId,buttonId,apply){
+ const input=$(inputId),button=$(buttonId);
+ const run=()=>{if(!busy)apply()};
+ input.oninput=run;
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run()}});
+ if(button)button.onclick=run;
+}
+bindSearch('qt55Search','qt55SearchBtn',selectOptions);
+bindSearch('qt55Person','qt55PersonBtn',people);
+$('qt55Publish').onchange=()=>loadDetail();$('qt55Team').onchange=()=>{if(!busy)people()};
+root.querySelectorAll('[data-qt55]').forEach(b=>b.onclick=()=>{if(busy)return;filter=b.dataset.qt55;root.querySelectorAll('[data-qt55]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));people()});
+root.addEventListener('click',e=>{if(busy){e.preventDefault();e.stopImmediatePropagation()}},true);
 function start(){if(document.documentElement.classList.contains('qt55-focus')&&window.HVA_QUANTRI_ACCESS?.viewer())load();else connection(navigator.onLine===false?'offline':'checking',navigator.onLine===false?'Ngoại tuyến':'Chưa kiểm tra');}
-window.addEventListener('offline',()=>{if(controller)controller.abort();epoch++;clear();items=[];$('qt55Workspace').hidden=true;$('qt55Load').disabled=false;connection('offline','Ngoại tuyến');status('Thiết bị mất kết nối mạng. Tải lại khi kết nối được.');});
+window.addEventListener('offline',()=>{if(controller)controller.abort();epoch++;clear();items=[];$('qt55Workspace').hidden=true;setBusy(false);connection('offline','Ngoại tuyến');status('Thiết bị mất kết nối mạng. Tải lại khi kết nối được.','error');});
 window.addEventListener('online',()=>{if(document.documentElement.classList.contains('qt55-focus')&&!$('qt55Load').disabled)start();else connection('checking','Chưa kiểm tra');});
-window.addEventListener('pagehide',()=>{if(controller)controller.abort();epoch++;clear();items=[];$('qt55Workspace').hidden=true;connection('checking','Chưa kiểm tra');status('Tải lại dữ liệu khi cần tra cứu.');});
+window.addEventListener('pagehide',()=>{if(controller)controller.abort();epoch++;clear();items=[];$('qt55Workspace').hidden=true;setBusy(false);connection('checking','Chưa kiểm tra');status('Tải lại dữ liệu khi cần tra cứu.');});
 window.addEventListener('pageshow',e=>{if(e.persisted)start()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
