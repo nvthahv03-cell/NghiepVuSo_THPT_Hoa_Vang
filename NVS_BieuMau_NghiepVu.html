@@ -770,6 +770,15 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 .a31-matrix-table caption{text-align:left;color:#1C6BFF;font-weight:800;padding:4px 0}
 .a31-matrix-table th{font-size:12px;background:#e7effb;color:#17467b;padding:6px 3px;border-radius:5px}
 .a31-matrix-table th:first-child{width:52px}
+.a31-matrix-table thead th{background:#0879C9!important;color:#FFFFFF!important;font-weight:800;line-height:1.5;padding:9px 4px}
+.a31-matrix-table thead th div,.a31-matrix-table thead th small{color:#FFFFFF!important}
+.a31-booking-count{display:block;font-size:11px;font-weight:750;line-height:1.4;margin:4px auto 0;padding:2px 5px;border-radius:5px;background:#ffffff24;width:fit-content}
+.a31-matrix-table thead th .a31-booking-full{background:#FF9B25;color:#593300!important}
+.a31-booking-list{display:grid;gap:3px;margin:3px 0;min-width:0}
+.a31-booking-item{background:#fff4e1;border:1px solid #f1c07c;border-left:3px solid #FF9B25;border-radius:5px;display:flex;flex-direction:column;gap:1px;padding:5px 4px;text-align:center;font-size:11px;line-height:1.3;color:#633e10;overflow-wrap:anywhere}
+.a31-booking-item strong,.a31-booking-item span,.a31-booking-item small{color:inherit;font-size:inherit;white-space:normal}
+.a31-matrix-table td{vertical-align:top}
+.a31-room-reference{font-size:12px;color:#516a80;line-height:1.45;margin:6px 0}
 .a31-matrix-table td{padding:0;vertical-align:middle}
 .a31-matrix-cell{width:100%;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid transparent;border-radius:7px;padding:4px 2px;font-size:12px;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere}
 .a31-matrix-cell small{font-size:10px;line-height:1.25}.a31-matrix-cell[aria-pressed="true"],.a31-selected-legend{border:2px solid #FF9B25!important}
@@ -863,7 +872,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
     <label>Hình thức<select id="a31TestAssessment"><option>Kiểm tra viết</option><option>Thực hành</option><option>Dự án / sản phẩm học tập</option><option>Hình thức khác</option></select></label>
     <label>Địa điểm<select id="a31TestRoomType"><option value="CLASSROOM">Phòng học của lớp</option><option value="COMPUTER">Phòng máy</option><option value="LAB">Phòng thực hành</option><option value="FUNCTION">Phòng chức năng</option><option value="OUTDOOR">Khu vực ngoài trời</option></select></label>
     <label>Phòng / khu vực giả định<select id="a31TestRoom"></select><input id="a31TestRoomOther" hidden maxlength="90" placeholder="Ghi rõ khu vực"></label>
-    <label>Kịch bản<select id="a31TestScenario"><option value="REAL">Đối chiếu lịch thật hiện có</option><option value="TEACHER">Giả lập trùng giờ giáo viên</option><option value="CLASS">Giả lập trùng giờ lớp</option><option value="LIMIT">Giả lập lớp đã có 2 môn/buổi</option><option value="ROOM">Giả lập trùng phòng</option></select></label>
+    <label>Kịch bản<select id="a31TestScenario"><option value="REAL">Đối chiếu lịch thật hiện có</option><option value="TEACHER">Giả lập trùng giờ giáo viên</option><option value="CLASS">Giả lập trùng giờ lớp</option><option value="LIMIT">Giả lập lớp đã đủ số môn/buổi</option><option value="ROOM">Giả lập trùng phòng</option></select></label>
    </div>
    <div class="a31-test-actions"><button type="button" id="a31TestMatrix">MỞ MA TRẬN KIỂM THỬ</button><button type="button" id="a31TestSuggest" class="secondary">✦ Trợ lý đề xuất lịch</button><button type="button" id="a31TestReload" class="secondary">↻ Tải lại danh mục</button></div>
    <p id="a31TestStatus" role="status" aria-live="polite"></p>
@@ -892,7 +901,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
  <div><label for="a21Start">Tiết bắt đầu *</label><select id="a21Start" required><option value="">Chọn tiết</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
  <div><label for="a21End">Tiết kết thúc *</label><select id="a21End" required><option value="">Chọn tiết</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
  <div><label for="a21RoomType">Địa điểm kiểm tra *</label><select id="a21RoomType" required><option value="CLASSROOM">Phòng học của lớp</option><option value="COMPUTER">Phòng máy (Tin học)</option><option value="LAB">Phòng thí nghiệm / thực hành</option><option value="FUNCTION">Phòng chức năng khác</option><option value="OUTDOOR">Sân tập / khu vực ngoài trời</option></select></div>
- <div class="a21-room-detail" id="a21RoomWrap"><label for="a21Room">Phòng kiểm tra *</label><select id="a21Room" required><option value="">Chọn phòng kiểm tra</option><option value="P. 01">P. 01</option><option value="P. 02">P. 02</option><option value="P. 03">P. 03</option><option value="P. 04">P. 04</option><option value="P. 05">P. 05</option><option value="P. 06">P. 06</option><option value="P. 07">P. 07</option><option value="P. 08">P. 08</option><option value="P. 09">P. 09</option><option value="P. 10">P. 10</option><option value="P. 11">P. 11</option><option value="P. 12">P. 12</option><option value="P. 13">P. 13</option><option value="P. 14">P. 14</option><option value="P. 15">P. 15</option><option value="P. 16">P. 16 – Phòng bộ môn Vật lí</option><option value="P. 17">P. 17 – Phòng Hội đồng</option><option value="OTHER">Khu vực / phòng khác (ghi rõ)</option></select><input id="a21RoomOther" hidden maxlength="90" placeholder="Nhập tên phòng / khu vực khác" autocomplete="off"><small class="a21-field-help">Danh mục chuẩn P. 01–P. 17. Phòng khác phải ghi rõ để đối chiếu.</small></div>
+ <div class="a21-room-detail" id="a21RoomWrap"><label for="a21Room">Phòng kiểm tra *</label><select id="a21Room" required><option value="">Chọn phòng kiểm tra</option><option value="P. 01">P. 01 (10/1 – 11/7)</option><option value="P. 02">P. 02 (10/2 – 11/8)</option><option value="P. 03">P. 03 (10/3 – 11/9)</option><option value="P. 04">P. 04 (10/4 – 12/1)</option><option value="P. 05">P. 05 (10/5 – 12/2)</option><option value="P. 06">P. 06 (10/6 – 12/3)</option><option value="P. 07">P. 07 (10/7 – 12/4)</option><option value="P. 08">P. 08 (10/8 – 12/5)</option><option value="P. 09">P. 09 (10/9 – 12/6)</option><option value="P. 10">P. 10 (11/1 – 12/7)</option><option value="P. 11">P. 11 (11/2 – 12/8)</option><option value="P. 12">P. 12 (11/3 – 12/9)</option><option value="P. 13">P. 13</option><option value="P. 14">P. 14</option><option value="P. 15">P. 15</option><option value="P. 16">P. 16 – Phòng bộ môn Vật lí</option><option value="P. 17">P. 17 – Phòng Hội đồng</option><option value="OTHER">Khu vực / phòng khác (ghi rõ)</option></select><input id="a21RoomOther" hidden maxlength="90" placeholder="Nhập tên phòng / khu vực khác" autocomplete="off"><small class="a31-room-reference">P. 01–P. 12: lớp ghi theo sơ đồ mặt bằng (sáng – chiều), dùng tham khảo. P. 13–P. 15 cần xác minh lại phân phòng; giáo viên chọn phòng thực tế.</small></div>
  </div>
  <section id="a31MatrixSection" aria-label="Đăng ký trực tiếp trên ma trận TKB" class="a31-matrix-section">
   <div class="a31-matrix-intro"><div><strong>ĐĂNG KÝ TRỰC TIẾP TRÊN MA TRẬN TKB</strong><p>Chọn lớp, môn, hình thức và phòng kiểm tra; bấm Đăng ký để mở ma trận và chọn số tiết.</p></div><button type="button" id="a31MatrixOpen" class="a31-matrix-open"><i class="bi bi-calendar-plus" aria-hidden="true"></i> ĐĂNG KÝ</button></div>
@@ -901,7 +910,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
    <div class="a31-matrix-legend" aria-label="Chú giải"><span data-state="AVAILABLE">Có thể chọn</span><span data-state="BLOCKED">Không đủ điều kiện</span><span data-state="OTHER">Lớp/môn khác</span><span data-state="NO_TKB">Chưa có tiết phù hợp</span><span data-state="EXCLUDED">Ngoài khung/ngày loại trừ</span><span class="a31-selected-legend">Đang chọn</span></div>
    <p id="a31MatrixStatus" role="status" aria-live="polite"></p>
    <div id="a31MatrixTables"></div>
-   <p class="a31-matrix-note">Màu xanh chỉ xác nhận ca phù hợp tại thời điểm kiểm tra, không giữ chỗ. Sau khi chọn, kiểm tra thông tin và lưu nháp; hệ thống đối chiếu lại toàn trường.</p>
+   <p class="a31-matrix-note">Thẻ nền cam nhạt: đăng ký đã có của lớp đang chọn (gồm bản nháp giữ chỗ). Màu xanh chỉ xác nhận ca phù hợp tại thời điểm kiểm tra, không giữ chỗ. Sau khi chọn, kiểm tra thông tin và lưu nháp; hệ thống đối chiếu lại toàn trường.</p>
   </div>
  </section>
  <div class="a21-form-title">02 · KIỂM TRA VÀ XEM TRƯỚC</div>
@@ -1003,7 +1012,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-buoiday-r2"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-bookings-r1"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
