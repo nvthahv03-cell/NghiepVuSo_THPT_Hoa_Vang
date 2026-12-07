@@ -15,6 +15,15 @@ function scope(d,kind){
 }
 function sorted(rows,v){return rows.slice().sort((a,b)=>(v!=='date'?cmp(a[v],b[v]):0)||cmp(a.date,b.date)||((a.session==='Sáng'?0:1)-(b.session==='Sáng'?0:1))||Number(a.start)-Number(b.start)||cmp(a.className,b.className)||cmp(a.subject,b.subject));}
 function grid(rows,v){return [header,...sorted(rows,v).map((r,i)=>[i+1,date(r.date),r.session,Number(r.start)===Number(r.end)?str(r.start):r.start+'–'+r.end,r.className,r.subject,r.teacher,r.team,r.room,r.assessment,labels[r.status]])];}
+function matrix(rows){
+ const groups=new Map();
+ for(const r of sorted(rows,'date')){
+  const k=r.date+'|'+r.session;if(!groups.has(k))groups.set(k,[date(r.date),r.session,[],[],[],[],[]]);
+  const a=groups.get(k);
+  for(let p=Math.max(1,Number(r.start));p<=Math.min(5,Number(r.end));p++)a[p+1].push(r.className+' · '+r.subject+' · '+r.teacher+' · '+r.room+' · '+labels[r.status]);
+ }
+ return [['Ngày','Buổi','Tiết 1','Tiết 2','Tiết 3','Tiết 4','Tiết 5'],...Array.from(groups.values()).map(a=>a.map((v,i)=>i<2?v:v.join('\n')))];
+}
 function report(s,o={}){
  const rows=s.rows.filter(r=>(!o.status||r.status===o.status)&&(!o.query||[r.className,r.subject,r.teacher,r.team,r.room,r.date,date(r.date)].some(x=>norm(x).includes(norm(o.query)))));
  const v=Object.hasOwn(views,o.view)?o.view:'date',title=s.kind==='personal'?'LỊCH KIỂM TRA CÁ NHÂN':s.kind==='team'?'LỊCH KIỂM TRA CỦA TỔ':'LỊCH KIỂM TRA TOÀN TRƯỜNG';
@@ -23,6 +32,7 @@ function report(s,o={}){
  if(s.kind!=='personal'){
   sheets.push({name:'02_THEO_GIAO_VIEN',rows:grid(rows,'teacher'),meta});
   if(s.kind==='school')for(const [name,key] of [['03_THEO_LOP','className'],['04_THEO_TO','team'],['05_THEO_PHONG','room']])sheets.push({name,rows:grid(rows,key),meta});
+  if(s.kind==='school')sheets.push({name:'06_MA_TRAN',rows:matrix(rows),meta});
   const stats=[['Trạng thái','Số ca trong phạm vi lọc'],...Object.keys(labels).filter(k=>k!=='DRAFT').map(k=>[labels[k],rows.filter(r=>r.status===k).length])];
   if(s.kind==='team'&&s.pccm)stats.push([],['Đối chiếu PCCM hiện tại (chỉ số chờ TTCM)',''],['Tổng lớp–môn bắt buộc',s.pccm.total??'Chưa xác minh'],['Đang chờ TTCM',s.pccm.submitted??'Chưa xác minh'],['Lưu ý','Không suy ra thiếu đăng ký sau khi tổ đã trình BGH.']);
   sheets.push({name:'THONG_KE_TRANG_THAI',rows:stats,meta});
@@ -49,14 +59,69 @@ function workbook(r){
  f['_rels/.rels']=d+'<Relationships xmlns="'+rel+'"><Relationship Id="rId1" Type="'+rn+'/officeDocument" Target="xl/workbook.xml"/></Relationships>';
  f['xl/workbook.xml']=d+'<workbook xmlns="'+ns+'" xmlns:r="'+rn+'"><sheets>'+r.sheets.map((s,i)=>'<sheet name="'+xml(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>';
  f['xl/_rels/workbook.xml.rels']=d+'<Relationships xmlns="'+rel+'">'+r.sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rn+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdStyles" Type="'+rn+'/styles" Target="styles.xml"/></Relationships>';
- f['xl/styles.xml']=d+'<styleSheet xmlns="'+ns+'"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF1C6BFF"/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1C6BFF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ f['xl/styles.xml']=d+'<styleSheet xmlns="'+ns+'"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF1C6BFF"/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1C6BFF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  r.sheets.forEach((s,i)=>{
-  const rows=[...s.meta.map(x=>[x]),[],...s.rows],h=s.meta.length+2,n=Math.max(...s.rows.map(x=>x.length),2),last=col(n-1),widths=n===11?[7,15,10,10,10,24,28,27,17,23,24]:[65,65];
-  const data=rows.map((row,k)=>'<row r="'+(k+1)+'">'+row.map((x,j)=>{const p=col(j)+(k+1),st=k+1===h?1:k<2?2:0;return typeof x==='number'&&Number.isFinite(x)?'<c r="'+p+'" s="'+st+'"><v>'+x+'</v></c>':'<c r="'+p+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xml(x)+'</t></is></c>';}).join('')+'</row>').join('');
+  const rows=[...s.meta.map(x=>[x]),[],...s.rows],h=s.meta.length+2,n=Math.max(...s.rows.map(x=>x.length),2),last=col(n-1),widths=n===11?[7,15,10,10,10,24,28,27,17,23,24]:n===7?[15,10,48,48,48,48,48]:[65,65];
+  const data=rows.map((row,k)=>'<row r="'+(k+1)+'"'+(n===7&&k+1>h?' ht="'+Math.min(409,Math.max(35,...row.map(x=>str(x).split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/42)),0)*16+6)))+'" customHeight="1"':'')+'>'+row.map((x,j)=>{const p=col(j)+(k+1),st=k+1===h?1:k<2?2:n===7&&k+1>h?3:0;return typeof x==='number'&&Number.isFinite(x)?'<c r="'+p+'" s="'+st+'"><v>'+x+'</v></c>':'<c r="'+p+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xml(x)+'</t></is></c>';}).join('')+'</row>').join('');
   f['xl/worksheets/sheet'+(i+1)+'.xml']=d+'<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="'+h+'" topLeftCell="A'+(h+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+data+'</sheetData>'+(n===11?'<autoFilter ref="A'+h+':'+last+rows.length+'"/>':'')+'<mergeCells count="'+s.meta.length+'">'+s.meta.map((_,j)=>'<mergeCell ref="A'+(j+1)+':'+last+(j+1)+'"/>').join('')+'</mergeCells></worksheet>';
  });return f;
 }
 function xlsx(r){return zip(workbook(r));}
+/* Direct PDF: render Vietnamese text with the browser's font engine, then pack
+   JPEG pages into a valid A4 landscape PDF. Print remains available for text PDF. */
+function pdfPack(pages,w,h){
+ const e=new TextEncoder(),chunks=[],offset=[0];let size=0;
+ const put=x=>{const b=typeof x==='string'?e.encode(x):x;chunks.push(b);size+=b.length;};
+ const obj=(id,parts)=>{offset[id]=size;put(id+' 0 obj\n');parts.forEach(put);put('\nendobj\n');};
+ put('%PDF-1.4\n');
+ obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);
+ obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{
+  const p=3+i*3,im=p+1,c=p+2,commands='q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n';
+  obj(p,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>']);
+  obj(im,['<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);
+  obj(c,['<< /Length '+e.encode(commands).length+' >>\nstream\n',commands,'endstream']);
+ });
+ const x=size,n=3+pages.length*3;
+ put('xref\n0 '+n+'\n0000000000 65535 f \n');for(let i=1;i<n;i++)put(String(offset[i]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n');
+ return new Blob(chunks,{type:'application/pdf'});
+}
+async function pdfBlob(r){
+ const c=document.createElement('canvas');c.width=1684;c.height=1190;
+ const ctx=c.getContext('2d');if(!ctx)throw Error('Trình duyệt không hỗ trợ tạo PDF.');
+ const widths=[65,144,90,83,90,175,225,210,132,160,214],margin=48,limit=1130,lh=24,rows=r.sheets[0].rows,images=[];
+ const total=widths.reduce((a,b)=>a+b,0);
+ // Normalize widths to fit inside the page.
+ const ws=widths.map(x=>x*(c.width-2*margin)/total);
+ function wrap(value,max){
+  const lines=[];for(const line of str(value).split('\n')){let cur='';for(const word of line.split(/\s+/)){
+   const next=cur?cur+' '+word:word;
+   if(ctx.measureText(next).width<=max){cur=next;continue;}
+   if(cur){lines.push(cur);cur='';}
+   for(const ch of word){if(cur&&ctx.measureText(cur+ch).width>max){lines.push(cur);cur='';}cur+=ch;}
+  }lines.push(cur);}return lines;
+ }
+ let y=0,page=0;
+ function drawRow(row,head=false,shade=false){
+  ctx.font=(head?'bold ':'')+'19px Arial, sans-serif';const blocks=row.map((x,i)=>wrap(x,ws[i]-16));const height=Math.max(38,...blocks.map(a=>a.length*lh+14));
+  if(!head&&y+height>limit)return false;
+  let x=margin;
+  blocks.forEach((lines,i)=>{const w=ws[i];ctx.fillStyle=head?'#1c6bff':shade?'#f1f6fd':'#ffffff';ctx.fillRect(x,y,w,height);ctx.strokeStyle='#bacbe0';ctx.strokeRect(x,y,w,height);ctx.fillStyle=head?'#ffffff':'#162b44';lines.forEach((l,j)=>ctx.fillText(l,x+8,y+7+j*lh));x+=w;});y+=height;return true;
+ }
+ function start(){
+  page++;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.textBaseline='top';y=38;
+  r.meta.forEach((line,i)=>{ctx.font=(i<2?'bold ':'')+(i===0?30:i===1?25:19)+'px Arial, sans-serif';ctx.fillStyle=i===0?'#1c6bff':i===1?'#163d78':'#20334c';for(const l of wrap(line,c.width-2*margin)){ctx.fillText(l,margin,y);y+=i===0?35:i===1?30:24;}});
+  y+=12;drawRow(rows[0],true);
+ }
+ async function finish(){
+  ctx.fillStyle='#52677b';ctx.font='18px Arial';ctx.fillText('HVA–EDOS · Trang '+page,margin,1150);
+  const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Không tạo được trang PDF.')),'image/jpeg',0.9));
+  images.push(new Uint8Array(await blob.arrayBuffer()));
+ }
+ start();for(let i=1;i<rows.length;i++){if(!drawRow(rows[i],false,i%2===0)){await finish();start();if(!drawRow(rows[i],false,i%2===0))throw Error('Một dòng lịch quá dài; dùng Excel hoặc In / Lưu PDF.');}}
+ await finish();return pdfPack(images,c.width,c.height);
+}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function printReport(r,win){
  const d=win.document;d.title=r.title;const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:12mm}body{font:11px Arial;color:#14243b}h1{font-size:18px;color:#1c6bff}p{margin:5px 0}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #afbdcc;padding:5px;vertical-align:top;overflow-wrap:anywhere}th{background:#e4efff;color:#123b75}thead{display:table-header-group}tr{break-inside:avoid}button{padding:10px;margin:8px 0}@media print{button{display:none}}';d.head.append(style);
@@ -66,8 +131,8 @@ function printReport(r,win){
 function mount(parent,{kind,load}){
  if(!parent||parent.querySelector('[data-hva-kt-export]'))return;
  const root=document.createElement('section');root.dataset.hvaKtExport='1';root.style.cssText='margin:14px 0;padding:14px;border:1px solid #bdd5f4;border-radius:12px;background:#fff;color:#173b69';
- root.innerHTML='<strong style="font-size:16px;color:#1c6bff">'+(kind==='personal'?'XUẤT LỊCH CÁ NHÂN':'XUẤT LỊCH TỔ / TOÀN TRƯỜNG')+'</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:end"><label>Trạng thái<br><select data-status><option value="">Tất cả lịch đang xử lý / đã duyệt</option><option value="WAIT_TTCM">Chờ TTCM</option><option value="WAIT_BGH">Chờ BGH</option><option value="APPROVED">Đã phê duyệt</option></select></label><label>Trình bày<br><select data-view></select></label><label>Tìm lớp, môn, GV, phòng<br><input data-query type="search" maxlength="100"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-excel style="background:#08754f;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700">TẢI EXCEL (.xlsx)</button><button type="button" data-print style="background:#1c6bff;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700">IN / LƯU PDF</button></div><p data-msg role="status" aria-live="polite" style="font-size:13px;margin:8px 0 0">Xuất theo quyền tài khoản; không thay đổi lịch.</p>';
- const q=s=>root.querySelector(s),state=q('[data-status]'),view=q('[data-view]'),msg=q('[data-msg]'),buttons=[q('[data-excel]'),q('[data-print]')],inputs=[state,view,q('[data-query]')];
+ root.innerHTML='<strong style="font-size:16px;color:#1c6bff">'+(kind==='personal'?'XUẤT LỊCH CÁ NHÂN':'XUẤT LỊCH TỔ / TOÀN TRƯỜNG')+'</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:end"><label>Trạng thái<br><select data-status><option value="">Tất cả lịch đang xử lý / đã duyệt</option><option value="WAIT_TTCM">Chờ TTCM</option><option value="WAIT_BGH">Chờ BGH</option><option value="APPROVED">Đã phê duyệt</option></select></label><label>Trình bày<br><select data-view></select></label><label>Tìm lớp, môn, GV, phòng<br><input data-query type="search" maxlength="100"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-excel style="background:#08754f;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700">TẢI EXCEL (.xlsx)</button><button type="button" data-print style="background:#1c6bff;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700">IN / LƯU PDF</button><button type="button" data-pdf style="background:#1c6bff;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700">TẢI PDF</button></div><p data-msg role="status" aria-live="polite" style="font-size:13px;margin:8px 0 0">Xuất theo quyền tài khoản; không thay đổi lịch.</p>';
+ const q=s=>root.querySelector(s),state=q('[data-status]'),view=q('[data-view]'),msg=q('[data-msg]'),buttons=[q('[data-excel]'),q('[data-print]'),q('[data-pdf]')],inputs=[state,view,q('[data-query]')];
  inputs.forEach(e=>e.style.cssText='min-height:38px;border:1px solid #93b8e8;border-radius:7px;padding:6px;max-width:100%;font-size:14px');
  if(kind==='personal')state.add(new Option(labels.DRAFT,'DRAFT'));
  Object.entries(views).filter(([k])=>kind!=='personal'||!['teacher','team'].includes(k)).forEach(([k,v])=>view.add(new Option(v,k)));
@@ -76,12 +141,12 @@ function mount(parent,{kind,load}){
   const opts={status:state.value,view:view.value,query:q('[data-query]').value.trim()};let w=null;
   try{if(mode==='print'){w=window.open('','_blank');if(!w)throw Error('Trình duyệt chặn cửa sổ in. Cho phép mở cửa sổ rồi thử lại.');w.document.body.textContent='Đang tải lịch đã xác thực…';}
    const s=scope(await load(),kind),r=report(s,opts);if(!r.count)throw Error('Không có lịch phù hợp để xuất.');
-   if(mode==='excel')download(xlsx(r),'HVA_EDOS_LICH_KT_'+s.kind.toUpperCase()+'_'+new Date().toISOString().slice(0,10)+'.xlsx');else printReport(r,w);
+   const filename='HVA_EDOS_LICH_KT_'+s.kind.toUpperCase()+'_'+new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'});if(mode==='excel')download(xlsx(r),filename+'.xlsx');else if(mode==='pdf')download(await pdfBlob(r),filename+'.pdf');else printReport(r,w);
    msg.style.color='#08754f';msg.textContent='Đã tạo '+r.count+' ca từ dữ liệu máy chủ. '+(mode==='print'?'Chọn In / Lưu dưới dạng PDF ở cửa sổ mới.':'Kiểm tra thư mục tải xuống.');
   }catch(e){if(w)w.close();msg.textContent='Chưa xuất được: '+e.message;}
   finally{[...buttons,...inputs].forEach(b=>b.disabled=false);}
  };
- buttons[0].onclick=()=>void run('excel');buttons[1].onclick=()=>void run('print');parent.append(root);
+ buttons[0].onclick=()=>void run('excel');buttons[1].onclick=()=>void run('print');buttons[2].onclick=()=>void run('pdf');parent.append(root);
 }
-g.HVAKTExport=Object.freeze({mount,scope,report,workbook,xlsx});
+g.HVAKTExport=Object.freeze({mount,scope,report,workbook,xlsx,pdfPack});
 })(typeof window==='undefined'?globalThis:window);
