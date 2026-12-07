@@ -819,6 +819,12 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 .a31-quick-pair{border:1px solid #cadbea;border-radius:9px;padding:9px;background:#f8fbff;min-width:0}.a31-quick-pair[data-checked=true]{border-color:#FF9B25;background:#fffdf8}
 .a31-quick-pair label{display:flex;gap:7px;align-items:center;font-size:12px;margin:3px 0}.a31-quick-pair select{min-width:0;width:100%;font-size:12px;min-height:34px;margin:0}
 .a31-quick-pair .a31-quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:5px}.a31-quick-fields label{display:block}.a31-quick-fields label:last-child{grid-column:1/-1}
+.a31-quick-progress{border:1px solid #c6dcef;border-radius:10px;background:#f6faff;padding:12px;margin:8px 0 12px;display:grid;gap:8px}
+.a31-quick-progress-line{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;font-weight:800}
+.a31-progress-stat.total{color:#175899}.a31-progress-stat.done,.a31-quick-all-done{color:#08754f}.a31-progress-stat.missing{color:#b3262e}
+.a31-quick-progress-bar{width:100%;height:9px;accent-color:#0d9368;border:none;overflow:hidden;border-radius:8px}
+.a31-quick-missing{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:13px;color:#a52c2c}.a31-missing-chip{background:#fff2df;border:1px solid #FF9B25;border-radius:6px;padding:5px 8px;color:#9c371a;font-weight:700}
+.a31-quick-all-done{font-weight:800;font-size:13px}.a31-quick-progress small{font-size:11px;color:#64748b}
 .a31-quick-picked{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e7c487;background:#fff8ed;border-radius:8px;padding:8px;margin:5px 0;font-size:13px}
 .a31-matrix-section [data-state=SELECTED]{background:#fff0da;color:#754000;border:2px solid #FF9B25}
 #a31QuickStatus{font-weight:700;font-size:13px;line-height:1.5}#a31QuickDialog button:disabled{opacity:.55;cursor:not-allowed}
@@ -887,7 +893,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
    <div class="a31-matrix-controls"><label>Tuần<select id="a31QuickWeek"><option value="2026-12-14">14/12 – 20/12/2026</option><option value="2026-12-21">21/12 – 27/12/2026</option><option value="2026-12-28">28/12/2026 – 03/01/2027</option><option value="2027-01-04">04/01 – 05/01/2027</option></select></label><button type="button" id="a31QuickMatrix" class="a31-quick-primary">MỞ MA TRẬN / KIỂM TRA LẠI</button></div>
    <p id="a31QuickStatus" role="status" aria-live="polite"></p><div id="a31QuickTables" class="a31-matrix-section" hidden></div>
    <div class="a31-quick-heading"><strong>03 · DANH SÁCH CA ĐÃ CHỌN</strong><span id="a31QuickPickedCount"></span></div>
-   <div id="a31QuickPicked"></div><div class="a31-test-actions"><button type="button" id="a31QuickCheck" class="secondary">KIỂM TRA TẤT CẢ</button><button type="button" id="a31QuickSave" class="a31-quick-primary">LƯU NHÁP TẤT CẢ</button></div>
+   <div id="a31QuickProgress" role="status" aria-live="polite" class="a31-quick-progress"></div><div id="a31QuickPicked"></div><div class="a31-test-actions"><button type="button" id="a31QuickCheck" class="secondary">KIỂM TRA TẤT CẢ</button><button type="button" id="a31QuickSave" class="a31-quick-primary">LƯU NHÁP TẤT CẢ</button></div>
    <p class="a31-matrix-note">Ca viền cam chưa ghi CSDL. Lưu nháp theo lô kiểm tra lại toàn bộ ca; gửi TTCM từ danh sách đăng ký đã lưu.</p>
   </div>
  </dialog>
@@ -1044,7 +1050,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-quick-r1b"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-quick-r2"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
