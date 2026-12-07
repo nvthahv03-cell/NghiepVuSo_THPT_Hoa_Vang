@@ -60,3 +60,15 @@ Kết quả chạy test giả lập trong môi trường JavaScript: GV lưu l�
 3. Đăng nhập TTCM tổ Toán–Tin, đối chiếu phân công 11 GV và các lớp cần lịch; xác nhận đầy đủ, gửi BGH.
 4. Đăng nhập BGH, thấy bản tổng hợp tổ và các lịch toàn trường; phê duyệt hoặc trả lại có ý kiến.
 5. GV/TTCM xem trạng thái cập nhật; kiểm tra log, quyền truy cập tổ khác và token hết hạn.
+
+
+## A.3.1 — bản thử nghiệm 07/12/2026 (chưa merge main, chưa Deploy)
+
+- Tên nghiệp vụ hiển thị A.3.1; giữ ID/kết nối A.2.1 nội bộ hiện hành để không đổi luồng Nộp hồ sơ.
+- Thay module 35 hiện có bằng bản cùng nhánh, không cài đồng thời hai bản. Router GET giữ nguyên. Bổ sung **ktScheduleSuggest** vào danh sách action POST trỏ về **hvaKTLPostDispatch_**, không tạo doPost thứ hai. Action riêng chỉ trả tối đa 5 ca, không ghi đăng ký.
+- CSDL Điều hành giữ nguyên 3 tab. Không thay đổi 9 đăng ký hiện có (3 WAIT_TTCM, 6 DRAFT). Kiểm tra toàn trường tại save/send/team submit/approve trong lock hiện có.
+- Nguồn TKB đọc trực tiếp workbook TKB lần 2 áp dụng 02/11/2026, tab TKB GIÁO VIÊN, đúng họ tên từ nhân sự chuẩn, không đoán khớp tên. Tiết 1–5 trong mỗi buổi; TKB nguồn ghi chiều 6–10. Khi đổi phiên bản TKB phải cập nhật adapter; không tự suy diễn lịch mới. Cần đối chiếu PCCM/username và xác nhận đủ các môn (nhất là GDTC, QPAN, các tiết chưa có dữ liệu) trước triển khai chính thức. Thiếu nguồn thì chặn, không tự chọn lớp hoặc tiết.
+- Hiện giữ chính sách ngày/môn/ca tập trung trong module 35 cũ; BGH cần đối chiếu kế hoạch kiểm tra cuối kỳ I hiện hành trước triển khai.
+- Trợ lý đề xuất ca bằng quy tắc xác định, không gửi dữ liệu giáo viên sang AI ngoài. Ca chọn chỉ điền form, không tự lưu; lưu lại kiểm tra toàn bộ. Chỉ giữ nguyên lớp/môn/số tiết/phòng trong đề xuất.
+- Kết quả kiểm thử JavaScript: 9 ca kiểm tra xung đột và 9 ca TKB/gợi ý; đọc thử 61 khối TKB thật, 51 có slot qua bộ lọc, 10 không có. Đối chiếu 9 hồ sơ cũ: 9 không trùng theo bộ lọc, 6 khớp TKB và đủ điều kiện cấu trúc, 2 chưa có lớp/môn khớp và 1 thiếu phòng; không sửa các hồ sơ đó. Đây là kiểm tra offline trên dữ liệu đọc, không phải nghiệm thu Apps Script hay trình duyệt.
+- Nghiệm thu: xác thực nguồn TKB mới nhất và tên tài khoản, kiểm tra đăng ký hai GV đồng thời, lớp/môn ngoài phân công, 2 môn/buổi, trùng phòng, gợi ý không ghi, lưu ca gợi ý, luồng TTCM và BGH; kiểm tra lại 3 hồ sơ cũ. Sau khi module 35 và Router đã được cài đúng và deploy bản thử, kiểm thử bằng tài khoản GV; chỉ merge frontend lên main sau khi xác nhận.
