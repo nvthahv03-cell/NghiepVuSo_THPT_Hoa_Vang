@@ -1435,6 +1435,12 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 @keyframes edosPushBellSwing{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
 @media(prefers-reduced-motion:reduce){.edos-push-bell{animation:none}}
 </style>
+<style id="edos-inbox-attention-style">
+.edos-unread-attention{display:inline-block;color:#DC2626!important;font-weight:800;animation:edosUnreadPulse 1.5s ease-in-out infinite}
+@keyframes edosUnreadPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.edos-notice-new{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 6px;border-radius:5px;background:#FF9B25;color:#542B00!important;font-size:11px;font-weight:900;line-height:1.3;letter-spacing:.35px}
+@media(prefers-reduced-motion:reduce){.edos-unread-attention{animation:none}}
+</style>
 <script id="hva-edos-app-badge-v1">
 /* EDOS BADGE V1: only OS badge; no push subscriptions, no new backend calls,
    no storage of message content or unread counts. */
@@ -2177,9 +2183,11 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function noticeAttachments(n){const body=String(n.noiDung||n.content||'');const existing=new Set([...body.matchAll(/https:\/\/[^\s<>"']+/g)].map(m=>noticeSafeUrl(m[0].replace(/[.,;!?]+$/,''))));const urls=[...new Set([n.link,n.documentUrl,n.dich].map(noticeSafeUrl).filter(u=>u&&!existing.has(u)))];return urls.length?'<div class="nvs-inbox-docs"><strong>Tài liệu đính kèm</strong>'+urls.map((u,i)=>'<a class="nvs-inbox-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(noticeLinkName(u))+(urls.length>1?' '+(i+1):'')+'</a>').join('')+'</div>':'';}
  const noticeExpanded=new Set();
  function noticeCards(list){
+   const latest=bellNotices().slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a))[0];
    return list.slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a)).map(n=>{const expanded=noticeExpanded.has(String(n.id));return '<article class="nvs-inbox-card">'+
     '<strong style="color:#12468a;font-size:16px">'+noticeBrand(n.tieuDe||n.title||'Thông tin công vụ')+'</strong>'+
     (n.daDoc?'':' <span style="color:#be123c;font-size:11px;font-weight:800">Chưa đọc</span>')+
+    (!n.daDoc&&latest&&String(n.id)===String(latest.id)?' <span class="edos-notice-new">NEW</span>':'')+
     '<div style="margin-top:8px;color:#536980;font-size:12px">'+esc(noticeDate(n.thoiGian||n.createdAt||''))+'</div>'+
     '<button type="button" class="nvs-inbox-open" data-nvs-notice-open="'+esc(n.id)+'" aria-expanded="'+expanded+'"><i class="bi bi-envelope-open"></i> '+(expanded?'THU GỌN':'MỞ THÔNG BÁO')+'</button><div '+(expanded?'':'hidden')+' class="nvs-inbox-content">'+
     '<div style="margin-top:9px;font-size:14px;line-height:1.65;color:#173650;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):noticeLinkedText(n.noiDung||n.content||''))+'</div>'+
@@ -2238,7 +2246,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   function renderNotice(){
   const id=identity(),items=bellNotices(),fresh=items.filter(n=>!n.daDoc),history=items.filter(n=>n.daDoc).sort((a,b)=>(Date.parse(b.thoiGian||b.createdAt)||0)-(Date.parse(a.thoiGian||a.createdAt)||0)),unread=fresh.length;
   let html='<h3><i class="bi bi-bell-fill"></i> THÔNG BÁO CỦA TÔI</h3>';
-  html+='<div class="nvs-inbox-toolbar"><span class="nvs-inbox-count" role="status">'+(loaded?items.length+' thông báo · '+unread+' chưa đọc':'Thông báo cá nhân')+'</span>';
+  html+='<div class="nvs-inbox-toolbar"><span class="nvs-inbox-count" role="status">'+(loaded?items.length+' thông báo · <span class="'+(unread>0?'edos-unread-attention':'')+'">'+unread+' chưa đọc</span>':'Thông báo cá nhân')+'</span>';
   html+='<div class="nvs-inbox-actions"><button type="button" data-nvs-notice-refresh class="nvs-inbox-action nvs-inbox-refresh" '+(noticeManualBusy?'disabled aria-busy="true"':'')+'><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> '+(noticeManualBusy?'ĐANG KIỂM TRA…':'KIỂM TRA TIN MỚI')+'</button><button type="button" data-nvs-notice-history class="nvs-inbox-action nvs-inbox-history" aria-expanded="'+noticeHistoryOpen+'"><i class="bi bi-clock-history" aria-hidden="true"></i> TRA CỨU ('+history.length+') <i class="bi '+(noticeHistoryOpen?'bi-chevron-up':'bi-chevron-down')+'" aria-hidden="true"></i></button></div></div>';
   html+=window.HVA_EDOS_PUSH_UI?.ui()||window.HVA_EDOS_BADGE?.permissionUI()||'';
   if(noticeManualMessage)html+='<p class="nvs-inbox-refresh-result" role="status" style="font-size:13px;font-weight:700;color:'+(noticeManualFailed?'#b42332':'#17633b')+';margin:4px 0 12px">'+esc(noticeManualMessage)+'</p>';
