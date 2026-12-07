@@ -1184,13 +1184,14 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
  function guard(t,e){if(!valid(t,e))throw Error('Phiên đăng nhập đã thay đổi.');}
  function paint(){
   document.querySelectorAll('[data-edos-push-status]').forEach(n=>{n.textContent=message;});
-  document.querySelectorAll('[data-edos-push-action]').forEach(n=>{n.disabled=busy;});
+  document.querySelectorAll('[data-edos-push-action],[data-edos-push-open],[data-edos-invite-choice]').forEach(n=>{n.disabled=busy;});
  }
  function status(v){message=v;paint();}
  function ui(){
   if(!supported()||!token())return '';
   if(owner&&owner!==token()){owner='';expires=0;message='Phiên đăng nhập đã thay đổi. Kiểm tra lại đăng ký thiết bị.';}
   if(expires&&expires<=Date.now()){expires=0;message='Thời gian nhận thử đã hết. Bấm bật để đăng ký lại.';}
+  if(mobile()&&typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function')return '<div class="edos-push-pilot-setting"><button type="button" class="edos-push-open" data-edos-push-open aria-haspopup="dialog"><i class="bi bi-phone" aria-hidden="true"></i> Nhận thông báo trên thiết bị <span>Kiểm thử</span> <i class="bi bi-chevron-right" aria-hidden="true"></i></button><p class="edos-push-open-status" data-edos-push-status role="status"></p></div>';
   return '<details class="edos-push-pilot-setting" '+(busy||document.querySelector('.edos-push-pilot-setting')?.open?'open':'')+'><summary><i class="bi bi-phone" aria-hidden="true"></i> Nhận thông báo trên thiết bị <span>Kiểm thử</span></summary><div class="edos-push-controls"><p>Cho phép EDOS báo tin khi không mở ứng dụng. Giai đoạn kiểm thử: 60 phút, chỉ tài khoản được phép.</p><div class="edos-push-actions"><button type="button" data-edos-push-action="enable" '+(busy?'disabled':'')+'>BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-push-action="disable" '+(busy?'disabled':'')+'>TẮT NHẬN</button></div><p data-edos-push-status role="status"></p></div></details>';
  }
  async function post(action,extra,t,ms=25000){
@@ -1268,18 +1269,29 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
  function savePreference(value){try{const k=preferenceKey();if(k)localStorage.setItem(k,JSON.stringify(value))}catch(_){}}
  function closeInvite(){if(invite){try{invite.close()}catch(_){}invite.remove();invite=null;}inviteToken='';}
  function deferInvite(){inviteDeferred=Date.now()+86400000;savePreference({deferUntil:inviteDeferred});closeInvite();}
- function showInvite(t,warning=false){
+ function showInvite(t,warning=false,manual=false){
   if(token()!==t||logoutToken===t)return;
   if(!invite){
    invite=document.createElement('dialog');invite.className='edos-push-invite';invite.setAttribute('aria-labelledby','edosPushInviteTitle');
-   invite.addEventListener('cancel',ev=>{ev.preventDefault();if(busy)return;if(invite.dataset.warning==='1')deferInvite();else showInvite(t,true)});
-   invite.addEventListener('click',ev=>{if(busy||token()!==t)return;const b=ev.target.closest('[data-edos-invite-choice]');if(!b)return;if(b.dataset.edosInviteChoice==='later')showInvite(t,true);else deferInvite();});
+   invite.addEventListener('cancel',ev=>{ev.preventDefault();if(busy)return;if(invite.dataset.manual==='1')closeInvite();else if(invite.dataset.warning==='1')deferInvite();else showInvite(t,true)});
+   invite.addEventListener('click',ev=>{if(busy||token()!==t)return;const b=ev.target.closest('[data-edos-invite-choice]');if(!b)return;if(b.dataset.edosInviteChoice==='close')closeInvite();else if(b.dataset.edosInviteChoice==='later')showInvite(t,true,invite.dataset.manual==='1');else deferInvite();});
    document.body.appendChild(invite);
   }
-  inviteToken=t;invite.dataset.warning=warning?'1':'0';
+  inviteToken=t;invite.dataset.warning=warning?'1':'0';invite.dataset.manual=manual?'1':'0';
   invite.innerHTML='<header>HVA-<span>EDOS</span></header><div class="edos-push-invite-body">'+
    (warning?'<svg class="edos-push-warning" viewBox="0 0 100 90" aria-hidden="true"><path d="M43 10 Q50 -1 57 10 L96 76 Q101 86 89 86 L11 86 Q-1 86 4 76Z" fill="#FFD43B" stroke="#E5AC00" stroke-width="2"/><path d="M50 29 L50 54" stroke="#222" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="69" r="5" fill="#222"/></svg><h2 id="edosPushInviteTitle" class="edos-push-warning-title">CẢNH BÁO</h2><p>Nếu không bật nhận thông báo trên thiết bị, thầy/cô có thể bỏ lỡ các thông báo quan trọng, văn bản triển khai, nhiệm vụ được giao và thời hạn thực hiện công việc từ nhà trường.</p><p class="edos-push-recommend">HVA-EDOS khuyến nghị thầy/cô bật nhận thông báo để không bỏ lỡ thông tin công vụ.</p>':'<svg class="edos-push-bell" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 12 Q26 12 26 38 L26 52 L17 63 Q50 70 83 63 L74 52 L74 38 Q74 12 50 12Z" fill="#FF9B25"/><circle cx="50" cy="10" r="5" fill="#FF9B25"/><path d="M42 69 Q50 83 58 69Z" fill="#FF9B25"/></svg><h2 id="edosPushInviteTitle">BẬT NHẬN THÔNG BÁO</h2><p>Thầy/cô vui lòng bật nhận thông báo trên thiết bị để kịp thời tiếp nhận thông tin và nhiệm vụ từ nhà trường, ngay cả khi không mở HVA-EDOS.</p>')+
    '<p class="edos-push-pilot-note">Chế độ kiểm thử: nhận thông báo trong 60 phút.</p><button type="button" data-edos-push-action="enable">BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-invite-choice="'+(warning?'defer':'later')+'">'+(warning?'TÔI ĐÃ HIỂU, ĐỂ SAU':'ĐỂ SAU')+'</button><p data-edos-push-status role="status"></p></div>';
+  // The original invitation and warning remain unchanged for automatic display.
+  // A manually opened dialog also retains the device's existing off control.
+  if(manual&&!warning){
+   const active=owner===t&&expires>Date.now()&&Notification.permission==='granted';
+   if(active){
+    const later=invite.querySelector('[data-edos-invite-choice]');
+    later.dataset.edosInviteChoice='close';later.textContent='ĐÓNG';
+   }
+   const off=document.createElement('button');off.type='button';off.dataset.edosPushAction='disable';off.textContent='TẮT NHẬN';
+   if(active||acceptedPreference(preference()))invite.querySelector('[data-edos-invite-choice]').before(off);
+  }
   if(!invite.open){try{invite.showModal()}catch(_){closeInvite();return}}
   paint();
  }
@@ -1319,6 +1331,25 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
    if(!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&logoutToken!==t)showInvite(t);
   }catch(_){}finally{if(checkingToken===t){checking=false;checkingToken='';}}
  }
+ async function openManualInvite(){
+  const t=token();if(!t||logoutToken===t||!supported()||busy||invite)return;
+  const e=++epoch;busy=true;status('Đang kiểm tra quyền nhận thông báo…');
+  try{
+   const d=await post('edosPushPilotStatus',{},t);guard(t,e);
+   if(d.version!=='EDOS_PUSH_PILOT_1'||d.enabled!==true||d.autoAvailable!==true||!(/^[A-Za-z0-9_-]{87}$/.test(d.publicKey||'')))throw Error('Backend chưa cho phép nhận thông báo tự động với tài khoản này.');
+   approvedToken=t;
+   const p=preference();
+   if(Number(p.activeUntil)>Date.now()&&Notification.permission==='granted'){
+    const r=await navigator.serviceWorker.getRegistration('./');guard(t,e);
+    const sub=await r?.pushManager?.getSubscription();guard(t,e);
+    if(sub&&sub.endpoint===p.endpoint){owner=t;expires=Number(p.activeUntil);}
+   }
+   status(owner===t&&expires>Date.now()&&Notification.permission==='granted'?'Đang bật nhận thử trên thiết bị.':'Chỉ dành cho tài khoản được Backend cho phép kiểm thử.');
+   if(logoutToken!==t&&!document.querySelector('dialog[open]'))showInvite(t,false,true);
+  }catch(err){if(valid(t,e))status(String(err.message||err).slice(0,200));}
+  finally{busy=false;paint();}
+ }
+ document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-edos-push-open]'))openManualInvite();});
  function refresh(){paint();checkInvite();}
  function invalidate(){++epoch;owner='';expires=0;approvedToken='';closeInvite();checkedToken='';nextCheck=0;inviteDeferred=0;}
  window.addEventListener('nvs:login-success',()=>{logoutToken='';refresh()});
@@ -1347,7 +1378,11 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 <style id="edos-push-pilot-ui-style">
 .edos-push-pilot-setting{margin:10px 0 12px;border:1px solid #c9dcfa;border-radius:10px;background:#f5f9ff;color:#183b60}
 .edos-push-pilot-setting summary{cursor:pointer;padding:12px;font:700 14px/1.4 Arial,sans-serif;color:#1C6BFF}
-.edos-push-pilot-setting summary span{font-size:11px;color:#64748b;margin-left:6px}
+.edos-push-pilot-setting summary span,.edos-push-open span{font-size:11px;color:#64748b;margin-left:6px}
+.edos-push-open{display:flex;align-items:center;gap:5px;width:100%;padding:12px;text-align:left;border:0;background:transparent;color:#1C6BFF;font:700 14px/1.4 Arial,sans-serif;cursor:pointer}
+.edos-push-open .bi-chevron-right{margin-left:auto}
+.edos-push-open-status{margin:0 12px 8px;font:12px/1.4 Arial,sans-serif;color:#64748b}
+.edos-push-open:disabled{opacity:.55;cursor:wait}
 .edos-push-controls{padding:0 12px 12px}.edos-push-controls p{margin:6px 0;font:13px/1.5 Arial,sans-serif}
 .edos-push-actions{display:flex;flex-wrap:wrap;gap:8px}
 .edos-push-actions button{min-height:42px;flex:1 1 auto;border:1px solid #1C6BFF;border-radius:8px;background:#fff;color:#1C6BFF;font:700 12px/1.4 Arial,sans-serif;padding:8px 12px}
@@ -1364,7 +1399,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 .edos-push-invite-body p.edos-push-recommend{color:#1C6BFF;font-weight:700}
 .edos-push-invite-body p.edos-push-pilot-note,.edos-push-invite-body p[data-edos-push-status]{font-size:12px;color:#64748b}
 .edos-push-invite-body button{display:block;width:100%;min-height:46px;margin-top:10px;padding:10px;border:1px solid #1C6BFF;border-radius:9px;background:#fff;color:#1C6BFF;font:700 14px/1.4 Arial,sans-serif;cursor:pointer}
-.edos-push-invite-body button[data-edos-push-action]{background:#1C6BFF;color:#fff;border-color:#FF9B25}
+.edos-push-invite-body button[data-edos-push-action="enable"]{background:#1C6BFF;color:#fff;border-color:#FF9B25}
 .edos-push-invite-body button:disabled{opacity:.55;cursor:wait}
 .edos-push-bell,.edos-push-warning{display:block;width:82px;height:76px;margin:0 auto}
 .edos-push-bell{transform-origin:50% 12%;animation:edosPushBellSwing .9s ease-in-out infinite}
