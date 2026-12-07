@@ -250,10 +250,13 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
  for(var i=0;i<7;i++,d.setUTCDate(d.getUTCDate()+1)){
   var date=d.toISOString().slice(0,10),day=d.getUTCDay();dates.push(date);
   ['Sáng','Chiều'].forEach(function(session){
+   var booked=hvaKTLActiveClassDay_(items,raw.className,date,session,except),count=new Set(booked.map(function(x){return hvaKTLSubjectKey_(x.subject);})).size,limit=hvaKTLSessionLimit_(session);
    for(var p=1;p<=5;p++){
     var own=ctx.slots.filter(function(s){return s.day===day&&s.session===session&&s.period===p;});
     var mine=own.filter(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);});
     var cell={date:date,session:session,start:p,end:p+length-1,state:'NO_TKB',label:'—',reason:'Không có tiết trong nguồn TKB của tài khoản.'};
+    cell.bookings=booked.filter(function(x){return Number(x.start)<=p&&p<=Number(x.end);}).map(function(x){return {teacher:String(x.teacher||'Chưa có họ tên'),subject:String(x.subject||''),room:String(x.room||''),start:Number(x.start),end:Number(x.end),status:String(x.status||'')};});
+    cell.subjectCount=count;cell.subjectLimit=limit;
     if(date<'2026-12-14'||date>'2027-01-05'||['2026-12-24','2026-12-25'].indexOf(date)>=0){
      cell.state='EXCLUDED';cell.reason=date>'2027-01-05'?'Ngoài đợt kiểm tra.':'Ngày không tổ chức kiểm tra.';
     }else if(session!==classSession){
@@ -276,9 +279,13 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
    }
   });
  }
- return {version:'A31_MATRIX_R3',week:week,length:length,dates:dates,cells:cells,teachingSessions:ctx.teachingSessions||hvaKTLTeachingSessions_(ctx.slots)};
+ return {version:'A31_MATRIX_R3',bookingOverlay:'A31_BOOKINGS_R1',week:week,length:length,dates:dates,cells:cells,teachingSessions:ctx.teachingSessions||hvaKTLTeachingSessions_(ctx.slots)};
 }
 
+function hvaKTLSessionLimit_(session){return session==='Sáng'?3:2;}
+function hvaKTLActiveClassDay_(items,cls,date,session,except){
+ return items.map(function(x){return x.data;}).filter(function(x){return x.id!==except&&['CANCELLED','RETURNED'].indexOf(x.status)<0&&x.className===cls&&x.date===date&&x.session===session;});
+}
 function hvaKTLClash_(r,items,except){
  if(!r.username)throw Error('Thiếu tài khoản giáo viên khi kiểm tra lịch.');
  var clash=items.map(function(x){return x.data;}).find(function(x){
@@ -304,8 +311,9 @@ function hvaKTLClash_(r,items,except){
  });
  if(peers.some(function(x){return hvaKTLSubjectKey_(x.subject)===hvaKTLSubjectKey_(r.subject);}))
   throw Error('Lớp đã có lịch cùng môn trong buổi này.');
- if((new Set(peers.map(function(x){return hvaKTLSubjectKey_(x.subject);}))).size>=2)
-  throw Error('Một lớp không được có quá 02 môn kiểm tra trong một buổi.');
+ var limit=hvaKTLSessionLimit_(r.session);
+ if((new Set(peers.map(function(x){return hvaKTLSubjectKey_(x.subject);}))).size>=limit)
+  throw Error('Lớp '+r.className+' đã đủ '+limit+' môn kiểm tra trong buổi '+r.session.toLowerCase()+'. Không được đăng ký thêm.');
  if(peers.some(function(x){return Number(r.start)<=Number(x.end)&&Number(x.start)<=Number(r.end);}))
   throw Error('Trùng tiết với một môn kiểm tra khác của lớp trong cùng buổi.');
  // Đối chiếu TOÀN TRƯỜNG: một phòng/khu vực không được cấp cho hai lớp trùng tiết.
@@ -396,7 +404,7 @@ function hvaKTLTestRoute_(actor,p){
   if(scenario==='TEACHER')copy.push({data:Object.assign({},base,{username:target.username})});
   if(scenario==='CLASS')copy.push({data:Object.assign({},base,{className:r.className})});
   if(scenario==='ROOM')copy.push({data:Object.assign({},base,{room:r.room})});
-  if(scenario==='LIMIT')copy.push({data:Object.assign({},base,{id:'TEST_ONLY_1',className:r.className,subject:'__TEST_1__',start:1,end:1})},{data:Object.assign({},base,{id:'TEST_ONLY_2',className:r.className,subject:'__TEST_2__',start:2,end:2})});
+  if(scenario==='LIMIT')for(var i=1;i<=hvaKTLSessionLimit_(r.session);i++)copy.push({data:Object.assign({},base,{id:'TEST_ONLY_'+i,className:r.className,subject:'__TEST_'+i+'__',start:i,end:i})});
   return copy;
  }
  var result={ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,scenario:scenario,source:'TKB lần 2 – 02/11/2026',target:{name:target.name,team:target.team}};
