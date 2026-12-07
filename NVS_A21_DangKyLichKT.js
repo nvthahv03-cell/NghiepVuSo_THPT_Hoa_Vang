@@ -38,12 +38,23 @@ function buildGrades(selected=''){
  gradeSelect.disabled=!grades.length;
  if(grades.includes(selected))gradeSelect.value=selected;
 }
+function classSession(cls){
+ const m=String(cls||'').match(/^(10|11|12)\/([1-9]\d*)$/);if(!m)return '';
+ const g=Number(m[1]),n=Number(m[2]);if(n>(g===12?12:9))return '';
+ return g===10||g===11&&n<=6?'Sáng':'Chiều';
+}
+function syncClassSession(){
+ const s=$('a21Session'),expected=classSession(classSelect.value);
+ for(const o of s.options)o.disabled=!!expected&&!!o.value&&o.value!==expected;
+ if(expected)s.value=expected;
+}
 function buildSubjects(selected=''){
  const subjects=sortedUnique(slots().filter(s=>s.className===classSelect.value).map(s=>s.subject));
  subjectSelect.replaceChildren(new Option('Chọn môn theo TKB',''));
  subjects.forEach(s=>subjectSelect.add(new Option(s,s)));
  subjectSelect.disabled=!subjects.length;
  if(subjects.includes(selected))subjectSelect.value=selected;
+ syncClassSession();
 }
 function buildClassSelect(grade,selected='',subject=''){
  classSelect.replaceChildren(new Option(grade?'Chọn lớp giảng dạy':'Chọn khối trước',''));
@@ -230,6 +241,8 @@ async function post(action,data){
 }
 function localCheck(r){
  const problems=[];
+ const requiredSession=classSession(r.className);
+ if(requiredSession&&r.session&&r.session!==requiredSession)problems.push('Lớp '+r.className+' học chính khóa buổi '+requiredSession.toLowerCase()+'; không đăng ký trái buổi.');
  if(r.className&&r.subject&&r.date&&r.session&&r.start&&r.end){
   if(registration?.version==='A31_TKB_R2'&&!registration.error){
    const day=new Date(r.date+'T00:00:00Z').getUTCDay();
@@ -546,7 +559,7 @@ function testValidate(d){if(d?.mode!=='A31_TEST_R1'||d.readOnly!==true)throw Err
 function testPerson(){return testRoster.find(t=>t.username===testTeacher.value);}
 function testClassOptions(){
  testClass.replaceChildren(new Option('Chọn lớp – môn',''));const t=testPerson();
- (t?.classes||[]).forEach((x,i)=>testClass.add(new Option(x.className+' – '+x.subject,String(i))));
+ (t?.classes||[]).forEach((x,i)=>testClass.add(new Option(x.className+' – '+x.subject+' ('+classSession(x.className)+')',String(i))));
  testClass.disabled=!t?.classes?.length;
 }
 async function testCatalog(){
