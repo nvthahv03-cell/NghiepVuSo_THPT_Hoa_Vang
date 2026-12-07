@@ -81,3 +81,13 @@ Kết quả chạy test giả lập trong môi trường JavaScript: GV lưu l�
 - Module 35: dùng chính action POST ktScheduleSuggest với view='matrix', week='yyyy-MM-dd', length=1..5 và record như cũ. Trả matrix.version=A31_MATRIX_R3, 7 ngày, 70 ô (2 buổi × 5 tiết × 7 ngày); server xác định trạng thái. Không thêm action Router mới ngoài ktScheduleSuggest đã nêu. Cả ma trận, gợi ý, lưu đều chặn dữ liệu TKB mâu thuẫn trong nguồn đã đọc.
 - Ngày 14/12/2026–05/01/2027; chỉ loại 24–25/12 theo ngày. Ô ngoài khung, không có TKB hoặc trùng ca tập trung không được chọn. Không khẳng định TKB tuần lặp lại là lịch học thực tế ngày nghỉ; phải xác minh các ngày đặc biệt với BGH.
 - Kiểm thử bổ sung: 13/13 ca ma trận backend, 3/3 tình huống TKB mâu thuẫn, 4/4 kiểm thử thao tác với DOM giả lập. Đã kiểm tra cú pháp frontend và backend, 7 script inline của HTML. Chưa kiểm thử trình duyệt thật, đồng thời nhiều người hoặc Apps Script đang vận hành. Nhánh phát triển chưa merge main.
+
+
+## A.3.1 — KIỂM THỬ NGHIỆP VỤ (TEST R1)
+
+- Dùng module 35 mới nhất trên main. Router giữ nguyên nếu đã có ktScheduleSuggest trong nhóm POST; không bổ sung action khác.
+- Cửa sổ riêng dành cho BGH/Admin có quyền được xác thực tại server từ nhân sự chuẩn. Không đổi session/actor, không đăng nhập thay GV. Danh mục chỉ gồm nhân sự khớp duy nhất họ tên với TKB và có lớp/môn đủ điều kiện theo nguồn hiện có.
+- Các view testCapability, testCatalog, testMatrix, testSuggest, testCheck dùng action ktScheduleSuggest và thoát trước các helper có khả năng tạo sheet/ghi dữ liệu. Chỉ đọc bảng lịch hiện có; nếu bảng hoặc JSON nguồn hỏng thì báo lỗi. Chặn mọi action lưu/gửi có view test.
+- Kịch bản REAL đọc lịch hiện có; TEACHER/CLASS/LIMIT/ROOM chèn xung đột giả lập trong bộ nhớ từng ca, không lưu. Gợi ý trong REAL dùng thuật toán chung; trong kịch bản giả lập toàn bộ ca bị chặn thì không đề xuất.
+- Kiểm thử mock 17/17 tình huống (quyền, phiên, danh mục, ca, 4 xung đột trên check và matrix, 70 ô, gợi ý, chặn ghi). Mock cố ý ném lỗi nếu gọi lock hoặc CommonDb.ensureSheet. Chưa thử trên Web App đang hoạt động.
+- Nghiệm thu: cập nhật module 35, Deploy New version giữ nguyên URL /exec, đăng nhập BGH, mở A.3.1 và kiểm tra nút KIỂM THỬ NGHIỆP VỤ; chọn GV có TKB, phòng giả định, mở ma trận và thử 4 kịch bản. Đối chiếu số dòng CSDL trước/sau; kiểm tra tài khoản GV không thấy nút và server từ chối. Chưa mở rộng ra các nghiệp vụ khác.
