@@ -755,7 +755,35 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 }
 }
 @media print{#a31StandardHead{display:none!important}}
-</style></head><body><script>{const code=new URLSearchParams(location.search).get('code');if(['A.2.1','A.2.2'].includes(code))document.body.classList.add('hva-a21-standard');if(code==='A.2.2')document.body.classList.add('hva-a22-direct');}</script>
+</style>
+<style id="a31MatrixStyles">
+.a31-matrix-section{margin:16px 0;padding:14px;border:1px solid #c3d8ee;border-radius:12px;background:#f8fbff;color:#173b5e}
+.a31-matrix-section [hidden]{display:none!important}
+.a31-matrix-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.a31-matrix-intro strong{color:#1C6BFF;font-size:14px}.a31-matrix-intro p,.a31-matrix-note{font-size:12px;line-height:1.55;margin:6px 0;color:#48647c}
+.a31-matrix-open{background:#1C6BFF!important;color:white!important;border:1px solid #1C6BFF!important;border-radius:9px;padding:10px 20px;font-weight:800}
+.a31-matrix-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:14px 0}
+.a31-matrix-controls label{display:flex;flex-direction:column;gap:4px;min-width:140px;font-size:12px;font-weight:700}.a31-matrix-controls select{min-height:38px}
+.a31-matrix-legend{display:flex;gap:6px;flex-wrap:wrap}.a31-matrix-legend span{border-radius:5px;padding:5px 8px;font-size:11px;font-weight:700}
+.a31-matrix-scroll{overflow-x:auto;margin:8px 0 14px;-webkit-overflow-scrolling:touch}
+.a31-matrix-table{width:100%;min-width:680px;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.a31-matrix-table caption{text-align:left;color:#1C6BFF;font-weight:800;padding:4px 0}
+.a31-matrix-table th{font-size:12px;background:#e7effb;color:#17467b;padding:6px 3px;border-radius:5px}
+.a31-matrix-table th:first-child{width:52px}
+.a31-matrix-table td{padding:0;vertical-align:middle}
+.a31-matrix-cell{width:100%;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid transparent;border-radius:7px;padding:4px 2px;font-size:12px;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.a31-matrix-cell small{font-size:10px;line-height:1.25}.a31-matrix-cell[aria-pressed="true"],.a31-selected-legend{border:2px solid #FF9B25!important}
+.a31-matrix-section [data-state="AVAILABLE"]{background:#d1fae5;color:#065f46}
+.a31-matrix-section [data-state="BLOCKED"]{background:#fee2e2;color:#9f1239}
+.a31-matrix-section [data-state="OTHER"]{background:#dbeafe;color:#174ea6}
+.a31-matrix-section [data-state="NO_TKB"]{background:#edf1f5;color:#506176}
+.a31-matrix-section [data-state="EXCLUDED"]{background:#eceff3;color:#697887;text-decoration:line-through}
+.a31-matrix-cell[data-state="AVAILABLE"]:hover{border-color:#1C6BFF}.a31-matrix-cell:focus-visible{outline:2px solid #1C6BFF;outline-offset:1px}
+.a31-matrix-cell[disabled]{opacity:1;cursor:default}
+#a31MatrixStatus{font-size:13px;font-weight:700;line-height:1.5;color:#17467b;min-height:1.2em}
+@media(max-width:600px){.a31-matrix-section{padding:10px}.a31-matrix-open{width:100%}.a31-matrix-controls label{flex:1;min-width:135px}.a31-matrix-controls button{flex:1}.a31-matrix-table{min-width:650px}}
+</style>
+</head><body><script>{const code=new URLSearchParams(location.search).get('code');if(['A.2.1','A.2.2'].includes(code))document.body.classList.add('hva-a21-standard');if(code==='A.2.2')document.body.classList.add('hva-a22-direct');}</script>
 <div class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./NghiepVu.html" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></div><header class="hva-report-legacy-header hva-a-header"><div class="hva-a-header-top"><a class="hva-a-back" href="./NghiepVu.html" aria-label="Quay lại Nghiệp vụ số" title="Quay lại Nghiệp vụ số">←</a><div class="hva-a-identity"><div class="hva-a-school">TRƯỜNG THPT HÒA VANG</div><div class="hva-a-brand"><span class="hva-a-brand-hva">HVA</span><span class="hva-a-brand-dash">–</span><b class="hva-a-brand-edos">EDOS</b></div></div></div><div class="hva-a-header-bottom"><div class="hva-a-section-code" id="a22HeaderCode">HỒ SƠ CHUYÊN MÔN</div><h1 id="a22HeaderTitle">Biểu mẫu nghiệp vụ số</h1><p>Soạn hồ sơ · Kiểm tra nội dung · Nộp theo quyền được cấp</p></div></header>
 <main><div class="hva-a-flow" aria-label="Quy trình hồ sơ"><span><b>1</b> Mở mẫu Drive</span><span><b>2</b> Nộp liên kết Drive</span><span><b>3</b> Nhận mã tiếp nhận</span></div><div class="hva-a-status" id="a22Connection" role="status" aria-live="polite"><span class="hva-a-status-dot" aria-hidden="true"></span><span id="a22ConnectionText">Đang kiểm tra quyền nộp hồ sơ…</span></div><div class="note hva-a-brief" role="note"><i class="hva-brief-icon" aria-hidden="true">i</i><span>Hồ sơ chỉ được coi là <b>đã nộp</b> khi máy chủ trả <b>mã tiếp nhận</b>. Nếu chưa kết nối, thầy/cô vẫn có thể soạn và lưu bản nháp. Không đưa thông tin cá nhân nhạy cảm của học sinh vào biểu mẫu.</span></div>
 
@@ -829,6 +857,16 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
  <div><label for="a21RoomType">Địa điểm kiểm tra *</label><select id="a21RoomType" required><option value="CLASSROOM">Phòng học của lớp</option><option value="COMPUTER">Phòng máy (Tin học)</option><option value="LAB">Phòng thí nghiệm / thực hành</option><option value="FUNCTION">Phòng chức năng khác</option><option value="OUTDOOR">Sân tập / khu vực ngoài trời</option></select></div>
  <div class="a21-room-detail" id="a21RoomWrap"><label for="a21Room">Phòng kiểm tra *</label><select id="a21Room" required><option value="">Chọn phòng kiểm tra</option><option value="P. 01">P. 01</option><option value="P. 02">P. 02</option><option value="P. 03">P. 03</option><option value="P. 04">P. 04</option><option value="P. 05">P. 05</option><option value="P. 06">P. 06</option><option value="P. 07">P. 07</option><option value="P. 08">P. 08</option><option value="P. 09">P. 09</option><option value="P. 10">P. 10</option><option value="P. 11">P. 11</option><option value="P. 12">P. 12</option><option value="P. 13">P. 13</option><option value="P. 14">P. 14</option><option value="P. 15">P. 15</option><option value="P. 16">P. 16 – Phòng bộ môn Vật lí</option><option value="P. 17">P. 17 – Phòng Hội đồng</option><option value="OTHER">Khu vực / phòng khác (ghi rõ)</option></select><input id="a21RoomOther" hidden maxlength="90" placeholder="Nhập tên phòng / khu vực khác" autocomplete="off"><small class="a21-field-help">Danh mục chuẩn P. 01–P. 17. Phòng khác phải ghi rõ để đối chiếu.</small></div>
  </div>
+ <section id="a31MatrixSection" aria-label="Đăng ký trực tiếp trên ma trận TKB" class="a31-matrix-section">
+  <div class="a31-matrix-intro"><div><strong>ĐĂNG KÝ TRỰC TIẾP TRÊN MA TRẬN TKB</strong><p>Chọn lớp, môn, hình thức và phòng kiểm tra; sau đó chọn số tiết và bấm Đăng ký.</p></div><button type="button" id="a31MatrixOpen" class="a31-matrix-open"><i class="bi bi-calendar-plus" aria-hidden="true"></i> ĐĂNG KÝ</button></div>
+  <div id="a31MatrixPanel" hidden>
+   <div class="a31-matrix-controls"><label>Tuần kiểm tra<select id="a31MatrixWeek"><option value="2026-12-14">14/12 – 20/12/2026</option><option value="2026-12-21">21/12 – 27/12/2026</option><option value="2026-12-28">28/12/2026 – 03/01/2027</option><option value="2027-01-04">04/01 – 05/01/2027</option></select></label><label>Số tiết liên tiếp<select id="a31MatrixLength"><option value="1">1 tiết</option><option value="2">2 tiết</option><option value="3">3 tiết</option><option value="4">4 tiết</option><option value="5">5 tiết</option></select></label><button type="button" id="a31MatrixRefresh" class="secondary">↻ Kiểm tra lại</button><button type="button" id="a31MatrixClose" class="secondary">Đóng bảng</button></div>
+   <div class="a31-matrix-legend" aria-label="Chú giải"><span data-state="AVAILABLE">Có thể chọn</span><span data-state="BLOCKED">Không đủ điều kiện</span><span data-state="OTHER">Lớp/môn khác</span><span data-state="NO_TKB">Chưa có tiết phù hợp</span><span data-state="EXCLUDED">Ngoài khung/ngày loại trừ</span><span class="a31-selected-legend">Đang chọn</span></div>
+   <p id="a31MatrixStatus" role="status" aria-live="polite"></p>
+   <div id="a31MatrixTables"></div>
+   <p class="a31-matrix-note">Màu xanh chỉ xác nhận ca phù hợp tại thời điểm kiểm tra, không giữ chỗ. Sau khi chọn, kiểm tra thông tin và lưu nháp; hệ thống đối chiếu lại toàn trường.</p>
+  </div>
+ </section>
  <div class="a21-form-title">02 · KIỂM TRA VÀ XEM TRƯỚC</div>
  <section class="a21-preview-block" aria-labelledby="a21PreviewTitle">
   <div class="a21-preview-heading"><strong id="a21PreviewTitle">BẢNG XEM TRƯỚC LỊCH ĐĂNG KÝ</strong><span id="a21PreviewState">Chưa đủ thông tin</span></div>
@@ -928,7 +966,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261126-v17"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-r3"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
