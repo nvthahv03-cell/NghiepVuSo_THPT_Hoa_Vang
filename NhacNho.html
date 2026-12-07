@@ -239,8 +239,9 @@ body{background:#f0f5fa}.shell{max-width:1220px;margin:10px auto;padding:0 12px 
  const getStore=(k)=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||""}catch(e){return ""}};
  window.NVS_REMINDER_BRIDGE=Object.assign({
    getSession:async function(){
-     const token=getStore("hvaSessionToken"),ex=Number(getStore("hvaSessionExpiresAt"));
-     if(!token||!Number.isFinite(ex)||ex<=Date.now())throw Error("Phiên đăng nhập EDOS đã hết hạn.");
+     const auth=window.HVAPersonnel?.ensureAuth?.();
+     if(!auth?.getSessionState?.().validLocal)throw Error("Phiên đăng nhập EDOS đã hết hạn.");
+     const token=auth.withAuthBody({}).sessionToken;
      const u=JSON.parse(getStore("user")||"{}");
      const role=String(u.chucVu||u.viTriViecLam||"")+" "+String(u.vaiTro||u.role||"");
      const folded=Array.from(role.normalize("NFD")).filter(ch=>{const c=ch.charCodeAt(0);return c<768||c>879}).join("").replace(/đ/gi,"d").toLowerCase();
@@ -302,11 +303,11 @@ const scenarios=[
 function nvsReminderBGHGuard(){
   let user={};try{user=JSON.parse(localStorage.getItem('user')||sessionStorage.getItem('user')||'{}')||{};}catch(_){}
   const token=localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken');
-  const expiry=Number(localStorage.getItem('hvaSessionExpiresAt')||sessionStorage.getItem('hvaSessionExpiresAt')||0);
+  const validSession=window.HVAPersonnel?.ensureAuth?.()?.getSessionState?.().validLocal===true;
   const foldRole=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const job=foldRole(user.chucVu||user.viTriViecLam||user['Vị trí việc làm']);
   const role=foldRole(user.vaiTro||user.role);
-  if(!token||!Number.isFinite(expiry)||expiry<=Date.now()){location.replace('./index.html');return false;}
+  if(!token||!validSession){location.replace('./index.html');return false;}
   if(!(/hieu truong|pho hieu truong|ban giam hieu/.test(job)||/^(bgh|hieu_truong|pho_hieu_truong|admin|quantri)$/.test(role))){
     document.body.innerHTML='<main style="font:16px Arial;max-width:520px;margin:12vh auto;padding:28px;text-align:center"><h2>Không có quyền truy cập</h2><p>Chức năng quản lý Nhắc nhở công vụ chỉ dành cho Ban Giám hiệu.</p><a href="./index.html">Quay về NVS</a></main>';
     return false;
@@ -323,7 +324,7 @@ function visiblePeople(){
    const label=fold([g.name,g.tenNhom,g.groupName,g.tenTo,g.groupKey].join(' '));
    if(label.includes(q))(g.members||[]).forEach(m=>matchingGroupUsers.add(String(m.username||'')));
  });
- return state.people.filter(p=>(!t||p.to===t)&&(!q||fold([p.hoTen,p.username,p.to,p.chucVu].join(' ')).includes(q)||matchingGroupUsers.has(p.username)));
+ return state.people.filter(p=>(!qt55Source||(qt55Draft&&qt55Draft.recipients.includes(p.username)))&&(!t||p.to===t)&&(!q||fold([p.hoTen,p.username,p.to,p.chucVu].join(' ')).includes(q)||matchingGroupUsers.has(p.username)));
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const err=e=>String(e&&e.message||e||'Không xác định');
@@ -337,7 +338,9 @@ function renderPeople(){
  const visible=visiblePeople(),visUsers=new Set(visible.map(p=>p.username));
  const rows=arr=>arr.map(p=>'<label class="person"><input type="checkbox" data-user="'+esc(p.username)+'" '+(state.selected.has(p.username)?'checked':'')+'><span><strong>'+esc(p.hoTen)+'</strong><small>'+esc(p.to||'Chưa xác định tổ')+' · '+esc(p.chucVu||p.username)+'</small></span></label>').join('');
  let out='',count=0,renderedUsers=new Set();
- if(team||q){
+ if(qt55Source){
+   out='<div class="hva-remind-result-title">Người chưa xác nhận đã xem <span>'+visible.length+' người</span></div>'+rows(visible);
+ }else if(team||q){
    // Khi đang lọc: chỉ hiển thị kết quả người nhận, không lặp theo Hội đồng, Chi bộ, Tổ.
    out='<div class="hva-remind-result-title">'+esc(team||'Kết quả tìm nhân sự')+' <span>'+visible.length+' người</span></div>'+rows(visible);
  }else{
@@ -363,7 +366,7 @@ function renderPeople(){
  $('people').innerHTML=out&&visible.length?out:'<div class="muted" style="padding:12px">Không tìm thấy nhân sự phù hợp.</div>';
  $('selectionCount').textContent='Đã chọn '+state.selected.size+' người nhận';
  $('personCount').textContent='Tìm thấy '+visible.length+' người'+(!q&&!team?' · '+count+' nhóm':'');
- $('selectedChips').innerHTML=[...state.selected].map(u=>{const p=state.people.find(x=>x.username===u);return '<span class="selected-chip">'+esc(p?.hoTen||u)+'<button type="button" data-remove="'+esc(u)+'" aria-label="Bỏ chọn '+esc(p?.hoTen||u)+'">×</button></span>';}).join('')||'<span class="muted">Chưa chọn người nhận.</span>';
+ $('selectedChips').innerHTML=[...state.selected].map(u=>{const p=state.people.find(x=>x.username===u);return '<span class="selected-chip">'+esc([p?.hoTen||u,p?.to].filter(Boolean).join(' · '))+'<button type="button" data-remove="'+esc(u)+'" aria-label="Bỏ chọn '+esc(p?.hoTen||u)+'">×</button></span>';}).join('')||'<span class="muted">Chưa chọn người nhận.</span>';
 }
 function normalizePersonnel(m){
 return {username:String(m.username||m.userName||'').trim(),hoTen:String(m.hoTen||m.name||'').trim(),to:String(m.to||m.tenTo||m.toChuyenMon||m.groupLabel||'').trim(),chucVu:String(m.chucVu||m.vaiTro||'').trim()};
@@ -411,19 +414,20 @@ async function qt55ReadDraft(){
  const token=state.session?.sessionToken;if(!isBGH()||!token||!qt55Source||qt55Source.length>150)throw Error('Không xác minh được nguồn nhắc nhở.');
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),30000);
  try{
- const r=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'qt55ReminderDraft',sessionToken:token,publishId:qt55Source}),signal:ctl.signal,cache:'no-store'});
+ const auth=window.HVAPersonnel?.ensureAuth?.();if(!auth?.getSessionState?.().validLocal||auth.withAuthBody({}).sessionToken!==token)throw Error('Phiên đăng nhập đã thay đổi.');
+ const r=await auth.postJson('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{action:'qt55ReminderDraft',publishId:qt55Source},{signal:ctl.signal,cache:'no-store'});
  if(!r.ok)throw Error('Không kết nối được QT5.5.');
  const d=await r.json(),v=d.draft;
  if(d.success!==true||d.version!=='QT55-R1'||!v||v.publishId!==qt55Source||!Array.isArray(v.recipients)||v.unread!==v.recipients.length||new Set(v.recipients).size!==v.recipients.length||!v.recipients.every(x=>typeof x==='string'&&x)||typeof v.content!=='string'||typeof v.title!=='string')throw Error(d.message||'Chưa xác minh được danh sách chưa xem.');
  const current=await call('getSession');
  if(current.sessionToken!==token||!current.isBGH)throw Error('Phiên đăng nhập đã thay đổi.');
- const matched=v.recipients.map(u=>state.people.filter(p=>p.username===u));
- if(matched.some(a=>a.length!==1))throw Error('Có tài khoản chưa khớp danh sách nhân sự. Không tự chọn theo họ tên.');
- return v;
+ const matched=v.recipients.map(u=>state.people.filter(p=>String(p.username).trim().toLowerCase()===String(u).trim().toLowerCase()));
+ if(matched.some(a=>a.length!==1))throw Error('Có '+matched.filter(a=>a.length!==1).length+' tài khoản chưa khớp danh sách nhân sự. Không tự chọn theo họ tên.');
+ return {...v,recipients:matched.map(a=>a[0].username)};
  }finally{clearTimeout(timeout)}
 }
 function qt55Apply(v){
- qt55Draft=v;state.selected=new Set(v.recipients);state.templates=new Set(['NN-VB01']);
+ qt55Draft=v;state.selected=new Set(v.recipients);state.templates=new Set(['NN-VB01']);$('team').value='';$('search').value='';
  updateTemplateView();renderPeople();
  $('subject').value=v.title;$('content').value=v.content;
  $('facts').value='Nguồn: QT5.5 – Theo dõi triển khai văn bản\n'+v.sourceTitle+'\nSố người chưa xác nhận đã xem: '+v.unread+'\nMã phát hành: '+v.publishId;
@@ -436,8 +440,9 @@ async function qt55Initialize(){
  $('sendBtn').disabled=true;
  status('sendStatus','Đang tải danh sách chưa xem mới nhất từ QT5.5...');
  try{
+ const v=await qt55ReadDraft();
  document.querySelector('[data-remind-mode="other"]')?.click();
- qt55Apply(await qt55ReadDraft());
+ qt55Apply(v);
  }catch(e){qt55Ready=false;state.selected.clear();renderPeople();$('verified').checked=false;$('sendBtn').disabled=true;status('sendStatus','Không thể lập dự thảo từ QT5.5: '+err(e)+'. Quay lại Quản trị để thử lại.','error')}
 }
 async function qt55BeforeTransfer(){
@@ -463,7 +468,7 @@ $('headUser').classList.add('authenticated');
 $('authInfo').textContent='Đã xác thực BGH. Nội dung chỉ được gửi sau khi Trung tâm Phát hành xác nhận.';
 const connected=!!window.localStorage&&!qt55Source; // Chỉ chuyển bản dự thảo sang TTPH; không phát hành tại đây
 $('sendBtn').disabled=!connected;
-if(!connected)status('sendStatus','Đang ở chế độ chuẩn bị nội dung. Backend chưa có chức năng gửi và lưu nhắc nhở; nút Gửi được khóa để tránh ghi nhận sai.','error');
+if(qt55Source)status('sendStatus','Đang xác thực và tải người chưa xác nhận từ Quản trị…');else if(!connected)status('sendStatus','Đang ở chế độ chuẩn bị nội dung. Backend chưa có chức năng gửi và lưu nhắc nhở; nút Gửi được khóa để tránh ghi nhận sai.','error');
 $('geminiBtn').disabled=false; // Có mẫu dự phòng khi AI chưa kết nối.
 const r=await call('getPersonnel',{sessionToken:state.session.sessionToken});state.people=Array.isArray(r)?r:Array.isArray(r?.people)?r.people:[];
 state.people=state.people.map(normalizePersonnel).filter(p=>p.username&&p.hoTen).filter((p,i,a)=>a.findIndex(x=>x.username===p.username)===i).sort((a,b)=>a.hoTen.localeCompare(b.hoTen,'vi'));
@@ -621,7 +626,7 @@ try{
   const doc={moduleSource:'NhacNhoCongVu',docId:'NN-'+requestId,title,type:'NHẮC NHỞ CÔNG VỤ',
     version:'v1',author:state.session.hoTen||state.session.username,createdAt:new Date().toISOString(),
     data:{noiDung:content,scenarioCode:p.scenarioCode,scenarioCodes:p.scenarioCodes,
-      level:p.level,eventDate:p.eventDate,deadline:p.deadline,requestId},
+      level:p.level,eventDate:p.eventDate,deadline:p.deadline,requestId,...(qt55Source?{sourcePublishId:qt55Source,reminderRound:1}:{})},
     recipients:selected,workflow:[{id:'CONFIRM_READ'}]};
   localStorage.setItem('TTDHS_CURRENT_DOC',JSON.stringify(doc));
   const stored=JSON.parse(localStorage.getItem('TTDHS_CURRENT_DOC')||'null');
@@ -732,7 +737,7 @@ modes.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.remindMode)
 $('hvaRemindTaskRefresh').addEventListener('click',load);
 $('hvaRemindTaskFilter').addEventListener('change',render);
 $('hvaRemindTaskList').addEventListener('click',e=>{const b=e.target.closest('[data-hva-task-id]');if(!b)return;const task=all.find(x=>String(x.recordId)===b.dataset.hvaTaskId);choose(task)});
-selectMode('quick');
+selectMode(new URLSearchParams(location.search).has('qt55PublishId')?'other':'quick');
 })();
 </script><script defer src="./HVA_VoiceSearch.js"></script>
 </body></html>
