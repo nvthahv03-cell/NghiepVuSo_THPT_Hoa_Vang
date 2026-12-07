@@ -285,7 +285,7 @@ function updatePreview(){
  const dateInvalid=!!rawDay&&!viToIso(rawDay);
  const r={...p,start:Number(p.start),end:Number(p.end)};
  const issues=localCheck(r);
- if(!p.room)issues.push('Chọn phòng P. 01–P. 17 hoặc ghi rõ phòng/khu vực khác.');
+ if(!p.room)issues.push('Chọn phòng trong danh mục hoặc ghi rõ phòng/khu vực khác.');
  if(dateInvalid)issues.unshift('Ngày không đúng định dạng Việt Nam dd/mm/yyyy hoặc không tồn tại.');
  const incomplete=!p.className||!p.subject||!p.date||!p.session||!p.start||!p.end||!p.assessment||!p.room;
  row.innerHTML='<tr>'+[
@@ -475,7 +475,27 @@ function matrixInvalidate(close=false){
 }
 const matrixLabels={AVAILABLE:'Có thể chọn',BLOCKED:'Không đủ điều kiện',OTHER:'Lớp/môn khác',NO_TKB:'Chưa có TKB',EXCLUDED:'Không đăng ký'};
 // Keep the server's 70-cell contract; render only verified teaching shifts.
+function matrixBookingHeader(th,cell){
+ if(!cell||!Number.isInteger(cell.subjectCount)||!Number.isInteger(cell.subjectLimit))return;
+ const el=document.createElement('small');el.className='a31-booking-count';
+ el.textContent=cell.subjectCount+'/'+cell.subjectLimit+' môn';
+ if(cell.subjectCount>=cell.subjectLimit)el.classList.add('a31-booking-full');
+ th.append(el);
+}
+function matrixBookingDetails(td,cell){
+ const rows=Array.isArray(cell?.bookings)?cell.bookings:[];
+ if(!rows.length)return;
+ const wrap=document.createElement('div');wrap.className='a31-booking-list';
+ const status={DRAFT:'Nháp giữ chỗ',WAIT_TTCM:'Chờ TTCM',WAIT_BGH:'Chờ BGH',APPROVED:'Đã duyệt'};
+ for(const x of rows){
+  const box=document.createElement('div');box.className='a31-booking-item';
+  for(const [tag,value] of [['strong',x.subject],['span',x.teacher],['small',x.room||'Chưa có phòng'],['small',status[x.status]||'Đã đăng ký']]){
+   const el=document.createElement(tag);el.textContent=value||'—';box.append(el);
+  }wrap.append(box);
+ }td.append(wrap);
+}
 function matrixDisplaySessions(data){
+ if(data?.bookingOverlay!=='A31_BOOKINGS_R1')throw Error('Cần cập nhật module 35 để hiển thị các ca đã đăng ký và giới hạn môn mới.');
  const sessions=data?.teachingSessions;
  if(!Array.isArray(sessions)||!sessions.length||sessions.some(s=>!['Sáng','Chiều'].includes(s)))throw Error('Cần cập nhật module 35 để xác định đầy đủ buổi dạy của giáo viên.');
  return ['Sáng','Chiều'].filter(s=>sessions.includes(s));
@@ -492,7 +512,7 @@ function drawMatrix(data,key,seq,turn){
   const t=el('table');t.className='a31-matrix-table';
   t.append(el('caption','BUỔI '+session.toLocaleUpperCase('vi')));
   const head=el('thead'),hr=el('tr');hr.append(el('th','Tiết'));
-  data.dates.forEach((d,i)=>{const th=el('th',days[i]);th.append(el('div',displayDate(d).slice(0,5)));th.scope='col';hr.append(th);});head.append(hr);t.append(head);
+  data.dates.forEach((d,i)=>{const th=el('th',days[i]);th.append(el('div',displayDate(d).slice(0,5)));matrixBookingHeader(th,map.get(d+'|'+session+'|1'));th.scope='col';hr.append(th);});head.append(hr);t.append(head);
   const body=el('tbody');
   for(let p=1;p<=5;p++){
    const row=el('tr'),th=el('th',String(p));th.scope='row';row.append(th);
@@ -515,13 +535,13 @@ function drawMatrix(data,key,seq,turn){
     }else if(cell.state==='BLOCKED'){
      b.onclick=()=>{if(matrixSeq!==seq||matrixKey()!==key||requestId!==turn){matrixInvalidate();return;}matrixSetMsg(displayDate(d)+' · '+session+' · Tiết '+p+': '+cell.reason,true);};
     }
-    td.append(b);row.append(td);
+    td.append(b);matrixBookingDetails(td,cell);row.append(td);
    }
    body.append(row);
   }
   t.append(body);wrap.append(t);matrixTables.append(wrap);
  }
- matrixSetMsg('Buổi dạy: '+displaySessions.join(' và ')+' · '+(available?'Có '+available+' ca có thể chọn trong tuần. Bấm ô xanh để điền lịch; bấm ô đỏ để xem nguyên nhân.':'Tuần này chưa có ca phù hợp. Chọn tuần khác, đổi số tiết hoặc dùng Trợ lý đề xuất lịch.'));
+ matrixSetMsg('Buổi dạy: '+displaySessions.join(' và ')+' · '+(available?'Có '+available+' ca có thể chọn trong tuần. Bấm ô xanh để điền lịch; bấm ô đỏ để xem nguyên nhân. Các thẻ bên dưới ô là lịch đã đăng ký của lớp đang chọn.':'Tuần này chưa có ca phù hợp. Chọn tuần khác, đổi số tiết hoặc dùng Trợ lý đề xuất lịch.'));
 }
 async function matrixLoad(){
  if(!matrixPanel||!matrixTables)return;
@@ -592,14 +612,14 @@ function testDrawMatrix(m,seq){
  const map=new Map(m.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));testTables.replaceChildren();testTables.hidden=false;
  for(const session of displaySessions){
   const wrap=el('div');wrap.className='a31-matrix-scroll';const t=el('table');t.className='a31-matrix-table';t.append(el('caption','BUỔI '+session.toLocaleUpperCase('vi')));
-  const h=el('thead'),hr=el('tr');hr.append(el('th','Tiết'));m.dates.forEach((d,i)=>{const th=el('th',['T2','T3','T4','T5','T6','T7','CN'][i]);th.append(el('div',displayDate(d).slice(0,5)));hr.append(th);});h.append(hr);t.append(h);
+  const h=el('thead'),hr=el('tr');hr.append(el('th','Tiết'));m.dates.forEach((d,i)=>{const th=el('th',['T2','T3','T4','T5','T6','T7','CN'][i]);th.append(el('div',displayDate(d).slice(0,5)));matrixBookingHeader(th,map.get(d+'|'+session+'|1'));hr.append(th);});h.append(hr);t.append(h);
   const body=el('tbody');for(let p=1;p<=5;p++){const row=el('tr');row.append(el('th',String(p)));for(const d of m.dates){const td=el('td'),x=map.get(d+'|'+session+'|'+p);if(!x){td.textContent='—';row.append(td);continue;}
    const b=el('button');b.type='button';b.className='a31-matrix-cell';b.dataset.state=x.state;b.title=x.reason||'';b.append(el('strong',x.label||'—'),el('small',matrixLabels[x.state]||'Không xác định'));b.disabled=!['AVAILABLE','BLOCKED'].includes(x.state);
    b.onclick=()=>{if(seq!==testSeq||!testDialog.open)return;if(x.state==='BLOCKED'){testCheckSeq++;testResult.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+': '+x.reason;testResult.style.color='#a22732';}else{testTables.querySelectorAll('[aria-pressed]').forEach(z=>z.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');void testCheck(x,seq);}};
-   td.append(b);row.append(td);
+   td.append(b);matrixBookingDetails(td,x);row.append(td);
   }body.append(row);}t.append(body);wrap.append(t);testTables.append(wrap);
  }
- const n=m.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;testMsg('Buổi dạy: '+displaySessions.join(' và ')+' · Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Không có ca nào được lưu.');
+ const n=m.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;testMsg('Buổi dạy: '+displaySessions.join(' và ')+' · Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Thẻ bên dưới ô là lịch đã đăng ký của lớp đang chọn. Không có ca nào được lưu.');
 }
 async function testCheck(x,seq){
  const checkTurn=++testCheckSeq;
