@@ -305,7 +305,7 @@ function vtKhoReviewHistory_(sh,rows){
  return rows.map((r,i)=>{
   if(r[18]!=='DA_THU_HOI'||!['DEN','DI'].includes(r[1]))return null;
   let a;try{a=JSON.parse(notes[i][0]||'{}')}catch(e){a={}}
-  return {id:r[0],soHieu:r[2],trichYeu:r[6],reason:String(a.reason||''),by:String(a.by||''),at:String(a.at||'')};
+  return {id:r[0],soHieu:r[2],trichYeu:r[6],reason:String(a.reason||''),by:String(a.name||a.by||''),at:String(a.at||'')};
  }).filter(Boolean).reverse();
 }
 function vtKhoPublishRoute_(q){
@@ -427,4 +427,23 @@ function VT_KHO_PHAT_TRIEN_KHOI_TAO(){
   vtKhoDevContext_(p);
   Logger.log('PASS | CSDL riêng: '+ss.getUrl()+' | 3 thư mục đúng | PHÁT HÀNH=NO');
  }finally{lock.releaseLock();}
+}
+
+// Kiểm thử không ghi dữ liệu, không phát hành/thu hồi thật.
+function VT_TU_KIEM_THU_RASOAT(){
+ const ok=(s,b)=>{if(!b)throw Error('FAIL '+s);Logger.log('PASS '+s);};
+ const row=(id,status='DA_PHAT_HANH')=>{const r=Array(22).fill('');r[0]=id;r[1]='DI';r[2]=id;r[9]='pdf-'+id;r[10]='[]';r[13]='TOAN_TRUONG';r[18]=status;return r;};
+ const rows=[row('VT-a'),row('VT-b'),row('VT-c','DA_THU_HOI')],index=new Map([['pdf-VT-b',new Set(['gv'])]]),none={ids:new Set(),files:new Set()},reject=fn=>{try{fn();return false}catch(e){return true}};
+ ok('BGH allowed',vtKhoNoticeManager_({username:'pht',chucVu:'Phó Hiệu trưởng'}));
+ ok('GV denied',!vtKhoNoticeManager_({username:'gv',chucVu:'Giáo viên'}));
+ ok('pending candidate',vtKhoReviewCandidates_(rows,index,none,['VT-a']).length===1);
+ ok('deployed denied',reject(()=>vtKhoReviewCandidates_(rows,index,none,['VT-b'])));
+ ok('withdrawn denied',reject(()=>vtKhoReviewCandidates_(rows,index,none,['VT-c'])));
+ ok('partial journal denied',reject(()=>vtKhoReviewCandidates_(rows,index,{ids:new Set(['VT-a']),files:new Set()},['VT-a'])));
+ ok('duplicate selection denied',reject(()=>vtKhoReviewCandidates_(rows,index,none,['VT-a','VT-a'])));
+ ok('reason required',reject(()=>vtKhoReviewReason_('')));
+ ok('pending list excludes withdrawn and deployed',vtKhoPendingView_(rows,index,'ALL').documents.length===1);
+ ok('deployed list preserved',vtKhoCatalogView_(rows,index,{username:'gv'},false,'ALL').documents.length===1);
+ Logger.log('10 PASS | Không ghi dữ liệu');
+ Logger.log('Khóa liên động triển khai: '+(vtKhoReviewGuardReady_()?'READY':'CHƯA CÀI'));
 }
