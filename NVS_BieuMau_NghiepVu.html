@@ -783,6 +783,22 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 #a31MatrixStatus{font-size:13px;font-weight:700;line-height:1.5;color:#17467b;min-height:1.2em}
 @media(max-width:600px){.a31-matrix-section{padding:10px}.a31-matrix-open{width:100%}.a31-matrix-controls label{flex:1;min-width:135px}.a31-matrix-controls button{flex:1}.a31-matrix-table{min-width:650px}}
 </style>
+<style id="a31TestStyles">
+#a31TestEntry[hidden],#a31TestDialog [hidden]{display:none!important}
+.a31-test-entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+#a31TestOpen{display:inline-flex;min-height:42px;background:#fff5e5;color:#855000;border:1px solid #FF9B25;font-weight:800}
+.a31-test-entry span{font-size:12px;color:#80551e}
+#a31TestDialog{width:min(1100px,calc(100% - 24px));max-height:92vh;padding:0;border:1px solid #FF9B25;border-radius:15px;color:#173b5e;background:white;box-shadow:0 16px 50px #12365355;overflow:auto}
+#a31TestDialog::backdrop{background:#12284688}
+.a31-test-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:13px 16px;background:#1C6BFF;color:white}
+.a31-test-head strong{font-size:17px;display:block}.a31-test-head small{display:block;font-size:12px;color:white}.a31-test-head button{background:#ffffff22;border:1px solid #ffffff88;min-height:36px;padding:7px 12px}
+.a31-test-body{padding:16px}.a31-test-warning{background:#fff5e5;color:#815014;border:1px solid #FF9B25;border-radius:9px;padding:12px;font-size:13px;line-height:1.5}
+.a31-test-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}.a31-test-fields label{min-width:0}.a31-test-fields select{min-width:0;margin-top:4px}
+.a31-test-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.a31-test-actions button{min-height:42px}
+#a31TestMatrix{background:#1C6BFF}#a31TestStatus,#a31TestResult{font-size:13px;font-weight:700;line-height:1.55}
+#a31TestResult button{margin:5px 6px 5px 0}#a31TestTables{padding:8px;min-width:0}
+@media(max-width:650px){.a31-test-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.a31-test-body{padding:10px}.a31-test-actions button{flex:1 1 100%}}
+</style>
 </head><body><script>{const code=new URLSearchParams(location.search).get('code');if(['A.2.1','A.2.2'].includes(code))document.body.classList.add('hva-a21-standard');if(code==='A.2.2')document.body.classList.add('hva-a22-direct');}</script>
 <div class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./NghiepVu.html" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></div><header class="hva-report-legacy-header hva-a-header"><div class="hva-a-header-top"><a class="hva-a-back" href="./NghiepVu.html" aria-label="Quay lại Nghiệp vụ số" title="Quay lại Nghiệp vụ số">←</a><div class="hva-a-identity"><div class="hva-a-school">TRƯỜNG THPT HÒA VANG</div><div class="hva-a-brand"><span class="hva-a-brand-hva">HVA</span><span class="hva-a-brand-dash">–</span><b class="hva-a-brand-edos">EDOS</b></div></div></div><div class="hva-a-header-bottom"><div class="hva-a-section-code" id="a22HeaderCode">HỒ SƠ CHUYÊN MÔN</div><h1 id="a22HeaderTitle">Biểu mẫu nghiệp vụ số</h1><p>Soạn hồ sơ · Kiểm tra nội dung · Nộp theo quyền được cấp</p></div></header>
 <main><div class="hva-a-flow" aria-label="Quy trình hồ sơ"><span><b>1</b> Mở mẫu Drive</span><span><b>2</b> Nộp liên kết Drive</span><span><b>3</b> Nhận mã tiếp nhận</span></div><div class="hva-a-status" id="a22Connection" role="status" aria-live="polite"><span class="hva-a-status-dot" aria-hidden="true"></span><span id="a22ConnectionText">Đang kiểm tra quyền nộp hồ sơ…</span></div><div class="note hva-a-brief" role="note"><i class="hva-brief-icon" aria-hidden="true">i</i><span>Hồ sơ chỉ được coi là <b>đã nộp</b> khi máy chủ trả <b>mã tiếp nhận</b>. Nếu chưa kết nối, thầy/cô vẫn có thể soạn và lưu bản nháp. Không đưa thông tin cá nhân nhạy cảm của học sinh vào biểu mẫu.</span></div>
@@ -834,6 +850,27 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 <section class="panel" id="a21SchedulePanel" hidden aria-label="Đăng ký lịch kiểm tra các môn không tập trung">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Đăng ký lịch kiểm tra không tập trung</h2><button type="button" id="a21ScheduleClose" class="secondary">Đóng</button></div>
  
+ <div id="a31TestEntry" hidden class="a31-test-entry"><button type="button" id="a31TestOpen">KIỂM THỬ NGHIỆP VỤ</button><span>Dành cho BGH/Admin · Chỉ mô phỏng, không ghi CSDL</span></div>
+ <dialog id="a31TestDialog" aria-labelledby="a31TestTitle">
+  <div class="a31-test-head"><div><strong id="a31TestTitle">KIỂM THỬ A.3.1</strong><small>Đăng ký lịch kiểm tra không tập trung</small></div><button type="button" id="a31TestClose" aria-label="Đóng kiểm thử">Đóng</button></div>
+  <div class="a31-test-body">
+   <div class="a31-test-warning" role="note"><strong>CHẾ ĐỘ KIỂM THỬ – CHỈ ĐỌC</strong><br>Không đăng nhập thay giáo viên, không lưu nháp, không gửi TTCM/BGH và không phát thông báo. Tình huống giả lập chỉ tồn tại trong bộ nhớ.</div>
+   <div class="a31-test-fields">
+    <label>Giáo viên mô phỏng<select id="a31TestTeacher"><option value="">Đang tải danh mục…</option></select></label>
+    <label>Lớp – môn theo TKB<select id="a31TestClass" disabled><option value="">Chọn giáo viên trước</option></select></label>
+    <label>Tuần kiểm tra<select id="a31TestWeek"><option value="2026-12-14">14/12 – 20/12/2026</option><option value="2026-12-21">21/12 – 27/12/2026</option><option value="2026-12-28">28/12/2026 – 03/01/2027</option><option value="2027-01-04">04/01 – 05/01/2027</option></select></label>
+    <label>Số tiết liên tiếp<select id="a31TestLength"><option value="1">1 tiết</option><option value="2">2 tiết</option><option value="3">3 tiết</option><option value="4">4 tiết</option><option value="5">5 tiết</option></select></label>
+    <label>Hình thức<select id="a31TestAssessment"><option>Kiểm tra viết</option><option>Thực hành</option><option>Dự án / sản phẩm học tập</option><option>Hình thức khác</option></select></label>
+    <label>Địa điểm<select id="a31TestRoomType"><option value="CLASSROOM">Phòng học của lớp</option><option value="COMPUTER">Phòng máy</option><option value="LAB">Phòng thực hành</option><option value="FUNCTION">Phòng chức năng</option><option value="OUTDOOR">Khu vực ngoài trời</option></select></label>
+    <label>Phòng / khu vực giả định<select id="a31TestRoom"></select><input id="a31TestRoomOther" hidden maxlength="90" placeholder="Ghi rõ khu vực"></label>
+    <label>Kịch bản<select id="a31TestScenario"><option value="REAL">Đối chiếu lịch thật hiện có</option><option value="TEACHER">Giả lập trùng giờ giáo viên</option><option value="CLASS">Giả lập trùng giờ lớp</option><option value="LIMIT">Giả lập lớp đã có 2 môn/buổi</option><option value="ROOM">Giả lập trùng phòng</option></select></label>
+   </div>
+   <div class="a31-test-actions"><button type="button" id="a31TestMatrix">MỞ MA TRẬN KIỂM THỬ</button><button type="button" id="a31TestSuggest" class="secondary">✦ Trợ lý đề xuất lịch</button><button type="button" id="a31TestReload" class="secondary">↻ Tải lại danh mục</button></div>
+   <p id="a31TestStatus" role="status" aria-live="polite"></p>
+   <div class="a31-matrix-section a31-test-matrix" id="a31TestTables" hidden></div>
+   <div id="a31TestResult" role="status" aria-live="polite"></div>
+  </div>
+ </dialog>
  <form id="a21ScheduleForm">
  <div class="a21-user-strip hva-a11-compact-account" aria-live="polite"><i class="bi bi-person-fill" aria-hidden="true"></i><strong id="a21ActorName">Đang xác minh tài khoản…</strong><span id="a21ActorDetails"></span><span id="a21ActorFlag" class="a21-actor-flag" hidden>Chưa xác minh</span></div>
  <div class="a21-form-title">01 · THÔNG TIN LỊCH KIỂM TRA</div>
@@ -966,7 +1003,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-r4"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-test-r1"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
