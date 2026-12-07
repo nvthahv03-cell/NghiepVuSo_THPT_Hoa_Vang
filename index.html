@@ -1219,7 +1219,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
    guard(t,e);attempted=true;
    const response=await post('edosPushPilotRegister',{subscription:sub.toJSON(),auto:true},t);
    guard(t,e);if(response.autoEnabled!==true)throw Error('Backend chưa bật nhận tự động.');
-   owner=t;expires=Date.now()+3600000;status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
+   owner=t;expires=Date.now()+3600000;savePreference({activeUntil:expires,endpoint:sub.endpoint});closeInvite();status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
   }catch(err){
    if(created||!valid(t,e)){try{await sub.unsubscribe()}catch(_){}}
    if(attempted&&!valid(t,e)){try{await post('edosPushPilotUnregister',{endpoint:sub.endpoint},t,4000)}catch(_){}}
@@ -1252,15 +1252,69 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
     const p=Notification.permission==='granted'?Promise.resolve('granted'):Notification.permission==='denied'?Promise.resolve('denied'):Notification.requestPermission();
     await enable(t,e,p);
    }else{
-    const d=await revoke(t);guard(t,e);owner='';expires=0;status(d.local?(d.server?'Đã tắt nhận thông báo trên thiết bị và Backend.':'Đã hủy hoặc không còn đăng ký tại trình duyệt; chưa xác nhận bản ghi Backend.'):'Trình duyệt chưa xác nhận hủy đăng ký.');
+    const d=await revoke(t);guard(t,e);owner='';expires=0;if(d.local){inviteDeferred=Date.now()+86400000;savePreference({deferUntil:inviteDeferred});closeInvite();}status(d.local?(d.server?'Đã tắt nhận thông báo trên thiết bị và Backend.':'Đã hủy hoặc không còn đăng ký tại trình duyệt; chưa xác nhận bản ghi Backend.'):'Trình duyệt chưa xác nhận hủy đăng ký.');
    }
   }catch(err){if(valid(t,e))status(String(err.message||err).slice(0,200));}
   finally{busy=false;paint();}
  });
- function refresh(){paint();}
- function invalidate(){++epoch;owner='';expires=0;approvedToken='';}
+ // Mobile invitation: only backend-approved PILOT accounts, never request permission automatically.
+ let invite=null,inviteToken='',checkedToken='',checking=false,checkingToken='',nextCheck=0,inviteDeferred=0,logoutToken='';
+ const mobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&matchMedia('(pointer: coarse) and (max-width: 900px)').matches);
+ function preferenceKey(){
+  try{const u=JSON.parse(NVS_localStore.getItem('user')||NVS_sessionStore.getItem('user')||'{}');const name=String(u.tenDangNhap||u.username||'').trim().toLowerCase();return name?'hvaEdosPushInviteV1:'+encodeURIComponent(name):'';}catch(_){return ''}
+ }
+ function preference(){try{const k=preferenceKey();return k?JSON.parse(localStorage.getItem(k)||'{}')||{}:{}}catch(_){return {}}}
+ function savePreference(value){try{const k=preferenceKey();if(k)localStorage.setItem(k,JSON.stringify(value))}catch(_){}}
+ function closeInvite(){if(invite){try{invite.close()}catch(_){}invite.remove();invite=null;}inviteToken='';}
+ function deferInvite(){inviteDeferred=Date.now()+86400000;savePreference({deferUntil:inviteDeferred});closeInvite();}
+ function showInvite(t,warning=false){
+  if(token()!==t||logoutToken===t)return;
+  if(!invite){
+   invite=document.createElement('dialog');invite.className='edos-push-invite';invite.setAttribute('aria-labelledby','edosPushInviteTitle');
+   invite.addEventListener('cancel',ev=>{ev.preventDefault();if(busy)return;if(invite.dataset.warning==='1')deferInvite();else showInvite(t,true)});
+   invite.addEventListener('click',ev=>{if(busy||token()!==t)return;const b=ev.target.closest('[data-edos-invite-choice]');if(!b)return;if(b.dataset.edosInviteChoice==='later')showInvite(t,true);else deferInvite();});
+   document.body.appendChild(invite);
+  }
+  inviteToken=t;invite.dataset.warning=warning?'1':'0';
+  invite.innerHTML='<header>HVA-<span>EDOS</span></header><div class="edos-push-invite-body">'+
+   (warning?'<svg class="edos-push-warning" viewBox="0 0 100 90" aria-hidden="true"><path d="M43 10 Q50 -1 57 10 L96 76 Q101 86 89 86 L11 86 Q-1 86 4 76Z" fill="#FFD43B" stroke="#E5AC00" stroke-width="2"/><path d="M50 29 L50 54" stroke="#222" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="69" r="5" fill="#222"/></svg><h2 id="edosPushInviteTitle" class="edos-push-warning-title">CẢNH BÁO</h2><p>Nếu không bật nhận thông báo trên thiết bị, thầy/cô có thể bỏ lỡ các thông báo quan trọng, văn bản triển khai, nhiệm vụ được giao và thời hạn thực hiện công việc từ nhà trường.</p><p class="edos-push-recommend">HVA-EDOS khuyến nghị thầy/cô bật nhận thông báo để không bỏ lỡ thông tin công vụ.</p>':'<svg class="edos-push-bell" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 12 Q26 12 26 38 L26 52 L17 63 Q50 70 83 63 L74 52 L74 38 Q74 12 50 12Z" fill="#FF9B25"/><circle cx="50" cy="10" r="5" fill="#FF9B25"/><path d="M42 69 Q50 83 58 69Z" fill="#FF9B25"/></svg><h2 id="edosPushInviteTitle">BẬT NHẬN THÔNG BÁO</h2><p>Thầy/cô vui lòng bật nhận thông báo trên thiết bị để kịp thời tiếp nhận thông tin và nhiệm vụ từ nhà trường, ngay cả khi không mở HVA-EDOS.</p>')+
+   '<p class="edos-push-pilot-note">Chế độ kiểm thử: nhận thông báo trong 60 phút.</p><button type="button" data-edos-push-action="enable">BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-invite-choice="'+(warning?'defer':'later')+'">'+(warning?'TÔI ĐÃ HIỂU, ĐỂ SAU':'ĐỂ SAU')+'</button><p data-edos-push-status role="status"></p></div>';
+  if(!invite.open){try{invite.showModal()}catch(_){closeInvite();return}}
+  paint();
+ }
+ async function checkInvite(){
+  const t=token(),now=Date.now();
+  if(inviteToken&&inviteToken!==t)closeInvite();
+  if(checkedToken!==t){checkedToken=t;nextCheck=0;inviteDeferred=0;}
+  if(!t||logoutToken===t||!supported()||!mobile()||document.hidden||busy||checking||invite||now<nextCheck)return;
+  if(Math.max(inviteDeferred,Number(preference().deferUntil)||0)>now)return;
+  if(owner===t&&expires>now&&Notification.permission==='granted')return;
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+  // Do not interrupt a password-change or login dialog.
+  if(document.querySelector('dialog[open]')||!document.getElementById('dthtAuth')?.classList.contains('hidden'))return;
+  checking=true;checkingToken=t;nextCheck=now+300000;const e=epoch;
+  try{
+   const d=await post('edosPushPilotStatus',{},t);guard(t,e);
+   if(d.version!=='EDOS_PUSH_PILOT_1'||d.enabled!==true||d.autoAvailable!==true||!(/^[A-Za-z0-9_-]{87}$/.test(d.publicKey||'')))return;
+   approvedToken=t;
+   const p=preference();
+   if(Number(p.activeUntil)>Date.now()&&Notification.permission==='granted'){
+    const r=await navigator.serviceWorker.getRegistration('./');guard(t,e);
+    const sub=await r?.pushManager?.getSubscription();guard(t,e);
+    if(sub&&sub.endpoint===p.endpoint){owner=t;expires=Number(p.activeUntil);return;}
+   }
+   if(!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&logoutToken!==t)showInvite(t);
+  }catch(_){}finally{if(checkingToken===t){checking=false;checkingToken='';}}
+ }
+ function refresh(){paint();checkInvite();}
+ function invalidate(){++epoch;owner='';expires=0;approvedToken='';closeInvite();checkedToken='';nextCheck=0;inviteDeferred=0;}
+ window.addEventListener('nvs:login-success',()=>{logoutToken='';refresh()});
+ window.addEventListener('pageshow',refresh);
+ window.addEventListener('load',refresh);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ setInterval(checkInvite,60000);
  async function beforeLogout(){
-  invalidate();const t=token();
+  const t=token();logoutToken=t;savePreference({});invalidate();
   let timer;
   try{await Promise.race([revoke(t).catch(()=>{}),new Promise(resolve=>timer=setTimeout(resolve,5500))]);}
   finally{clearTimeout(timer);}
@@ -1279,6 +1333,23 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 .edos-push-actions button{min-height:42px;flex:1 1 auto;border:1px solid #1C6BFF;border-radius:8px;background:#fff;color:#1C6BFF;font:700 12px/1.4 Arial,sans-serif;padding:8px 12px}
 .edos-push-actions button[data-edos-push-action="enable"]{background:#1C6BFF;color:#fff;border-color:#FF9B25}
 .edos-push-actions button:disabled{opacity:.55;cursor:wait}
+.edos-push-invite{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(92vw,390px);max-height:90dvh;overflow:auto;padding:0;border:1px solid #dbe8fa;border-radius:18px;background:#fff;color:#222;box-shadow:0 18px 60px #102d6255;font-family:Arial,sans-serif;z-index:2147483647}
+.edos-push-invite::backdrop{background:rgba(13,31,60,.55)}
+.edos-push-invite header{position:static;background:#1C6BFF;color:#fff;text-align:center;padding:14px;font-size:22px;font-weight:800;letter-spacing:.3px}
+.edos-push-invite header span{color:#FF9B25}
+.edos-push-invite-body{padding:18px;text-align:center}
+.edos-push-invite-body h2{margin:8px 0 12px;font-size:19px;line-height:1.35;font-weight:800;color:#1C6BFF}
+.edos-push-invite-body h2.edos-push-warning-title{color:#DC2626}
+.edos-push-invite-body p{font-size:15px;line-height:1.5;margin:9px 0;color:#263345}
+.edos-push-invite-body p.edos-push-recommend{color:#1C6BFF;font-weight:700}
+.edos-push-invite-body p.edos-push-pilot-note,.edos-push-invite-body p[data-edos-push-status]{font-size:12px;color:#64748b}
+.edos-push-invite-body button{display:block;width:100%;min-height:46px;margin-top:10px;padding:10px;border:1px solid #1C6BFF;border-radius:9px;background:#fff;color:#1C6BFF;font:700 14px/1.4 Arial,sans-serif;cursor:pointer}
+.edos-push-invite-body button[data-edos-push-action]{background:#1C6BFF;color:#fff;border-color:#FF9B25}
+.edos-push-invite-body button:disabled{opacity:.55;cursor:wait}
+.edos-push-bell,.edos-push-warning{display:block;width:82px;height:76px;margin:0 auto}
+.edos-push-bell{transform-origin:50% 12%;animation:edosPushBellSwing .9s ease-in-out infinite}
+@keyframes edosPushBellSwing{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){.edos-push-bell{animation:none}}
 </style>
 <script id="hva-edos-app-badge-v1">
 /* EDOS BADGE V1: only OS badge; no push subscriptions, no new backend calls,
