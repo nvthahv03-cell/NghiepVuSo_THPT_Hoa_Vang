@@ -156,7 +156,7 @@ function hvaKTLSubjectDisplay_(s){
  return ['Ngữ văn','Toán','Tiếng Anh','Lịch sử','Địa lí','Giáo dục kinh tế và pháp luật','Vật lí','Hóa học','Sinh học','Tin học','Công nghệ','Giáo dục thể chất','Giáo dục quốc phòng và an ninh','Hoạt động trải nghiệm, hướng nghiệp','Nội dung giáo dục của địa phương'].find(function(x){return hvaKTLSubjectKey_(x)===hvaKTLSubjectKey_(s);})||'';
 }
 function hvaKTLNameKey_(s){return String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');}
-function hvaKTLParseTkb_(grid,name){
+function hvaKTLParseTkb_(grid,name,includeAll){
  var hits=[],key=hvaKTLNameKey_(name),days={'thu hai':1,'thu ba':2,'thu tu':3,'thu nam':4,'thu sau':5,'thu bay':6};
  if(!key)throw Error('Thiếu họ tên từ nhân sự chuẩn.');
  for(var i=0;i<grid.length-5;i++)for(var j=0;j<grid[i].length;j++){
@@ -170,7 +170,8 @@ function hvaKTLParseTkb_(grid,name){
     var m=String(a[j+1+p]||'').trim().match(/^(10|11|12)\/([1-9]\d*)\s*\n\s*([^\n]+)$/);
     if(!m)continue;
     var subject=hvaKTLSubjectDisplay_(m[3].trim());
-    if(Number(m[2])>{'10':9,'11':9,'12':12}[m[1]]||!subject||['ngu van','toan','tieng anh','lich su'].indexOf(hvaKTLSubjectKey_(subject))>=0)continue;
+    if(Number(m[2])>{'10':9,'11':9,'12':12}[m[1]])continue;
+    if(!includeAll&&(!subject||['ngu van','toan','tieng anh','lich su'].indexOf(hvaKTLSubjectKey_(subject))>=0))continue;
     slots.push({className:m[1]+'/'+m[2],subject:subject,day:day,session:session,period:p});
    }
   }
@@ -186,8 +187,14 @@ function hvaKTLTkbGrid_(){
  if(!sh||sh.getLastRow()<6||sh.getLastRow()>2000)throw Error('Nguồn TKB giáo viên chưa sẵn sàng.');
  return sh.getRange(1,1,sh.getLastRow(),16).getDisplayValues();
 }
+// Class groups determine teaching shifts, including subjects assessed centrally.
+// A Saturday cell labelled morning for an afternoon class must not create a second shift.
+function hvaKTLTeachingSessions_(slots){
+ return ['Sáng','Chiều'].filter(function(session){return slots.some(function(s){return hvaKTLClassSession_(s.className)===session;});});
+}
 function hvaKTLRegistration_(actor,grid){
- return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:hvaKTLParseTkb_(grid||hvaKTLTkbGrid_(),actor.name)};
+ var sourceGrid=grid||hvaKTLTkbGrid_(),all=hvaKTLParseTkb_(sourceGrid,actor.name,true);
+ return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:hvaKTLParseTkb_(sourceGrid,actor.name),teachingSessions:hvaKTLTeachingSessions_(all)};
 }
 function hvaKTLCheckRecordTkb_(r,grid,cache){
  var u=String(r.username||'').trim(),key=u.toLowerCase();
@@ -269,7 +276,7 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
    }
   });
  }
- return {version:'A31_MATRIX_R3',week:week,length:length,dates:dates,cells:cells};
+ return {version:'A31_MATRIX_R3',week:week,length:length,dates:dates,cells:cells,teachingSessions:ctx.teachingSessions||hvaKTLTeachingSessions_(ctx.slots)};
 }
 
 function hvaKTLClash_(r,items,except){
@@ -350,8 +357,8 @@ function hvaKTLTestRoster_(grid){
  people.forEach(function(p){
   var name=String(p.hoTen||'').trim(),username=String(p.username||'').trim(),team=String(p.to||p.toBoPhan||'').trim();
   if(!name||!username||!team||counts[hvaKTLNameKey_(name)]!==1||users[hvaKTLNameKey_(username)]!==1)return;
-  var slots;try{slots=hvaKTLParseTkb_(grid,name);}catch(e){return;}
-  if(slots.length)out.push({username:username,name:name,team:team,slots:slots});
+  var ctx;try{ctx=hvaKTLRegistration_({name:name},grid);}catch(e){return;}
+  if(ctx.slots.length)out.push({username:username,name:name,team:team,slots:ctx.slots,teachingSessions:ctx.teachingSessions});
  });
  return out.sort(function(a,b){return a.team.localeCompare(b.team,'vi')||a.name.localeCompare(b.name,'vi');});
 }
@@ -375,10 +382,10 @@ function hvaKTLTestRoute_(actor,p){
  if(view==='testCapability')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true};
  if(['testCatalog','testMatrix','testSuggest','testCheck'].indexOf(view)<0)throw Error('Tác vụ kiểm thử không hợp lệ.');
  var grid=hvaKTLTkbGrid_(),roster=hvaKTLTestRoster_(grid);
- if(view==='testCatalog')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,teachers:roster.map(function(t){return {username:t.username,name:t.name,team:t.team,classes:t.slots.reduce(function(a,s){if(!a.some(function(x){return x.className===s.className&&x.subject===s.subject;}))a.push({className:s.className,subject:s.subject});return a;},[])};})};
+ if(view==='testCatalog')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,teachers:roster.map(function(t){return {username:t.username,name:t.name,team:t.team,teachingSessions:t.teachingSessions,classes:t.slots.reduce(function(a,s){if(!a.some(function(x){return x.className===s.className&&x.subject===s.subject;}))a.push({className:s.className,subject:s.subject});return a;},[])};})};
  var target=roster.find(function(t){return t.username===String(p.targetUsername||'');});
  if(!target)throw Error('Giáo viên mô phỏng không có trong danh mục TKB đã xác minh.');
- var ctx={slots:target.slots},items=hvaKTLTestRead_(),raw=Object.assign({},p.record||{});
+ var ctx={slots:target.slots,teachingSessions:target.teachingSessions},items=hvaKTLTestRead_(),raw=Object.assign({},p.record||{});
  // Ignore all client IDs/status/actor values. Never exclude real records.
  delete raw.id;delete raw.username;delete raw.status;
  var scenario=String(p.scenario||'REAL'),length=Number(p.length);
