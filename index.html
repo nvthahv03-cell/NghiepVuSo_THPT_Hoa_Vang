@@ -1219,7 +1219,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
    guard(t,e);attempted=true;
    const response=await post('edosPushPilotRegister',{subscription:sub.toJSON(),auto:true},t);
    guard(t,e);if(response.autoEnabled!==true)throw Error('Backend chưa bật nhận tự động.');
-   owner=t;expires=Date.now()+3600000;savePreference({activeUntil:expires,endpoint:sub.endpoint});closeInvite();status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
+   owner=t;expires=Date.now()+3600000;savePreference({accepted:true,activeUntil:expires,endpoint:sub.endpoint});closeInvite();status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
   }catch(err){
    if(created||!valid(t,e)){try{await sub.unsubscribe()}catch(_){}}
    if(attempted&&!valid(t,e)){try{await post('edosPushPilotUnregister',{endpoint:sub.endpoint},t,4000)}catch(_){}}
@@ -1264,6 +1264,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   try{const u=JSON.parse(NVS_localStore.getItem('user')||NVS_sessionStore.getItem('user')||'{}');const name=String(u.tenDangNhap||u.username||'').trim().toLowerCase();return name?'hvaEdosPushInviteV1:'+encodeURIComponent(name):'';}catch(_){return ''}
  }
  function preference(){try{const k=preferenceKey();return k?JSON.parse(localStorage.getItem(k)||'{}')||{}:{}}catch(_){return {}}}
+ function acceptedPreference(p){return p.accepted===true||(Number(p.activeUntil)>0&&typeof p.endpoint==='string'&&p.endpoint.length>0);}
  function savePreference(value){try{const k=preferenceKey();if(k)localStorage.setItem(k,JSON.stringify(value))}catch(_){}}
  function closeInvite(){if(invite){try{invite.close()}catch(_){}invite.remove();invite=null;}inviteToken='';}
  function deferInvite(){inviteDeferred=Date.now()+86400000;savePreference({deferUntil:inviteDeferred});closeInvite();}
@@ -1301,7 +1302,19 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
    if(Number(p.activeUntil)>Date.now()&&Notification.permission==='granted'){
     const r=await navigator.serviceWorker.getRegistration('./');guard(t,e);
     const sub=await r?.pushManager?.getSubscription();guard(t,e);
-    if(sub&&sub.endpoint===p.endpoint){owner=t;expires=Number(p.activeUntil);return;}
+    if(sub&&sub.endpoint===p.endpoint){owner=t;expires=Number(p.activeUntil);status('Đã bật nhận thử trên thiết bị; chưa xác nhận thông báo thực tế.');return;}
+   }
+   // Preserve account-specific consent independently of the subscription.
+   // Restore only once after logout/login; never renew an expired PILOT automatically.
+   if(acceptedPreference(p)&&Notification.permission==='granted'){
+    if(p.resumeOnLogin===true&&Number(p.resumeUntil)>Date.now()&&!busy&&!document.hidden&&logoutToken!==t){
+     savePreference({accepted:true});
+     busy=true;const restoreEpoch=++epoch;status('Đang khôi phục nhận thông báo cho tài khoản này…');
+     try{await enable(t,restoreEpoch,Promise.resolve('granted'));}
+     catch(err){if(valid(t,restoreEpoch))status('Chưa khôi phục được nhận thông báo. Thầy/cô có thể bật lại trong Thông báo của tôi. '+String(err.message||err).slice(0,120));}
+     finally{busy=false;paint();}
+    }else if(!busy){status('Đã ghi nhớ lựa chọn bật nhận. Phiên nhận thử đã hết hoặc đăng ký chưa còn hiệu lực; bấm BẬT NHẬN THÔNG BÁO trong Thông báo của tôi để kiểm thử lại.');}
+    return;
    }
    if(!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&logoutToken!==t)showInvite(t);
   }catch(_){}finally{if(checkingToken===t){checking=false;checkingToken='';}}
@@ -1314,7 +1327,14 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  setInterval(checkInvite,60000);
  async function beforeLogout(){
-  const t=token();logoutToken=t;savePreference({});invalidate();
+  const t=token();logoutToken=t;
+  const p=preference();
+  // Keep consent or defer preference, but revoke the old subscription below.
+  if(t&&acceptedPreference(p)){
+   const resumeUntil=Math.max(Number(p.activeUntil)||0,Number(p.resumeUntil)||0);
+   savePreference({accepted:true,resumeOnLogin:resumeUntil>Date.now(),resumeUntil});
+  }
+  invalidate();
   let timer;
   try{await Promise.race([revoke(t).catch(()=>{}),new Promise(resolve=>timer=setTimeout(resolve,5500))]);}
   finally{clearTimeout(timer);}
