@@ -1325,8 +1325,11 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
      try{await enable(t,restoreEpoch,Promise.resolve('granted'));}
      catch(err){if(valid(t,restoreEpoch))status('Chưa khôi phục được nhận thông báo. Thầy/cô có thể bật lại trong Thông báo của tôi. '+String(err.message||err).slice(0,120));}
      finally{busy=false;paint();}
-    }else if(!busy){status('Đã ghi nhớ lựa chọn bật nhận. Phiên nhận thử đã hết hoặc đăng ký chưa còn hiệu lực; bấm BẬT NHẬN THÔNG BÁO trong Thông báo của tôi để kiểm thử lại.');}
-    return;
+     return;
+    }
+    // Previous consent does not mean that an expired or missing subscription is active.
+    // Invite explicitly instead of silently extending the 60-minute PILOT.
+    if(!busy)status('Phiên nhận thử đã hết hoặc đăng ký chưa còn hiệu lực. Thầy/cô có thể bật lại nhận thông báo.');
    }
    if(!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&logoutToken!==t)showInvite(t);
   }catch(_){}finally{if(checkingToken===t){checking=false;checkingToken='';}}
