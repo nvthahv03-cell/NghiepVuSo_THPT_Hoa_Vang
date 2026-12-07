@@ -490,7 +490,7 @@ function matrixBookingDetails(td,cell){
  const status={DRAFT:'Nháp giữ chỗ',WAIT_TTCM:'Chờ TTCM',WAIT_BGH:'Chờ BGH',APPROVED:'Đã duyệt'};
  for(const x of rows){
   const box=document.createElement('div');box.className='a31-booking-item';
-  for(const [tag,value] of [['strong',x.subject],['span',x.teacher],['small',x.room||'Chưa có phòng'],['small',status[x.status]||'Đã đăng ký']]){
+  for(const [tag,value] of [['strong',(x.className?x.className+' – ':'')+x.subject],['span',x.teacher],['small',x.room||'Chưa có phòng'],['small',status[x.status]||'Đã đăng ký']]){
    const el=document.createElement(tag);el.textContent=value||'—';box.append(el);
   }wrap.append(box);
  }td.append(wrap);
@@ -747,7 +747,7 @@ async function qLoad(){
  finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 async function qCheck(){
- if(qBusy||!qPending.length)return;const seq=qSeq;qBusy=true;qControls();qMsg('Đang kiểm tra tất cả ca đã chọn…');
+ if(qBusy||!qPending.length)return;const seq=qSeq;qBusy=true;qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);qMsg('Đang kiểm tra tất cả ca đã chọn…');
  try{const d=await qRequest('quickCheck',{pending:qPending});if(!qAlive(seq))return;if(qMode==='test')testValidate(d);if(d.checked!==qPending.length)throw Error('Backend chưa xác nhận đủ số ca.');qMsg('ĐẠT: '+d.checked+' ca hợp lệ tại thời điểm kiểm tra. Chưa ghi dữ liệu.');}
  catch(e){if(qAlive(seq))qMsg(e.message,true);}finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
@@ -776,7 +776,7 @@ function qOpen(mode,person,classes){
  if(mode==='real')qConfigs.forEach(x=>{if(remote.some(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status)))x.checked=false;});
  $('a31QuickTitle').textContent=mode==='test'?'KIỂM THỬ ĐĂNG KÝ NHIỀU LỚP':'ĐĂNG KÝ NHANH NHIỀU LỚP';$('a31QuickActor').textContent=person.name+' · '+person.team;$('a31QuickWarning').hidden=mode!=='test';
  quickWeek.value='2026-12-14';quickDialog.showModal();qRenderConfigs();qRenderPending();
- qMsg('Đã chọn mặc định các lớp chưa đăng ký. Rà soát phòng, số tiết và hình thức.');
+ qMsg(mode==='test'?'Đã chọn tất cả lớp/môn để mô phỏng trên lịch thật. Rà soát phòng, số tiết và hình thức.':'Đã chọn mặc định các lớp/môn chưa đăng ký. Rà soát phòng, số tiết và hình thức.');
  if(qConfigs.some(x=>x.checked)&&qConfigs.filter(x=>x.checked).every(x=>x.roomChoice&&x.assessment))void qLoad();
 }
 if(quickEntry&&quickDialog){
