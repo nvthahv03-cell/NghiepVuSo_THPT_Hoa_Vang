@@ -129,6 +129,12 @@ function hvaKTLTime_(r){
  return {date:d,className:className,subject:sub,session:ses,start:a,end:b,assessment:String(r.assessment).slice(0,120),roomType:roomType,room:room};
 }
 function hvaKTLClash_(r,items,except){
+ if(!r.username)throw Error('Thiếu tài khoản giáo viên khi kiểm tra lịch.');
+ var clash=items.map(function(x){return x.data;}).find(function(x){
+  return x.id!==except&&['CANCELLED','RETURNED'].indexOf(x.status)<0&&String(x.username||'').trim().toLowerCase()===String(r.username).trim().toLowerCase()&&x.date===r.date&&x.session===r.session&&Number(r.start)<=Number(x.end)&&Number(x.start)<=Number(r.end);
+ });
+ if(clash)throw Error('Giáo viên đã có lịch kiểm tra lớp '+clash.className+' cùng buổi và trùng tiết. Chọn ca khác.');
+
  // Một lớp – một môn – một đợt KH400: duy nhất một đăng ký,
  // kể cả khi khác ngày/buổi và người đăng ký khác nhau.
  // Đợt này được định nghĩa bởi khung ngày trong hvaKTLTime_.
@@ -206,7 +212,7 @@ function hvaKTLPost_(action,p){
     if(draftHit.data.status!=='DRAFT')throw Error('Chỉ gửi được lịch đang ở trạng thái bản nháp.');
     if(bs.some(function(x){return hvaKTLNorm_(x.data.team)===teamKey&&['WAIT_BGH','APPROVED'].indexOf(x.data.status)>=0;}))
      throw Error('Tổ đã có lịch trình BGH hoặc đã được duyệt. Cần quy trình điều chỉnh.');
-    var checked=hvaKTLTime_(draftHit.data);hvaKTLClash_(checked,items,sendId);
+    var checked=hvaKTLTime_(draftHit.data);hvaKTLClash_(Object.assign({},checked,{username:actor.username}),items,sendId);
     draftHit.data=Object.assign({},draftHit.data,checked,{status:'WAIT_TTCM',sentAt:now,updatedAt:now});
     sh.getRange(draftHit.row,1,1,15).setValues([hvaKTLRow_(draftHit.data)]);
     hvaKTLLog_('SEND_TTCM',actor,sendId,'Giáo viên gửi lịch cho TTCM tổ '+actor.team);
@@ -233,7 +239,7 @@ function hvaKTLPost_(action,p){
     if(Number(raw.start)!==Number(previous.start)||Number(raw.end)!==Number(previous.end))
      throw Error('Lịch đã gửi TTCM, không được thay đổi tiết kiểm tra.');
    }
-   var v=hvaKTLTime_(raw);hvaKTLClash_(v,items,id);
+   var v=hvaKTLTime_(raw);hvaKTLClash_(Object.assign({},v,{username:actor.username}),items,id);
    var d=Object.assign({},legacyCorrection?hit.data:{},v,{id:id||'KTL-'+Utilities.getUuid(),username:actor.username,
     teacher:actor.name,team:actor.team,status:legacyCorrection?'WAIT_TTCM':'DRAFT',
     batchId:legacyCorrection?(hit.data.batchId||''):'',
