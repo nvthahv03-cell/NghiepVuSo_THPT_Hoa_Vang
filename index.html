@@ -1394,7 +1394,6 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
  }
  window.addEventListener('storage',e=>{if(e.key===null||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key)){if(!token()||(owner&&owner!==token())){invalidate();revoke('').catch(()=>{});}}});
  window.HVA_EDOS_PUSH_UI=Object.freeze({ui,refresh,beforeLogout});
- if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.kind==='EDOS_OPEN_NOTICE'&&token())document.querySelector('[data-nvs-quick="notice"]')?.click()});
 })();
 </script>
 <style id="edos-push-pilot-ui-style">
@@ -2438,6 +2437,29 @@ detail.addEventListener('click',e=>{
  cards.forEach(c=>c.addEventListener('click',()=>open(c.dataset.nvsQuick)));
  window.NVS_openMyWork=()=>{open('work');requestAnimationFrame(()=>{detail.scrollIntoView({behavior:'smooth',block:'start'});detail.querySelector('#nvs-work-search')?.focus()});};
  document.getElementById('nvsBell')?.addEventListener('click',()=>open('notice'));
+ // EDOS_PUSH: consume the service worker route only after authentication and inbox setup.
+ let pushNoticePending=false;
+ function capturePushNoticeRoute(){
+  try{if(new URL(location.href).searchParams.get('edosNotice')==='1')pushNoticePending=true;}catch(_){}
+ }
+ function openPushNotice(){
+  if(!pushNoticePending||!authToken()||!identity().username||!document.getElementById('dthtAuth')?.classList.contains('hidden'))return;
+  // Open, never toggle closed, even if the inbox is already visible.
+  if(detail.hidden||detail.dataset.current!=='notice')open('notice');
+  else loadNotices(true);
+  pushNoticePending=false;
+  try{const url=new URL(location.href);if(url.searchParams.get('edosNotice')==='1'){url.searchParams.delete('edosNotice');history.replaceState(history.state,'',url.pathname+url.search+url.hash);}}catch(_){}
+  requestAnimationFrame(()=>{if(!detail.hidden&&detail.dataset.current==='notice')detail.scrollIntoView({behavior:'auto',block:'start'});});
+ }
+ function receivePushNotice(e){if(e.data?.kind!=='EDOS_OPEN_NOTICE')return;pushNoticePending=true;openPushNotice();}
+ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',receivePushNotice);
+ function checkPushNoticeRoute(){capturePushNoticeRoute();openPushNotice();}
+ window.addEventListener('nvs:login-success',checkPushNoticeRoute);
+ window.addEventListener('pageshow',checkPushNoticeRoute);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPushNoticeRoute();});
+ capturePushNoticeRoute();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',checkPushNoticeRoute,{once:true});
+ else checkPushNoticeRoute();
  // Đồng bộ khi đăng nhập hoàn tất và khi mở lại trang.
  window.NVS_refreshNotifications=()=>{const id=identity();if(!id.username||!id.token)return;loadNotices(true);loadWork(true);loadGeneralWork();loadCalendarCount();if(detail.dataset.current!=='survey'||detail.hidden||!activePollId)loadPolls(true)};
  if(identity().username&&identity().token)window.NVS_refreshNotifications();
