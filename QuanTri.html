@@ -103,7 +103,7 @@ if(!granted){const el=document.getElementById('qtDenied');el.hidden=false;}
 #qt55Monitor .qt55-count[data-kind=read] strong{color:#18794e}
 #qt55Monitor .qt55-count[data-kind=unread] strong{color:#b71c1c}
 #qt55Monitor .qt55-count[data-kind=unknown] strong{color:#9a5700}
-#qt55Monitor .qt55-bar{height:9px;background:#e5edf8;border-radius:9px;overflow:hidden}
+#qt55Monitor .qt55-source-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#qt55Monitor .qt55-source-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;border:1px solid #1C6BFF;border-radius:9px;padding:8px 12px;background:#FFFFFF;color:#1C6BFF;font-weight:700;text-align:center;text-decoration:none;overflow-wrap:anywhere}#qt55Monitor .qt55-unread-head{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}#qt55Monitor #qt55Remind{background:#1C6BFF;color:#FFFFFF;border-color:#FF9B25;padding:8px 10px;font-size:13px}#qt55Monitor .qt55-bar{height:9px;background:#e5edf8;border-radius:9px;overflow:hidden}
 #qt55Monitor .qt55-bar>span{display:block;height:100%;background:#1C6BFF;width:0}
 #qt55Monitor .qt55-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #qt55Monitor .qt55-person{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:11px 4px;border-top:1px solid #e0e8f5;font-size:14px;overflow-wrap:anywhere}
@@ -117,18 +117,18 @@ if(!granted){const el=document.getElementById('qtDenied');el.hidden=false;}
 <section class="notice" id="qt55Monitor" aria-label="QT5.5 Theo dõi triển khai văn bản">
 <h3>QT5.5 – THEO DÕI TRIỂN KHAI VĂN BẢN</h3>
 <p>Tra cứu tình hình xác nhận đã xem của từng thông báo và văn bản đã triển khai. Dữ liệu từ hệ thống phát hành; chỉ BGH được xác thực.</p>
-<button type="button" id="qt55Load">TẢI DỮ LIỆU</button>
+<div class="qt55-source-actions"><button type="button" id="qt55Load">TẢI DỮ LIỆU</button><a href="https://docs.google.com/spreadsheets/d/1RU3RgDunFVTw316Bl1sYCk0JwHXH3sbMwzwN9-86VlA/edit#gid=1180970305" target="_blank" rel="noopener noreferrer">MỞ SHEET THÔNG BÁO ↗</a><a href="https://docs.google.com/spreadsheets/d/1RU3RgDunFVTw316Bl1sYCk0JwHXH3sbMwzwN9-86VlA/edit#gid=1103240272" target="_blank" rel="noopener noreferrer">MỞ SHEET PHÁT HÀNH ↗</a></div><p style="font-size:12px;color:#526c85">Mở dữ liệu gốc theo quyền Google Drive hiện có.</p>
 <p id="qt55Status" role="status" aria-live="polite">Chưa tải dữ liệu.</p>
 <div id="qt55Workspace" hidden>
 <div class="qt55-grid"><label>Tìm văn bản / thông báo<input id="qt55Search" type="search" placeholder="Số, ký hiệu, tiêu đề..."></label><label>Chọn đợt triển khai<select id="qt55Publish"></select></label></div>
 <div id="qt55Detail" hidden><h4 id="qt55Title"></h4><p id="qt55Meta"></p>
-<div class="qt55-counts"><div class="qt55-count"><strong id="qt55Total">—</strong>Người nhận ghi nhận</div><div class="qt55-count" data-kind="read"><strong id="qt55Read">—</strong>Đã xem</div><div class="qt55-count" data-kind="unread"><strong id="qt55Unread">—</strong>Chưa xem</div><div class="qt55-count" data-kind="unknown"><strong id="qt55Unknown">—</strong>Cần đối soát</div></div>
+<div class="qt55-counts"><div class="qt55-count"><strong id="qt55Total">—</strong>Người nhận ghi nhận</div><div class="qt55-count" data-kind="read"><strong id="qt55Read">—</strong>Đã xem</div><div class="qt55-count" data-kind="unread"><div class="qt55-unread-head"><div><strong id="qt55Unread">—</strong>Chưa xem</div><button type="button" id="qt55Remind" disabled title="Nhắc tất cả người chưa xác nhận của đợt triển khai đang chọn">🔔 Nhắc nhở</button></div></div><div class="qt55-count" data-kind="unknown"><strong id="qt55Unknown">—</strong>Cần đối soát</div></div>
 <div class="qt55-bar" id="qt55Bar" hidden><span id="qt55Fill"></span></div><p id="qt55Rate"></p><p id="qt55Warn" class="qt55-warn" hidden></p>
 <div class="qt55-grid"><label>Tổ / bộ phận<select id="qt55Team"></select></label><label>Tìm người nhận<input id="qt55Person" type="search" placeholder="Họ và tên"></label></div>
 <div class="qt55-filters" id="qt55Filters"><button type="button" data-qt55="ALL" aria-pressed="true">Tất cả</button><button type="button" data-qt55="UNREAD" aria-pressed="false">Chưa xem</button><button type="button" data-qt55="READ" aria-pressed="false">Đã xem</button><button type="button" data-qt55="UNKNOWN" aria-pressed="false">Cần đối soát</button></div>
 <p id="qt55Shown"></p><div id="qt55People"></div>
 </div></div></section>
-<script defer src="./HVA_QT55_NoticeMonitor.js"></script>
+<script defer src="./HVA_QT55_NoticeMonitor.js?v=20261207-2"></script>
 <section class="notice" id="qt41MaintenanceHub" aria-label="Bảo trì hệ thống" style="margin:18px 0 4px;background:#fff;border-color:#b9dbe9"><h3 style="font-size:16px">BẢO TRÌ HỆ THỐNG</h3><p>QT41 · Lập lịch, cảnh báo, gia hạn, kết thúc bảo trì và tra cứu nhật ký. Quyền thao tác được xác thực tại Backend.</p><div class="quick-links"><a href="./NVS_QT41_BaoTri.html" style="display:inline-flex;background:#086aa4;color:white;padding:11px 16px;border-radius:10px;font-weight:800;min-height:44px;align-items:center">Mở Bảo trì hệ thống</a></div></section>
 <section class="notice" id="qt42RecoveryHub" aria-label="Khôi phục mật khẩu" style="margin:18px 0 4px;background:#fff;border-color:#b9dbe9">
 <h3 style="font-size:16px">QT42 – KHÔI PHỤC MẬT KHẨU</h3>
