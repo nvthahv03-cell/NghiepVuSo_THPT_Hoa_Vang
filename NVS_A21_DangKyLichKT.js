@@ -183,7 +183,7 @@ function sync(){
   submissionPanel?.classList.add('hidden');
  }
 }
-function get(action,params={}){
+function getJsonp(action,params={}){
  const token=auth();
  return new Promise((resolve,reject)=>{
   const cb='hvaKTL_'+Date.now()+'_'+Math.floor(Math.random()*999999);
@@ -193,16 +193,34 @@ function get(action,params={}){
   const s=document.createElement('script');let timer,done=false;
   function clean(){clearTimeout(timer);s.remove();try{delete window[cb]}catch(_){}}
   window[cb]=data=>{if(done)return;done=true;clean();if(!data?.ok||!data?.success)reject(Error(data?.message||'Backend chưa có tuyến '+action));else resolve(data)};
-  s.onerror=()=>{if(done)return;done=true;clean();reject(Error('Không tải được phản hồi từ Backend V5. Kiểm tra triển khai Web App và quyền truy cập.'))};
+  s.onerror=()=>{if(done)return;done=true;clean();reject(Object.assign(Error('Không tải được phản hồi JSONP từ Backend V5.'),{transport:true}))};
   // Nếu Router trả JSON thông thường thay vì JSONP, script tải xong nhưng
   // không gọi callback. Báo chính xác thay vì treo thông báo "Đang tải".
   s.onload=()=>{if(done)return;setTimeout(()=>{
    if(done)return;done=true;clean();
-   reject(Error('Router chưa trả JSONP cho ktScheduleList. Kiểm tra đã cài module 35, nối action GET và Deploy phiên bản Web App mới.'));
+   reject(Object.assign(Error('Backend không trả callback JSONP.'),{transport:true}));
   },300)};
-  timer=setTimeout(()=>{if(done)return;done=true;clean();reject(Error('Backend quá thời gian phản hồi. Kiểm tra triển khai Web App, phiên đăng nhập và module 35.'))},20000);
+  timer=setTimeout(()=>{if(done)return;done=true;clean();reject(Object.assign(Error('Backend quá thời gian phản hồi JSONP.'),{transport:true}))},20000);
   s.src=url.toString();document.head.appendChild(s);
  });
+}
+async function get(action,params={}){
+ try{return await getJsonp(action,params);}catch(first){
+  if(!first.transport)throw first;
+  // Read-only fallback; same authorized endpoint; no repeated writes.
+  const url=new URL(API);url.searchParams.set('action',action);url.searchParams.set('sessionToken',auth());
+  for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+  try{
+   let response;
+   try{response=await fetch(url.toString(),{method:'GET',cache:'no-store',signal:ac.signal});}
+   catch(e){throw Error(first.message+' Kênh GET dự phòng cũng không kết nối được. Kiểm tra Web App đã Deploy, URL /exec, quyền truy cập và cấp quyền Apps Script.');}
+   if(!response.ok)throw Error('Backend trả HTTP '+response.status+'. Kiểm tra Web App và quyền truy cập.');
+   let d;try{d=await response.json();}catch(e){throw Error('Backend không trả JSON hợp lệ. Kiểm tra phiên bản Deploy và quyền truy cập Web App.');}
+   if(!d?.ok||!d?.success)throw Error(d?.message||'Backend chưa xác nhận tuyến '+action);
+   return d;
+  }finally{clearTimeout(timer);}
+ }
 }
 async function post(action,data){
  const sessionToken=auth();
@@ -296,6 +314,7 @@ async function refresh(){
  const turn=++requestId;
  ready=false;registration=null;matrixInvalidate(true);render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
  if(relogin)relogin.hidden=true;
+ $('a21SaveDraft').disabled=true;
  try{
   // Kiểm tra phiên trước khi mở kết nối, không để người dùng chờ timeout vô ích.
   auth();
@@ -304,12 +323,12 @@ async function refresh(){
   remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;updateActorCard(actor);applyRegistration();
   ready=registration?.version==='A31_TKB_R2'&&!registration.error;
   render();
-  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=true;
+  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready;
  }catch(e){
   if(turn!==requestId)return;
   ready=false;registration=null;applyRegistration();render();updateActorCard(null);$('a21ConnectionActions').hidden=false;
   const msg=String(e.message||e);
-  const expired=/phiên|đăng nhập|hết hạn|AUTH_REQUIRED|SESSION_INVALID/i.test(msg);
+  const expired=/phiên.*(?:hết hạn|không hợp lệ|chưa hợp lệ)|cần đăng nhập|AUTH_REQUIRED|SESSION_INVALID/i.test(msg);
   if(relogin)relogin.hidden=!expired;
   status((expired?'Cần đăng nhập lại EDOS: ':'Chưa kết nối được dữ liệu lịch chung: ')+msg+
   (expired?'':' Không ghi nhận đăng ký cho đến khi Backend xác nhận.'),true);
@@ -398,7 +417,7 @@ form.addEventListener('submit',async e=>{
   status(saved.status==='DRAFT'?'✓ Đã lưu bản nháp với phòng '+saved.room+'. Chọn Gửi TTCM trong danh sách bên dưới.':
    '✓ Đã cập nhật phòng '+saved.room+' cho lịch ĐÃ GỬI TTCM; không cần gửi lại.');
  }catch(err){status('CHƯA lưu được lịch: '+String(err.message||err)+' Thầy/cô có thể điều chỉnh hoặc bấm Trợ lý đề xuất lịch.',true);}
- finally{busy=false;form.querySelector('button[type="submit"]').disabled=false;}
+ finally{busy=false;form.querySelector('button[type="submit"]').disabled=!ready;}
 });
 const suggestBox=document.createElement('section');suggestBox.style.cssText='margin:12px 0;padding:12px;border:1px solid #b8d7fc;border-radius:10px;background:#f6faff';
 const suggestBtn=document.createElement('button');suggestBtn.type='button';suggestBtn.className='secondary';suggestBtn.textContent='✦ Trợ lý đề xuất lịch';suggestBtn.style.cssText='color:#1C6BFF;font-weight:700';
