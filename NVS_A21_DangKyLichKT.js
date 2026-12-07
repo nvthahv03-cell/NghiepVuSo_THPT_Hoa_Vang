@@ -314,7 +314,10 @@ function approvalText(x){
  if(x.status==='WAIT_TTCM')return 'Đã gửi TTCM; đang chờ TTCM rà soát và xác nhận.';
  return esc(labels[x.status]||x.status||'');
 }
+const ktExportHost=document.createElement('div');table.insertAdjacentElement('afterend',ktExportHost);ktExportHost.hidden=true;
+window.HVAKTExport?.mount(ktExportHost,{kind:'personal',load:()=>get('ktScheduleList')});
 function render(){
+ ktExportHost.hidden=!ready||!actor?.username;
  if(!ready){table.textContent='Chưa kết nối bảng lịch chung toàn trường.';return;}
  const rows=remote.filter(x=>x.username===actor?.username);
  if(!rows.length){table.textContent='Thầy/cô chưa đăng ký lịch kiểm tra nào trên Backend.';return;}
