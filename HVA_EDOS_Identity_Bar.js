@@ -5,7 +5,7 @@
 (()=>{'use strict';
  const ID='hva-edos-identity-bar';
  const portal=decodeURIComponent(location.pathname).split('/').pop();
- const welcomeSpace=document.body.dataset.hvaIdentityWelcome==='dieuhanh'?'điều hành':'';
+ const welcomeSpace=document.body.dataset.hvaIdentityWelcome==='dieuhanh'?'điều hành':document.body.dataset.hvaIdentityWelcome==='khovanban'?'kho văn bản điện tử':'';
  const welcome=portal==='NghiepVu.html'||portal==='DieuHanh.html'||!!welcomeSpace;
  if(document.getElementById(ID))return;
  const get=(storage,key)=>{try{return window[storage].getItem(key)||''}catch(_){return''}};
@@ -91,7 +91,7 @@
   const teacher=/giao vien|hieu truong|cbql|teacher|quan ly|\bgv\b/.test(category);
   const honor=u&&(employee||teacher)?(/^(nam|male)$/.test(u.gender)?(teacher?'thầy ':'anh '):/^(nữ|nu|female)$/.test(u.gender)?(teacher?'cô ':'chị '):''):'';
   name.textContent=u?(welcome?'Chào mừng '+honor+u.name+'!':u.name):'Chưa đăng nhập HVA–EDOS';
-  subtitle.textContent=welcome&&u?'Đến với không gian '+(welcomeSpace||(portal==='DieuHanh.html'?'điều hành':'nghiệp vụ'))+' HVA–EDOS':'';
+  subtitle.textContent=welcome&&u?(welcomeSpace==='kho văn bản điện tử'?'Đến với Kho Văn bản điện tử HVA–EDOS':'Đến với không gian '+(welcomeSpace||(portal==='DieuHanh.html'?'điều hành':'nghiệp vụ'))+' HVA–EDOS'):'';
   setAvatar(u);
   role.textContent=u?[u.position,u.team].filter(Boolean).join(' · ')||'Hồ sơ người dùng':'Chưa có phiên đăng nhập hợp lệ trên thiết bị';
   aside.replaceChildren();
