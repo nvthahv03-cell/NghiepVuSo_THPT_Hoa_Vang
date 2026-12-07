@@ -34,7 +34,7 @@ if (['ktScheduleSave','ktScheduleTeamSubmit','ktScheduleDecide'].includes(action
 
 ## Quy tắc nghiệp vụ đã mã hóa
 
-- Ngày 14/12/2026–05/01/2027; loại trừ 24–25/12, 01/01 và Chủ nhật.
+- Ngày 14/12/2026–05/01/2027 (bao gồm hai đầu mốc); theo chỉ đạo 07/12 chỉ loại trừ 24–25/12/2026 theo ngày. Ca không có TKB hoặc trùng lịch tập trung vẫn không được đăng ký.
 - Loại trừ ca tập trung theo khối tại Phụ lục III (21/12 sáng khối 12, chiều khối 11; 22/12 sáng khối 10, chiều khối 12; 23/12 sáng khối 11, chiều khối 10).
 - Không trùng tiết và không quá 02 **môn khác nhau trên cùng lớp, ngày và buổi**, đối chiếu toàn bộ đăng ký của trường.
 - GV chỉ sửa lịch của chính mình khi còn trạng thái `WAIT_TTCM`.
@@ -68,7 +68,7 @@ Kết quả chạy test giả lập trong môi trường JavaScript: GV lưu l�
 - Thay module 35 hiện có bằng bản cùng nhánh, không cài đồng thời hai bản. Router GET giữ nguyên. Bổ sung **ktScheduleSuggest** vào danh sách action POST trỏ về **hvaKTLPostDispatch_**, không tạo doPost thứ hai. Action riêng chỉ trả tối đa 5 ca, không ghi đăng ký.
 - CSDL Điều hành giữ nguyên 3 tab. Không thay đổi 9 đăng ký hiện có (3 WAIT_TTCM, 6 DRAFT). Kiểm tra toàn trường tại save/send/team submit/approve trong lock hiện có.
 - Nguồn TKB đọc trực tiếp workbook TKB lần 2 áp dụng 02/11/2026, tab TKB GIÁO VIÊN, đúng họ tên từ nhân sự chuẩn, không đoán khớp tên. Tiết 1–5 trong mỗi buổi; TKB nguồn ghi chiều 6–10. Khi đổi phiên bản TKB phải cập nhật adapter; không tự suy diễn lịch mới. Cần đối chiếu PCCM/username và xác nhận đủ các môn (nhất là GDTC, QPAN, các tiết chưa có dữ liệu) trước triển khai chính thức. Thiếu nguồn thì chặn, không tự chọn lớp hoặc tiết.
-- Hiện giữ chính sách ngày/môn/ca tập trung trong module 35 cũ; BGH cần đối chiếu kế hoạch kiểm tra cuối kỳ I hiện hành trước triển khai.
+- Đã điều chỉnh chính sách ngày theo chỉ đạo 07/12: chỉ loại 24–25/12; không tự loại 01/01 hoặc Chủ nhật. Giữ kiểm tra môn/ca tập trung và TKB; BGH xác nhận lịch học thực tế trước triển khai, nhất là 01/01. Kiểm thử 9/9 mốc ngày và chặn ca không có TKB.
 - Trợ lý đề xuất ca bằng quy tắc xác định, không gửi dữ liệu giáo viên sang AI ngoài. Ca chọn chỉ điền form, không tự lưu; lưu lại kiểm tra toàn bộ. Chỉ giữ nguyên lớp/môn/số tiết/phòng trong đề xuất.
 - Kết quả kiểm thử JavaScript: 9 ca kiểm tra xung đột và 9 ca TKB/gợi ý; đọc thử 61 khối TKB thật, 51 có slot qua bộ lọc, 10 không có. Đối chiếu 9 hồ sơ cũ: 9 không trùng theo bộ lọc, 6 khớp TKB và đủ điều kiện cấu trúc, 2 chưa có lớp/môn khớp và 1 thiếu phòng; không sửa các hồ sơ đó. Đây là kiểm tra offline trên dữ liệu đọc, không phải nghiệm thu Apps Script hay trình duyệt.
 - Nghiệm thu: xác thực nguồn TKB mới nhất và tên tài khoản, kiểm tra đăng ký hai GV đồng thời, lớp/môn ngoài phân công, 2 môn/buổi, trùng phòng, gợi ý không ghi, lưu ca gợi ý, luồng TTCM và BGH; kiểm tra lại 3 hồ sơ cũ. Sau khi module 35 và Router đã được cài đúng và deploy bản thử, kiểm thử bằng tài khoản GV; chỉ merge frontend lên main sau khi xác nhận.
