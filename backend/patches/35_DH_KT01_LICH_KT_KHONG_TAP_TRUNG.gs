@@ -164,12 +164,25 @@ function hvaKTLParseTkb_(grid,name){
  if(hits.length!==1)throw Error(hits.length?'Trùng họ tên trong nguồn TKB; cần đối chiếu nhân sự.':'Chưa tìm thấy đúng họ tên trong nguồn TKB.');
  return hits[0];
 }
-function hvaKTLRegistration_(actor){
+function hvaKTLTkbGrid_(){
  var ss=SpreadsheetApp.openById('176tICCCsDPOnffCH4GAKO1p9YEcyc2ODEEaOa39Gyg4');
  if(ss.getName()!=='TKB_Hoa_Vang_Lan_2_Ban_AD_02-11-2026')throw Error('Tên nguồn TKB khác phiên bản đã đối chiếu.');
  var sh=ss.getSheetByName('TKB GIÁO VIÊN');
  if(!sh||sh.getLastRow()<6||sh.getLastRow()>2000)throw Error('Nguồn TKB giáo viên chưa sẵn sàng.');
- return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:hvaKTLParseTkb_(sh.getRange(1,1,sh.getLastRow(),16).getDisplayValues(),actor.name)};
+ return sh.getRange(1,1,sh.getLastRow(),16).getDisplayValues();
+}
+function hvaKTLRegistration_(actor,grid){
+ return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:hvaKTLParseTkb_(grid||hvaKTLTkbGrid_(),actor.name)};
+}
+function hvaKTLCheckRecordTkb_(r,grid,cache){
+ var u=String(r.username||'').trim(),key=u.toLowerCase();
+ if(!u)throw Error('Thiếu username của đăng ký.');
+ if(!cache[key]){
+  var x=hvaTraCuuNhanSuTheoUser_(u);
+  if(!x||String(x.username||'').trim().toLowerCase()!==key||!x.hoTen)throw Error('Không xác minh được tài khoản đăng ký từ nguồn nhân sự.');
+  cache[key]=hvaKTLRegistration_({name:x.hoTen},grid);
+ }
+ hvaKTLCheckTkb_(r,cache[key]);
 }
 function hvaKTLCheckTkb_(r,ctx){
  var day=new Date(r.date+'T00:00:00Z').getUTCDay();
@@ -337,10 +350,11 @@ function hvaKTLPost_(action,p){
    var existing=bs.find(function(x){return hvaKTLNorm_(x.data.team)===teamKey&&['WAIT_BGH','APPROVED'].indexOf(x.data.status)>=0;});
    if(existing)throw Error('Tổ đã có gói lịch đang chờ BGH hoặc đã duyệt.');
    // Recheck all global records before team submission, including provisional registrations.
+   var tkbGrid=hvaKTLTkbGrid_(),tkbCache=Object.create(null);
    teamRows.forEach(function(x){
     // Re-validate persisted data as well, including pre-room-catalog records.
     // A schedule created before mandatory-room rollout must be corrected first.
-    try{hvaKTLTime_(x.data);hvaKTLClash_(x.data,items,x.data.id);}
+    try{var checked=hvaKTLTime_(x.data);hvaKTLCheckRecordTkb_(Object.assign({},checked,{username:x.data.username}),tkbGrid,tkbCache);hvaKTLClash_(x.data,items,x.data.id);}
     catch(err){throw Error('Lịch '+x.data.className+' – '+x.data.subject+': '+String(err.message||err));}
    });
    var batch={id:'KTLTO-'+Utilities.getUuid(),team:actor.team,status:'WAIT_BGH',
@@ -361,10 +375,10 @@ function hvaKTLPost_(action,p){
    if(decision==='RETURNED'&&comment.length<5)throw Error('BGH cần ghi lý do trả lại.');
    var selected=items.filter(function(x){return x.data.batchId===bid;});
    if(!selected.length)throw Error('Gói lịch không có bản đăng ký.');
-   if(decision==='APPROVED')selected.forEach(function(x){
-    try{hvaKTLTime_(x.data);hvaKTLClash_(x.data,items,x.data.id);}
+   if(decision==='APPROVED'){var tkbGrid=hvaKTLTkbGrid_(),tkbCache=Object.create(null);selected.forEach(function(x){
+    try{var checked=hvaKTLTime_(x.data);hvaKTLCheckRecordTkb_(Object.assign({},checked,{username:x.data.username}),tkbGrid,tkbCache);hvaKTLClash_(x.data,items,x.data.id);}
     catch(err){throw Error('Lịch '+x.data.className+' – '+x.data.subject+': '+String(err.message||err));}
-   });
+   });}
    hit.data.status=decision;hit.data.approver=actor.username;hit.data.approverName=actor.name;hit.data.decidedAt=now;hit.data.comment=comment;
    bh.getRange(hit.row,1,1,10).setValues([hvaKTLBatchRow_(hit.data)]);
    selected.forEach(function(x){x.data.status=decision==='APPROVED'?'APPROVED':'WAIT_TTCM';x.data.updatedAt=now;
