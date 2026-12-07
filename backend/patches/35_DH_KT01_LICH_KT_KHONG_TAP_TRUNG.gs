@@ -106,6 +106,19 @@ function hvaKTLRow_(d){return [d.id,d.username,d.teacher,d.team,d.subject,d.clas
 function hvaKTLBatchRow_(d){return [d.id,d.team,d.status,d.chief||'',d.submittedAt||'',
  d.approver||'',d.decidedAt||'',d.comment||'',d.version||1,JSON.stringify(d)];}
 function hvaKTLFind_(items,id){return items.find(function(x){return x.data.id===id;})||null;}
+// Buổi học chính khóa theo hai bảng TKB lớp, áp dụng từ 02/11/2026.
+// Không chuyển tiết trái buổi sang buổi chính khóa nếu chưa xác minh TKB.
+function hvaKTLClassSession_(className){
+ var m=String(className||'').trim().match(/^(10|11|12)\/([1-9]\d*)$/);
+ if(!m)throw Error('Lớp không thuộc danh mục 30 lớp chính thức.');
+ var g=Number(m[1]),n=Number(m[2]);
+ if(n>(g===12?12:9))throw Error('Lớp không thuộc danh mục 30 lớp chính thức.');
+ return g===10||g===11&&n<=6?'Sáng':'Chiều';
+}
+function hvaKTLCheckClassSession_(className,session){
+ var expected=hvaKTLClassSession_(className);
+ if(session!==expected)throw Error('Lớp '+className+' học chính khóa buổi '+expected.toLowerCase()+'; chỉ được kiểm tra trong buổi này.');
+}
 function hvaKTLTime_(r){
  var d=String(r.date||''),className=String(r.className||'').trim(),
   sub=String(r.subject||'').trim(),ses=String(r.session||'').trim();
@@ -115,6 +128,7 @@ function hvaKTLTime_(r){
  if(['2026-12-24','2026-12-25'].indexOf(d)>=0)throw Error('Không tổ chức kiểm tra ngày 24–25/12/2026.');
  if(!/^(10|11|12)\/(?:[1-9]|[1-9][0-9])$/.test(className))throw Error('Lớp phải đúng dạng 10/3, 11/5 hoặc 12/9.');
  if(['Sáng','Chiều'].indexOf(ses)<0||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>5||a>b)throw Error('Buổi/tiết không hợp lệ.');
+ hvaKTLCheckClassSession_(className,ses);
  if(!sub||sub.length>120||!r.assessment||String(r.assessment).length>120)throw Error('Thiếu môn hoặc hình thức kiểm tra.');
  var roomType=String(r.roomType||'CLASSROOM').trim();
  var room=hvaKTLRoomDisplay_(String(r.room||'').trim().replace(/\s+/g,' '));
@@ -186,6 +200,7 @@ function hvaKTLCheckRecordTkb_(r,grid,cache){
  hvaKTLCheckTkb_(r,cache[key]);
 }
 function hvaKTLCheckTkb_(r,ctx){
+ hvaKTLCheckClassSession_(r.className,r.session);
  var day=new Date(r.date+'T00:00:00Z').getUTCDay();
  var mine=ctx.slots.filter(function(s){return s.className===r.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(r.subject);});
  if(!mine.length)throw Error('Lớp/môn không có trong TKB của tài khoản. Nếu dữ liệu thiếu, báo TTCM/BGH xác minh.');
@@ -224,7 +239,7 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
  if(!Number.isInteger(length)||length<1||length>5)throw Error('Chọn số tiết liên tiếp từ 1 đến 5.');
  if(!raw.className||!raw.subject||!raw.room||!raw.assessment)throw Error('Chọn lớp, môn, hình thức và phòng trước khi mở ma trận.');
  if(!ctx.slots.some(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);}))throw Error('Lớp/môn chưa có trong TKB của tài khoản.');
- var cells=[],dates=[],d=new Date(week+'T00:00:00Z');
+ var classSession=hvaKTLClassSession_(raw.className),cells=[],dates=[],d=new Date(week+'T00:00:00Z');
  for(var i=0;i<7;i++,d.setUTCDate(d.getUTCDate()+1)){
   var date=d.toISOString().slice(0,10),day=d.getUTCDay();dates.push(date);
   ['Sáng','Chiều'].forEach(function(session){
@@ -234,6 +249,8 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
     var cell={date:date,session:session,start:p,end:p+length-1,state:'NO_TKB',label:'—',reason:'Không có tiết trong nguồn TKB của tài khoản.'};
     if(date<'2026-12-14'||date>'2027-01-05'||['2026-12-24','2026-12-25'].indexOf(date)>=0){
      cell.state='EXCLUDED';cell.reason=date>'2027-01-05'?'Ngoài đợt kiểm tra.':'Ngày không tổ chức kiểm tra.';
+    }else if(session!==classSession){
+     cell.state=mine.length?'BLOCKED':'EXCLUDED';cell.label=mine.length?raw.className:'—';cell.reason='Lớp '+raw.className+' học chính khóa buổi '+classSession.toLowerCase()+'; không đăng ký trái buổi.';
     }else if(!mine.length&&own.length){
      cell.state='OTHER';cell.label=own.map(function(s){return s.className;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ');
      cell.reason='Tiết dạy lớp/môn khác.';
