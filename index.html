@@ -5019,7 +5019,7 @@ form?.addEventListener('submit',async e=>{
       <button type="button" class="hva-lt-tab" data-calendar-view="week" aria-selected="true">Tuần</button><button type="button" class="hva-lt-tab" data-calendar-view="month" aria-selected="false">Tháng</button><button type="button" class="hva-lt-tab" data-calendar-view="department" aria-selected="false">Sở</button><button type="button" class="hva-lt-tab" data-calendar-view="urgent" aria-selected="false">Đột xuất</button>
     </div></section>
     <section class="hva-lt-group"><div class="hva-lt-tkb-header"><h3 class="hva-lt-group-title"><i class="bi bi-table"></i> THỜI KHÓA BIỂU</h3><a class="hva-lt-tkb-download" href="https://docs.google.com/spreadsheets/d/176tICCCsDPOnffCH4GAKO1p9YEcyc2ODEEaOa39Gyg4/export?format=xlsx" target="_blank" rel="noopener noreferrer" download aria-label="Tải Excel TKB lần 2, ngày 02/11/2026"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Tải Excel TKB <small>(Lần 2 · 02/11/2026)</small></a></div><div class="hva-lt-tabgrid" role="group" aria-label="Tra cứu thời khóa biểu">
-      <button type="button" class="hva-lt-tab" data-calendar-view="personal" aria-selected="false">Cá nhân</button><button type="button" class="hva-lt-tab" data-calendar-view="morning" aria-selected="false">Sáng</button><button type="button" class="hva-lt-tab" data-calendar-view="afternoon" aria-selected="false">Chiều</button><button type="button" class="hva-lt-tab" data-calendar-view="class" aria-selected="false">Lớp</button><button type="button" class="hva-lt-tab" data-calendar-view="teacher" aria-selected="false">GV</button>
+      <button type="button" class="hva-lt-tab" data-calendar-view="personal" aria-selected="false">Cá nhân</button><button type="button" class="hva-lt-tab" data-calendar-view="morning" aria-selected="false">Sáng</button><button type="button" class="hva-lt-tab" data-calendar-view="afternoon" aria-selected="false">Chiều</button><button type="button" class="hva-lt-tab" data-calendar-view="class" aria-selected="false">Lớp</button><button type="button" class="hva-lt-tab" data-calendar-view="teacher" aria-selected="false">GV</button><button type="button" class="hva-lt-tab" data-calendar-view="gdtc" aria-selected="false">GDTC</button><button type="button" class="hva-lt-tab" data-calendar-view="gdqpan" aria-selected="false">GDQP&amp;AN</button>
     </div></section>
    </nav>
    <section id="hvaLtCalendarSection" aria-label="Nội dung tra cứu">
@@ -5111,10 +5111,10 @@ form?.addEventListener('submit',async e=>{
  }
  async function timetable(viewName){
   tools.hidden=true;note.hidden=true;list.replaceChildren();
-  status.textContent='Tra cứu TKB lần 2 · Áp dụng từ 02/11/2026';
+  status.textContent=['gdtc','gdqpan'].includes(viewName)?'TKB '+(viewName==='gdtc'?'GDTC':'GDQP&AN')+' · HKI 2026–2027 · Dữ liệu tạm, chưa đồng bộ Drive.':'Tra cứu TKB lần 2 · Áp dụng từ 02/11/2026 · Có TKB GDTC/GDQP&AN bổ sung tạm';
   const frame=html('iframe','hva-lt-tkb-native');
-  frame.title='Tra cứu TKB theo lớp và giáo viên';
-  frame.src='./TKB_TraCuu.html?rev=20261123-week49&view='+encodeURIComponent(viewName);
+  frame.title='Tra cứu TKB theo lớp, giáo viên, GDTC và GDQP&AN';
+  frame.src='./TKB_TraCuu.html?rev=20261208-gdtc-qp-v2&view='+encodeURIComponent(viewName);
   frame.loading='eager';
   frame.setAttribute('referrerpolicy','same-origin');
   frame.style.cssText='width:100%;height:min(70vh,790px);min-height:450px;border:1px solid #cbdfee;border-radius:12px;background:#f7fbff';
