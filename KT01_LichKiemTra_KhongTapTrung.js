@@ -78,7 +78,10 @@ function approvalLabel(x){
  if(x.status==='WAIT_BGH')return '✓ Đã được TTCM '+esc(x.chiefName||x.chief||'')+' xác nhận, chờ BGH phê duyệt.';
  return esc(statusText[x.status]||x.status);
 }
+const ktExportHost=document.createElement('div');$('ktlTable').parentElement.insertAdjacentElement('beforebegin',ktExportHost);ktExportHost.hidden=true;
+window.HVAKTExport?.mount(ktExportHost,{kind:'management',load:()=>jsonp('ktScheduleList')});
 function render(){
+ ktExportHost.hidden=!ready||!(actor?.chief===true||actor?.bgh===true);
  $('ktlTeamArea').hidden=!actor?.chief;
  const identity=$('ktlActorInfo');
  identity.textContent=actor
@@ -120,7 +123,7 @@ function render(){
  </div>`).join('')||'Chưa có tổ trình lịch.';
 }
 async function load(){
- ready=false;status('Đang đọc lịch đăng ký chung và hồ sơ các tổ...');
+ ready=false;ktExportHost.hidden=true;status('Đang đọc lịch đăng ký chung và hồ sơ các tổ...');
  try{
  const [r,b]=await Promise.all([jsonp('ktScheduleList'),jsonp('ktScheduleBatches')]);
  actor=r.actor;records=r.items||[];batches=b.batches||[];inbox=r.inbox||[];pccm=r.pccm||null;ready=true;
