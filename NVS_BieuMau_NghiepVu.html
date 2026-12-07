@@ -808,6 +808,22 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 #a31TestResult button{margin:5px 6px 5px 0}#a31TestTables{padding:8px;min-width:0}
 @media(max-width:650px){.a31-test-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.a31-test-body{padding:10px}.a31-test-actions button{flex:1 1 100%}}
 </style>
+<style id="a31QuickStyles">
+#a31QuickEntry[hidden],#a31QuickDialog [hidden]{display:none!important}
+#a31QuickDialog{width:min(1240px,calc(100% - 20px));max-height:94vh;padding:0;border:1px solid #1C6BFF;border-radius:14px;background:#fff;color:#173b5e;overflow:auto;box-shadow:0 16px 50px #12365355}
+#a31QuickDialog::backdrop{background:#12284688}
+.a31-quick-primary{background:#1C6BFF!important;color:#fff!important;font-weight:800;min-height:40px;border-radius:8px}
+.a31-quick-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #d4e6f5;margin:14px 0 8px;padding:8px 0;color:#1C6BFF;font-size:13px}
+.a31-quick-heading label{margin-left:auto;display:flex;align-items:center;gap:5px;font-weight:700}.a31-quick-heading input[type=checkbox],.a31-quick-pair input[type=checkbox]{width:18px;height:18px;min-height:0}
+#a31QuickPairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.a31-quick-pair{border:1px solid #cadbea;border-radius:9px;padding:9px;background:#f8fbff;min-width:0}.a31-quick-pair[data-checked=true]{border-color:#FF9B25;background:#fffdf8}
+.a31-quick-pair label{display:flex;gap:7px;align-items:center;font-size:12px;margin:3px 0}.a31-quick-pair select{min-width:0;width:100%;font-size:12px;min-height:34px;margin:0}
+.a31-quick-pair .a31-quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:5px}.a31-quick-fields label{display:block}.a31-quick-fields label:last-child{grid-column:1/-1}
+.a31-quick-picked{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e7c487;background:#fff8ed;border-radius:8px;padding:8px;margin:5px 0;font-size:13px}
+.a31-matrix-section [data-state=SELECTED]{background:#fff0da;color:#754000;border:2px solid #FF9B25}
+#a31QuickStatus{font-weight:700;font-size:13px;line-height:1.5}#a31QuickDialog button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){#a31QuickPairs{grid-template-columns:1fr}.a31-quick-heading label{margin-left:0}}
+</style>
 </head><body><script>{const code=new URLSearchParams(location.search).get('code');if(['A.2.1','A.2.2'].includes(code))document.body.classList.add('hva-a21-standard');if(code==='A.2.2')document.body.classList.add('hva-a22-direct');}</script>
 <div class="hva-report-head" role="banner"><nav class="hva-report-nav" aria-label="Điều hướng"><a href="./NghiepVu.html" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="hva-report-brand">HVA–<b>EDOS</b><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="hva-report-online">TRỰC TUYẾN</span></div><header class="hva-report-legacy-header hva-a-header"><div class="hva-a-header-top"><a class="hva-a-back" href="./NghiepVu.html" aria-label="Quay lại Nghiệp vụ số" title="Quay lại Nghiệp vụ số">←</a><div class="hva-a-identity"><div class="hva-a-school">TRƯỜNG THPT HÒA VANG</div><div class="hva-a-brand"><span class="hva-a-brand-hva">HVA</span><span class="hva-a-brand-dash">–</span><b class="hva-a-brand-edos">EDOS</b></div></div></div><div class="hva-a-header-bottom"><div class="hva-a-section-code" id="a22HeaderCode">HỒ SƠ CHUYÊN MÔN</div><h1 id="a22HeaderTitle">Biểu mẫu nghiệp vụ số</h1><p>Soạn hồ sơ · Kiểm tra nội dung · Nộp theo quyền được cấp</p></div></header>
 <main><div class="hva-a-flow" aria-label="Quy trình hồ sơ"><span><b>1</b> Mở mẫu Drive</span><span><b>2</b> Nộp liên kết Drive</span><span><b>3</b> Nhận mã tiếp nhận</span></div><div class="hva-a-status" id="a22Connection" role="status" aria-live="polite"><span class="hva-a-status-dot" aria-hidden="true"></span><span id="a22ConnectionText">Đang kiểm tra quyền nộp hồ sơ…</span></div><div class="note hva-a-brief" role="note"><i class="hva-brief-icon" aria-hidden="true">i</i><span>Hồ sơ chỉ được coi là <b>đã nộp</b> khi máy chủ trả <b>mã tiếp nhận</b>. Nếu chưa kết nối, thầy/cô vẫn có thể soạn và lưu bản nháp. Không đưa thông tin cá nhân nhạy cảm của học sinh vào biểu mẫu.</span></div>
@@ -859,6 +875,22 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 <section class="panel" id="a21SchedulePanel" hidden aria-label="Đăng ký lịch kiểm tra các môn không tập trung">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Đăng ký lịch kiểm tra không tập trung</h2><button type="button" id="a21ScheduleClose" class="secondary">Đóng</button></div>
  
+ <div id="a31QuickEntry" hidden class="a31-test-entry"><button type="button" id="a31QuickOpen" class="a31-quick-primary">ĐĂNG KÝ NHANH NHIỀU LỚP</button><span>Chọn lớp, mở một ma trận và lưu các ca cùng lúc.</span></div>
+ <dialog id="a31QuickDialog" aria-labelledby="a31QuickTitle">
+  <div class="a31-test-head"><div><strong id="a31QuickTitle">ĐĂNG KÝ NHANH NHIỀU LỚP</strong><small id="a31QuickActor"></small></div><button type="button" id="a31QuickClose">Đóng</button></div>
+  <div class="a31-test-body">
+   <div id="a31QuickWarning" class="a31-test-warning" hidden>KIỂM THỬ – chỉ đọc, không lưu CSDL, không gửi TTCM.</div>
+   <div class="a31-quick-heading"><strong>01 · CHỌN LỚP – MÔN</strong><label><input type="checkbox" id="a31QuickAll" checked> Chọn tất cả</label><span id="a31QuickCount"></span></div>
+   <div id="a31QuickPairs"></div>
+   <p class="a31-matrix-note">Mặc định 1 tiết, kiểm tra viết, phòng học của lớp (chỉ gợi ý P.01–P.12 đã đối chiếu sơ đồ); giáo viên kiểm tra lại và điều chỉnh từng lớp trước khi chọn ca.</p>
+   <div class="a31-quick-heading"><strong>02 · CHỌN CA TRÊN MA TRẬN CHUNG</strong></div>
+   <div class="a31-matrix-controls"><label>Tuần<select id="a31QuickWeek"><option value="2026-12-14">14/12 – 20/12/2026</option><option value="2026-12-21">21/12 – 27/12/2026</option><option value="2026-12-28">28/12/2026 – 03/01/2027</option><option value="2027-01-04">04/01 – 05/01/2027</option></select></label><button type="button" id="a31QuickMatrix" class="a31-quick-primary">MỞ MA TRẬN / KIỂM TRA LẠI</button></div>
+   <p id="a31QuickStatus" role="status" aria-live="polite"></p><div id="a31QuickTables" class="a31-matrix-section" hidden></div>
+   <div class="a31-quick-heading"><strong>03 · DANH SÁCH CA ĐÃ CHỌN</strong><span id="a31QuickPickedCount"></span></div>
+   <div id="a31QuickPicked"></div><div class="a31-test-actions"><button type="button" id="a31QuickCheck" class="secondary">KIỂM TRA TẤT CẢ</button><button type="button" id="a31QuickSave" class="a31-quick-primary">LƯU NHÁP TẤT CẢ</button></div>
+   <p class="a31-matrix-note">Ca viền cam chưa ghi CSDL. Lưu nháp theo lô kiểm tra lại toàn bộ ca; gửi TTCM từ danh sách đăng ký đã lưu.</p>
+  </div>
+ </dialog>
  <div id="a31TestEntry" hidden class="a31-test-entry"><button type="button" id="a31TestOpen">KIỂM THỬ NGHIỆP VỤ</button><span>Dành cho BGH/Admin · Chỉ mô phỏng, không ghi CSDL</span></div>
  <dialog id="a31TestDialog" aria-labelledby="a31TestTitle">
   <div class="a31-test-head"><div><strong id="a31TestTitle">KIỂM THỬ A.3.1</strong><small>Đăng ký lịch kiểm tra không tập trung</small></div><button type="button" id="a31TestClose" aria-label="Đóng kiểm thử">Đóng</button></div>
@@ -874,7 +906,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
     <label>Phòng / khu vực giả định<select id="a31TestRoom"></select><input id="a31TestRoomOther" hidden maxlength="90" placeholder="Ghi rõ khu vực"></label>
     <label>Kịch bản<select id="a31TestScenario"><option value="REAL">Đối chiếu lịch thật hiện có</option><option value="TEACHER">Giả lập trùng giờ giáo viên</option><option value="CLASS">Giả lập trùng giờ lớp</option><option value="LIMIT">Giả lập lớp đã đủ số môn/buổi</option><option value="ROOM">Giả lập trùng phòng</option></select></label>
    </div>
-   <div class="a31-test-actions"><button type="button" id="a31TestMatrix">MỞ MA TRẬN KIỂM THỬ</button><button type="button" id="a31TestSuggest" class="secondary">✦ Trợ lý đề xuất lịch</button><button type="button" id="a31TestReload" class="secondary">↻ Tải lại danh mục</button></div>
+   <div class="a31-test-actions"><button type="button" id="a31TestMatrix">MỞ MA TRẬN KIỂM THỬ</button><button type="button" id="a31TestSuggest" class="secondary">✦ Trợ lý đề xuất lịch</button><button type="button" id="a31TestReload" class="secondary">↻ Tải lại danh mục</button><button type="button" id="a31QuickTestOpen" class="a31-quick-primary">KIỂM THỬ NHIỀU LỚP</button></div>
    <p id="a31TestStatus" role="status" aria-live="polite"></p>
    <div class="a31-matrix-section a31-test-matrix" id="a31TestTables" hidden></div>
    <div id="a31TestResult" role="status" aria-live="polite"></div>
@@ -1012,7 +1044,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-bookings-r1"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261207-a31-quick-r1"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 html.hva-a43-compact #a22TemplateLanding,html.hva-a43-compact #a22SubmissionEditor .hva-a-form-title,html.hva-a43-compact #a22SubmissionEditor #form>.hva-a-section-name,html.hva-a43-compact #a22SubmissionEditor #form>.cols,html.hva-a43-compact #a22MoreFields,html.hva-a43-compact #a22SubmissionEditor .hva-a-draft-tools,html.hva-a43-compact #a22PreviewBtn{display:none!important}
