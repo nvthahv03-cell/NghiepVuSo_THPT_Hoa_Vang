@@ -1623,9 +1623,10 @@ async function dthtStandaloneLogin(){
   const userInput = $('dthtLoginUser'), passInput = $('dthtLoginPass');
   const btn = $('dthtLoginBtn'), btnText = $('dthtLoginBtnText'), msg = $('dthtAuthMsg');
   const username = (userInput.value || '').trim();
-  // Đảm bảo hình thức mật khẩu tương ứng với username trước khi đăng nhập.
-  if(username && edosPasswordModeVerifiedFor!==username)await edosDetectPasswordMode();
-  if(!username||edosPasswordModeVerifiedFor!==username){
+  const normalizedUsername = username.toLowerCase();
+  // Compare with the normalized username verified by getLoginPasswordMode.
+  if(normalizedUsername && edosPasswordModeVerifiedFor!==normalizedUsername)await edosDetectPasswordMode();
+  if(!normalizedUsername||edosPasswordModeVerifiedFor!==normalizedUsername||String(userInput.value||'').trim().toLowerCase()!==normalizedUsername){
     msg.textContent='EDOS chưa xác thực trạng thái tài khoản. Không thể chọn kiểu mật khẩu thay cho hệ thống.';
     return;
   }
