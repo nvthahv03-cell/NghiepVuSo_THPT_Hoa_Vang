@@ -72,3 +72,12 @@ Kết quả chạy test giả lập trong môi trường JavaScript: GV lưu l�
 - Trợ lý đề xuất ca bằng quy tắc xác định, không gửi dữ liệu giáo viên sang AI ngoài. Ca chọn chỉ điền form, không tự lưu; lưu lại kiểm tra toàn bộ. Chỉ giữ nguyên lớp/môn/số tiết/phòng trong đề xuất.
 - Kết quả kiểm thử JavaScript: 9 ca kiểm tra xung đột và 9 ca TKB/gợi ý; đọc thử 61 khối TKB thật, 51 có slot qua bộ lọc, 10 không có. Đối chiếu 9 hồ sơ cũ: 9 không trùng theo bộ lọc, 6 khớp TKB và đủ điều kiện cấu trúc, 2 chưa có lớp/môn khớp và 1 thiếu phòng; không sửa các hồ sơ đó. Đây là kiểm tra offline trên dữ liệu đọc, không phải nghiệm thu Apps Script hay trình duyệt.
 - Nghiệm thu: xác thực nguồn TKB mới nhất và tên tài khoản, kiểm tra đăng ký hai GV đồng thời, lớp/môn ngoài phân công, 2 môn/buổi, trùng phòng, gợi ý không ghi, lưu ca gợi ý, luồng TTCM và BGH; kiểm tra lại 3 hồ sơ cũ. Sau khi module 35 và Router đã được cài đúng và deploy bản thử, kiểm thử bằng tài khoản GV; chỉ merge frontend lên main sau khi xác nhận.
+
+
+## A.3.1 R3 — Ma trận đăng ký trực tiếp
+
+- NVS_BieuMau_NghiepVu.html: nút ĐĂNG KÝ, ma trận hai buổi, 7 cột theo tuần, chọn độ dài 1–5 tiết; màu xanh đủ điều kiện, đỏ không đủ điều kiện (bấm xem nguyên nhân), xanh dương lớp/môn khác, xám thiếu TKB/ngoài khung. Viền cam cho ô đã chọn. Giữ phần nhập và bảng xem trước hiện có.
+- NVS_A21_DangKyLichKT.js: chọn lớp/môn theo nguồn TKB, hình thức/phòng trước khi mở ma trận; chọn ca chỉ điền biểu mẫu. Bảng cũ bị vô hiệu hóa khi đổi lớp, môn, phòng, số tiết, tuần, tài khoản hoặc mở hồ sơ khác. Không tự giữ chỗ hoặc ghi lịch.
+- Module 35: dùng chính action POST ktScheduleSuggest với view='matrix', week='yyyy-MM-dd', length=1..5 và record như cũ. Trả matrix.version=A31_MATRIX_R3, 7 ngày, 70 ô (2 buổi × 5 tiết × 7 ngày); server xác định trạng thái. Không thêm action Router mới ngoài ktScheduleSuggest đã nêu. Cả ma trận, gợi ý, lưu đều chặn dữ liệu TKB mâu thuẫn trong nguồn đã đọc.
+- Ngày 14/12/2026–05/01/2027; chỉ loại 24–25/12 theo ngày. Ô ngoài khung, không có TKB hoặc trùng ca tập trung không được chọn. Không khẳng định TKB tuần lặp lại là lịch học thực tế ngày nghỉ; phải xác minh các ngày đặc biệt với BGH.
+- Kiểm thử bổ sung: 13/13 ca ma trận backend, 3/3 tình huống TKB mâu thuẫn, 4/4 kiểm thử thao tác với DOM giả lập. Đã kiểm tra cú pháp frontend và backend, 7 script inline của HTML. Chưa kiểm thử trình duyệt thật, đồng thời nhiều người hoặc Apps Script đang vận hành. Nhánh phát triển chưa merge main.
