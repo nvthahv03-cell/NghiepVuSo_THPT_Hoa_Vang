@@ -449,20 +449,22 @@ function hvaKTLQuickMatrix_(p,ctx,items,actor){
   var m=hvaKTLMatrix_(raw,ctx,all,actor.username,'',week,n);
   matrices.push({raw:raw,m:m});
  });
- var first=matrices[0].m;
+ var first=matrices[0].m,selectedClasses=Object.create(null);
+ pairs.forEach(function(r){selectedClasses[r.className]=true;});
  var cells=first.cells.map(function(base,i){
+  var overlay=items.map(function(x){return x.data;}).filter(function(x){return selectedClasses[x.className]&&['CANCELLED','RETURNED'].indexOf(x.status)<0&&x.date===base.date&&x.session===base.session&&Number(x.start)<=base.start&&Number(x.end)>=base.start;}).map(function(x){return {className:String(x.className),teacher:String(x.teacher||'Chưa có họ tên'),subject:String(x.subject||''),room:String(x.room||''),start:Number(x.start),end:Number(x.end),status:String(x.status||'')};});
   var day=new Date(base.date+'T00:00:00Z').getUTCDay();
   var matching=matrices.filter(function(x){return ctx.slots.some(function(s){return s.className===x.raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(x.raw.subject)&&s.day===day&&s.session===base.session&&s.period===base.start;});});
   var picked=pending.find(function(r){return r.date===base.date&&r.session===base.session&&r.start<=base.start&&r.end>=base.start;});
   if(picked){
-   return Object.assign({},base,{state:'SELECTED',label:picked.className,subject:picked.subject,reason:'Ca đang chọn, chưa lưu.',candidate:picked,bookings:[],subjectCount:null,subjectLimit:null});
+   return Object.assign({},base,{state:'SELECTED',label:picked.className,subject:picked.subject,reason:'Ca đang chọn, chưa lưu.',candidate:picked,bookings:overlay,subjectCount:null,subjectLimit:null});
   }
   if(matching.length===1){
    var x=matching[0],cell=x.m.cells[i];
-   return Object.assign({},cell,{subject:x.raw.subject,candidate:{className:x.raw.className,subject:x.raw.subject,assessment:x.raw.assessment,roomType:x.raw.roomType,room:x.raw.room,date:cell.date,session:cell.session,start:cell.start,end:cell.end}});
+   return Object.assign({},cell,{bookings:overlay,subject:x.raw.subject,candidate:{className:x.raw.className,subject:x.raw.subject,assessment:x.raw.assessment,roomType:x.raw.roomType,room:x.raw.room,date:cell.date,session:cell.session,start:cell.start,end:cell.end}});
   }
   var own=ctx.slots.filter(function(s){return s.day===day&&s.session===base.session&&s.period===base.start;});
-  return {date:base.date,session:base.session,start:base.start,end:base.start,state:matching.length>1?'BLOCKED':(['2026-12-24','2026-12-25'].indexOf(base.date)>=0||base.date>'2027-01-05')?'EXCLUDED':own.length?'OTHER':'NO_TKB',label:own.map(function(s){return s.className;}).filter(function(s,i,a){return a.indexOf(s)===i;}).join(', ')||'—',reason:matching.length>1?'TKB mâu thuẫn; cần xác minh.':'Không thuộc lớp/môn đã chọn.',bookings:[]};
+  return {date:base.date,session:base.session,start:base.start,end:base.start,state:matching.length>1?'BLOCKED':(['2026-12-24','2026-12-25'].indexOf(base.date)>=0||base.date>'2027-01-05')?'EXCLUDED':own.length?'OTHER':'NO_TKB',label:own.map(function(s){return s.className;}).filter(function(s,i,a){return a.indexOf(s)===i;}).join(', ')||'—',reason:matching.length>1?'TKB mâu thuẫn; cần xác minh.':'Không thuộc lớp/môn đã chọn.',bookings:overlay};
  });
  return {version:'A31_QUICK_R1',week:week,dates:first.dates,teachingSessions:first.teachingSessions,cells:cells};
 }
