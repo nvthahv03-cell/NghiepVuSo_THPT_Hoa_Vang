@@ -659,10 +659,46 @@ function qDefaultRoom(cls){
 }
 function qInvalidate(){qSeq++;qMatrix=null;quickTables.replaceChildren();quickTables.hidden=true;}
 function qAlive(seq){return quickDialog?.open&&seq===qSeq&&(qMode==='test'?testCap&&testDialog.open:ready&&actor?.username===qOwner);}
+// Progress counts distinct classes; a class with multiple subjects is complete
+// only when every class/subject pair has a selected or previously saved active slot.
+function qProgress(configs,pending,previous){
+ const picked=new Set(pending.map(qKey)),saved=new Set(previous.map(qKey)),groups=new Map();
+ for(const x of configs){if(!groups.has(x.className))groups.set(x.className,[]);groups.get(x.className).push(x);}
+ const result={total:groups.size,selected:0,previous:0,missing:[],complete:0};
+ for(const [cls,rows] of groups){
+  const left=rows.filter(x=>!picked.has(qKey(x))&&!saved.has(qKey(x)));
+  if(left.length)result.missing.push({className:cls,pairs:left,partial:left.length!==rows.length});
+  else if(rows.some(x=>picked.has(qKey(x))))result.selected++;
+  else result.previous++;
+ }
+ result.complete=result.selected+result.previous;
+ return result;
+}
+function qRenderProgress(){
+ const box=$('a31QuickProgress');if(!box)return;
+ const previous=qMode==='real'?remote.filter(r=>r.username===qOwner&&!['CANCELLED','RETURNED'].includes(r.status)):[];
+ const p=qProgress(qConfigs,qPending,previous);
+ box.replaceChildren();
+ const line=qEl('div');line.className='a31-quick-progress-line';
+ const stat=(label,n,kind)=>{const el=qEl('span',label+' '+n+' lớp');el.className='a31-progress-stat '+kind;line.append(el);};
+ stat('Tổng:',p.total,'total');stat('Đã chọn đủ:',p.selected,'done');
+ if(p.previous)stat('Đã đăng ký trước:',p.previous,'done');
+ stat('Còn thiếu:',p.missing.length,p.missing.length?'missing':'done');
+ box.append(line);
+ const bar=qEl('progress');bar.max=Math.max(p.total,1);bar.value=p.complete;bar.className='a31-quick-progress-bar';bar.setAttribute('aria-label','Số lớp đã đủ ca: '+p.complete+'/'+p.total);box.append(bar);
+ if(p.missing.length){
+  const missing=qEl('div');missing.className='a31-quick-missing';
+  missing.append(qEl('strong',p.missing.some(x=>x.partial)?'Lớp/môn còn thiếu ca:':'Lớp chưa chọn ca:'));
+  for(const x of p.missing){
+   const detail=qEl('span',x.className+' – '+x.pairs.map(r=>r.subject+(!r.checked?' (chưa đưa vào ma trận)':'')).join(', '));detail.className='a31-missing-chip';missing.append(detail);
+  }box.append(missing);
+ }else if(p.total){const ok=qEl('div','✓ Đã đủ ca cho tất cả các lớp trong danh mục.');ok.className='a31-quick-all-done';box.append(ok);}
+ if(qMode==='test')box.append(qEl('small','Kiểm thử: tiến độ chỉ tính các ca mô phỏng đang chọn, không tính đăng ký đã lưu.'));
+}
 function qControls(){
  $('a31QuickCount').textContent=qConfigs.filter(x=>x.checked).length+'/'+qConfigs.length+' lớp – môn';
  const all=$('a31QuickAll');all.checked=!!qConfigs.length&&qConfigs.every(x=>x.checked);all.indeterminate=qConfigs.some(x=>x.checked)&&!all.checked;
- $('a31QuickPickedCount').textContent=qPending.length+' ca';
+ $('a31QuickPickedCount').textContent=qPending.length+' ca đang chọn';qRenderProgress();
  $('a31QuickCheck').disabled=qBusy||!qPending.length;
  $('a31QuickSave').hidden=qMode==='test';$('a31QuickSave').disabled=qBusy||!qPending.length;
  $('a31QuickMatrix').disabled=qBusy||!qConfigs.some(x=>x.checked);quickWeek.disabled=qBusy;all.disabled=qBusy;
@@ -700,9 +736,9 @@ function qConfigRecords(){
 function qRenderPending(){
  quickPicked.replaceChildren();
  if(!qPending.length)quickPicked.append(qEl('p','Chưa chọn ca. Bấm ô xanh trên ma trận.'));
- for(const r of qPending){
+ for(const r of qPending.slice().sort((a,b)=>a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi'))){
   const box=qEl('div');box.className='a31-quick-picked';
-  const info=qEl('div');info.append(qEl('strong',r.className+' – '+r.subject),qEl('div',displayDate(r.date)+' · '+r.session+' · Tiết '+r.start+'–'+r.end+' · '+r.room+' · '+r.assessment));
+  const info=qEl('div');info.append(qEl('strong',r.className+' – '+r.subject),qEl('div',displayDate(r.date)+' · '+r.session+' · Tiết '+r.start+(Number(r.start)===Number(r.end)?'':'–'+r.end)+' · '+r.room+' · '+r.assessment));
   const b=qEl('button','Bỏ chọn');b.type='button';b.className='secondary';b.disabled=qBusy;b.onclick=()=>{qPending=qPending.filter(x=>qKey(x)!==qKey(r));qInvalidate();qRenderPending();qRenderConfigs();void qLoad();};box.append(info,b);quickPicked.append(box);
  }qControls();
 }
