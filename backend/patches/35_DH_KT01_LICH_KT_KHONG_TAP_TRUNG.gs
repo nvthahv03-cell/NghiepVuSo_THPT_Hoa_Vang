@@ -388,12 +388,13 @@ function hvaKTLTestRoute_(actor,p){
  if(!actor||actor.testAllowed!==true)throw Error('Chỉ BGH hoặc Admin được kiểm thử A.3.1.');
  var view=String(p.view||'');
  if(view==='testCapability')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true};
- if(['testCatalog','testMatrix','testSuggest','testCheck'].indexOf(view)<0)throw Error('Tác vụ kiểm thử không hợp lệ.');
+ if(['testCatalog','testMatrix','testSuggest','testCheck','testQuickMatrix','testQuickCheck'].indexOf(view)<0)throw Error('Tác vụ kiểm thử không hợp lệ.');
  var grid=hvaKTLTkbGrid_(),roster=hvaKTLTestRoster_(grid);
  if(view==='testCatalog')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,teachers:roster.map(function(t){return {username:t.username,name:t.name,team:t.team,teachingSessions:t.teachingSessions,classes:t.slots.reduce(function(a,s){if(!a.some(function(x){return x.className===s.className&&x.subject===s.subject;}))a.push({className:s.className,subject:s.subject});return a;},[])};})};
  var target=roster.find(function(t){return t.username===String(p.targetUsername||'');});
  if(!target)throw Error('Giáo viên mô phỏng không có trong danh mục TKB đã xác minh.');
  var ctx={slots:target.slots,teachingSessions:target.teachingSessions},items=hvaKTLTestRead_(),raw=Object.assign({},p.record||{});
+ if(view==='testQuickMatrix'||view==='testQuickCheck')return {ok:true,success:true,mode:'A31_TEST_R1',readOnly:true,quick:view==='testQuickMatrix'?hvaKTLQuickMatrix_(p,ctx,items,target):null,checked:view==='testQuickCheck'?hvaKTLQuickValidate_(p.pending||[],ctx,items,target).length:null};
  // Ignore all client IDs/status/actor values. Never exclude real records.
  delete raw.id;delete raw.username;delete raw.status;
  var scenario=String(p.scenario||'REAL'),length=Number(p.length);
@@ -421,6 +422,51 @@ function hvaKTLTestRoute_(actor,p){
  return result;
 }
 
+
+/* A31 QUICK R1: read-only merged matrix, explicit staged validation, one batch draft write under existing lock. */
+function hvaKTLQuickValidate_(records,ctx,items,actor){
+ if(!Array.isArray(records)||records.length>30)throw Error('Tối đa 30 ca mỗi lượt.');
+ var staged=[],all=items.slice();
+ records.forEach(function(raw,i){
+  try{
+   var r=hvaKTLTime_(raw||{});hvaKTLCheckTkb_(r,ctx);
+   var d=Object.assign({},r,{id:'QUICK_PENDING_'+i,username:actor.username,teacher:actor.name,team:actor.team,status:'PENDING_SELECTION'});
+   hvaKTLClash_(d,all,'');staged.push(d);all.push({data:d});
+  }catch(e){throw Error('Ca '+(i+1)+' ('+String(raw&&raw.className||'?')+'): '+String(e.message||e));}
+ });
+ return staged;
+}
+function hvaKTLQuickMatrix_(p,ctx,items,actor){
+ var pairs=p.pairs;if(!Array.isArray(pairs)||!pairs.length||pairs.length>30)throw Error('Chọn từ 1 đến 30 lớp/môn.');
+ var pending=hvaKTLQuickValidate_(p.pending||[],ctx,items,actor),all=items.concat(pending.map(function(d){return {data:d};}));
+ var keys=Object.create(null),matrices=[],week=String(p.week||'');
+ pairs.forEach(function(raw){
+  var k=String(raw.className)+'|'+hvaKTLSubjectKey_(raw.subject);
+  if(keys[k])throw Error('Trùng lớp/môn trong danh sách chọn.');
+  keys[k]=true;
+  var n=Number(raw.length);if(!Number.isInteger(n)||n<1||n>5)throw Error('Số tiết không hợp lệ.');
+  if(!ctx.slots.some(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);}))throw Error('Lớp/môn ngoài TKB.');
+  var m=hvaKTLMatrix_(raw,ctx,all,actor.username,'',week,n);
+  matrices.push({raw:raw,m:m});
+ });
+ var first=matrices[0].m;
+ var cells=first.cells.map(function(base,i){
+  var day=new Date(base.date+'T00:00:00Z').getUTCDay();
+  var matching=matrices.filter(function(x){return ctx.slots.some(function(s){return s.className===x.raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(x.raw.subject)&&s.day===day&&s.session===base.session&&s.period===base.start;});});
+  var picked=pending.find(function(r){return r.date===base.date&&r.session===base.session&&r.start<=base.start&&r.end>=base.start;});
+  if(picked){
+   return Object.assign({},base,{state:'SELECTED',label:picked.className,subject:picked.subject,reason:'Ca đang chọn, chưa lưu.',candidate:picked,bookings:[],subjectCount:null,subjectLimit:null});
+  }
+  if(matching.length===1){
+   var x=matching[0],cell=x.m.cells[i];
+   return Object.assign({},cell,{subject:x.raw.subject,candidate:{className:x.raw.className,subject:x.raw.subject,assessment:x.raw.assessment,roomType:x.raw.roomType,room:x.raw.room,date:cell.date,session:cell.session,start:cell.start,end:cell.end}});
+  }
+  var own=ctx.slots.filter(function(s){return s.day===day&&s.session===base.session&&s.period===base.start;});
+  return {date:base.date,session:base.session,start:base.start,end:base.start,state:matching.length>1?'BLOCKED':(['2026-12-24','2026-12-25'].indexOf(base.date)>=0||base.date>'2027-01-05')?'EXCLUDED':own.length?'OTHER':'NO_TKB',label:own.map(function(s){return s.className;}).filter(function(s,i,a){return a.indexOf(s)===i;}).join(', ')||'—',reason:matching.length>1?'TKB mâu thuẫn; cần xác minh.':'Không thuộc lớp/môn đã chọn.',bookings:[]};
+ });
+ return {version:'A31_QUICK_R1',week:week,dates:first.dates,teachingSessions:first.teachingSessions,cells:cells};
+}
+
 function hvaKTLPost_(action,p){
  // Test requests exit before any write-capable sheet helper or lock.
  if(String(p&&p.view||'').indexOf('test')===0){
@@ -437,6 +483,7 @@ function hvaKTLPost_(action,p){
   var bh=hvaKTLBatchSh_(),bs=hvaKTLRead_(bh,10);
   var teamKey=hvaKTLNorm_(actor.team);
   if(action==='ktScheduleSuggest'){
+   if(p.view==='quickMatrix'||p.view==='quickCheck'){var context=hvaKTLRegistration_(actor);return {ok:true,success:true,quick:p.view==='quickMatrix'?hvaKTLQuickMatrix_(p,context,items,actor):null,checked:p.view==='quickCheck'?hvaKTLQuickValidate_(p.pending||[],context,items,actor).length:null};}
    var raw=p.record||{},id=String(raw.id||''),hit=id?hvaKTLFind_(items,id):null;
    if(id&&(!hit||hit.data.username!==actor.username||hit.data.status!=='DRAFT'))throw Error('Chỉ đề xuất cho đăng ký mới hoặc bản nháp của mình.');
    var context=hvaKTLRegistration_(actor);
@@ -446,6 +493,15 @@ function hvaKTLPost_(action,p){
   if(action==='ktScheduleSave'){
    if(p.notificationReadId)return hvaKTLMarkNotice_(actor,String(p.notificationReadId));
    if(!teamKey)throw Error('Tài khoản chưa có tổ chuyên môn chuẩn.');
+   if(p.view==='quickBatch'){
+    if(!Array.isArray(p.records)||!p.records.length)throw Error('Chưa có ca để lưu.');
+    if(bs.some(function(x){return hvaKTLNorm_(x.data.team)===teamKey&&['WAIT_BGH','APPROVED'].indexOf(x.data.status)>=0;}))throw Error('Tổ đã trình BGH hoặc đã duyệt; cần quy trình điều chỉnh.');
+    var staged=hvaKTLQuickValidate_(p.records,hvaKTLRegistration_(actor),items,actor);
+    var docs=staged.map(function(r){return Object.assign({},r,{id:'KTL-'+Utilities.getUuid(),status:'DRAFT',batchId:'',sentAt:'',updatedAt:now});});
+    sh.getRange(sh.getLastRow()+1,1,docs.length,15).setValues(docs.map(hvaKTLRow_));
+    docs.forEach(function(d){hvaKTLLog_('SAVE_DRAFT',actor,d.id,'Đăng ký nhanh');});
+    return {ok:true,success:true,items:docs,message:'Đã lưu '+docs.length+' bản nháp; chưa gửi TTCM.'};
+   }
    // Stay on the existing Router action; sendId is an explicit transition,
    // not a save that silently forwards a draft to TTCM.
    var sendId=String(p.sendId||'').trim();
