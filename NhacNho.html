@@ -296,6 +296,7 @@ const scenarios=[
 ['NN-BC02','Chưa xác nhận nội dung bình chọn hoặc ý kiến theo yêu cầu'],
 ['NN-DK01','Chưa thực hiện đăng ký theo kế hoạch / thời hạn'],
 ['NN-DK02','Đăng ký chưa đầy đủ thông tin hoặc chưa xác nhận đăng ký'],
+['NN-VB01','Chưa xác nhận đã xem văn bản / thông báo đã triển khai'],
 ['NN-OTHER','Khác – BGH tự mô tả tình huống cụ thể']
 ];
 function nvsReminderBGHGuard(){
@@ -313,6 +314,7 @@ function nvsReminderBGHGuard(){
   return true;
 }
 const $=id=>document.getElementById(id), state={session:null,people:[],groups:[],selected:new Set(),templates:new Set()};
+const qt55Source=new URLSearchParams(location.search).get('qt55PublishId')||'';let qt55Ready=false,qt55Draft=null,qt55Busy=false;
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 function visiblePeople(){
  const q=fold($('search').value.trim()),t=$('team').value;
@@ -404,6 +406,54 @@ $('templateChips').addEventListener('click',e=>{
 });
 $('templateClear').onclick=()=>{state.templates.clear();updateTemplateView();renderTemplateResults();};
 $('templateApply').onclick=()=>{$('templatePicker').hidden=true;$('templateOpen').setAttribute('aria-expanded','false');status('sendStatus','Đã chọn mẫu. Bấm “Trợ lý EDOS – Soạn nhắc nhở” để tạo dự thảo đích danh.');};
+
+async function qt55ReadDraft(){
+ const token=state.session?.sessionToken;if(!isBGH()||!token||!qt55Source||qt55Source.length>150)throw Error('Không xác minh được nguồn nhắc nhở.');
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),30000);
+ try{
+ const r=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'qt55ReminderDraft',sessionToken:token,publishId:qt55Source}),signal:ctl.signal,cache:'no-store'});
+ if(!r.ok)throw Error('Không kết nối được QT5.5.');
+ const d=await r.json(),v=d.draft;
+ if(d.success!==true||d.version!=='QT55-R1'||!v||v.publishId!==qt55Source||!Array.isArray(v.recipients)||v.unread!==v.recipients.length||new Set(v.recipients).size!==v.recipients.length||!v.recipients.every(x=>typeof x==='string'&&x)||typeof v.content!=='string'||typeof v.title!=='string')throw Error(d.message||'Chưa xác minh được danh sách chưa xem.');
+ const current=await call('getSession');
+ if(current.sessionToken!==token||!current.isBGH)throw Error('Phiên đăng nhập đã thay đổi.');
+ const matched=v.recipients.map(u=>state.people.filter(p=>p.username===u));
+ if(matched.some(a=>a.length!==1))throw Error('Có tài khoản chưa khớp danh sách nhân sự. Không tự chọn theo họ tên.');
+ return v;
+ }finally{clearTimeout(timeout)}
+}
+function qt55Apply(v){
+ qt55Draft=v;state.selected=new Set(v.recipients);state.templates=new Set(['NN-VB01']);
+ updateTemplateView();renderPeople();
+ $('subject').value=v.title;$('content').value=v.content;
+ $('facts').value='Nguồn: QT5.5 – Theo dõi triển khai văn bản\n'+v.sourceTitle+'\nSố người chưa xác nhận đã xem: '+v.unread+'\nMã phát hành: '+v.publishId;
+ $('level').value='NHAC_NHO';$('tone').value='CHUAN_HANH_CHINH';$('verified').checked=false;
+ qt55Ready=v.unread>0;$('sendBtn').disabled=!qt55Ready;
+ status('sendStatus',v.unread?'Đã chọn '+v.unread+' người chưa xác nhận theo mã tài khoản. Rà soát nội dung trước khi chuyển phát hành.':'Tất cả người nhận đã xác nhận. Không cần gửi nhắc nhở.');
+}
+async function qt55Initialize(){
+ if(!qt55Source)return;
+ $('sendBtn').disabled=true;
+ status('sendStatus','Đang tải danh sách chưa xem mới nhất từ QT5.5...');
+ try{
+ document.querySelector('[data-remind-mode="other"]')?.click();
+ qt55Apply(await qt55ReadDraft());
+ }catch(e){qt55Ready=false;state.selected.clear();renderPeople();$('verified').checked=false;$('sendBtn').disabled=true;status('sendStatus','Không thể lập dự thảo từ QT5.5: '+err(e)+'. Quay lại Quản trị để thử lại.','error')}
+}
+async function qt55BeforeTransfer(){
+ if(!qt55Source)return true;
+ if(!qt55Ready||qt55Busy)return false;
+ qt55Busy=true;$('sendBtn').disabled=true;
+ try{
+ const v=await qt55ReadDraft(),want=new Set(v.recipients);
+ if(!qt55Draft||v.unread!==qt55Draft.unread||v.recipients.some(u=>!qt55Draft.recipients.includes(u))||state.selected.size!==want.size||[...state.selected].some(u=>!want.has(u))){
+ qt55Apply(v);status('sendStatus','Danh sách chưa xem hoặc người nhận đã thay đổi. Đã tải lại dự thảo; vui lòng rà soát và xác nhận lại.','error');return false;
+ }
+ return true;
+ }catch(e){$('verified').checked=false;status('sendStatus','Chưa xác minh được danh sách hiện tại: '+err(e),'error');return false}
+ finally{qt55Busy=false;$('sendBtn').disabled=!qt55Ready}
+}
+
 async function initialize(){
 $('scenario').innerHTML=scenarios.map(s=>'<option value="'+esc(s[0])+'">'+esc(s[1])+'</option>').join('');updateTemplateView();
 try{state.session=await call('getSession');if(!state.session?.sessionToken)throw Error('Chưa có phiên đăng nhập hợp lệ.');
@@ -411,7 +461,7 @@ if(!isBGH())throw Error('Chỉ Ban Giám hiệu được quyền soạn và gử
 $('headUserText').textContent=(state.session.hoTen||state.session.username||'Tài khoản BGH')+' · Ban Giám hiệu';
 $('headUser').classList.add('authenticated');
 $('authInfo').textContent='Đã xác thực BGH. Nội dung chỉ được gửi sau khi Trung tâm Phát hành xác nhận.';
-const connected=!!window.localStorage; // Chỉ chuyển bản dự thảo sang TTPH; không phát hành tại đây
+const connected=!!window.localStorage&&!qt55Source; // Chỉ chuyển bản dự thảo sang TTPH; không phát hành tại đây
 $('sendBtn').disabled=!connected;
 if(!connected)status('sendStatus','Đang ở chế độ chuẩn bị nội dung. Backend chưa có chức năng gửi và lưu nhắc nhở; nút Gửi được khóa để tránh ghi nhận sai.','error');
 $('geminiBtn').disabled=false; // Có mẫu dự phòng khi AI chưa kết nối.
@@ -422,7 +472,7 @@ else if(window.HVAPersonnel&&typeof window.HVAPersonnel.buildGroups==='function'
 try{installGroups(await window.HVAPersonnel.buildGroups());}
 catch(ex){console.warn('Không tải được nhóm từ HVA Personnel',ex);}
 }
-const teams=[...new Set(state.people.map(p=>p.to).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));$('team').innerHTML='<option value="">Tất cả tổ / bộ phận</option>'+teams.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');renderPeople();
+const teams=[...new Set(state.people.map(p=>p.to).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));$('team').innerHTML='<option value="">Tất cả tổ / bộ phận</option>'+teams.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');renderPeople();if(qt55Source)await qt55Initialize();
 }catch(e){$('authInfo').textContent='Chưa thể khởi tạo chức năng nhắc nhở: '+err(e);$('headUserText').textContent='Chưa xác thực được người truy cập';$('sendBtn').disabled=true;}
 }
 $('team').addEventListener('change',renderPeople);$('search').addEventListener('input',renderPeople);$('search').addEventListener('search',renderPeople);$('clearSearch').onclick=()=>{$('search').value='';renderPeople();$('search').focus();};
@@ -558,6 +608,7 @@ $('hvaRemindPreviewModal').addEventListener('click',e=>{if(e.target===$('hvaRemi
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hvaRemindPreviewModal').hidden){e.stopImmediatePropagation();closePreview()}},true);
 $('sendBtn').onclick=async()=>{if(document.querySelector('input[name="reminderDelivery"]:checked')?.value==='direct')return status('sendStatus','Gửi trực tiếp chưa được kích hoạt: cần xác nhận Backend V5 và tuyến Router sendReminder trước khi gửi.','error');
 if(!isBGH())return status('sendStatus','Chỉ Ban Giám hiệu được chuyển dự thảo nhắc nhở.','error');
+if(qt55Source){if(!$('verified').checked)return status('sendStatus','BGH cần xác nhận đã rà soát trước khi chuyển dự thảo.','error');if(!await qt55BeforeTransfer())return;}
 const p=payload(),title=$('subject').value.trim(),content=$('content').value.trim();
 if(quickMode()&&!quickCheck(content))return status('sendStatus','Nhắc nhở nhanh chỉ tối đa 2 câu ngắn, không có lời chào/kết thư, không quá 235 ký tự.','error');
 if(!state.selected.size||!title||!content||!state.templates.size)return status('sendStatus','Cần chọn người nhận, ít nhất một mẫu, tiêu đề và nội dung.','error');
