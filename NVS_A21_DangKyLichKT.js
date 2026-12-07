@@ -474,13 +474,20 @@ function matrixInvalidate(close=false){
  if(matrixPanel){if(close)matrixPanel.hidden=true;else if(!matrixPanel.hidden)matrixSetMsg('Thông tin đã thay đổi. Bấm Kiểm tra lại để cập nhật các ca.');}
 }
 const matrixLabels={AVAILABLE:'Có thể chọn',BLOCKED:'Không đủ điều kiện',OTHER:'Lớp/môn khác',NO_TKB:'Chưa có TKB',EXCLUDED:'Không đăng ký'};
+// Keep the server's 70-cell contract; render only verified teaching shifts.
+function matrixDisplaySessions(data){
+ const sessions=data?.teachingSessions;
+ if(!Array.isArray(sessions)||!sessions.length||sessions.some(s=>!['Sáng','Chiều'].includes(s)))throw Error('Cần cập nhật module 35 để xác định đầy đủ buổi dạy của giáo viên.');
+ return ['Sáng','Chiều'].filter(s=>sessions.includes(s));
+}
 function drawMatrix(data,key,seq,turn){
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
  const map=new Map(data.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));
  const days=['T2','T3','T4','T5','T6','T7','CN'];
- const available=data.cells.filter(x=>x.state==='AVAILABLE').length;
+ const displaySessions=matrixDisplaySessions(data);
+ const available=data.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;
  matrixTables.replaceChildren();
- for(const session of ['Sáng','Chiều']){
+ for(const session of displaySessions){
   const wrap=el('div');wrap.className='a31-matrix-scroll';
   const t=el('table');t.className='a31-matrix-table';
   t.append(el('caption','BUỔI '+session.toLocaleUpperCase('vi')));
@@ -514,7 +521,7 @@ function drawMatrix(data,key,seq,turn){
   }
   t.append(body);wrap.append(t);matrixTables.append(wrap);
  }
- matrixSetMsg(available?'Có '+available+' ca có thể chọn trong tuần. Bấm ô xanh để điền lịch; bấm ô đỏ để xem nguyên nhân.':'Tuần này chưa có ca phù hợp. Chọn tuần khác, đổi số tiết hoặc dùng Trợ lý đề xuất lịch.');
+ matrixSetMsg('Buổi dạy: '+displaySessions.join(' và ')+' · '+(available?'Có '+available+' ca có thể chọn trong tuần. Bấm ô xanh để điền lịch; bấm ô đỏ để xem nguyên nhân.':'Tuần này chưa có ca phù hợp. Chọn tuần khác, đổi số tiết hoặc dùng Trợ lý đề xuất lịch.'));
 }
 async function matrixLoad(){
  if(!matrixPanel||!matrixTables)return;
@@ -581,8 +588,9 @@ function testPayload(view,extra={}){
 function testDrawMatrix(m,seq){
  if(m?.version!=='A31_MATRIX_R3'||m.dates?.length!==7||m.cells?.length!==70)throw Error('Ma trận kiểm thử chưa đầy đủ.');
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
+ const displaySessions=matrixDisplaySessions(m);
  const map=new Map(m.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));testTables.replaceChildren();testTables.hidden=false;
- for(const session of ['Sáng','Chiều']){
+ for(const session of displaySessions){
   const wrap=el('div');wrap.className='a31-matrix-scroll';const t=el('table');t.className='a31-matrix-table';t.append(el('caption','BUỔI '+session.toLocaleUpperCase('vi')));
   const h=el('thead'),hr=el('tr');hr.append(el('th','Tiết'));m.dates.forEach((d,i)=>{const th=el('th',['T2','T3','T4','T5','T6','T7','CN'][i]);th.append(el('div',displayDate(d).slice(0,5)));hr.append(th);});h.append(hr);t.append(h);
   const body=el('tbody');for(let p=1;p<=5;p++){const row=el('tr');row.append(el('th',String(p)));for(const d of m.dates){const td=el('td'),x=map.get(d+'|'+session+'|'+p);if(!x){td.textContent='—';row.append(td);continue;}
@@ -591,7 +599,7 @@ function testDrawMatrix(m,seq){
    td.append(b);row.append(td);
   }body.append(row);}t.append(body);wrap.append(t);testTables.append(wrap);
  }
- const n=m.cells.filter(x=>x.state==='AVAILABLE').length;testMsg('Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Không có ca nào được lưu.');
+ const n=m.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;testMsg('Buổi dạy: '+displaySessions.join(' và ')+' · Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Không có ca nào được lưu.');
 }
 async function testCheck(x,seq){
  const checkTurn=++testCheckSeq;
