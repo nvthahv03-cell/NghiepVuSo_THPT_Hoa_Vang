@@ -206,6 +206,47 @@ function node(tag,t,cls){const el=document.createElement(tag);if(t!=null)el.text
 function render(items){root.replaceChildren();const labels={PENDING:'Chờ phê duyệt',APPROVED:'Đã chấp thuận',REJECTED:'Không chấp thuận',COMPLETED:'Đã hoàn thành',EXPIRED:'Hết hạn bổ sung'};for(const r of items){const a=node('article');a.append(node('strong',String(r.title||'Bình chọn')),node('p',String(r.name||'')+' · '+String(r.team||'')),node('p','Mã đề nghị: '+String(r.requestId||'')),node('p',labels[r.status]||'Chưa xác định trạng thái'),node('p','Lý do: '+String(r.reason||'')));if(r.reviewNote)a.append(node('p','Phản hồi: '+r.reviewNote));if(r.status==='PENDING'&&r.canReview===true){const expiry=node('input');expiry.type='datetime-local';expiry.setAttribute('aria-label','Thời hạn bổ sung theo giờ Việt Nam');const note=node('textarea');note.rows=3;note.maxLength=1500;note.setAttribute('aria-label','Ý kiến phản hồi');a.append(node('label','Thời hạn bổ sung (giờ Việt Nam)'),expiry,node('label','Ý kiến phản hồi'),note);for(const [decision,label] of [['APPROVE','Đồng ý'],['REJECT','Không đồng ý']]){const b=node('button',label,'nv-reopen-btn'+(decision==='REJECT'?' nv-reopen-reject':''));b.type='button';b.onclick=async()=>{if(busy)return;const until=expiry.value?Date.parse(expiry.value+':00+07:00'):NaN;if(decision==='APPROVE'&&(!Number.isFinite(until)||until<=Date.now())){msg.textContent='Chọn thời hạn bổ sung ở tương lai.';return}if(!note.value.trim()){msg.textContent='Nhập ý kiến phản hồi trước khi xử lý.';return}if(!confirm('Xác nhận '+label.toLowerCase()+' đề nghị này?'))return;busy=true;load.disabled=true;a.querySelectorAll('button,input,textarea').forEach(el=>el.disabled=true);msg.textContent='Đang xử lý…';try{const d=await api('nvReopenReview',{requestId:r.requestId,decision,reviewNote:note.value.trim(),...(decision==='APPROVE'?{expiresAt:new Date(until).toISOString()}:{})});if(!d.requestId||!['APPROVED','REJECTED'].includes(d.status))throw Error('Chưa xác nhận kết quả xử lý.');msg.textContent='Đã xử lý · '+d.requestId+(d.notificationStatus==='SENT'?' · Đã gửi thông báo':' · Chưa xác nhận thông báo');}catch(e){msg.textContent='Chưa xác nhận: '+e.message;}finally{busy=false;load.disabled=false;root.replaceChildren();}};a.append(b)}}root.append(a)}}
 load.onclick=async()=>{if(busy)return;busy=true;load.disabled=true;root.replaceChildren();msg.textContent='Đang kiểm tra quyền và tải đề nghị…';try{const d=await api('nvReopenList',{kind:'POLL'});if(!Array.isArray(d.items))throw Error('Dữ liệu không hợp lệ.');msg.textContent=d.items.length+' đề nghị';render(d.items)}catch(e){msg.textContent='Chưa kết nối phân hệ: '+e.message;}finally{busy=false;load.disabled=false}};
 })();</script>
+<style id="qt56-chat-css">
+#qt56Chat{background:#fff;border-color:#bed8f8;margin:18px 0;color:#173d66}
+#qt56Chat h3{color:#1C6BFF;font-size:18px}
+#qt56Chat .qt56-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qt56Chat label{display:grid;gap:5px;font-size:13px;font-weight:750}
+#qt56Chat input,#qt56Chat select{min-width:0;width:100%;min-height:43px;padding:9px;border:1px solid #b8cee9;border-radius:9px;background:#fff;color:#173d66}
+#qt56Chat button{min-height:42px;border:0;border-radius:9px;padding:10px 15px;background:#1C6BFF;color:white;font-weight:800;cursor:pointer}
+#qt56Chat button:disabled{opacity:.5}
+#qt56Chat .qt56-result{padding:11px;margin:8px 0;border:1px solid #d4e3f5;border-radius:9px;background:#f8fbff;overflow-wrap:anywhere}
+#qt56Chat .qt56-result p{white-space:pre-wrap;margin:7px 0;color:#18344e}
+#qt56Chat .qt56-result small{color:#536c84}
+#qt56Chat .qt56-note{background:#fff8ed;border-left:4px solid #FF9B25;padding:10px;color:#754a15;font-size:13px}
+@media(max-width:600px){#qt56Chat .qt56-grid{grid-template-columns:1fr}}
+</style>
+<section id="qt56Chat" class="notice" aria-label="QT5.6 EDOS_CHAT">
+<h3>QT5.6 · EDOS_CHAT – TRUY XUẤT NỘI DUNG</h3>
+<p>Tra cứu nội dung công vụ theo nhóm mà tài khoản hiện tại được máy chủ cấp quyền. Không tự cấp quyền đọc nhóm khác từ vai trò Quản trị.</p>
+<p class="qt56-note">Chế độ thử nghiệm: tối đa 60 tin gần nhất trong nhóm. Truy xuất toàn bộ lịch sử, tin đã thu hồi, xuất dữ liệu và kiểm toán liên nhóm chưa được mở; cần quyền máy chủ riêng và nhật ký truy xuất.</p>
+<button type="button" id="qt56Load">TẢI DANH SÁCH NHÓM</button>
+<form id="qt56Form" hidden style="margin-top:12px">
+<div class="qt56-grid"><label>Nhóm trò chuyện<select id="qt56Group" required></select></label><label>Tìm nội dung hoặc người gửi<input id="qt56Query" type="search" maxlength="160" placeholder="Nhập từ khóa…"></label></div>
+<div class="qt56-grid" style="margin:10px 0"><label>Từ ngày<input id="qt56From" type="date"></label><label>Đến ngày<input id="qt56To" type="date"></label></div>
+<button type="submit">TRA CỨU TIN NHẮN</button>
+</form>
+<p id="qt56Status" role="status" aria-live="polite"></p><div id="qt56Results"></div>
+</section>
+<script id="qt56-chat-script">
+(()=>{'use strict';
+const $=id=>document.getElementById(id),root=$('qt56Chat'),form=$('qt56Form'),group=$('qt56Group'),result=$('qt56Results'),status=$('qt56Status'),load=$('qt56Load');
+let allowed=new Map(),epoch=0,owner='';
+function token(){for(const key of ['localStorage','sessionStorage'])try{const st=window[key],t=st.getItem('hvaSessionToken'),raw=st.getItem('hvaSessionExpiresAt'),n=Number(raw),end=Number.isFinite(n)&&n>0?(n<1e12?n*1000:n):Date.parse(raw);if(t&&end>Date.now())return t}catch(_){}return ''}
+function clear(){epoch++;owner='';allowed.clear();group.replaceChildren();result.replaceChildren();form.hidden=true;status.textContent='';load.disabled=false;form.querySelector('button').disabled=false}
+function sessionCheck(){if(owner&&owner!==token())clear()}
+async function api(action,data,t){if(!t||!window.HVA_QUANTRI_ACCESS?.viewer())throw Error('Phiên hoặc quyền Quản trị chưa hợp lệ.');const u=new URL('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec');Object.entries({action,sessionToken:t,...data}).forEach(([k,v])=>u.searchParams.set(k,v));const c=new AbortController(),timer=setTimeout(()=>c.abort(),20000);try{const r=await fetch(u.toString(),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('Máy chủ chưa phản hồi.');const d=await r.json();if(d.success!==true)throw Error(d.message||'Máy chủ chưa cấp quyền.');if(token()!==t)throw Error('Phiên đã thay đổi.');return d}finally{clearTimeout(timer)}}
+function node(tag,txt){const x=document.createElement(tag);x.textContent=txt;return x}
+load.onclick=async()=>{clear();const e=epoch,t=token();owner=t;load.disabled=true;status.textContent='Đang tải nhóm được cấp quyền…';try{const d=await api('chatGetGroups',{},t);if(e!==epoch||t!==token())return;if(!Array.isArray(d.groups))throw Error('Danh sách nhóm không hợp lệ.');for(const g of d.groups){if(typeof g.id!=='string'||!g.id)continue;allowed.set(g.id,g.name||g.id);const o=node('option',g.name||g.id);o.value=g.id;group.append(o)}form.hidden=!allowed.size;status.textContent=allowed.size?'Đã tải '+allowed.size+' nhóm được cấp quyền.':'Không có nhóm được cấp quyền.'}catch(err){if(e===epoch)status.textContent=err.message}finally{if(e===epoch)load.disabled=false}};
+form.onsubmit=async ev=>{ev.preventDefault();sessionCheck();const id=group.value,t=token();if(!allowed.has(id)||owner!==t)return;const from=$('qt56From').value,to=$('qt56To').value;if(from&&to&&from>to){status.textContent='Ngày kết thúc phải từ ngày bắt đầu trở đi.';return}const e=++epoch,b=form.querySelector('button');b.disabled=true;result.replaceChildren();status.textContent='Đang tải tin nhắn nhóm…';try{const d=await api('chatGetMessages',{groupId:id,limit:60},t);if(e!==epoch||t!==token()||id!==group.value)return;if(!Array.isArray(d.messages))throw Error('Dữ liệu tin nhắn không hợp lệ.');const q=$('qt56Query').value.trim().toLocaleLowerCase('vi');const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'});const rows=d.messages.filter(m=>{const dt=new Date(m.sentAt);const day=Number.isFinite(+dt)?fmt.format(dt):'';return (!q||[m.senderName,m.sender,m.text].join(' ').toLocaleLowerCase('vi').includes(q))&&(!from||day&&day>=from)&&(!to||day&&day<=to)});for(const m of rows){const article=node('article','');article.className='qt56-result';article.append(node('strong',m.senderName||m.sender||'Người gửi'),node('p',String(m.text||'')),node('small',Number.isFinite(+new Date(m.sentAt))?new Date(m.sentAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'Chưa xác định thời gian'));result.append(article)}status.textContent='Tìm thấy '+rows.length+' / '+d.messages.length+' tin đã tải (tối đa 60). Không phải toàn bộ lịch sử.'}catch(err){if(e===epoch)status.textContent=err.message}finally{if(e===epoch)b.disabled=false}};
+group.onchange=()=>{epoch++;result.replaceChildren();status.textContent='Chọn TRA CỨU TIN NHẮN để tải nhóm này.';form.querySelector('button').disabled=false};
+window.addEventListener('storage',sessionCheck);window.addEventListener('pagehide',clear);document.addEventListener('visibilitychange',sessionCheck);setInterval(sessionCheck,5000);
+})();
+</script>
 <div class="controls"><h2>Danh mục quản trị</h2><input data-hva-voice-search="off" class="search" type="search" id="qtSearch" placeholder="Tìm theo mã, tên hoặc nghiệp vụ..." aria-label="Tìm chức năng quản trị"></div>
 <div class="grid" id="qtGroups"><noscript>Trang Quản trị cần JavaScript để hiển thị danh mục. Không có dữ liệu nào được thay đổi.</noscript></div>
 <div class="row-status"><span id="qtCount" role="status" aria-live="polite">Đang hiển thị cấu trúc.</span></div>
@@ -238,14 +279,15 @@ const groups=[
 ['QT5.2','Thống kê – báo cáo hệ thống','Mẫu yêu cầu báo cáo; chưa có số liệu vận hành đã xác minh.','draft','./NVS_ThongKeBaoCao.html'],
 ['QT5.3','Giám sát truy cập và phiên','Phát hiện đăng nhập bất thường, quyền truy cập và sự cố bảo mật.','planned',''],
 ['QT5.4','Tra cứu tổng hợp theo giáo viên và nghiệp vụ','Tra cứu DTHT, hồ sơ nhóm A, giao việc; kiểm tra nội bộ chờ kho lưu trữ. Hỗ trợ xuất Excel/PDF sau khi xác thực.','view','./NVS_QuanTri_TraCuu.html'],
-['QT5.5','Theo dõi triển khai văn bản','Thống kê xác nhận đã xem theo từng phát hành, tổ/bộ phận và người nhận.','staging','#qt55Monitor']]},
+['QT5.5','Theo dõi triển khai văn bản','Thống kê xác nhận đã xem theo từng phát hành, tổ/bộ phận và người nhận.','staging','#qt55Monitor'],
+['QT5.6','EDOS_CHAT – Truy xuất nội dung','Tra cứu tin nhắn theo nhóm được cấp quyền; truy xuất kiểm toán toàn hệ thống chờ Backend phân quyền riêng.','staging','#qt56Chat']]},
 {id:'QT6',name:'Tích hợp và hỗ trợ vận hành',description:'Kết nối các phân hệ và xử lý sự cố theo quy trình.',items:[
 ['QT6.1','Kết nối Backend, API và SSO','Kiểm tra cấu hình liên thông EDOS, Studio và các hệ thống độc lập.','planned',''],
 ['QT6.2','Cấu hình thông báo và lịch trình','Kiểm soát các kênh thông báo, lịch tác vụ và trạng thái gửi.','planned',''],
 ['QT6.3','Hỗ trợ sự cố và yêu cầu kỹ thuật','Tiếp nhận, phân loại, giao xử lý, nghiệm thu và lưu nhật ký.','planned',''],
 ['QT6.4','Bảo trì và nâng cấp hệ thống','Lập lịch, cảnh báo trước 30 phút, gia hạn và kết thúc bảo trì. Chỉ tài khoản được cấp quyền.','staging','./NVS_QT41_BaoTri.html']]}
 ];
-const allowed=new Set(['./NVS_QT41_BaoTri.html','./NVS_NhanSuTaiKhoan.html','./NVS_PhanQuyenHeThong.html','./NVS_QuanLyNghiepVu.html','./NVS_A22_HopTiepNhan.html','./VanBan_QuyDinh.html','./NVS_NhatKyHeThong.html','./NVS_ThongKeBaoCao.html','./NVS_QuanTri_TraCuu.html','#qt55Monitor']);
+const allowed=new Set(['./NVS_QT41_BaoTri.html','./NVS_NhanSuTaiKhoan.html','./NVS_PhanQuyenHeThong.html','./NVS_QuanLyNghiepVu.html','./NVS_A22_HopTiepNhan.html','./VanBan_QuyDinh.html','./NVS_NhatKyHeThong.html','./NVS_ThongKeBaoCao.html','./NVS_QuanTri_TraCuu.html','#qt55Monitor','#qt56Chat']);
 const status={staging:['Thử nghiệm','draft'],draft:['Mẫu dự thảo','draft'],planned:['Chưa triển khai','planned'],view:['Chỉ xem','view']};
 const by=id=>document.getElementById(id),root=by('qtGroups'),search=by('qtSearch');
 const catalog=groups.flatMap(g=>g.items.map(([code,title,description,state,href])=>({group:g.id,code,title,description,state,href})));
