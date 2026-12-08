@@ -1,0 +1,13 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+require('./HVA_Word_Export_Pilot.js');
+const {math,build}=globalThis.HVAWordExport;
+test('fraction whitespace equivalence',()=>assert.equal(math("\\frac {1}{2}"),math("\\frac{1}{2}")));
+test("reject \\sqrt{ }",()=>assert.throws(()=>math("\\sqrt{ }")));
+test("reject \\frac{}{2}",()=>assert.throws(()=>math("\\frac{}{2}")));
+test("reject \\frac{1}",()=>assert.throws(()=>math("\\frac{1}")));
+test("reject \\sqrt{",()=>assert.throws(()=>math("\\sqrt{")));
+test("reject \\sqrt{\\,}",()=>assert.throws(()=>math("\\sqrt{\\,}")));
+test("reject \\sqrt[ ]{x}",()=>assert.throws(()=>math("\\sqrt[ ]{x}")));
+test('superscript whitespace equivalence',()=>assert.equal(math('x ^2'),math('x^2')));
+test('DOCX ZIP signature',async()=>{const b=Buffer.from(await build('$x^2$').arrayBuffer());assert.equal(b.readUInt32LE(0),0x04034b50);assert.ok(b.includes(Buffer.from('<m:sSup>')));});
