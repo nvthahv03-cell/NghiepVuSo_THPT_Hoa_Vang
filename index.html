@@ -3802,11 +3802,11 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
  const endpoint=()=>typeof DTHT_STANDALONE_BACKEND==='string'?DTHT_STANDALONE_BACKEND:'';
  const session=()=>{try{return typeof authToken==='function'?authToken():String(localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken')||'')}catch(_){return ''}};
  const user=()=>{try{return typeof currentUser==='function'?currentUser():JSON.parse(localStorage.getItem('user')||'{}')}catch(_){return {}}};
- const state={groups:[],group:null,messages:[],members:[],poll:null,unread:0,generation:0};
+ const state={groups:[],group:null,messages:[],members:[],poll:null,unread:0,generation:0,owner:'',refreshing:false};
  const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const stamp=x=>{if(!x)return '';const d=new Date(x);return isNaN(d)?String(x):d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
  const status=(t,err)=>{let el=$('hvaChatStatus');if(!el){el=document.createElement('p');el.id='hvaChatStatus';el.setAttribute('role','status');panel.querySelector('.hva-chat-head').after(el)}el.textContent=t||'';el.style.cssText='margin:0;padding:'+(t?'9px 15px':'0')+';font-size:12px;line-height:1.5;background:'+(err?'#fff1f2':'#eff6ff')+';color:'+(err?'#9f1239':'#075985')+';display:'+(t?'block':'none')};
- function visible(page,label){state.generation++;actions.hidden=true;detail.hidden=false;title.textContent=label||'';content.replaceChildren();status('');back.hidden=false;}
+ function visible(page,label){state.generation++;state.refreshing=false;if(state.poll){clearInterval(state.poll);state.poll=null}actions.hidden=true;detail.hidden=false;title.textContent=label||'';content.replaceChildren();status('');back.hidden=false;}
  function node(tag,attrs={},text){const e=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='class')e.className=v;else if(k==='type')e.type=v;else e.setAttribute(k,v)});if(text!==undefined)e.textContent=text;return e}
  function appendText(tag,text){let e=node(tag,{},text);content.append(e);return e}
  async function api(action,data={},method='GET'){
@@ -3827,9 +3827,9 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    return json;
  }
  async function loadGroups(){
-   visible('list','Nhóm trò chuyện');back.hidden=true;appendText('p','Đang đồng bộ các nhóm từ máy chủ...');
+   state.group=null;visible('list','Nhóm trò chuyện');const gen=state.generation,t=session();const current=()=>gen===state.generation&&t===session()&&!panel.hidden;back.hidden=true;appendText('p','Đang đồng bộ các nhóm từ máy chủ...');
    try{
-     const d=await api('chatGetGroups');state.groups=d.groups||[];content.replaceChildren();
+     const d=await api('chatGetGroups');if(!current())return;if(!Array.isArray(d.groups))throw Error('Danh sách nhóm không hợp lệ.');state.groups=d.groups;content.replaceChildren();
      const add=node('button',{type:'button',class:'hva-chat-action-btn'},'＋ Tạo nhóm công việc');add.onclick=showCreate;content.append(add);
      if(!state.groups.length)appendText('p','Chưa có nhóm Chat được cấp quyền.');
      state.groups.forEach(g=>{
@@ -3839,7 +3839,7 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
      });
      foot.textContent='EDOS_CHAT · Trao đổi công vụ nội bộ. PUSH riêng cho chat và tệp đính kèm chưa được kích hoạt.';
      checkNotices();
-   }catch(e){content.replaceChildren();status(e.message,true);appendText('p','Chưa thể mở dữ liệu thật. Vui lòng kiểm tra bản triển khai Web App và đăng nhập EDOS.');}
+   }catch(e){if(!current())return;content.replaceChildren();status(e.message,true);appendText('p','Chưa thể mở dữ liệu thật. Vui lòng kiểm tra bản triển khai Web App và đăng nhập EDOS.');}
  }
  async function openGroup(g){
    state.group=g;visible('group',g.name);
@@ -3879,16 +3879,18 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(sending||!current()||(!text&&!files.length))return;sending=true;send.disabled=true;input.disabled=true;controls.forEach(b=>b.disabled=true);redraw();try{if(files.length){if(!cap?.canSend)throw Error('Chưa được gửi tệp.');requestId=requestId||crypto.randomUUID();hint.textContent='Đang gửi tệp…';const payload=await Promise.all(files.map(readFile));if(!current())return;await api('chatSendAttachments',{groupId:g.id,text,requestId,files:payload},'POST')}else await api('chatSendMessage',{groupId:g.id,text},'POST');if(!current())return;input.value='';files=[];requestId='';hint.textContent=cap?.canSend?'Đã gửi. Có thể chọn tệp mới.':'Chưa mở kho tệp.';await refreshMessages()}catch(err){if(current())hint.textContent='Chưa xác nhận gửi: '+err.message}finally{sending=false;if(current()){send.disabled=g.status!=='ACTIVE';input.disabled=g.status!=='ACTIVE';controls.forEach(b=>b.disabled=!cap?.canSend);redraw()}}};
    content.append(form);
    await refreshMessages();
+   if(!current())return;
    if(state.poll)clearInterval(state.poll);
    state.poll=setInterval(()=>{if(!panel.hidden&&state.group?.id===g.id&&!detail.hidden)refreshMessages(true)},15000);
  }
  async function refreshMessages(silent){
-   const box=$('hvaChatStream');if(!box||!state.group)return;
+   const box=$('hvaChatStream');if(!box||!state.group||state.refreshing)return;
+   state.refreshing=true;
    const generation=state.generation,groupId=state.group.id,token=session(),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
    try{
      const d=await api('chatGetMessages',{groupId,limit:60});
      if(generation!==state.generation||groupId!==state.group?.id||token!==session()||box!==$('hvaChatStream')||panel.hidden)return;
-     state.messages=d.messages||[];
+     if(!Array.isArray(d.messages))throw Error('Danh sách tin nhắn không hợp lệ.');state.messages=d.messages;
      let attachments=new Map();try{const a=await api('chatListAttachments',{groupId,messageIds:state.messages.map(m=>m.id)},'POST');attachments=new Map((a.items||[]).map(x=>[x.messageId,x.files]))}catch(_){}
      if(generation!==state.generation||groupId!==state.group?.id||token!==session()||box!==$('hvaChatStream')||panel.hidden)return;
      box.replaceChildren();
@@ -3908,30 +3910,31 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
        opts.append(copy);line.append(opts);box.append(line);
      });
      filterMessages();if(!silent||nearBottom)box.scrollTop=box.scrollHeight;status('');
-   }catch(e){if(!silent)status(e.message,true);}
+   }catch(e){if(!silent&&generation===state.generation&&token===session()&&!panel.hidden)status(e.message,true);}
+   finally{if(generation===state.generation)state.refreshing=false;}
  }
  function filterMessages(){const q=($('edosChatFind')?.value||'').trim().toLocaleLowerCase('vi');$('hvaChatStream')?.querySelectorAll('.hva-chat-bubble').forEach(n=>{n.hidden=!!q&&!n.dataset.search.includes(q);n.style.display=n.hidden?'none':''})}
  async function showMembers(){
-   if(!state.group)return;const g=state.group;visible('members','Thành viên · '+g.name);appendText('p','Đang tải danh sách...');
-   try{const d=await api('chatGetMembers',{groupId:g.id});state.members=d.members||[];content.replaceChildren();appendText('p',state.members.length+' thành viên');state.members.forEach(m=>appendText('div',(m.name||m.username)+' · '+(m.team||m.role||'')));}catch(e){status(e.message,true)}
+   if(!state.group)return;const g=state.group;visible('members','Thành viên · '+g.name);const gen=state.generation,t=session();const current=()=>gen===state.generation&&t===session()&&!panel.hidden;appendText('p','Đang tải danh sách...');
+   try{const d=await api('chatGetMembers',{groupId:g.id});if(!current())return;state.members=d.members||[];content.replaceChildren();appendText('p',state.members.length+' thành viên');state.members.forEach(m=>appendText('div',(m.name||m.username)+' · '+(m.team||m.role||'')));}catch(e){if(current())status(e.message,true)}
  }
  function field(parent,label,type='text',value=''){const box=node('label',{class:'hva-chat-field'}),span=node('span',{},label),el=node('input',{type});el.value=value;box.append(span,el);parent.append(box);return el}
  async function showCreate(){
-   state.group=null;visible('create','Tạo nhóm công việc');
+   state.group=null;visible('create','Tạo nhóm công việc');const gen=state.generation,t=session(),selected=new Set();const current=()=>gen===state.generation&&t===session()&&!panel.hidden;
    const form=node('form',{class:'hva-chat-form'}),name=field(form,'Tên nhóm','text'),expiry=field(form,'Kết thúc lúc (có thể để trống)','datetime-local');
    name.required=true;name.maxLength=120;
    form.append(node('p',{},'Chọn người tham gia từ danh sách nhân sự EDOS:'));
    const search=field(form,'Tìm theo họ tên hoặc tổ','search'),list=node('div',{class:'hva-chat-roster'});form.append(list);
    const submit=node('button',{type:'submit'},'Tạo nhóm');submit.disabled=true;form.append(submit);content.append(form);
    try{
-     const d=await api('chatGetMembers',{groupId:'COUNCIL:ALL'});const all=d.members||[];
+     const d=await api('chatGetMembers',{groupId:'COUNCIL:ALL'});if(!current())return;const all=d.members||[];
      function render(){const kw=search.value.toLocaleLowerCase('vi');list.replaceChildren();all.filter(p=>(p.name+' '+p.team).toLocaleLowerCase('vi').includes(kw)).slice(0,130).forEach(p=>{
-       const label=node('label',{}),check=node('input',{type:'checkbox',value:p.username,'data-chat-member':'1'});label.append(check,node('span',{},p.name+(p.team?' · '+p.team:'')));list.append(label);
+       const label=node('label',{}),check=node('input',{type:'checkbox',value:p.username,'data-chat-member':'1'});check.checked=selected.has(p.username);check.onchange=()=>{if(check.checked)selected.add(p.username);else selected.delete(p.username)};label.append(check,node('span',{},p.name+(p.team?' · '+p.team:'')));list.append(label);
      });}render();search.oninput=render;submit.disabled=false;
-   }catch(e){status('Chưa tải được nhân sự: '+e.message,true);return}
-   form.onsubmit=async e=>{e.preventDefault();const members=[...list.querySelectorAll('input[data-chat-member]:checked')].map(x=>x.value);
+   }catch(e){if(current())status('Chưa tải được nhân sự: '+e.message,true);return}
+   form.onsubmit=async e=>{e.preventDefault();if(!current())return;const members=[...selected];
      if(!members.length){status('Vui lòng chọn ít nhất một thành viên.',true);return}
-     submit.disabled=true;try{const d=await api('chatCreateGroup',{name:name.value.trim(),members,endAt:expiry.value||''},'POST');status('Đã tạo nhóm trên máy chủ.');await loadGroups();const g=state.groups.find(x=>x.id===d.groupId);if(g)await openGroup(g)}catch(err){status(err.message,true)}finally{submit.disabled=false}
+     submit.disabled=true;try{const d=await api('chatCreateGroup',{name:name.value.trim(),members,endAt:expiry.value||''},'POST');if(!current())return;await loadGroups();const g=state.groups.find(x=>x.id===d.groupId);if(g&&!panel.hidden&&t===session()&&state.generation===gen+1)await openGroup(g)}catch(err){status(err.message,true)}finally{submit.disabled=false}
    };
  }
  async function showSettings(){
@@ -3945,12 +3948,12 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    const archive=node('button',{type:'button',class:'hva-chat-archive'},'Giải thể nhóm ngay');archive.onclick=async()=>{if(!confirm('Giải thể nhóm này? Thành viên sẽ không thể gửi tin mới.'))return;try{await api('chatArchiveGroup',{groupId:g.id},'POST');await loadGroups()}catch(err){status(err.message,true)}};content.append(f,archive);
  }
  async function checkNotices(){
-   try{const d=await api('chatGetNotifications');const badge=button.querySelector('.hva-chat-unread')||node('b',{class:'hva-chat-unread'});const n=Number(d.unreadCount)||0;badge.textContent=n>99?'99+':String(n);badge.hidden=n===0;button.append(badge);button.classList.toggle('hva-chat-alert',n>0);state.unread=n}catch(_){}
+   const t=session();if(!t)return;try{const d=await api('chatGetNotifications');if(t!==session())return;const badge=button.querySelector('.hva-chat-unread')||node('b',{class:'hva-chat-unread'});const n=Number(d.unreadCount)||0;badge.textContent=n>99?'99+':String(n);badge.hidden=n===0;button.append(badge);button.classList.toggle('hva-chat-alert',n>0);state.unread=n}catch(_){}
  }
  function show(open){
-   state.generation++;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+   state.generation++;state.refreshing=false;state.owner=open?session():'';panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
    if(state.poll){clearInterval(state.poll);state.poll=null}
-   if(open){loadGroups();close.focus()}else {state.group=null;button.focus()}
+   if(open){loadGroups();close.focus()}else {state.group=null;state.groups=[];state.messages=[];state.members=[];content.replaceChildren();title.textContent='';status('');button.focus()}
  }
  button.addEventListener('click',()=>show(panel.hidden));
  close.addEventListener('click',()=>show(false));
@@ -3959,6 +3962,8 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
  $('hvaChatCreate').addEventListener('click',showCreate);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)show(false)});
  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))show(false)});
+ function checkSession(){if(state.owner&&state.owner!==session())show(false);if(!session()){button.querySelector('.hva-chat-unread')?.remove();button.classList.remove('hva-chat-alert');}}
+ window.addEventListener('storage',checkSession);document.addEventListener('visibilitychange',checkSession);window.addEventListener('nvs:login-success',checkSession);setInterval(checkSession,2000);
 })();
 </script>
 
