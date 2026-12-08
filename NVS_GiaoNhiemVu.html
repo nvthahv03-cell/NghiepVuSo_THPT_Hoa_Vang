@@ -315,7 +315,125 @@ body[data-mod="GiaoNhiemVu"] .hva-ai-output pre{font:15px/1.75 Inter,Arial,sans-
 #taskSourceActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#taskDoc[hidden]{display:none!important}#taskKhoDialog{width:min(820px,calc(100% - 24px));max-height:85vh;box-sizing:border-box;border:1px solid #bcd3e5;border-radius:14px;padding:18px;color:#173956}#taskKhoDialog::backdrop{background:#112b46a8}#taskKhoResults{max-height:48vh;overflow:auto}#taskKhoResults label{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dce8f3;border-radius:8px;margin:8px 0;cursor:pointer}#taskKhoResults label:has(input:checked){border:2px solid #FF9B25;background:#fffaf1}#taskKhoResults label span{flex:1;overflow-wrap:anywhere}#taskKhoResults input{flex-shrink:0}#taskHanVN{color:#1C6BFF;font-weight:700;font-size:14px}
 @media(max-width:900px){body[data-mod="GiaoNhiemVu"] .hva-ai-columns,body[data-mod="GiaoNhiemVu"] .cols{grid-template-columns:1fr!important}body[data-mod="GiaoNhiemVu"] .title{font-size:16px!important}body[data-mod="GiaoNhiemVu"] .card{padding:12px!important}}
 @media print{.hva-edos-unified-bar,.hva-ai-card,#taskKhoDialog{display:none!important}}
-</style></head><body data-mod="GiaoNhiemVu" class="hva-edos-unified"><div class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng chung HVA-EDOS"><div class="edos-ub-left"><div class="notice-head-nav"><a class="edos-ub-link" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg></a><a class="edos-ub-link" href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div><div class="edos-ub-brand"><div class="edos-ub-wordmark">HVA-<b>EDOS</b></div></div></div><div class="edos-ub-actions"><span class="edos-ub-online" id="hvaHeaderConnectivity" data-network="unknown" role="status"><span class="hva-head-connectivity-label">Kiểm tra mạng</span></span></div></div><main class="wrap"><div class="title">GIAO VIỆC – ĐIỀU PHỐI · GIAO NHIỆM VỤ</div><section class="card hva-ai-card"><details id="taskAssistant"><summary style="cursor:pointer;font-weight:800;color:#1C6BFF"><i class="bi bi-robot"></i> TRỢ LÝ AI HVA-EDOS – THAM MƯU GIAO VIỆC</summary><div class="hva-ai-columns" style="margin-top:12px"><div class="hva-ai-input"><label class="lbl">Văn bản làm căn cứ</label><div id="taskSourceActions"><button type="button" class="btn primary" id="taskDevice"><i class="bi bi-paperclip"></i> Từ thiết bị</button><button type="button" class="btn" id="taskKhoOpen"><i class="bi bi-folder2-open"></i> Từ Kho văn bản</button><button type="button" class="btn" id="taskDocClear">Bỏ văn bản</button></div><input hidden id="taskDoc" type="file" accept=".pdf,.docx,.txt"><p class="note" id="taskDocStatus" role="status">PDF có lớp chữ, Word (.docx), TXT · tối đa 8 MB.</p><label class="lbl" for="aiPrompt">Yêu cầu bổ sung</label><textarea id="aiPrompt" class="fld" rows="5" maxlength="3000" placeholder="Ví dụ: Đọc văn bản, giao TTCM lựa chọn giáo viên hoặc trực tiếp tham gia sinh hoạt cụm chuyên môn."></textarea><div class="buttons"><button type="button" id="taskVoice" class="btn">🎙 NHẬP BẰNG GIỌNG NÓI</button><button type="button" id="aiBtn" class="btn primary"><i class="bi bi-stars"></i> TẠO DỰ THẢO BẰNG AI</button></div><p class="note" id="aiStatus" role="status" aria-live="polite">Trợ lý đề xuất, không tự chọn người nhận hoặc phát hành.</p></div><div class="hva-ai-output"><div class="hva-ai-output-title"><h2>DỰ THẢO GIAO NHIỆM VỤ</h2><button type="button" id="aiCopy" class="btn">SAO CHÉP</button></div><pre id="aiResponse" aria-live="polite">Phản hồi tham mưu và dự thảo giao nhiệm vụ sẽ xuất hiện tại đây.</pre><p id="taskWarning" style="color:#a65b00;white-space:pre-wrap" role="status"></p><div class="buttons"><button type="button" id="aiApply" class="btn primary" disabled>ĐIỀN FORM</button></div><details id="taskAdvice" hidden><summary>Tham mưu riêng cho Ban Giám hiệu</summary><pre id="taskAdviceText" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details></div></div></details></section><div class="cols"><div><section class="card"><h2>NGUỒN NHÂN SỰ EDOS · NGƯỜI NHẬN</h2><input id="peopleSearch" class="fld" placeholder="Tìm ngay khi nhập ký tự đầu tiên"><div class="buttons"><button id="loadPeople" class="btn primary">NẠP NHÂN SỰ HVA</button></div><div id="people" class="roster"></div><p id="peopleCount" class="note">0 người đã chọn</p></section></div><div><section class="card"><h2>THÔNG TIN NGHIỆP VỤ</h2><label class="lbl" for="tieuDe">Tên nhiệm vụ *</label><input class="fld" type="text" id="tieuDe"><label class="lbl" for="noiDung">Nội dung và yêu cầu *</label><textarea class="fld" id="noiDung" placeholder="Nhập nội dung..."></textarea><label class="lbl" for="han">Hạn hoàn thành *</label><input class="fld" type="datetime-local" id="han"><p id="taskHanVN" aria-live="polite">Ngày/giờ Việt Nam: chưa chọn</p><label class="lbl" for="uuTien">Ưu tiên *</label><select class="fld" id="uuTien"><option>Bình thường</option><option>Ưu tiên</option><option>Khẩn</option></select></section><section class="card"><h2>XỬ LÝ NGHIỆP VỤ</h2><div class="alert">Lưu nháp trên thiết bị. Gửi nhiệm vụ chỉ được xác nhận khi Backend EDOS trả mã nhiệm vụ và số người nhận. Nếu Backend chưa có tuyến giao việc, hệ thống sẽ báo lỗi và không nhận là đã gửi.</div><div class="buttons"><button id="clearBtn" class="btn warn">HỦY</button><button id="previewBtn" class="btn">XEM TRƯỚC</button><button id="publishBtn" class="btn primary">GỬI NHIỆM VỤ</button><button id="saveBtn" class="btn primary">LƯU DỰ THẢO</button><button id="printBtn" class="btn">IN / XUẤT PDF</button><button id="restoreBtn" class="btn">MỞ NHÁP</button></div></section></div></div></main><dialog id="taskKhoDialog" aria-labelledby="taskKhoTitle"><h2 id="taskKhoTitle" style="color:#1C6BFF;font-size:18px">CHỌN VĂN BẢN TỪ KHO</h2><input id="taskKhoSearch" class="fld" type="search" placeholder="Tìm số, ký hiệu, trích yếu…"><p id="taskKhoStatus" role="status" class="note"></p><div id="taskKhoResults"></div><div class="buttons"><button type="button" class="btn" id="taskKhoClose">ĐÓNG</button><button type="button" class="btn primary" id="taskKhoConfirm" disabled>CHỌN VĂN BẢN</button></div></dialog><div class="modal" id="previewModal"><div class="modalbox"><button id="closePreview" class="btn">ĐÓNG</button><div id="previewBody" style="font-family:'Times New Roman',serif"></div></div></div><div id="toast" role="alert" aria-live="polite"></div><script src="./HVA_Personnel.js"></script><script src="./HVA_Assistant_Shared.js"></script><script>const MOD="GiaoNhiemVu", FIELDS=["tieuDe", "noiDung", "han", "uuTien"], REQUIRED=["tieuDe", "noiDung", "han", "uuTien"], KEY='NVS_7_DRAFT_'+MOD;const $=id=>document.getElementById(id);let people=[],chosen=new Map();function alertN(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',4500)}function user(){const u=window.HVAPersonnel?.currentUser?.()||{};return u}function collect(){const fields={};FIELDS.forEach(k=>fields[k]=$(k).value.trim());return {module:MOD,fields,recipients:[...chosen.keys()],questions:MOD==='KhaoSat'?questions():[],savedAt:new Date().toISOString()}}function validate(d){for(const k of REQUIRED)if(!d.fields[k])throw Error('Vui lòng nhập '+document.querySelector('label[for="'+k+'"]').textContent);if(d.fields.han&&new Date(d.fields.han)<=new Date())throw Error('Hạn kết thúc phải ở tương lai.');if(MOD==='BinhChon'&&d.fields.phuongAn.split('\n').filter(x=>x.trim()).length<2)throw Error('Cần ít nhất hai phương án.');if(MOD==='KhaoSat'){if(!d.questions.length)throw Error('Cần ít nhất một câu hỏi.');d.questions.forEach((q,i)=>{if(!q.title)throw Error('Câu '+(i+1)+' chưa có nội dung.');if(['single','multi'].includes(q.type)&&q.options.length<2)throw Error('Câu '+(i+1)+' cần hai phương án.');});}if(MOD==='LichCongTac'&&d.fields.ketThuc&&d.fields.ketThuc<d.fields.batDau)throw Error('Kết thúc trước bắt đầu.');return d}function save(){try{const d=validate(collect());localStorage.setItem(KEY,JSON.stringify(d));alertN('Đã lưu nháp trên thiết bị, chưa gửi Backend.')}catch(e){alertN(e.message)}}function restore(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return alertN('Chưa có bản nháp.');FIELDS.forEach(k=>$(k).value=d.fields?.[k]||'');if(MOD==='KhaoSat'){$('questions').innerHTML='';(d.questions||[]).forEach(addQuestion)}alertN('Đã mở bản nháp.')}catch(e){alertN(e.message)}}function clearForm(){if(!confirm('Xóa dữ liệu đang nhập?'))return;FIELDS.forEach(k=>$(k).value='');if(MOD==='KhaoSat'){$('questions').innerHTML='';addQuestion()}alertN('Đã xóa nội dung đang nhập.')}function preview(){try{const d=validate(collect());const node=$('previewBody');node.textContent='';const h=document.createElement('h2');h.textContent=document.title;node.append(h);FIELDS.forEach(k=>{const p=document.createElement('p');p.textContent=document.querySelector('label[for="'+k+'"]').textContent+': '+d.fields[k];node.append(p)});d.questions.forEach((q,i)=>{const p=document.createElement('p');p.textContent='Câu '+(i+1)+': '+q.title+' ['+q.type+'] '+q.options.join('; ');node.append(p)});const p=document.createElement('p');p.textContent='Đã chọn '+d.recipients.length+' người nhận. Chưa phát hành.';node.append(p);$('previewModal').classList.add('open')}catch(e){alertN(e.message)}}const NVS_TASK_BACKEND='https://script.google.com/macros/s/AKfycbzTRkdqyYYI8LQo9MkiTjEIXkAC7BWK1MroUXPuvKMl9Yu_o9gXFS8QCcyQmq78-ikvvg/exec';
+</style><link rel="stylesheet" href="./HVA_EDOS_Assistant_Mascot_V1.css"><style id="task-notice-inherited">.hva-vip-special{padding:12px 13px;display:flex;align-items:center;gap:10px;justify-content:space-between;border:1.5px solid #d0daff;border-radius:13px;margin:7px 0;background:#f6f7ff}
+.hva-vip-special.is-council{border-color:#d5beff;background:#f9f4ff}.hva-vip-special.is-party{border-color:#ffc3cc;background:#fff4f6}.hva-vip-special.is-bgh{border-color:#acd5f7;background:#f2f9ff}
+.hva-vip-special strong{display:block;font-size:13px;color:#174976}.hva-vip-special small{color:#647b90}
+.hva-vip-special label,.hva-vip-grouphead label{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;cursor:pointer}
+.hva-vip-groups{display:grid;gap:10px}.hva-vip-category{padding:8px 10px;background:#eef5fb;color:#19476c;font-size:12px;font-weight:900;border-radius:9px}
+.hva-vip-group{border:1px solid #d9e6f2;border-radius:13px;overflow:hidden;background:white}.hva-vip-grouphead{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px}
+.hva-vip-grouphead button{border:0;background:none;color:#0a507d;text-align:left;font-size:13px;font-weight:800;cursor:pointer;flex:1}
+.hva-vip-members{padding:8px 12px;border-top:1px solid #e5eff9;background:#f8fbff;max-height:280px;overflow:auto;display:grid;gap:4px}
+.hva-vip-members[hidden]{display:none}.hva-vip-member{display:flex;gap:9px;align-items:center;padding:7px;border-radius:8px;background:white;font-size:13px;cursor:pointer}
+.hva-vip-member small{display:block;color:#64788c}.hva-vip-member input,.hva-vip-special input,.hva-vip-group input{width:17px;height:17px;accent-color:#075cad}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{padding:7px 9px;border:1px solid #b9daf3;border-radius:20px;background:#eef8ff;font-size:12px}
+.chip button{border:0;background:transparent;color:#d22;margin-left:6px}
+.counter{background:#eaf5ff;padding:7px 10px;border-radius:10px;font-weight:800;color:#07518b}
+.aiPreview{white-space:pre-wrap;background:#f8fbff;border:1px solid #d7e8f5;border-radius:12px;padding:12px;max-height:240px;overflow:auto}
+.hva-file-status{font-size:12px;line-height:1.5;color:#315977;margin-top:5px}
+
+
+.hva-advice{padding:14px 16px;margin:13px 0;border:1px solid #b7dce9;background:#f2faff;border-radius:13px}
+.hva-advice[hidden]{display:none!important}
+.hva-advice h3,.hva-draft-label{font-size:14px;font-weight:850;color:#0a567b;margin:0 0 10px}
+.hva-advice-content{display:grid;gap:9px}
+.hva-advice-row{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:10px;padding-bottom:8px;border-bottom:1px solid #dbeaf4;white-space:pre-line;overflow-wrap:anywhere}
+.hva-advice-row strong{color:#184b6c}
+.hva-advice-note{font-size:12px;color:#627e91;line-height:1.5}
+.hva-draft-label{margin:16px 0 7px}
+
+.hva-assistant-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:stretch}
+
+.hva-assistant-input,.hva-assistant-output{min-width:0;border-radius:17px}
+
+.hva-assistant-input{padding:15px;background:linear-gradient(180deg,#f1f8ff 0%,#ffffff 72%);border:1px solid #d2e5f5}
+
+.hva-assistant-identity{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+
+.hva-assistant-avatar{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:17px;background:linear-gradient(145deg,#0f5793,#1593c4);border:1px solid #5bb8e3;color:#fff;box-shadow:0 5px 14px #0c48792b;font-size:29px}
+
+.hva-assistant-identity h2{padding:0!important;margin:0 0 6px!important;color:#0c416e!important;font-size:19px!important}
+
+.hva-assistant-identity>div>span{font-weight:750;font-size:10px;letter-spacing:.035em;color:#638099}
+
+.hva-assistant-input .hva-ai-entry{background:white}
+
+.hva-assistant-input #aiPrompt{min-height:150px;line-height:1.55;font-size:14px}
+
+.hva-assistant-input .hint{margin:12px 0}
+
+.hva-assistant-input .inline{display:flex;gap:9px}
+
+.hva-assistant-input .inline>.btn{font-size:12px;min-height:42px;padding:9px 12px;flex:1 1 auto}
+
+.hva-assistant-output{padding:16px 18px;border:1px solid #b8d7ed;background:#f8fbff;display:flex;flex-direction:column;gap:13px}
+
+.hva-assistant-output-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;border-bottom:1px solid #dbe8f5;padding-bottom:13px}
+
+.hva-output-kicker{font-size:15px;font-weight:900;color:#0b4e80;line-height:1.35}
+
+.hva-assistant-output-head p{font-size:11px;color:#63819a;margin:5px 0 0}
+
+.hva-copy-btn{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #bbd9ef;background:white;color:#0e5a91;border-radius:10px;padding:10px 12px;font-size:11px;font-weight:850;min-height:36px}
+
+.hva-copy-btn:hover{background:#e9f5fe}
+
+.hva-copy-btn:focus-visible{outline:2px solid #2094e1;outline-offset:2px}
+
+.hva-response-row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+
+.hva-response-row h3{margin:0!important}
+
+.hva-copy-small{padding:6px 10px;min-height:32px;font-size:11px}
+
+.hva-assistant-output .hva-advice{margin:0;background:#ffffff;padding:13px}
+
+.hva-assistant-output .aiPreview{font-family:Inter,Arial,sans-serif;font-size:13px;line-height:1.65;max-height:510px;min-height:205px;overflow-y:auto;background:white;word-break:break-word;margin:0}
+.hva-assistant-input,.hva-assistant-output{padding:15px}
+.hva-assistant-input #aiPrompt{min-height:120px}
+.hva-assistant-output-head .hva-copy-btn{width:100%}
+.hva-assistant-identity h2{font-size:17px!important}
+.hva-assistant-avatar{width:46px;height:46px;flex-basis:46px;font-size:23px}
+html body .hva-ai-brand-orange{display:inline!important;color:#ff9b25!important;-webkit-text-fill-color:#ff9b25!important;background:transparent!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important}html body .hva-ai-brand-title{font:inherit!important;color:inherit!important;background:none!important;padding:0!important;margin:0!important}
+
+body[data-mod="GiaoNhiemVu"] #noticeAssistantPanel[hidden]{display:none!important}
+body[data-mod="GiaoNhiemVu"] .notice-assistant-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:11px 15px;margin:0 0 14px;border:1.5px solid #1C6BFF;border-radius:10px;background:#FFFFFF;color:#1C6BFF;font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;text-align:left}
+body[data-mod="GiaoNhiemVu"] .notice-assistant-toggle>span{flex:1;min-width:0}
+body[data-mod="GiaoNhiemVu"] .notice-toggle-hva{color:#1C6BFF}
+body[data-mod="GiaoNhiemVu"] .notice-toggle-edos{color:#FF9B25}
+body[data-mod="GiaoNhiemVu"] .notice-assistant-toggle[aria-expanded="true"]{border-color:#FF9B25;background:#1C6BFF;color:#FFFFFF}
+body[data-mod="GiaoNhiemVu"] .notice-assistant-toggle[aria-expanded="true"] .notice-toggle-hva{color:#FFFFFF}
+body[data-mod="GiaoNhiemVu"] .notice-assistant-toggle:hover{border-color:#FF9B25}
+@media print{body[data-mod="GiaoNhiemVu"] .notice-assistant-toggle{display:none!important}}
+
+body[data-mod="GiaoNhiemVu"] .panel{background:#fff;border:1.5px solid #a7bfd9;border-radius:12px;padding:18px;margin-bottom:16px;min-width:0}
+body[data-mod="GiaoNhiemVu"] .field{display:block;width:100%;box-sizing:border-box;border:1.5px solid #91aac5;border-radius:10px;background:#fff;color:#173650;padding:12px;font-size:15px;margin:8px 0 12px;min-height:46px}
+body[data-mod="GiaoNhiemVu"] .label{font-size:14px;font-weight:700;color:#173650;display:block;margin-top:12px}
+body[data-mod="GiaoNhiemVu"] .inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}body[data-mod="GiaoNhiemVu"] .btn.blue{background:#1C6BFF;color:white}
+body[data-mod="GiaoNhiemVu"] .hint{font-size:13px;color:#52677d}body[data-mod="GiaoNhiemVu"] .hva-assistant-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+body[data-mod="GiaoNhiemVu"] .hva-assistant-input,body[data-mod="GiaoNhiemVu"] .hva-assistant-output{min-width:0;background:white;border:1px solid #a7bfd9;border-radius:12px;padding:15px}
+body[data-mod="GiaoNhiemVu"] .aiPreview{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 Inter,Arial,sans-serif;min-height:220px;max-height:430px;overflow:auto;border:1px solid #91aac5;padding:14px;border-radius:10px}
+body[data-mod="GiaoNhiemVu"] .hva-vip-special strong,body[data-mod="GiaoNhiemVu"] .hva-vip-grouphead button,body[data-mod="GiaoNhiemVu"] .hva-vip-member{font-size:15px}
+body[data-mod="GiaoNhiemVu"] .hva-vip-category{font-size:13px}
+body[data-mod="GiaoNhiemVu"] .recipientsSection h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body[data-mod="GiaoNhiemVu"] #taskAdviceText{white-space:pre-wrap;overflow-wrap:anywhere}
+#noticeAssistantPanel[hidden]{display:none!important}
+@media(max-width:900px){body[data-mod="GiaoNhiemVu"] .hva-assistant-split{grid-template-columns:1fr}}
+</style></head><body data-mod="GiaoNhiemVu" class="hva-edos-unified"><div class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng chung HVA-EDOS"><div class="edos-ub-left"><div class="notice-head-nav"><a class="edos-ub-link" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg></a><a class="edos-ub-link" href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div><div class="edos-ub-brand"><div class="edos-ub-wordmark">HVA-<b>EDOS</b></div></div></div><div class="edos-ub-actions"><span class="edos-ub-online" id="hvaHeaderConnectivity" data-network="unknown" role="status"><span class="hva-head-connectivity-label">Kiểm tra mạng</span></span></div></div><main class="wrap"><div class="title">GIAO VIỆC – ĐIỀU PHỐI · GIAO NHIỆM VỤ</div><section class="card notice-source-panel"><label class="lbl">Văn bản làm căn cứ</label><div id="taskSourceActions"><button type="button" class="btn primary" id="taskDevice"><i class="bi bi-paperclip"></i> Từ thiết bị</button><button type="button" class="btn" id="taskKhoOpen"><i class="bi bi-folder2-open"></i> Từ Kho văn bản</button><button type="button" class="btn" id="taskDocClear">Bỏ văn bản</button></div><input hidden id="taskDoc" type="file" accept=".pdf,.docx,.txt"><p class="note" id="taskDocStatus" role="status">PDF có lớp chữ, Word (.docx), TXT · tối đa 8 MB.</p></section><button type="button" id="noticeAssistantToggle" aria-expanded="false" aria-controls="noticeAssistantPanel" class="notice-assistant-toggle"><i class="bi bi-stars" aria-hidden="true"></i><span>Trợ lý AI <span class="notice-toggle-hva">HVA-</span><span class="notice-toggle-edos">EDOS</span></span><i id="noticeAssistantChevron" class="bi bi-chevron-down" aria-hidden="true"></i></button><section class="panel aiSection" id="noticeAssistantPanel" hidden><div class="hva-assistant-split">
+<div class="hva-assistant-input">
+  <div class="hva-assistant-identity">
+    <span class="hva-edos-assistant-mascot" role="img" aria-label="Biểu tượng Trợ lý AI HVA-EDOS"></span>
+    <div><h2><span class="notice-assistant-name">Trợ lý AI <span class="notice-brand-hva">HVA-</span><span class="hva-ai-brand-orange">EDOS</span></span></h2><span>Tham mưu &amp; hỗ trợ nghiệp vụ</span></div>
+  </div>
+  <label class="label" for="aiPrompt">Yêu cầu bổ sung (nếu có)</label><div class="hva-ai-entry"><textarea id="aiPrompt" class="field" rows="4" maxlength="3000" placeholder="Thầy nhập yêu cầu cho Trợ lý AI HVA-EDOS, ví dụ: Đọc văn bản đính kèm và giao TTCM lựa chọn giáo viên tham gia sinh hoạt cụm..."></textarea>
+</div><p class="hint">Đính kèm văn bản làm căn cứ. Kiểm tra dự thảo trước khi điền form và gửi.</p><div class="inline"><button type="button" class="btn blue" id="taskVoice"><i class="bi bi-mic-fill"></i> NHẬP BẰNG GIỌNG NÓI</button><button type="button" class="btn blue" id="aiBtn"><i class="bi bi-stars"></i> TẠO DỰ THẢO BẰNG AI</button></div><div id="aiStatus" class="hva-file-status" role="status" aria-live="polite">Sẵn sàng soạn nhiệm vụ từ yêu cầu và văn bản thầy chọn.</div>
+</div>
+<div class="hva-assistant-output" aria-label="Phản hồi của Trợ lý AI HVA-EDOS">
+<div class="hva-assistant-output-head">
+  <div><div class="hva-output-kicker"><i class="bi bi-stars"></i> PHẢN HỒI CỦA TRỢ LÝ AI HVA-<span class="hva-ai-brand-orange">EDOS</span></div></div>
+  <button type="button" class="hva-copy-btn" id="aiCopy" title="Sao chép toàn bộ phản hồi"><i class="bi bi-copy"></i> SAO CHÉP</button>
+</div>
+<div class="hva-response-row"><h3 class="hva-draft-label">DỰ THẢO GIAO NHIỆM VỤ</h3><button type="button" class="hva-copy-btn hva-copy-small" id="taskCopyDraft"><i class="bi bi-copy"></i> Sao chép dự thảo</button></div><pre class="aiPreview" id="aiResponse" aria-live="polite">Dự thảo AI sẽ xuất hiện ở đây để kiểm tra.</pre><p id="taskWarning" style="color:#a65b00;white-space:pre-wrap" role="status"></p><div class="notice-draft-actions"><button type="button" class="btn blue" id="aiApply" disabled title="Điền dự thảo hợp lệ vào biểu mẫu"><i class="bi bi-ui-checks-grid"></i> ĐIỀN FORM GIAO VIỆC</button><span class="notice-form-hint" id="noticeFormHint">Chỉ điền khi có dự thảo hợp lệ. Chưa giao nhiệm vụ.</span></div><details class="hva-advice" id="taskAdvice" hidden><summary class="notice-advice-summary"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Tham mưu riêng cho Phó Hiệu trưởng <span class="notice-advice-expand">Xem chi tiết</span></summary><div class="notice-advice-body"><div class="hva-response-row"><h3>NỘI DUNG THAM MƯU</h3><button type="button" class="hva-copy-btn hva-copy-small" id="taskCopyAdvice"><i class="bi bi-copy"></i> Sao chép tham mưu</button></div><div id="hvaAdviceSource" class="hva-advice-note"></div><div id="taskAdviceText" class="hva-advice-content"></div><p class="hva-advice-note">Bản tham mưu phục vụ thầy xem xét, quyết định. Không tự đưa vào nội dung phát hành hoặc lưu trên máy chủ.</p></div></details></div></div></section><div class="cols"><div><section class="card panel recipientsSection"><h2><i class="bi bi-people-fill"></i> NGUỒN NHÂN SỰ EDOS <span id="count" class="counter">0 nhóm · 0 người</span></h2><label class="label" for="peopleSearch">Tìm tổ hoặc giáo viên</label><input class="field" id="peopleSearch" placeholder="Tìm ngay từ ký tự đầu tiên"><div class="inline"><button type="button" class="btn pale" id="loadPeople"><i class="bi bi-arrow-clockwise"></i> NẠP NHÂN SỰ HVA</button></div><div id="specialGroups"></div><h3>HỘI ĐỒNG · TỔ / BỘ PHẬN · GVCN · NHÓM CÔNG TÁC</h3><div id="groupList" class="hva-vip-groups"></div><div class="inline" style="justify-content:space-between"><strong>ĐÃ CHỌN</strong><button type="button" class="btn pale" id="clearPeople">Xóa toàn bộ</button></div><div class="chips" id="chips"></div></section></div><div><section class="card"><h2>THÔNG TIN NGHIỆP VỤ</h2><label class="lbl" for="tieuDe">Tên nhiệm vụ *</label><input class="fld" type="text" id="tieuDe"><label class="lbl" for="noiDung">Nội dung và yêu cầu *</label><textarea class="fld" id="noiDung" placeholder="Nhập nội dung..."></textarea><label class="lbl" for="han">Hạn hoàn thành *</label><input class="fld" type="datetime-local" id="han"><p id="taskHanVN" aria-live="polite">Ngày/giờ Việt Nam: chưa chọn</p><label class="lbl" for="uuTien">Ưu tiên *</label><select class="fld" id="uuTien"><option>Bình thường</option><option>Ưu tiên</option><option>Khẩn</option></select></section><section class="card"><h2>XỬ LÝ NGHIỆP VỤ</h2><div class="alert">Lưu nháp trên thiết bị. Gửi nhiệm vụ chỉ được xác nhận khi Backend EDOS trả mã nhiệm vụ và số người nhận. Nếu Backend chưa có tuyến giao việc, hệ thống sẽ báo lỗi và không nhận là đã gửi.</div><div class="buttons"><button id="clearBtn" class="btn warn">HỦY</button><button id="previewBtn" class="btn">XEM TRƯỚC</button><button id="publishBtn" class="btn primary">GỬI NHIỆM VỤ</button><button id="saveBtn" class="btn primary">LƯU DỰ THẢO</button><button id="printBtn" class="btn">IN / XUẤT PDF</button><button id="restoreBtn" class="btn">MỞ NHÁP</button></div></section></div></div></main><dialog id="taskKhoDialog" aria-labelledby="taskKhoTitle"><h2 id="taskKhoTitle" style="color:#1C6BFF;font-size:18px">CHỌN VĂN BẢN TỪ KHO</h2><input id="taskKhoSearch" class="fld" type="search" placeholder="Tìm số, ký hiệu, trích yếu…"><p id="taskKhoStatus" role="status" class="note"></p><div id="taskKhoResults"></div><div class="buttons"><button type="button" class="btn" id="taskKhoClose">ĐÓNG</button><button type="button" class="btn primary" id="taskKhoConfirm" disabled>CHỌN VĂN BẢN</button></div></dialog><div class="modal" id="previewModal"><div class="modalbox"><button id="closePreview" class="btn">ĐÓNG</button><div id="previewBody" style="font-family:'Times New Roman',serif"></div></div></div><div id="toast" role="alert" aria-live="polite"></div><script src="./HVA_Personnel.js"></script><script src="./HVA_Assistant_Shared.js"></script><script>const MOD="GiaoNhiemVu", FIELDS=["tieuDe", "noiDung", "han", "uuTien"], REQUIRED=["tieuDe", "noiDung", "han", "uuTien"], KEY='NVS_7_DRAFT_'+MOD;const $=id=>document.getElementById(id);let people=new Map(),chosen=new Map();function alertN(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',4500)}function user(){const u=window.HVAPersonnel?.currentUser?.()||{};return u}function collect(){const fields={};FIELDS.forEach(k=>fields[k]=$(k).value.trim());return {module:MOD,fields,recipients:[...chosen.keys()],questions:MOD==='KhaoSat'?questions():[],savedAt:new Date().toISOString()}}function validate(d){for(const k of REQUIRED)if(!d.fields[k])throw Error('Vui lòng nhập '+document.querySelector('label[for="'+k+'"]').textContent);if(d.fields.han&&new Date(d.fields.han)<=new Date())throw Error('Hạn kết thúc phải ở tương lai.');if(MOD==='BinhChon'&&d.fields.phuongAn.split('\n').filter(x=>x.trim()).length<2)throw Error('Cần ít nhất hai phương án.');if(MOD==='KhaoSat'){if(!d.questions.length)throw Error('Cần ít nhất một câu hỏi.');d.questions.forEach((q,i)=>{if(!q.title)throw Error('Câu '+(i+1)+' chưa có nội dung.');if(['single','multi'].includes(q.type)&&q.options.length<2)throw Error('Câu '+(i+1)+' cần hai phương án.');});}if(MOD==='LichCongTac'&&d.fields.ketThuc&&d.fields.ketThuc<d.fields.batDau)throw Error('Kết thúc trước bắt đầu.');return d}function save(){try{const d=validate(collect());localStorage.setItem(KEY,JSON.stringify(d));alertN('Đã lưu nháp trên thiết bị, chưa gửi Backend.')}catch(e){alertN(e.message)}}function restore(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return alertN('Chưa có bản nháp.');FIELDS.forEach(k=>$(k).value=d.fields?.[k]||'');if(MOD==='KhaoSat'){$('questions').innerHTML='';(d.questions||[]).forEach(addQuestion)}alertN('Đã mở bản nháp.')}catch(e){alertN(e.message)}}function clearForm(){if(!confirm('Xóa dữ liệu đang nhập?'))return;FIELDS.forEach(k=>$(k).value='');if(MOD==='KhaoSat'){$('questions').innerHTML='';addQuestion()}alertN('Đã xóa nội dung đang nhập.')}function preview(){try{const d=validate(collect());const node=$('previewBody');node.textContent='';const h=document.createElement('h2');h.textContent=document.title;node.append(h);FIELDS.forEach(k=>{const p=document.createElement('p');p.textContent=document.querySelector('label[for="'+k+'"]').textContent+': '+d.fields[k];node.append(p)});d.questions.forEach((q,i)=>{const p=document.createElement('p');p.textContent='Câu '+(i+1)+': '+q.title+' ['+q.type+'] '+q.options.join('; ');node.append(p)});const p=document.createElement('p');p.textContent='Đã chọn '+d.recipients.length+' người nhận. Chưa phát hành.';node.append(p);$('previewModal').classList.add('open')}catch(e){alertN(e.message)}}const NVS_TASK_BACKEND='https://script.google.com/macros/s/AKfycbzTRkdqyYYI8LQo9MkiTjEIXkAC7BWK1MroUXPuvKMl9Yu_o9gXFS8QCcyQmq78-ikvvg/exec';
 let nvsTaskPending=null;
 function nvsTaskFingerprint(d){return JSON.stringify([d.fields.tieuDe,d.fields.noiDung,d.fields.han,d.fields.uuTien,[...d.recipients].sort()])}
 function nvsTaskGetRequestId(d){
@@ -355,48 +473,97 @@ async function publish(){
     ' Nếu kết nối gián đoạn, giữ nguyên nội dung và thử lại để tránh gửi trùng.')}
   finally{nvsTaskPending=false;btn.disabled=false;btn.textContent='GỬI NHIỆM VỤ';}
 }function addQuestion(q={}){if(MOD!=='KhaoSat')return;const e=document.createElement('div');e.className='q';e.innerHTML='<input class="fld qt" placeholder="Nội dung câu hỏi"><select class="fld qtype"><option value="single">Chọn một</option><option value="multi">Chọn nhiều</option><option value="short">Trả lời ngắn</option><option value="long">Đoạn văn</option><option value="date">Ngày</option><option value="scale">Thang 1–5</option></select><textarea class="fld qo" placeholder="Mỗi dòng một phương án"></textarea><label><input class="qr" type="checkbox" checked> Bắt buộc</label> <button type="button" class="btn warn">XÓA CÂU</button>';e.querySelector('.qt').value=q.title||'';e.querySelector('.qtype').value=q.type||'single';e.querySelector('.qo').value=(q.options||[]).join('\n');e.querySelector('.qr').checked=q.required!==false;e.querySelector('button').onclick=()=>e.remove();e.querySelector('.qtype').onchange=()=>e.querySelector('.qo').style.display=['single','multi'].includes(e.querySelector('.qtype').value)?'block':'none';e.querySelector('.qtype').onchange();$('questions').append(e)}function questions(){return [...document.querySelectorAll('.q')].map(e=>({title:e.querySelector('.qt').value.trim(),type:e.querySelector('.qtype').value,options:e.querySelector('.qo').value.split('\n').map(x=>x.trim()).filter(Boolean),required:e.querySelector('.qr').checked}))}
-let hvaGroups=[];
-function showPeople(){
- const q=$('peopleSearch').value.trim().toLocaleLowerCase('vi');
- const root=$('people');root.replaceChildren();
- for(const g of hvaGroups){
-  const members=[...new Map((g.members||[]).map(p=>[String(p.username||p.maGV||''),p]).filter(x=>x[0])).values()];
-  const visible=members.filter(p=>[p.hoTen,p.chucVu,p.tenTo,g.tenTo].some(v=>String(v||'').toLocaleLowerCase('vi').includes(q)));
-  if((q&&!visible.length)||!members.length)continue;
-  const details=document.createElement('details');details.className='hva-roster-group';details.open=Boolean(q);
-  const head=document.createElement('summary');head.className='hva-roster-head';
-  const title=document.createElement('span');title.textContent=String(g.tenTo||'Nhóm nhân sự')+' ('+members.length+')';
-  const label=document.createElement('label');label.onclick=e=>e.stopPropagation();
-  const all=document.createElement('input');all.type='checkbox';
-  all.checked=members.every(p=>chosen.has(String(p.username||p.maGV)));
-  all.indeterminate=!all.checked&&members.some(p=>chosen.has(String(p.username||p.maGV)));
-  all.onchange=()=>{members.forEach(p=>{const id=String(p.username||p.maGV);if(all.checked)chosen.set(id,{...p,username:id});else chosen.delete(id)});showPeople()};
-  label.append(all,document.createTextNode(' Chọn cả nhóm'));head.append(title,label);details.append(head);
-  const body=document.createElement('div');body.className='hva-roster-body';
-  for(const p of visible){
-   const id=String(p.username||p.maGV),row=document.createElement('label');row.className='person';
-   const input=document.createElement('input');input.type='checkbox';input.checked=chosen.has(id);
-   input.onchange=()=>{if(input.checked)chosen.set(id,{...p,username:id});else chosen.delete(id);showPeople()};
-   row.append(input,document.createTextNode(' '+String(p.hoTen||id)+' · '+String(p.tenTo||g.tenTo||'')));body.append(row);
+let groups=[];
+const openedVipGroups=new Set();
+function allMembers(g){
+  return (Array.isArray(g.members)?g.members:[])
+    .map(x=>({...x,id:String(x.username||'').trim(),username:String(x.username||'').trim(),
+      hoTen:x.hoTen||'',tenTo:x.tenTo||g.tenTo||'',chucVu:x.chucVu||''}))
+    .filter(x=>x.username);
+}
+function count(){
+  const units=new Set([...chosen.values()].map(p=>p.tenTo).filter(Boolean));
+  $('count').textContent=units.size+' nhóm · '+chosen.size+' người';
+  const root=$('chips');root.replaceChildren();
+  for(const [id,p] of chosen){
+    const chip=document.createElement('span');chip.className='chip';chip.textContent=p.hoTen+' · '+p.tenTo;
+    const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Bỏ '+p.hoTen);
+    b.onclick=()=>{chosen.delete(id);renderPeople()};chip.append(b);root.append(chip);
   }
-  details.append(body);root.append(details);
- }
- if(!root.children.length)root.textContent=people.length?'Không tìm thấy người hoặc nhóm.':'Chưa tải nguồn nhân sự HVA.';
- $('peopleCount').textContent=chosen.size+' người đã chọn · '+hvaGroups.length+' nhóm';
+}
+function setMember(p,on){if(on)chosen.set(p.username,p);else chosen.delete(p.username);}
+function toggleVipGroup(g,on){allMembers(g).forEach(p=>setMember(p,on));renderPeople();}
+function vipGroupLabel(g){return String(g.tenTo||'Nhóm nhân sự');}
+function matchVipMember(p,q){return [p.hoTen,p.username,p.chucVu,p.tenTo,p.lopChuNhiem].some(v=>String(v||'').toLocaleLowerCase('vi').includes(q));}
+function makeVipCheck(g,members,allLabel){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.checked=members.length>0&&members.every(p=>chosen.has(p.username));
+  input.onchange=()=>{members.forEach(p=>setMember(p,input.checked));renderPeople();};
+  label.append(input,document.createTextNode(' '+allLabel));return label;
+}
+function renderPeople(){
+  const q=$('peopleSearch').value.trim().toLocaleLowerCase('vi');
+  const specialRoot=$('specialGroups'),root=$('groupList');
+  specialRoot.replaceChildren();root.replaceChildren();
+  if(!groups.length){root.textContent='Chưa tải được nguồn nhân sự EDOS. Bấm Nạp nhân sự HVA.';count();return;}
+  for(const [key,cls] of [['COUNCIL','is-council'],['CHIBO','is-party'],['BGH','is-bgh']]){
+    const g=groups.find(v=>key==='COUNCIL'?v.kind==='COUNCIL':v.groupKey===key);
+    if(!g)continue;
+    const members=allMembers(g);const visible=members.some(p=>matchVipMember(p,q))||vipGroupLabel(g).toLocaleLowerCase('vi').includes(q);
+    if(q&&!visible)continue;
+    const box=document.createElement('div');box.className='hva-vip-special '+cls;
+    const head=document.createElement('div');
+    const name=document.createElement('strong');name.textContent=vipGroupLabel(g);
+    const meta=document.createElement('small');meta.textContent=members.length+' người';
+    head.append(name,meta);box.append(head,makeVipCheck(g,members,key==='COUNCIL'?'Chọn Hội đồng':'Chọn nhóm'));
+    specialRoot.append(box);
+  }
+  const sections=[['TEAM','TỔ / BỘ PHẬN'],['GVCN','GIÁO VIÊN CHỦ NHIỆM'],['WORKGROUP','NHÓM CÔNG TÁC']];
+  for(const [kind,title] of sections){
+    const applicable=groups.filter(g=>g.kind===kind);
+    if(!applicable.length)continue;
+    let added=false;
+    for(const g of applicable){
+      const members=allMembers(g);
+      const groupMatches=vipGroupLabel(g).toLocaleLowerCase('vi').includes(q);
+      const visible=q&&!groupMatches?members.filter(p=>matchVipMember(p,q)):members;
+      if(!visible.length)continue;
+      if(!added){const h=document.createElement('div');h.className='hva-vip-category';h.textContent=title;root.append(h);added=true;}
+      const box=document.createElement('div');box.className='hva-vip-group';
+      const head=document.createElement('div');head.className='hva-vip-grouphead';
+      const button=document.createElement('button');button.type='button';
+      button.textContent=vipGroupLabel(g)+' ('+members.length+' người)';
+      const list=document.createElement('div');list.className='hva-vip-members';
+      const groupKey=String(g.groupKey);
+      list.hidden=!q&&!openedVipGroups.has(groupKey);
+      button.onclick=()=>{list.hidden=!list.hidden;if(list.hidden)openedVipGroups.delete(groupKey);else openedVipGroups.add(groupKey);};
+      head.append(button,makeVipCheck(g,members,'Chọn nhóm'));box.append(head,list);
+      for(const p of visible){
+        const label=document.createElement('label');label.className='hva-vip-member';
+        const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=chosen.has(p.username);
+        checkbox.onchange=()=>{setMember(p,checkbox.checked);renderPeople();};
+        const info=document.createElement('span');
+        const name=document.createElement('strong');name.textContent=p.hoTen||p.username;
+        const meta=document.createElement('small');meta.textContent=[p.lopChuNhiem?'GVCN '+p.lopChuNhiem:'',p.chucVu,p.tenTo].filter(Boolean).join(' · ');
+        info.append(name,meta);label.append(checkbox,info);list.append(label);
+      }
+      root.append(box);
+    }
+  }
+  if(!root.children.length)root.textContent='Không tìm thấy tổ/nhóm phù hợp.';count();
 }
 async function loadPeople(){
- if(!window.HVAPersonnel?.buildGroups)return alertN('Chưa có nguồn nhân sự HVA.');
- $('people').textContent='Đang tải nguồn nhân sự EDOS...';
- try{
-  hvaGroups=await window.HVAPersonnel.buildGroups();
-  const map=new Map();
-  for(const g of hvaGroups)for(const p of g.members||[]){const id=String(p.username||p.maGV||'').trim();if(id&&!map.has(id))map.set(id,{...p,username:id})}
-  people=[...map.values()];
-  for(const id of [...chosen.keys()]){if(map.has(id))chosen.set(id,map.get(id));else chosen.delete(id)}
-  showPeople();alertN('Đã tải '+people.length+' người từ '+hvaGroups.length+' nhóm.');
- }catch(e){$('people').textContent='Lỗi tải nhân sự: '+e.message;alertN('Không tải được nguồn nhân sự EDOS: '+e.message)}
-}
-function noticeSourceCodes(text){
+  if(!window.HVAPersonnel?.buildGroups)return alertN('Nguồn nhân sự EDOS chưa được tải.');
+  alertN('Đang nạp nguồn nhân sự EDOS...');
+  try{
+    taskSession();
+    groups=await window.HVAPersonnel.buildGroups();
+    people=new Map();
+    for(const g of groups)for(const p of allMembers(g))if(!people.has(p.username))people.set(p.username,p);
+    for(const id of [...chosen.keys()])if(!people.has(id))chosen.delete(id);
+    renderPeople();alertN('Đã nạp '+people.size+' tài khoản từ nguồn nhân sự EDOS dùng chung với Cuộc họp.');
+  }catch(e){alertN('Không tải được nguồn nhân sự EDOS: '+String(e.message||e));renderPeople();}
+}function noticeSourceCodes(text){
  return [...String(text||'').normalize('NFC').matchAll(/\b\d{1,7}(?:[ \t]*\/[ \t]*\d{4})?[ \t]*\/[ \t]*[\p{L}]{2,14}(?:(?:[ \t]*[-&][ \t]*|\.)[\p{L}\d]{1,20}){0,6}/gu)].map(m=>m[0].replace(/\s+/g,'').toUpperCase());
 }
 function noticeSourceCheck(draft,source){
@@ -480,8 +647,8 @@ function aiApply(){
  alertN('Đã điền dự thảo. Thầy rà soát người nhận và hạn trước khi gửi. Chưa phát hành.');
 }
 async function aiCopy(){
- const value=$('aiResponse').textContent.trim();
- if(!value||value.startsWith('Phản hồi tham mưu'))return alertN('Chưa có phản hồi để sao chép.');
+ const value=$('aiResponse').textContent.trim()+(!$('taskAdvice').hidden?'\n\nTHAM MƯU RIÊNG\n'+$('taskAdviceText').textContent:'');
+ if(!hvaAIProposal||!value)return alertN('Chưa có phản hồi để sao chép.');
  try{await navigator.clipboard.writeText(value);alertN('Đã sao chép phản hồi.')}catch(e){alertN('Không sao chép được: '+e.message)}
 }
-document.addEventListener('DOMContentLoaded',()=>{$('peopleSearch').addEventListener('input',showPeople);$('loadPeople').onclick=loadPeople;taskInitNew();$('taskDoc').onchange=taskDocChange;$('taskDocClear').onclick=taskClearDoc;$('taskVoice').onclick=taskVoice;$('aiPrompt').addEventListener('input',taskInvalidate);$('aiBtn').onclick=aiDraft;$('aiApply').onclick=aiApply;$('aiCopy').onclick=aiCopy;$('saveBtn').onclick=save;$('restoreBtn').onclick=restore;$('clearBtn').onclick=clearForm;$('previewBtn').onclick=preview;$('publishBtn').onclick=publish;$('printBtn').onclick=()=>{preview();if($('previewModal').classList.contains('open'))window.print()};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');if(MOD==='KhaoSat'){addQuestion();$('addQuestion').onclick=()=>addQuestion()}showPeople();loadPeople()});</script><script defer src="./HVA_EDOS_Header_Connectivity.js?v=20261125-1"></script></body></html>
+document.addEventListener('DOMContentLoaded',()=>{$('peopleSearch').addEventListener('input',renderPeople);$('clearPeople').onclick=()=>{chosen.clear();renderPeople()};$('loadPeople').onclick=loadPeople;taskInitNew();$('noticeAssistantToggle').onclick=()=>{const open=$('noticeAssistantPanel').hidden;$('noticeAssistantPanel').hidden=!open;$('noticeAssistantToggle').setAttribute('aria-expanded',String(open));$('noticeAssistantChevron').className='bi bi-chevron-'+(open?'up':'down')};$('taskCopyDraft').onclick=()=>aiCopy();$('taskCopyAdvice').onclick=async()=>{try{await navigator.clipboard.writeText($('taskAdviceText').textContent);alertN('Đã sao chép tham mưu.')}catch(e){alertN(e.message)}};$('taskDoc').onchange=taskDocChange;$('taskDocClear').onclick=taskClearDoc;$('taskVoice').onclick=taskVoice;$('aiPrompt').addEventListener('input',taskInvalidate);$('aiBtn').onclick=aiDraft;$('aiApply').onclick=aiApply;$('aiCopy').onclick=aiCopy;$('saveBtn').onclick=save;$('restoreBtn').onclick=restore;$('clearBtn').onclick=clearForm;$('previewBtn').onclick=preview;$('publishBtn').onclick=publish;$('printBtn').onclick=()=>{preview();if($('previewModal').classList.contains('open'))window.print()};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');if(MOD==='KhaoSat'){addQuestion();$('addQuestion').onclick=()=>addQuestion()}renderPeople();loadPeople()});</script><script defer src="./HVA_EDOS_Header_Connectivity.js?v=20261125-1"></script></body></html>
