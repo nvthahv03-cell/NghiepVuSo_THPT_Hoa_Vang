@@ -2514,7 +2514,7 @@ detail.addEventListener('click',e=>{
 <!-- NVS PWA: nút cài ứng dụng -->
 <script src="./nvs-pwa.js" defer></script>
 <div id="nvsV14RoleAction" hidden aria-hidden="true"></div>
-<nav class="nvs-premium-nav" aria-label="Điều hướng NVS"><button type="button" id="nvsPasswordAccountButton" aria-label="Tài khoản cá nhân"><i class="bi bi-person-circle"></i><span>Cá nhân</span></button><button type="button" data-nvs-nav="help"><i class="bi bi-book" aria-hidden="true"></i><span>Về EDOS</span></button><button type="button" data-nvs-nav="connect" id="hvaDigitalUtilitiesToggle" aria-label="Mở Tiện ích số" aria-haspopup="dialog" aria-controls="hvaDigitalUtilities" aria-expanded="false"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Tiện ích số</span></button><button type="button" data-nvs-nav="chat" id="hvaChatToggle" aria-label="Mở HVA Chat" aria-haspopup="dialog" aria-controls="hvaChatPanel" aria-expanded="false"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>HVA Chat</span></button></nav><div class="nvs-nav-dialog" id="nvsNavDialog" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="nvsNavDialogTitle"><div class="nvs-nav-dialog-box"><h2 id="nvsNavDialogTitle"></h2><p id="nvsNavDialogText"></p><button type="button" id="nvsNavDialogClose">Đóng</button></div></div><script id="nvs-premium-nav-script">(()=>{'use strict';const nav=document.querySelector('.nvs-premium-nav');if(!nav)return;const dialog=document.getElementById('nvsNavDialog'),close=document.getElementById('nvsNavDialogClose');let origin=null;const info={calendar:['Lịch công tác','Lịch nhà trường và Lịch của tôi sẽ được kết nối với lịch HVA hiện có sau khi xác nhận đường dẫn và quyền truy cập. Chưa có dữ liệu lịch trong NVS V2.'],help:['Về EDOS','Tài liệu và video hướng dẫn sử dụng HVA-EDOS đang được hoàn thiện. Có thể mở các nghiệp vụ hiện có từ danh mục bên trái.'],connect:['Kết nối','Chức năng kết nối nội bộ HVA đang chờ xác nhận liên kết và quyền truy cập.'],person:['Cá nhân','Thông tin tài khoản đang được hiển thị trên Trang chủ NVS. Chức năng hồ sơ cá nhân chuyên biệt đang chờ kết nối.']};nav.querySelectorAll('button[data-nvs-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nvsNav==='sdb'){location.href='./SoDauBai.html';return;}if(b.dataset.nvsNav==='calendar'){location.href='./LichCongTac.html';return;}if(b.dataset.nvsNav==='help'){location.href='./HuongDanSuDung.html';return;}if(b.dataset.nvsNav==='chat')return;origin=b;const x=info[b.dataset.nvsNav];document.getElementById('nvsNavDialogTitle').textContent=x[0];document.getElementById('nvsNavDialogText').textContent=x[1];dialog.setAttribute('aria-hidden','false');close.focus()}));function hide(){dialog.setAttribute('aria-hidden','true');origin?.focus()}close.addEventListener('click',hide);dialog.addEventListener('click',e=>{if(e.target===dialog)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.getAttribute('aria-hidden')==='false')hide()})})();</script><div id="nvsRemindOverlay" class="nvs-remind-overlay" aria-hidden="true"><iframe id="nvsRemindFrame" class="nvs-remind-frame" title="Nhắc nhở công vụ" data-src="./NhacNho.html?rev=20261123-two-delivery-methods" loading="lazy"></iframe></div>
+<nav class="nvs-premium-nav" aria-label="Điều hướng NVS"><button type="button" id="nvsPasswordAccountButton" aria-label="Tài khoản cá nhân"><i class="bi bi-person-circle"></i><span>Cá nhân</span></button><button type="button" data-nvs-nav="help"><i class="bi bi-book" aria-hidden="true"></i><span>Về EDOS</span></button><button type="button" data-nvs-nav="connect" id="hvaDigitalUtilitiesToggle" aria-label="Mở Tiện ích số" aria-haspopup="dialog" aria-controls="hvaDigitalUtilities" aria-expanded="false"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Tiện ích số</span></button><button type="button" data-nvs-nav="chat" id="hvaChatToggle" aria-label="Mở EDOS_CHAT" aria-haspopup="dialog" aria-controls="hvaChatPanel" aria-expanded="false"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>EDOS_CHAT</span></button></nav><div class="nvs-nav-dialog" id="nvsNavDialog" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="nvsNavDialogTitle"><div class="nvs-nav-dialog-box"><h2 id="nvsNavDialogTitle"></h2><p id="nvsNavDialogText"></p><button type="button" id="nvsNavDialogClose">Đóng</button></div></div><script id="nvs-premium-nav-script">(()=>{'use strict';const nav=document.querySelector('.nvs-premium-nav');if(!nav)return;const dialog=document.getElementById('nvsNavDialog'),close=document.getElementById('nvsNavDialogClose');let origin=null;const info={calendar:['Lịch công tác','Lịch nhà trường và Lịch của tôi sẽ được kết nối với lịch HVA hiện có sau khi xác nhận đường dẫn và quyền truy cập. Chưa có dữ liệu lịch trong NVS V2.'],help:['Về EDOS','Tài liệu và video hướng dẫn sử dụng HVA-EDOS đang được hoàn thiện. Có thể mở các nghiệp vụ hiện có từ danh mục bên trái.'],connect:['Kết nối','Chức năng kết nối nội bộ HVA đang chờ xác nhận liên kết và quyền truy cập.'],person:['Cá nhân','Thông tin tài khoản đang được hiển thị trên Trang chủ NVS. Chức năng hồ sơ cá nhân chuyên biệt đang chờ kết nối.']};nav.querySelectorAll('button[data-nvs-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nvsNav==='sdb'){location.href='./SoDauBai.html';return;}if(b.dataset.nvsNav==='calendar'){location.href='./LichCongTac.html';return;}if(b.dataset.nvsNav==='help'){location.href='./HuongDanSuDung.html';return;}if(b.dataset.nvsNav==='chat')return;origin=b;const x=info[b.dataset.nvsNav];document.getElementById('nvsNavDialogTitle').textContent=x[0];document.getElementById('nvsNavDialogText').textContent=x[1];dialog.setAttribute('aria-hidden','false');close.focus()}));function hide(){dialog.setAttribute('aria-hidden','true');origin?.focus()}close.addEventListener('click',hide);dialog.addEventListener('click',e=>{if(e.target===dialog)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.getAttribute('aria-hidden')==='false')hide()})})();</script><div id="nvsRemindOverlay" class="nvs-remind-overlay" aria-hidden="true"><iframe id="nvsRemindFrame" class="nvs-remind-frame" title="Nhắc nhở công vụ" data-src="./NhacNho.html?rev=20261123-two-delivery-methods" loading="lazy"></iframe></div>
 <style id="nvs-remind-v7-permission-fix">#nvsOpenRemind[hidden],#nvsOpenRemind[style*="display: none"]{display:none!important;visibility:hidden!important}#nvsOpenRemind:not([hidden]){visibility:visible}</style>
 <script id="nvs-remind-v6-script">(function(){'use strict';
 const btn=document.getElementById('nvsOpenRemind'),layer=document.getElementById('nvsRemindOverlay'),frame=document.getElementById('nvsRemindFrame');
@@ -3711,11 +3711,11 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
 }
 </style>
 
-<!-- HVA Chat: giao diện thử nghiệm, chưa có máy chủ nhắn tin -->
+<!-- EDOS_CHAT: existing group messaging API, enhanced client UI -->
 <section id="hvaChatPanel" class="hva-chat-panel" role="dialog" aria-modal="false" aria-labelledby="hvaChatTitle" hidden>
  <div class="hva-chat-head">
-  <div><strong id="hvaChatTitle"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> HVA CHAT</strong><small>Trao đổi nội bộ Trường THPT Hòa Vang</small></div>
-  <button type="button" id="hvaChatClose" class="hva-chat-close" aria-label="Đóng HVA Chat"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  <div><strong id="hvaChatTitle"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> EDOS<span class="edos-chat-brand-accent">_CHAT</span></strong><small>Trao đổi nội bộ Trường THPT Hòa Vang</small></div>
+  <button type="button" id="hvaChatClose" class="hva-chat-close" aria-label="Đóng EDOS_CHAT"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
  </div>
  <div class="hva-chat-actions" id="hvaChatActions">
   <button type="button" id="hvaChatCouncil"><i class="bi bi-people-fill" aria-hidden="true"></i><span><strong>Chat Hội đồng</strong><small>Nhóm Hội đồng sư phạm</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
@@ -3775,6 +3775,22 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
 .nvs-premium-nav .hva-chat-alert i{filter:drop-shadow(0 0 7px #ffba08)}
 @media(max-width:720px){.hva-chat-panel{width:calc(100vw - 18px);right:9px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 108px);overflow-y:auto}.hva-chat-stream{max-height:32vh}}
 </style>
+<style id="edos-chat-polish-v2">
+.hva-chat-panel{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 120px);overflow:auto;border-radius:20px;border:1px solid #c1d8f5;box-shadow:0 24px 70px #12345f44}
+.hva-chat-head{position:sticky;top:0;z-index:3;background:#1C6BFF;padding:17px 18px}.hva-chat-head strong{font-size:21px;letter-spacing:.2px}.edos-chat-brand-accent{color:#FFB34D}.hva-chat-head small{font-size:12px}.hva-chat-close{width:40px;height:40px}
+.hva-chat-detail{padding:12px 14px}.hva-chat-detail h3{font-size:18px;color:#164b91;margin:8px 0 13px}.hva-chat-back{font-size:13px}
+.hva-chat-tools{gap:7px}.hva-chat-tools button{min-height:38px;font-size:13px;border-radius:9px;color:#165ac2;background:white}
+.hva-chat-stream{background:#edf3fa;border-radius:12px;padding:14px 10px;min-height:210px;max-height:42vh;gap:12px}
+.hva-chat-bubble{background:white;border-color:#dbe5f0;max-width:86%;border-radius:3px 13px 13px 13px;font-size:15px;color:#17334e;padding:10px 13px;box-shadow:0 1px 3px #17334e0c}
+.hva-chat-bubble.mine{background:#dbeaff;border-color:#c4dafb;border-radius:13px 3px 13px 13px}.hva-chat-sender{font-size:11px;color:#49627d}
+.hva-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin-top:9px;padding-top:9px}.hva-chat-compose textarea{width:100%;min-height:52px;max-height:150px;font-size:15px;resize:vertical;border-radius:12px}.hva-chat-compose>button{min-width:48px;height:48px;background:#1C6BFF;font-size:20px}
+.edos-chat-compose-tools{grid-column:1/-1;display:flex;gap:5px;align-items:center;flex-wrap:wrap}.hva-chat-compose .edos-chat-compose-tools button{background:white;border:1px solid #d4e2f3;color:#1C6BFF;min-width:38px;min-height:36px;font-size:18px;padding:6px 9px}.hva-chat-compose .edos-chat-compose-tools button:disabled{color:#8292a6;background:#f3f6fa;cursor:not-allowed}
+.edos-chat-emoji{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}.edos-chat-emoji[hidden]{display:none}.hva-chat-compose .edos-chat-emoji button{background:#f1f6ff;color:#23354a;padding:6px;font-size:22px}
+.edos-chat-find{width:100%;border:1px solid #c5d9f2;border-radius:9px;padding:10px;font:inherit;margin-bottom:8px}
+.edos-chat-message-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.edos-chat-message-actions button{border:0;background:transparent;color:#365d96;font-size:12px;font-weight:700;padding:4px;cursor:pointer}
+.hva-chat-footnote{font-size:11px;padding:9px 14px}.hva-chat-group-row{padding:15px;border-radius:12px;font-size:15px}.hva-chat-group-row small{font-size:12px}
+@media(max-width:720px){.hva-chat-panel{width:calc(100vw - 14px);right:7px;max-height:calc(100dvh - 100px)}.hva-chat-stream{max-height:37vh;min-height:170px}}
+</style>
 <script id="hva-chat-header-interaction">
 (function(){
  'use strict';
@@ -3785,11 +3801,11 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
  const endpoint=()=>typeof DTHT_STANDALONE_BACKEND==='string'?DTHT_STANDALONE_BACKEND:'';
  const session=()=>{try{return typeof authToken==='function'?authToken():String(localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken')||'')}catch(_){return ''}};
  const user=()=>{try{return typeof currentUser==='function'?currentUser():JSON.parse(localStorage.getItem('user')||'{}')}catch(_){return {}}};
- const state={groups:[],group:null,messages:[],members:[],poll:null,unread:0};
+ const state={groups:[],group:null,messages:[],members:[],poll:null,unread:0,generation:0};
  const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const stamp=x=>{if(!x)return '';const d=new Date(x);return isNaN(d)?String(x):d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
  const status=(t,err)=>{let el=$('hvaChatStatus');if(!el){el=document.createElement('p');el.id='hvaChatStatus';el.setAttribute('role','status');panel.querySelector('.hva-chat-head').after(el)}el.textContent=t||'';el.style.cssText='margin:0;padding:'+(t?'9px 15px':'0')+';font-size:12px;line-height:1.5;background:'+(err?'#fff1f2':'#eff6ff')+';color:'+(err?'#9f1239':'#075985')+';display:'+(t?'block':'none')};
- function visible(page,label){actions.hidden=true;detail.hidden=false;title.textContent=label||'';content.replaceChildren();status('');back.hidden=false;}
+ function visible(page,label){state.generation++;actions.hidden=true;detail.hidden=false;title.textContent=label||'';content.replaceChildren();status('');back.hidden=false;}
  function node(tag,attrs={},text){const e=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='class')e.className=v;else if(k==='type')e.type=v;else e.setAttribute(k,v)});if(text!==undefined)e.textContent=text;return e}
  function appendText(tag,text){let e=node(tag,{},text);content.append(e);return e}
  async function api(action,data={},method='GET'){
@@ -3805,6 +3821,7 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    }
    if(!response.ok)throw Error('Máy chủ Chat chưa phản hồi (HTTP '+response.status+').');
    const json=await response.json().catch(()=>{throw Error('Web App chưa trả dữ liệu Chat hợp lệ. Hãy triển khai bản Backend mới.')});
+   if(session()!==token)throw Error('Phiên đăng nhập đã thay đổi.');
    if(!json||json.success!==true)throw Error(json?.message||'Web App chưa hỗ trợ '+action+'. Cần triển khai lại Backend Chat.');
    return json;
  }
@@ -3819,7 +3836,7 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
        b.innerHTML='<span><strong>'+esc(g.name)+'</strong><small>'+esc(g.status==='ACTIVE'?'Đang hoạt động':'Đã lưu trữ')+(g.endAt?' · Hạn: '+esc(stamp(g.endAt)):'')+'</small></span><i class="bi bi-chevron-right"></i>';
        b.onclick=()=>openGroup(g);content.append(b);
      });
-     foot.textContent='Tin nhắn được lưu trên hệ thống HVA. Thông báo đẩy điện thoại chưa kích hoạt.';
+     foot.textContent='EDOS_CHAT · Trao đổi công vụ nội bộ. PUSH riêng cho chat và tệp đính kèm chưa được kích hoạt.';
      checkNotices();
    }catch(e){content.replaceChildren();status(e.message,true);appendText('p','Chưa thể mở dữ liệu thật. Vui lòng kiểm tra bản triển khai Web App và đăng nhập EDOS.');}
  }
@@ -3828,9 +3845,19 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    const tools=node('div',{class:'hva-chat-tools'});
    const home=node('button',{type:'button'},'↻ Tải lại'),members=node('button',{type:'button'},'Thành viên'),settings=node('button',{type:'button',title:'Cài đặt nhóm'},'⚙ Cài đặt');
    home.onclick=()=>openGroup(g);members.onclick=showMembers;settings.onclick=showSettings;tools.append(home,members,settings);content.append(tools);
+   const find=node('input',{class:'edos-chat-find',type:'search',placeholder:'Tìm trong tin nhắn đang hiển thị…','aria-label':'Tìm tin nhắn đã tải'});find.id='edosChatFind';find.oninput=()=>filterMessages();content.append(find);
    const stream=node('div',{class:'hva-chat-stream'});stream.id='hvaChatStream';content.append(stream);
    const form=node('form',{class:'hva-chat-compose'}),input=node('textarea',{placeholder:'Nhập tin nhắn...',rows:'2',maxlength:'4000','aria-label':'Nội dung tin nhắn'});
-   const send=node('button',{type:'submit'},'Gửi');form.append(input,send);
+   const send=node('button',{type:'submit','aria-label':'Gửi tin nhắn',title:'Gửi tin nhắn'},'➤');
+   input.id='edosChatInput';
+   const toolbar=node('div',{class:'edos-chat-compose-tools'}),emoji=node('div',{class:'edos-chat-emoji'});emoji.hidden=true;
+   const emojiButton=node('button',{type:'button',title:'Biểu cảm','aria-label':'Biểu cảm'},'☺');emojiButton.onclick=()=>{emoji.hidden=!emoji.hidden};
+   for(const symbol of ['😀','😊','👍','❤️','🎉','🙏','✅','👏','😂','📌']){const b=node('button',{type:'button'},symbol);b.onclick=()=>{const a=input.selectionStart??input.value.length,c=input.selectionEnd??a;if(input.value.length-(c-a)+symbol.length<=4000){input.setRangeText(symbol,a,c,'end');input.focus()}emoji.hidden=true};emoji.append(b)}
+   toolbar.append(emojiButton);
+   for(const [glyph,label] of [['bi-image','Ảnh'],['bi-paperclip','Tệp đính kèm'],['bi-mic','Tin nhắn thoại']]){const b=node('button',{type:'button',title:label+' – chưa kết nối Backend','aria-label':label+' – chưa hỗ trợ'});b.append(node('i',{class:'bi '+glyph,'aria-hidden':'true'}));b.disabled=true;toolbar.append(b)}
+   form.append(toolbar,emoji,input,send);
+   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();if(!send.disabled)form.requestSubmit()}});
+   if(g.status!=='ACTIVE')emojiButton.disabled=true;
    if(g.status!=='ACTIVE'){input.disabled=true;send.disabled=true;input.placeholder='Nhóm đã lưu trữ';}
    form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;send.disabled=true;try{await api('chatSendMessage',{groupId:g.id,text},'POST');input.value='';await refreshMessages()}catch(err){status(err.message,true)}finally{send.disabled=g.status!=='ACTIVE'}};
    content.append(form);
@@ -3840,12 +3867,14 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
  }
  async function refreshMessages(silent){
    const box=$('hvaChatStream');if(!box||!state.group)return;
+   const generation=state.generation,groupId=state.group.id,token=session(),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
    try{
-     const d=await api('chatGetMessages',{groupId:state.group.id,limit:60});
+     const d=await api('chatGetMessages',{groupId,limit:60});
+     if(generation!==state.generation||groupId!==state.group?.id||token!==session()||box!==$('hvaChatStream')||panel.hidden)return;
      state.messages=d.messages||[];box.replaceChildren();
      if(!state.messages.length)box.append(node('p',{class:'hva-chat-empty'},'Chưa có tin nhắn trong nhóm.'));
      state.messages.forEach(m=>{
-       const line=node('div',{class:'hva-chat-bubble'});
+       const line=node('div',{class:'hva-chat-bubble'});line.dataset.search=(String(m.senderName||m.sender||'')+' '+String(m.text||'')).toLocaleLowerCase('vi');
        const me=String(m.sender||'').toLowerCase()===String(user().username||user().tenDangNhap||'').toLowerCase();
        if(me)line.classList.add('mine');
        const h=node('div',{class:'hva-chat-sender'},(m.pinned?'📌 ':'')+(m.senderName||m.sender)+' · '+stamp(m.sentAt));line.append(h,node('div',{},m.text));
@@ -3853,11 +3882,14 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
          const pin=node('button',{type:'button',class:'hva-chat-pin'},m.pinned?'Bỏ ghim':'📌 Ghim');
          pin.onclick=async()=>{try{await api('chatPinMessage',{groupId:state.group.id,messageId:m.id,pinned:!m.pinned},'POST');await refreshMessages()}catch(e){status(e.message,true)}};line.append(pin);
        }
-       box.append(line);
+       const opts=node('div',{class:'edos-chat-message-actions'}),copy=node('button',{type:'button'},'Sao chép');
+       copy.onclick=async()=>{try{await navigator.clipboard.writeText(String(m.text||''));status('Đã sao chép nội dung.')}catch(_){status('Không sao chép được trên thiết bị này.',true)}};
+       opts.append(copy);line.append(opts);box.append(line);
      });
-     if(!silent)box.scrollTop=box.scrollHeight;status('');
+     filterMessages();if(!silent||nearBottom)box.scrollTop=box.scrollHeight;status('');
    }catch(e){if(!silent)status(e.message,true);}
  }
+ function filterMessages(){const q=($('edosChatFind')?.value||'').trim().toLocaleLowerCase('vi');$('hvaChatStream')?.querySelectorAll('.hva-chat-bubble').forEach(n=>{n.hidden=!!q&&!n.dataset.search.includes(q);n.style.display=n.hidden?'none':''})}
  async function showMembers(){
    if(!state.group)return;const g=state.group;visible('members','Thành viên · '+g.name);appendText('p','Đang tải danh sách...');
    try{const d=await api('chatGetMembers',{groupId:g.id});state.members=d.members||[];content.replaceChildren();appendText('p',state.members.length+' thành viên');state.members.forEach(m=>appendText('div',(m.name||m.username)+' · '+(m.team||m.role||'')));}catch(e){status(e.message,true)}
@@ -3895,7 +3927,7 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    try{const d=await api('chatGetNotifications');const badge=button.querySelector('.hva-chat-unread')||node('b',{class:'hva-chat-unread'});const n=Number(d.unreadCount)||0;badge.textContent=n>99?'99+':String(n);badge.hidden=n===0;button.append(badge);button.classList.toggle('hva-chat-alert',n>0);state.unread=n}catch(_){}
  }
  function show(open){
-   panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+   state.generation++;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
    if(state.poll){clearInterval(state.poll);state.poll=null}
    if(open){loadGroups();close.focus()}else {state.group=null;button.focus()}
  }
