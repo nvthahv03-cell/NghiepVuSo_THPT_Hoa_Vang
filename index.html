@@ -3791,6 +3791,7 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
 .hva-chat-footnote{font-size:11px;padding:9px 14px}.hva-chat-group-row{padding:15px;border-radius:12px;font-size:15px}.hva-chat-group-row small{font-size:12px}
 @media(max-width:720px){.hva-chat-panel{width:calc(100vw - 14px);right:7px;max-height:calc(100dvh - 100px)}.hva-chat-stream{max-height:37vh;min-height:170px}}
 </style>
+<style id="edos-chat-files-r1-css">.edos-chat-attachments,.edos-chat-attachment-hint{grid-column:1/-1}.edos-chat-attachment-hint{color:#536b85;font-size:11px}.edos-chat-attachment-row{display:flex;align-items:center;gap:8px;background:#edf5ff;border-radius:8px;padding:6px;margin:4px 0}.edos-chat-attachment-row span{flex:1;overflow-wrap:anywhere;font-size:12px}.edos-chat-attachment-row img{width:48px;height:48px;object-fit:cover;border-radius:5px}.hva-chat-compose .edos-chat-attachment-row button{background:white;color:#b91c1c;border:1px solid #d5e2f3}.edos-chat-download{display:block;max-width:100%;overflow-wrap:anywhere;margin:7px 0;background:white;color:#1C6BFF;border:1px solid #c4d9f4;border-radius:8px;padding:8px;cursor:pointer}</style>
 <script id="hva-chat-header-interaction">
 (function(){
  'use strict';
@@ -3854,12 +3855,28 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    const emojiButton=node('button',{type:'button',title:'Biểu cảm','aria-label':'Biểu cảm'},'☺');emojiButton.onclick=()=>{emoji.hidden=!emoji.hidden};
    for(const symbol of ['😀','😊','👍','❤️','🎉','🙏','✅','👏','😂','📌']){const b=node('button',{type:'button'},symbol);b.onclick=()=>{const a=input.selectionStart??input.value.length,c=input.selectionEnd??a;if(input.value.length-(c-a)+symbol.length<=4000){input.setRangeText(symbol,a,c,'end');input.focus()}emoji.hidden=true};emoji.append(b)}
    toolbar.append(emojiButton);
-   for(const [glyph,label] of [['bi-image','Ảnh'],['bi-paperclip','Tệp đính kèm'],['bi-mic','Tin nhắn thoại']]){const b=node('button',{type:'button',title:label+' – chưa kết nối Backend','aria-label':label+' – chưa hỗ trợ'});b.append(node('i',{class:'bi '+glyph,'aria-hidden':'true'}));b.disabled=true;toolbar.append(b)}
-   form.append(toolbar,emoji,input,send);
+   const gen=state.generation,token=session(),current=()=>gen===state.generation&&token===session()&&!panel.hidden;
+   let cap=null,files=[],requestId='',sending=false;
+   const preview=node('div',{class:'edos-chat-attachments'}),hint=node('small',{class:'edos-chat-attachment-hint'},'Đang kiểm tra quyền gửi tệp…');
+   const picker=node('input',{type:'file',multiple:'multiple',accept:'.png,.jpg,.jpeg,.webp,.gif,.pdf,.docx,.xlsx,.pptx'});picker.hidden=true;
+   const imagePicker=node('input',{type:'file',multiple:'multiple',accept:'image/png,image/jpeg,image/webp,image/gif'});imagePicker.hidden=true;
+   const camera=node('input',{type:'file',accept:'image/*',capture:'environment'});camera.hidden=true;
+   const controls=[];
+   function redraw(){preview.replaceChildren();for(const [i,f] of files.entries()){const row=node('div',{class:'edos-chat-attachment-row'});if(f.type.startsWith('image/')){const img=node('img',{alt:'Ảnh xem trước'}),url=URL.createObjectURL(f);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;row.append(img)}row.append(node('span',{},f.name+' · '+Math.ceil(f.size/1024)+' KB'));const rm=node('button',{type:'button','aria-label':'Bỏ tệp '+f.name},'×');rm.disabled=sending;rm.onclick=()=>{files.splice(i,1);requestId='';redraw()};row.append(rm);preview.append(row)}}
+   function addFiles(list){if(!current()||sending||!cap?.canSend)return;const incoming=Array.from(list);const allowed=/\.(png|jpe?g|webp|gif|pdf|docx|xlsx|pptx)$/i;if(incoming.some(f=>!allowed.test(f.name)||!f.size||f.size>cap.maxBytes)||files.length+incoming.length>cap.maxFiles||[...files,...incoming].reduce((a,f)=>a+f.size,0)>cap.maxTotalBytes){hint.textContent='Chỉ nhận ảnh, PDF, Word/Excel/PowerPoint dạng mới; tối đa 3 tệp, 5 MB/tệp, tổng 10 MB.';return}files.push(...incoming);requestId='';hint.textContent='Tệp đã chọn, chưa gửi.';redraw()}
+   for(const p of [picker,imagePicker,camera])p.onchange=()=>{addFiles(p.files);p.value=''};
+   for(const [glyph,label,p] of [['bi-image','Chọn ảnh',imagePicker],['bi-camera','Chụp ảnh',camera],['bi-paperclip','Đính kèm tệp',picker]]){const b=node('button',{type:'button',title:label,'aria-label':label});b.append(node('i',{class:'bi '+glyph,'aria-hidden':'true'}));b.disabled=true;b.onclick=()=>p.click();controls.push(b);toolbar.append(b)}
+   const voice=node('button',{type:'button',title:'Ghi âm – chưa hỗ trợ','aria-label':'Ghi âm – chưa hỗ trợ'});voice.append(node('i',{class:'bi bi-mic','aria-hidden':'true'}));voice.disabled=true;toolbar.append(voice);
+   input.addEventListener('paste',e=>{const list=Array.from(e.clipboardData?.items||[]).filter(x=>x.kind==='file').map(x=>x.getAsFile()).filter(Boolean);if(!list.length)return;e.preventDefault();if(cap?.canSend)addFiles(list);else hint.textContent='Backend chưa mở gửi ảnh/tệp.'});
+   form.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});form.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length){e.preventDefault();if(cap?.canSend)addFiles(e.dataTransfer.files);else hint.textContent='Backend chưa mở gửi ảnh/tệp.'}});
+   const readFile=f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:f.name,mime:f.type||({'docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf':'application/pdf'})[f.name.split('.').pop().toLowerCase()]||'',data:String(r.result).split(',')[1]});r.onerror=()=>reject(Error('Không đọc được tệp '+f.name));r.readAsDataURL(f)});
+   input.addEventListener('input',()=>{requestId=''});
+   api('chatAttachmentCapabilities',{groupId:g.id},'POST').then(d=>{if(!current())return;if(d.version!=='EDOS_CHAT_FILES_R1'||d.enabled!==true||d.maxFiles!==3||d.maxBytes!==5242880||d.maxTotalBytes!==10485760)throw Error('Phiên bản kho tệp chưa phù hợp.');cap=d;controls.forEach(b=>b.disabled=!cap.canSend);hint.textContent=cap.canSend?'Dán ảnh Ctrl+V, kéo thả hoặc chọn tệp · tối đa 5 MB/tệp.':'Nhóm chỉ cho phép xem.'}).catch(()=>{if(current())hint.textContent='Chưa mở kho tệp trên Backend. Tin nhắn văn bản vẫn hoạt động.'});
+   form.append(toolbar,emoji,preview,hint,picker,imagePicker,camera,input,send);
    input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();if(!send.disabled)form.requestSubmit()}});
    if(g.status!=='ACTIVE')emojiButton.disabled=true;
    if(g.status!=='ACTIVE'){input.disabled=true;send.disabled=true;input.placeholder='Nhóm đã lưu trữ';}
-   form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;send.disabled=true;try{await api('chatSendMessage',{groupId:g.id,text},'POST');input.value='';await refreshMessages()}catch(err){status(err.message,true)}finally{send.disabled=g.status!=='ACTIVE'}};
+   form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(sending||!current()||(!text&&!files.length))return;sending=true;send.disabled=true;input.disabled=true;controls.forEach(b=>b.disabled=true);redraw();try{if(files.length){if(!cap?.canSend)throw Error('Chưa được gửi tệp.');requestId=requestId||crypto.randomUUID();hint.textContent='Đang gửi tệp…';const payload=await Promise.all(files.map(readFile));if(!current())return;await api('chatSendAttachments',{groupId:g.id,text,requestId,files:payload},'POST')}else await api('chatSendMessage',{groupId:g.id,text},'POST');if(!current())return;input.value='';files=[];requestId='';hint.textContent=cap?.canSend?'Đã gửi. Có thể chọn tệp mới.':'Chưa mở kho tệp.';await refreshMessages()}catch(err){if(current())hint.textContent='Chưa xác nhận gửi: '+err.message}finally{sending=false;if(current()){send.disabled=g.status!=='ACTIVE';input.disabled=g.status!=='ACTIVE';controls.forEach(b=>b.disabled=!cap?.canSend);redraw()}}};
    content.append(form);
    await refreshMessages();
    if(state.poll)clearInterval(state.poll);
@@ -3871,7 +3888,10 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    try{
      const d=await api('chatGetMessages',{groupId,limit:60});
      if(generation!==state.generation||groupId!==state.group?.id||token!==session()||box!==$('hvaChatStream')||panel.hidden)return;
-     state.messages=d.messages||[];box.replaceChildren();
+     state.messages=d.messages||[];
+     let attachments=new Map();try{const a=await api('chatListAttachments',{groupId,messageIds:state.messages.map(m=>m.id)},'POST');attachments=new Map((a.items||[]).map(x=>[x.messageId,x.files]))}catch(_){}
+     if(generation!==state.generation||groupId!==state.group?.id||token!==session()||box!==$('hvaChatStream')||panel.hidden)return;
+     box.replaceChildren();
      if(!state.messages.length)box.append(node('p',{class:'hva-chat-empty'},'Chưa có tin nhắn trong nhóm.'));
      state.messages.forEach(m=>{
        const line=node('div',{class:'hva-chat-bubble'});line.dataset.search=(String(m.senderName||m.sender||'')+' '+String(m.text||'')).toLocaleLowerCase('vi');
@@ -3882,6 +3902,7 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
          const pin=node('button',{type:'button',class:'hva-chat-pin'},m.pinned?'Bỏ ghim':'📌 Ghim');
          pin.onclick=async()=>{try{await api('chatPinMessage',{groupId:state.group.id,messageId:m.id,pinned:!m.pinned},'POST');await refreshMessages()}catch(e){status(e.message,true)}};line.append(pin);
        }
+       for(const a of attachments.get(String(m.id))||[]){const b=node('button',{type:'button',class:'edos-chat-download'},'⬇ '+a.name+' · '+Math.ceil(a.size/1024)+' KB');b.onclick=async()=>{b.disabled=true;try{const d=await api('chatGetAttachment',{groupId,messageId:m.id,attachmentId:a.id},'POST');if(generation!==state.generation||token!==session()||panel.hidden)return;const raw=Uint8Array.from(atob(d.data),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([raw],{type:d.mime})),link=node('a',{href:url,download:d.name});document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}catch(e){if(generation===state.generation)status(e.message,true)}finally{b.disabled=false}};line.append(b)}
        const opts=node('div',{class:'edos-chat-message-actions'}),copy=node('button',{type:'button'},'Sao chép');
        copy.onclick=async()=>{try{await navigator.clipboard.writeText(String(m.text||''));status('Đã sao chép nội dung.')}catch(_){status('Không sao chép được trên thiết bị này.',true)}};
        opts.append(copy);line.append(opts);box.append(line);
