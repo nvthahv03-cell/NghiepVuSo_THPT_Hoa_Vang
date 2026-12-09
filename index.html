@@ -2137,26 +2137,34 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(!noticeSameSession(id))return;
   if(approvalOwner!==id.username+'|'+id.token){approvalReset();approvalOwner=id.username+'|'+id.token;}
   if(!data||data.username!==id.username){approvalReset();return;}
-  const route=approvalRoutes.KT01,groups=data.groups;
+  if(document.getElementById('edosBghApprovalDialog')?.dataset.preview==='1')return;
+  const preview=new URL(location.href).searchParams.get('kt01PopupTest')==='1';
+  if(preview&&(document.hidden||!document.getElementById('dthtAuth')?.classList.contains('hidden')||document.querySelector('dialog[open]')))return;
+  const route=approvalRoutes.KT01,groups=preview?[{id:'DEMO-KT01',team:'Tổ chuyên môn minh họa (kiểm thử)',count:3}]:data.groups;
   if(!groups.length){document.getElementById('edosBghApprovalDialog')?.remove();document.getElementById('edosBghApprovalPending')?.remove();approvalShown='';approvalLast=0;return;}
   const signature=groups.map(g=>g.id).join('|'),make=(tag,t)=>{const e=document.createElement(tag);if(t)e.textContent=t;return e;};
+  if(!preview){
   let bar=document.getElementById('edosBghApprovalPending');
   if(!bar){bar=make('aside');bar.id='edosBghApprovalPending';bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(530px,calc(100% - 24px));z-index:7000;padding:10px 13px;border:1px solid #efb1ae;border-radius:11px;background:#fff5f4;color:#a92323;font:700 13px/1.45 "Segoe UI",Arial,sans-serif;box-shadow:0 4px 18px #0002';document.body.append(bar);}
   bar.replaceChildren(make('div','⚠ '+groups.length+' hồ sơ KT01 chưa được phê duyệt.'));const link=make('a','Mở Quản trị – Hồ sơ chờ phê duyệt KT01');link.href=route.url;link.style.cssText='display:block;color:#1556cb;text-decoration:underline;margin-top:4px';bar.append(link);
+  }
   if(document.hidden||!document.getElementById('dthtAuth')?.classList.contains('hidden')||document.querySelector('dialog[open]'))return;
-  if(signature===approvalShown&&Date.now()-approvalLast<30*60000)return;
-  const dialog=make('dialog');dialog.id='edosBghApprovalDialog';dialog.setAttribute('aria-label','Hồ sơ chờ phê duyệt KT01');dialog.style.cssText='width:min(480px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid #f2c48d;border-radius:15px;padding:0;background:white;color:#173650;font:15px/1.5 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 70px #0004';
+  if(!preview&&signature===approvalShown&&Date.now()-approvalLast<30*60000)return;
+  const dialog=make('dialog');dialog.id='edosBghApprovalDialog';if(preview)dialog.dataset.preview='1';dialog.setAttribute('aria-label','Hồ sơ chờ phê duyệt KT01');dialog.style.cssText='width:min(480px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid #f2c48d;border-radius:15px;padding:0;background:white;color:#173650;font:15px/1.5 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 70px #0004';
   const style=make('style');style.textContent='#edosBghApprovalDialog::backdrop{background:#102b5366}@keyframes edosApprovalShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@media(prefers-reduced-motion:no-preference){#edosBghApprovalDialog .edos-approval-head{animation:edosApprovalShake .3s 2}}';dialog.append(style);
   const head=make('div','HVA–EDOS | HỒ SƠ CHỜ PHÊ DUYỆT');head.className='edos-approval-head';head.style.cssText='background:#FF9B25;color:white;font-weight:900;padding:16px;text-align:center';dialog.append(head);
   const body=make('section');body.style.cssText='padding:17px';dialog.append(body);
   const btn=(label,fn,primary)=>{const b=make('button',label);b.type='button';b.style.cssText='display:block;width:100%;padding:11px;margin-top:9px;border:1px solid #bdd5f4;border-radius:9px;font-weight:800;background:'+(primary?'#1C6BFF':'white')+';color:'+(primary?'white':'#1556cb');b.onclick=fn;return b;};
   const close=()=>{dialog.close();dialog.remove();};
-  function later(){body.replaceChildren();const h=make('strong','HỒ SƠ CHƯA ĐƯỢC PHÊ DUYỆT');h.style.color='#b91c1c';const p=make('p','Thầy/cô vui lòng thực hiện phê duyệt sau tại:');const path=make('p',route.path);path.style.cssText='color:#1556cb;font-weight:800;background:#eef5ff;padding:12px;border-radius:8px';body.append(h,p,path,make('p','Hồ sơ vẫn được lưu trong danh sách chờ xử lý cho đến khi BGH phê duyệt hoặc trả lại.'),btn('ĐÃ HIỂU',close,true));}
+  const demoNote=()=>{const p=make('p','CHẾ ĐỘ XEM THỬ – Không phải hồ sơ thật. Đóng cửa sổ để kết thúc kiểm thử.');p.style.cssText='color:#a92323;font-weight:800;background:#fff4e5;padding:8px;border-radius:7px';return p;};
+  function later(){body.replaceChildren();if(preview)body.append(demoNote());const h=make('strong','HỒ SƠ CHƯA ĐƯỢC PHÊ DUYỆT');h.style.color='#b91c1c';const p=make('p','Thầy/cô vui lòng thực hiện phê duyệt sau tại:');const path=make('p',route.path);path.style.cssText='color:#1556cb;font-weight:800;background:#eef5ff;padding:12px;border-radius:8px';body.append(h,p,path,make('p','Hồ sơ vẫn được lưu trong danh sách chờ xử lý cho đến khi BGH phê duyệt hoặc trả lại.'),btn('ĐÃ HIỂU',close,true));}
+  if(preview)body.append(demoNote());
   body.append(make('p','Kính mời thầy/cô xem xét '+groups.length+' hồ sơ lịch kiểm tra đang chờ phê duyệt.'));
   for(const g of groups)body.append(make('p',g.team+' · '+g.count+' lịch'));
   body.append(btn('MỞ HỒ SƠ PHÊ DUYỆT',()=>{if(noticeSameSession(id))location.assign(route.url);},true),btn('ĐỂ SAU',later,false));
+  if(preview)body.append(btn('KẾT THÚC KIỂM THỬ',close,false));
   dialog.addEventListener('cancel',e=>{e.preventDefault();later();});document.body.append(dialog);
-  try{dialog.showModal();approvalShown=signature;approvalLast=Date.now();}catch(_){dialog.remove();}
+  try{dialog.showModal();if(preview){const u=new URL(location.href);u.searchParams.delete('kt01PopupTest');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}else{approvalShown=signature;approvalLast=Date.now();}}catch(_){dialog.remove();}
  }
  function ktInboxValidate(d){
   if(!d||typeof d!=='object')throw ktInboxError('KT01-DATA');
