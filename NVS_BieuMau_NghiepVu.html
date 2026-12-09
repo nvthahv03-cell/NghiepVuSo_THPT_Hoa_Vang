@@ -1131,11 +1131,30 @@ document.addEventListener('DOMContentLoaded',()=>{
  function renderAuthors(){authorList.replaceChildren();authors.forEach((p,i)=>{const row=el('div');row.className='a43-author-row';const label=el('span',(i+1)+'. '+p.name+' · '+p.team);const up=el('button','↑');up.type='button';up.title='Đưa lên trước';up.disabled=i===0;up.onclick=()=>{[authors[i-1],authors[i]]=[authors[i],authors[i-1]];renderAuthors();notify();};const down=el('button','↓');down.type='button';down.title='Đưa xuống sau';down.disabled=i===authors.length-1;down.onclick=()=>{[authors[i],authors[i+1]]=[authors[i+1],authors[i]];renderAuthors();notify();};const remove=el('button','Xóa');remove.type='button';remove.onclick=()=>{authors.splice(i,1);renderAuthors();notify();};row.append(label,up,down,remove);authorList.append(row);});authorStatus.textContent=rosterReady?(authors.length?authors.length+' tác giả · '+(authors.length===1?'Cá nhân':'Nhóm tác giả'):'Chưa chọn tác giả.'):'Chưa xác minh danh mục nhân sự.';refreshNames();}
  authorTeam.onchange=refreshNames;authorPerson.onchange=()=>{authorAdd.disabled=!authorPerson.value||!rosterReady;};
  authorAdd.onclick=()=>{const p=roster.find(x=>x.username===authorPerson.value&&x.team===authorTeam.value);if(!p||authors.some(a=>a.username===p.username)||authors.length>=30)return;authors.push(p);renderAuthors();notify();};
+ async function loadAuthorGroups(api){
+  // Use the same authenticated GET search as the existing EDOS DTHT screen.
+  // The meeting JSONP route is a fallback, not the only way to load personnel.
+  const units=api.units();
+  const jobs=[{label:'Ban giám hiệu',query:'',category:'BGH'},...units.map(u=>({label:u.label,query:u.query,category:'TEAM'}))];
+  try{
+   const groups=await Promise.all(jobs.map(async job=>{
+    const raw=await api.get('searchNhanSuQuick',{category:job.category,q:job.query});
+    const rows=Array.isArray(raw)?raw:[raw?.data,raw?.results,raw?.items,raw?.people,raw?.danhSach].find(Array.isArray);
+    if(!Array.isArray(rows))throw Error('Phản hồi danh mục không hợp lệ: '+job.label);
+    return {kind:job.category,tenTo:job.query||job.label,members:rows.map(m=>({...api.normalize(m,job.label),username:m.username||m.tenDangNhap||m.userName,tenTo:m.to||m.toBoPhan||m.tenTo||job.query||job.label}))};
+   }));
+   if(!groups.some(g=>g.members.length))throw Error('Danh mục tìm kiếm rỗng');
+   return groups;
+  }catch(getError){
+   try{const groups=await api.buildGroups();if(!groups.some(g=>g.members?.length))throw Error('Danh mục cuộc họp rỗng');return groups;}
+   catch(jsonpError){throw Error('Tuyến tra cứu: '+getError.message+'; tuyến cuộc họp: '+jsonpError.message);}
+  }
+ }
  async function loadAuthors(){rosterReady=false;authorTeam.disabled=true;authorPerson.disabled=true;authorAdd.disabled=true;retryAuthors.hidden=true;authorStatus.textContent='Đang tải danh mục nhân sự – thầy/cô vui lòng không thao tác.';authorStatus.style.color='#b42332';
-  try{const api=window.HVAPersonnel;if(!api)throw Error('Thiếu dịch vụ nhân sự');const user=api.currentUser(),username=norm(user.username||user.tenDangNhap||user.userName);const auth=api.ensureAuth(),session=auth.withAuthBody({}).sessionToken;if(!username||!session)throw Error('Phiên đăng nhập không hợp lệ');const groups=await api.buildGroups();if(auth.withAuthBody({}).sessionToken!==session)throw Error('Phiên đã thay đổi');const map=new Map(),conflicts=new Set();
-  for(const group of groups)for(const p of group.members||[]){const u=norm(p.username),name=oneLine(p.hoTen),team=oneLine(p.tenTo);if(!u||!name||!team)continue;const old=map.get(u);if(old&&(old.name!==name||old.team!==team))conflicts.add(u);else map.set(u,{username:u,name,team});}
+  try{const api=window.HVAPersonnel;if(!api)throw Error('Thiếu dịch vụ nhân sự');const user=api.currentUser(),username=norm(user.username||user.tenDangNhap||user.userName);const auth=api.ensureAuth(),session=auth.withAuthBody({}).sessionToken;if(!username||!session)throw Error('Phiên đăng nhập không hợp lệ');const groups=await loadAuthorGroups(api);if(auth.withAuthBody({}).sessionToken!==session)throw Error('Phiên đã thay đổi');const map=new Map(),conflicts=new Set();
+  for(const group of groups)for(const p of group.members||[]){const u=norm(p.username||p.raw?.tenDangNhap||p.raw?.userName),name=oneLine(p.hoTen),team=oneLine(p.tenTo||((['TEAM','BGH'].includes(String(group.kind).toUpperCase())||String(group.groupKey).toUpperCase()==='BGH')?group.tenTo:''));if(!u||!name||!team)continue;const old=map.get(u);if(old&&(old.name!==name||old.team!==team))conflicts.add(u);else map.set(u,{username:u,name,team});}
   conflicts.forEach(u=>map.delete(u));actor=map.get(username);if(!actor)throw Error('Chưa xác minh được người nộp trong danh mục nhân sự');roster=[...map.values()];if(!roster.length)throw Error('Danh mục nhân sự trống');by('owner').value=actor.name;by('team').value=actor.team;by('owner').readOnly=true;by('team').readOnly=true;syncIdentity();authors=authors.map(a=>map.get(a.username)).filter(Boolean);if(!authors.length)authors=[actor];authorTeam.replaceChildren(...[...new Set(roster.map(p=>p.team))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>new Option(t,t)));authorTeam.value=actor.team;authorTeam.disabled=false;rosterReady=true;authorStatus.style.color='#405775';renderAuthors();notify();
-  }catch(e){actor=null;rosterReady=false;authorStatus.textContent='Không tải được nhân sự: '+e.message;retryAuthors.hidden=false;}
+  }catch(e){actor=null;rosterReady=false;authorTeam.replaceChildren(new Option('Chưa tải được danh mục nhân sự',''));authorStatus.textContent='Không tải được nhân sự: '+e.message;retryAuthors.hidden=false;}
  }
  retryAuthors.onclick=loadAuthors;
  const examples={'Chuyên đề':'Ví dụ: Phát triển năng lực giải quyết vấn đề cho học sinh trong dạy học môn Toán','Tham luận':'Ví dụ: Công tác chủ nhiệm lớp trong việc nâng cao chất lượng giáo dục học sinh','Sinh hoạt chuyên môn':'Ví dụ: Đổi mới phương pháp kiểm tra, đánh giá theo định hướng phát triển năng lực học sinh','Sản phẩm chuyên môn khác':'Nhập đúng, đầy đủ tên chính thức của sản phẩm'};
