@@ -1072,7 +1072,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 };
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
-<script defer src="./NVS_A22_Controller.js?v=20261209-A43-recipients-r5"></script>
+<script defer src="./NVS_A22_Controller.js?v=20261209-A43-recipients-r6"></script>
 <script defer src="./HVA_KT_ScheduleExport.js?v=20261209-pdf-r3"></script>
 <script defer src="./NVS_A21_DangKyLichKT.js?v=20261209-qp-extension-r11"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
@@ -1146,8 +1146,8 @@ document.addEventListener('DOMContentLoaded',()=>{
    roster=[...map.values()];missingTeams=[];recipientSelection=data.recipientSelection===true;by('a43-cc').checked=!recipientSelection;by('a43-cc').disabled=!recipientSelection||data.canCC!==true;by('a43-cc-label').textContent=recipientSelection?'Tổ trưởng chuyên môn (đồng nhận)':'Đồng nhận theo tuyến cũ';by('a43-recipient-note').textContent=!recipientSelection?'Backend hiện hành chưa hỗ trợ chọn riêng; đang giữ tuyến tiếp nhận cũ.':data.canCC===true?'BGH luôn tiếp nhận; tích thêm TTCM nếu cần.':'Tài khoản này không có TTCM cùng tổ; chỉ gửi BGH.';by('owner').value=actor.name;by('team').value=actor.team;by('owner').readOnly=true;by('team').readOnly=true;syncIdentity();
    if(authors.some(a=>!map.has(a.username)))throw Error('Tác giả đã chọn không còn trong danh mục; không tự xóa tác giả.');
    authors=authors.map(a=>map.get(a.username));if(!authors.length)authors=[actor];
-   authorTeam.replaceChildren(...[...new Set(roster.map(p=>p.team))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>new Option(t,t)));authorTeam.value=actor.team;authorTeam.disabled=false;rosterReady=true;authorStatus.style.color='#405775';renderAuthors();notify();
-  }catch(e){actor=null;rosterReady=false;authorTeam.replaceChildren(new Option('Chưa tải được danh mục nhân sự',''));authorStatus.textContent='Không tải được nhân sự A43: '+e.message;retryAuthors.hidden=false;}
+   authorTeam.replaceChildren(...[...new Set(roster.map(p=>p.team))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>new Option(t,t)));authorTeam.value=actor.team;authorTeam.disabled=false;rosterReady=true;authorStatus.style.color='#405775';renderAuthors();notify();window.dispatchEvent(new CustomEvent('hva:a43-ready',{detail:{ready:true,recipientSelection}}));
+  }catch(e){actor=null;rosterReady=false;authorTeam.replaceChildren(new Option('Chưa tải được danh mục nhân sự',''));authorStatus.textContent='Không tải được nhân sự A43: '+e.message;retryAuthors.hidden=false;window.dispatchEvent(new CustomEvent('hva:a43-ready',{detail:{ready:false}}));}
  }
  retryAuthors.onclick=loadAuthors;
  const examples={'Chuyên đề':'Ví dụ: Phát triển năng lực giải quyết vấn đề cho học sinh trong dạy học môn Toán','Tham luận':'Ví dụ: Công tác chủ nhiệm lớp trong việc nâng cao chất lượng giáo dục học sinh','Sinh hoạt chuyên môn':'Ví dụ: Đổi mới phương pháp kiểm tra, đánh giá theo định hướng phát triển năng lực học sinh','Sản phẩm chuyên môn khác':'Nhập đúng, đầy đủ tên chính thức của sản phẩm'};
