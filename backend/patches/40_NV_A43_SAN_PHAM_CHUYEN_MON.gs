@@ -1,7 +1,8 @@
 /**
  * HVA-EDOS V5 | A.4.3 - Nop san pham chuyen mon.
  * Router doPost BEFORE A22 default: if (['nvsA43Personnel','nvsA43Submit'].includes(action)) return hvaA43Route_(action,payload);
- * Uses existing nvsActor_, nvsGetPeople_, nvsA22Route_. No new sheet, no doPost replacement.
+ * R2: A43-only recipient selection and single locked write/readback using A22 storage/validation.
+ * No new sheet, no doPost replacement, no changes to existing A22 records or routes.
  * Deploy and validate in a test copy before school-wide release.
  */
 function hvaA43Text_(v){return String(v==null?'':v).trim();}
@@ -14,7 +15,7 @@ function hvaA43People_(){
   var username=hvaA43Key_(p.username||p.tenDangNhap),name=hvaA43OneLine_(p.hoTen||p.name),team=hvaA43OneLine_(p.to||p.toBoPhan||p.tenTo);
   if(!username||!name||!team)return;
   if(map.has(username)){var old=map.get(username);if(old.name!==name||old.team!==team)throw Error('Danh mục nhân sự trùng định danh: '+username);return;}
-  map.set(username,{username:username,name:name,team:team});
+  map.set(username,{username:username,name:name,team:team,roles:[p.chucVu,p.vaiTro,p.viTriViecLam].filter(Boolean).join(' ')});
  });
  if(!map.size)throw Error('Danh mục nhân sự EDOS rỗng.');return map;
 }
@@ -23,7 +24,7 @@ function hvaA43Session_(p){
  if(!u)throw Error('Phiên EDOS hết hạn hoặc chưa hợp lệ.');
  var people=hvaA43People_(),actor=people.get(u);
  if(!actor)throw Error('Không xác định được người nộp trong nguồn nhân sự.');
- return {actor:actor,people:people};
+ return {actor:actor,people:people,authActor:a};
 }
 function hvaA43LinkKey_(raw){
  var m=/^https:\/\/(drive\.google\.com|docs\.google\.com)(\/[^\s#]*)?(?:#[^\s]*)?$/.exec(hvaA43Text_(raw));
@@ -58,20 +59,52 @@ function hvaA43Build_(p,ctx){
  x.tenChuyenDe=title;x.sanPhamUrl=f.evidence;
  return {payload:Object.assign({},p,{action:'nvsA22Submit',document:{clientRequestId:req,form:f,extras:x}}),authors:authors,links:links,result:f.result};
 }
-function hvaA43JsonData_(x){return x&&typeof x.getContent==='function'?JSON.parse(x.getContent()):typeof x==='string'?JSON.parse(x):x;}
+function hvaA43PublicPerson_(p){return {username:p.username,name:p.name,team:p.team};}
+function hvaA43Roles_(v){return hvaA43Text_(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
+function hvaA43Targets_(ctx,mode){
+ if(['BGH','BOTH'].indexOf(mode)<0)throw Error('Vui lòng chọn nơi tiếp nhận.');
+ var people=Array.from(ctx.people.values()),team=hvaA43Roles_(ctx.actor.team);
+ var bgh=people.filter(function(p){return /(^| )(hieu truong|pho hieu truong|hieu pho|ban giam hieu|bgh|ht|pht)( |$)/.test(hvaA43Roles_(p.roles));}).map(function(p){return p.username;});
+ var cc=people.filter(function(p){return hvaA43Roles_(p.team)===team&&/(^| )(to truong|to truong chuyen mon|ttcm)( |$)/.test(hvaA43Roles_(p.roles))&&bgh.indexOf(p.username)<0;}).map(function(p){return p.username;});
+ if(!bgh.length)throw Error('Chưa xác định Ban giám hiệu từ danh mục nhân sự.');
+ if(mode==='BOTH'&&!cc.length)throw Error('Tổ của người nộp chưa có TTCM được xác định; chọn Ban giám hiệu.');
+ return {bgh:bgh,cc:mode==='BOTH'?cc:[],canCC:cc.length>0};
+}
+function hvaA43Write_(p,ctx,b,targets,started){
+ if(typeof nvsA22Validate_!=='function'||typeof nvsA22Sheet_!=='function')throw Error('Thiếu hàm kiểm tra/kho A22 hiện hành.');
+ var doc=nvsA22Validate_(b.payload.document,ctx.authActor),data=JSON.parse(doc.raw);
+ if(doc.code!=='A.4.3'||data.result!==b.result||data.actorUsername!==ctx.actor.username)throw Error('Dữ liệu A22 chưa bảo toàn đầy đủ tác giả và tài liệu.');
+ var lock=LockService.getScriptLock();lock.waitLock(18000);
+ try{
+  var sh=nvsA22Sheet_(),head=['RecordId','RequestId','Code','Title','Owner','OwnerName','Team','CreatedAt','Status','BGH','CC_TTCM','PayloadJson','UpdatedAt'];
+  if(sh.getRange(1,1,1,head.length).getDisplayValues()[0].join('|')!==head.join('|'))throw Error('Sai cấu trúc kho A22.');
+  var last=sh.getLastRow(),rows=last>1?sh.getRange(2,1,last-1,head.length).getDisplayValues():[],rowNo=0,old=null;
+  for(var i=0;i<rows.length;i++){if(rows[i][1]===doc.requestId){if(old)throw Error('Trùng mã yêu cầu trong kho A22.');old=rows[i];rowNo=i+2;}}
+  var mode=hvaA43Text_(p.document.recipientMode);
+  var same=function(a,b){return String(a||'').split(',').filter(Boolean).sort().join(',')===b.slice().sort().join(',');};
+  if(old){
+   if(old[4]!==ctx.actor.username||old[2]!=='A.4.3')throw Error('Mã yêu cầu đã được dùng cho hồ sơ khác.');
+   if(old[11]!==doc.raw||!same(old[9],targets.bgh)||!same(old[10],targets.cc))throw Error('Hồ sơ đã tiếp nhận với nội dung/nơi nhận khác; không ghi đè hoặc gửi trùng.');
+  }else{
+   var now=new Date().toISOString(),title=/^[\s]*[=+\-@]/.test(doc.title)?"'"+doc.title:doc.title;
+   old=['A22-'+Utilities.getUuid(),doc.requestId,'A.4.3',title,ctx.actor.username,ctx.actor.name,ctx.actor.team,now,'Đã tiếp nhận – Chưa phê duyệt',targets.bgh.join(','),targets.cc.join(','),doc.raw,now];
+   rowNo=last+1;sh.getRange(rowNo,1,1,head.length).setValues([old]);SpreadsheetApp.flush();
+  }
+  var read=sh.getRange(rowNo,1,1,head.length).getDisplayValues()[0];
+  if(read[0]!==old[0]||read[1]!==doc.requestId||read[4]!==ctx.actor.username||read[11]!==doc.raw||!same(read[9],targets.bgh)||!same(read[10],targets.cc))throw Error('Chưa xác minh đủ dữ liệu đã ghi; thử lại cùng mã yêu cầu.');
+  return {ok:true,success:true,recordId:read[0],status:read[8],bghCount:targets.bgh.length,ccCount:targets.cc.length,recipientMode:mode,a43Verified:true,authorCount:b.authors.length,linkCount:b.links.length,ownerName:ctx.actor.name,productType:p.document.extras.loaiHoatDong,createdAt:read[7],durationMs:Date.now()-started,notificationStatus:'NOT_CONFIGURED'};
+ }finally{lock.releaseLock();}
+}
 function hvaA43Route_(action,p){
+ var started=Date.now();
  try{
   var ctx=hvaA43Session_(p);
-  if(action==='nvsA43Personnel')return nvsResp_({ok:true,success:true,version:'A43-1',actor:ctx.actor,people:Array.from(ctx.people.values())});
-  if(action!=='nvsA43Submit')throw Error('Action A43 không hợp lệ.');
-  var b=hvaA43Build_(p,ctx),raw=nvsA22Route_('nvsA22Submit',b.payload),r=hvaA43JsonData_(raw);
-  if(!r||!(r.ok===true||r.success===true)||!r.recordId||!r.bghCount||!r.ccCount)return raw;
-  // A22 is the only writer and the owner of idempotence, recipients and notices.
-  // Verify the accepted record through the same authenticated read route.
-  var detail=hvaA43JsonData_(nvsA22Route_('nvsA22Get',Object.assign({},p,{action:'nvsA22Get',recordId:r.recordId})));
-  if(!detail||!(detail.ok===true||detail.success===true)||detail.code!=='A.4.3'||!detail.form||hvaA43Text_(detail.form.result)!==b.result){
-   return nvsResp_({ok:false,success:false,recordId:r.recordId,message:'A22 đã trả mã hồ sơ nhưng chưa đối chiếu đủ tác giả và tài liệu. Kiểm tra hồ sơ, không tạo yêu cầu mới.'});
+  if(action==='nvsA43Personnel'){
+   var t=hvaA43Targets_(ctx,'BGH');
+   return nvsResp_({ok:true,success:true,version:'A43-1',recipientSelection:true,canCC:t.canCC,actor:hvaA43PublicPerson_(ctx.actor),people:Array.from(ctx.people.values()).map(hvaA43PublicPerson_)});
   }
-  r.a43Verified=true;r.authorCount=b.authors.length;r.linkCount=b.links.length;return nvsResp_(r);
+  if(action!=='nvsA43Submit')throw Error('Action A43 không hợp lệ.');
+  var mode=hvaA43Text_(p&&p.document&&p.document.recipientMode),targets=hvaA43Targets_(ctx,mode),b=hvaA43Build_(p,ctx);
+  return nvsResp_(hvaA43Write_(p,ctx,b,targets,started));
  }catch(e){return nvsResp_({ok:false,success:false,message:String(e&&e.message||e)});}
 }
