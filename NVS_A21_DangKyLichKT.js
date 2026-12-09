@@ -80,8 +80,8 @@ function paintEligibility(){
  const notRequired=verified&&registration.eligibility==='NOT_REQUIRED'&&!slots().length;
  const review=verified&&!slots().length&&!notRequired;
  const hide=notRequired||review;
- const eligible=verified&&slots().length>0&&canRegister(!!editingId);singleToggle.hidden=!eligible;singleToggle.textContent=singleMode?'Thu gọn đăng ký từng lớp':'Đăng ký từng lớp / sửa bản nháp';
- form.hidden=!eligible||!singleMode;form.style.display=form.hidden?'none':'';
+ const eligible=verified&&slots().length>0&&canRegister(!!editingId);singleToggle.hidden=true;singleToggle.style.display='none';
+ form.hidden=true;form.style.display='none';
  eligibilityNotice.hidden=!hide;eligibilityNotice.replaceChildren();
  if(hide){const h=document.createElement('strong');h.textContent=notRequired?'✓ THẦY/CÔ KHÔNG PHẢI ĐĂNG KÝ':'CHƯA XÁC ĐỊNH ĐỦ DỮ LIỆU PHÂN CÔNG';const p=document.createElement('p');p.textContent=notRequired?'Theo TKB hiện hành và kế hoạch kiểm tra cuối học kỳ I, thầy/cô không có lớp – môn thuộc diện đăng ký lịch kiểm tra không tập trung.':'Chưa đủ căn cứ xác nhận thầy/cô thuộc hoặc không thuộc diện đăng ký. Vui lòng liên hệ TTCM để rà soát TKB.';eligibilityNotice.append(h,p);}
 }
@@ -347,7 +347,7 @@ function render(){
  table.innerHTML='<strong>Đăng ký của tôi (dữ liệu Backend)</strong>'+rows.map(x=>`
  <div class="a21-schedule-entry"><span><b>${esc(x.className)} – ${esc(x.subject)}</b> · ${esc(displayDate(x.date))} · ${esc(x.session)} · Tiết ${esc(x.start)}–${esc(x.end)} · ${esc(x.room||'Chưa có phòng')}
  <small style="display:block;color:#52738d;line-height:1.6">${approvalText(x)}</small></span>
- ${x.status==='DRAFT'?'<div class="a21-entry-actions">'+(canRegister(true)?'<button type="button" class="secondary" data-edit="'+esc(x.id)+'">Sửa lịch</button>':'')+(canRegister()?'<button type="button" class="a21-send-ttcm" data-send="'+esc(x.id)+'">Gửi TTCM</button>':'')+'</div>':x.status==='WAIT_TTCM'?'<div class="a21-entry-actions">'+(x.editRequest?.status==='PENDING'?'<span>Đang chờ TTCM cho phép sửa</span>':canRegister(true)?'<button type="button" class="secondary" data-request-edit="'+esc(x.id)+'">Đề nghị sửa lịch</button>':'')+'<span class="a21-submitted-tag">✓ Đã gửi TTCM</span></div>':''}</div>`).join('');
+</div>`).join('');
 }
 function refresh(){
  let token;try{token=auth();}catch(_){token='';}
@@ -692,12 +692,13 @@ if(testEntry&&testDialog){
 
 /* A.3.1 QUICK R1 — shared real/test UI; test mode never invokes save. */
 const quickEntry=$('a31QuickEntry'),quickDialog=$('a31QuickDialog'),quickPairs=$('a31QuickPairs'),quickTables=$('a31QuickTables'),quickPicked=$('a31QuickPicked'),quickWeek=$('a31QuickWeek');
-let qMode='',qTarget='',qConfigs=[],qPending=[],qMatrix=null,qSeq=0,qBusy=false,qOwner='';
+let qMode='',qTarget='',qConfigs=[],qPending=[],qMatrix=null,qSeq=0,qBusy=false,qOwner='',qEdit=null;
 const qKey=r=>r.className+'|'+r.subject;
 const qOptional=r=>['Nội dung giáo dục của địa phương','Hoạt động trải nghiệm, hướng nghiệp'].includes(r.subject);
 let qDeferred=new Set(),qDeferredOwner='';
-function qSaved(x){return qMode==='real'&&remote.some(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status));}
-function qDefer(x,after){if(qBusy||qConfirming||qSaved(x)||qPending.some(r=>qKey(r)===qKey(x)))return;const k=qKey(x);if(after){qDeferred.add(k);x.checked=false;}else{qDeferred.delete(k);x.checked=true;}qInvalidate();qRenderConfigs();qMsg(after?'Đã chuyển '+x.className+' – '+x.subject+' sang đăng ký sau. Các ca khác vẫn được giữ.':'Đã đưa lớp – môn vào danh sách chọn. Mở ma trận để đăng ký.');}
+function qSavedRecord(x){return qMode==='real'?remote.find(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status)):null;}
+function qSaved(x){return !!qSavedRecord(x);}
+function qDefer(x,after){if(qBusy||qConfirming||qEdit||qSaved(x)||qPending.some(r=>qKey(r)===qKey(x)))return;const k=qKey(x);if(after){qDeferred.add(k);x.checked=false;}else{qDeferred.delete(k);x.checked=true;}qInvalidate();qRenderConfigs();qMsg(after?'Đã chuyển '+x.className+' – '+x.subject+' sang đăng ký sau. Các ca khác vẫn được giữ.':'Đã đưa lớp – môn vào danh sách chọn. Mở ma trận để đăng ký.');}
 // Real GV and BGH simulation use the exact same multi-class dialog and renderer.
 function ownPairs(){return Array.from(new Map(slots().map(s=>[qKey(s),{className:s.className,subject:s.subject}])).values());}
 function openQuickOnEntry(){
@@ -705,7 +706,7 @@ function openQuickOnEntry(){
  if(!autoOpenQuick)return;autoOpenQuick=false;
  if(!ready||!canRegister()||!actor?.username||panel.hidden||!byCode()||busy||qBusy||actor.testAllowed||testDialog?.open||quickDialog?.open)return;
  const pairs=ownPairs(),saved=new Set(remote.filter(r=>r.username===actor.username&&!['CANCELLED','RETURNED'].includes(r.status)).map(qKey));
- if(pairs.some(x=>!saved.has(qKey(x))))qOpen('real',actor,pairs);
+ if(pairs.length)qOpen('real',actor,pairs);
 }
 const qEl=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 let guideOnEntry=new URLSearchParams(location.search).get('guide')==='kt01';
@@ -716,7 +717,7 @@ function showRegistrationGuide(){
  const head=qEl('div');head.className='a11-dialog-head';const h=qEl('h3');const brand=qEl('span','HVA–');const edos=qEl('span','EDOS');edos.className='kt01-guide-edos';h.append(brand,edos,document.createTextNode(' | HƯỚNG DẪN ĐĂNG KÝ LỊCH KIỂM TRA'));head.append(h);
  const body=qEl('div');body.className='a11-dialog-body';const intro=qEl('p','Kiểm tra cuối học kỳ I – năm học 2026–2027. Chỉ đăng ký môn kiểm tra tại lớp theo TKB. Toán, Ngữ văn, Lịch sử và Tiếng Anh kiểm tra tập trung.');body.append(intro);
  if(registrationWindow?.opensAt&&registrationWindow?.closesAt)body.append(qEl('p','Thời hạn đăng ký: '+windowDate(registrationWindow.opensAt)+' – '+windowDate(registrationWindow.closesAt)+'.'));
- const ol=qEl('ol');ol.style.cssText='padding-left:22px;line-height:1.65';for(const s of ['Mở A.3.1 – Đăng ký lịch kiểm tra. Hệ thống tự nhận diện tài khoản, lớp và môn theo TKB.','Chọn lớp – môn, số tiết, hình thức và phòng kiểm tra. GDĐP, HĐTN–HN đăng ký bổ sung nếu có.','Mở ma trận chung, chọn tuần và ca phù hợp. Ô đã có lịch của GV khác giúp đối chiếu trùng tiết; chọn ca mới của cùng lớp sẽ thay ca chưa lưu.','Kiểm tra tất cả, sau đó lưu nháp tất cả. Bản nháp chưa được gửi TTCM.','Tại danh sách đăng ký của tôi, rà soát, xuất lịch nếu cần và bấm Gửi TTCM từng lịch. Kiểm tra trạng thái Đã gửi TTCM.','Trong thời hạn và khi BGH cho phép, sửa bản nháp hoặc đề nghị sửa lịch đã gửi. Hết hạn chỉ tra cứu và tải lịch đã lưu.']){const li=qEl('li');const pos=s.indexOf('. ');if(pos>=0){li.append(qEl('strong',s.slice(0,pos+1)),document.createTextNode(s.slice(pos+1)));}else li.textContent=s;li.style.marginBottom='12px';ol.append(li);}body.append(ol);
+ const ol=qEl('ol');ol.style.cssText='padding-left:22px;line-height:1.65';for(const s of ['Mở A.3.1 – Đăng ký lịch kiểm tra. Hệ thống tự nhận diện tài khoản, lớp và môn theo TKB.','Chọn lớp – môn, số tiết, hình thức và phòng kiểm tra. GDĐP, HĐTN–HN đăng ký bổ sung nếu có.','Mở ma trận chung, chọn tuần và ca phù hợp. Ô đã có lịch của GV khác giúp đối chiếu trùng tiết; chọn ca mới của cùng lớp sẽ thay ca chưa lưu.','Kiểm tra tất cả, sau đó lưu nháp tất cả. Bản nháp chưa được gửi TTCM.','Ngay trong giao diện đăng ký, rà soát các thẻ lớp, sửa nếu cần, xuất lịch và bấm GỬI TTCM TẤT CẢ. Kiểm tra trạng thái Đã gửi TTCM.','Trong thời hạn và khi BGH cho phép, sửa bản nháp hoặc đề nghị sửa lịch đã gửi. Hết hạn chỉ tra cứu và tải lịch đã lưu.']){const li=qEl('li');const pos=s.indexOf('. ');if(pos>=0){li.append(qEl('strong',s.slice(0,pos+1)),document.createTextNode(s.slice(pos+1)));}else li.textContent=s;li.style.marginBottom='12px';ol.append(li);}body.append(ol);
  const note=qEl('p','Lưu ý: Thời gian kiểm tra tại lớp từ 14/12/2026 đến 05/01/2027; không đăng ký kiểm tra ngày 24–25/12/2026. Chỉ chọn ca được hệ thống xác nhận. Không gửi lại khi chưa đối chiếu kết quả giao dịch.');note.style.cssText='background:#fff4df;border-radius:8px;padding:10px;color:#87520c';body.append(note);
  const actions=qEl('div');actions.className='a11-dialog-actions';const close=qEl('button','Đóng');close.type='button';close.className='btn secondary';const open=qEl('button','Mở đăng ký');open.type='button';open.className='btn';open.disabled=!ready||!canRegister()||!slots().length;close.onclick=()=>d.close();open.onclick=()=>{d.close();if(ready&&canRegister()&&slots().length&&!quickDialog?.open)qOpen('real',actor,ownPairs());};actions.append(close,open);d.append(head,body,actions);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
 }
@@ -763,25 +764,30 @@ function qRenderProgress(){
   box.append(missing);
  }else if(p.total){const ok=qEl('div','✓ Đã đủ ca cho tất cả các lớp trong danh mục.');ok.className='a31-quick-all-done';box.append(ok);}
  const optional=qConfigs.filter(qOptional);if(optional.length){const section=qEl('div');section.className='a31-quick-missing';section.append(qEl('strong','Đăng ký bổ sung (nếu có) – chưa tính vào tỷ lệ bắt buộc'));for(const x of optional){if(qPending.some(r=>qKey(r)===qKey(x))||qSaved(x)){section.append(qEl('div',x.className+' – '+x.subject+' · '+(qSaved(x)?'Đã lưu':'Đang chọn')));}else section.append(qLaterRow(x));}box.append(section);}
+ if(qMode==='real'){
+  const drafts=previous.filter(r=>r.status==='DRAFT');
+  const send=qEl('button','GỬI TTCM TẤT CẢ ('+drafts.length+' ca đã lưu)');send.type='button';send.className='a21-send-ttcm';send.style.cssText='margin:10px 0 4px;padding:10px 15px;background:#1c6bff;color:white;border:0;border-radius:8px;font-weight:800';send.disabled=!ready||qBusy||qConfirming||!!qEdit||!!qPending.length||!drafts.length||!canRegister();send.onclick=()=>void qSendAll(drafts);box.append(send);
+  if(qPending.length)box.append(qEl('small','Lưu các ca đang chọn trước khi gửi TTCM.'));
+ }
  if(qMode==='test')box.append(qEl('small','Kiểm thử: tiến độ chỉ tính các ca mô phỏng đang chọn, không tính đăng ký đã lưu.'));
 }
-function qLaterRow(x){const deferred=qDeferred.has(qKey(x));const line=qEl('div');line.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0';const detail=qEl('span',x.className+' – '+x.subject+(deferred?' · Đăng ký sau':!x.checked?' · Chưa đưa vào ma trận':''));detail.className='a31-missing-chip';const b=qEl('button',deferred?'Đăng ký ngay':'Đăng ký sau');b.type='button';b.className='secondary';b.disabled=qBusy;b.style.cssText='padding:6px 10px;font-weight:700;color:#1556cb';b.onclick=()=>qDefer(x,!deferred);line.append(detail,b);return line;}
+function qLaterRow(x){const deferred=qDeferred.has(qKey(x));const line=qEl('div');line.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0';const detail=qEl('span',x.className+' – '+x.subject+(deferred?' · Đăng ký sau':!x.checked?' · Chưa đưa vào ma trận':''));detail.className='a31-missing-chip';const b=qEl('button',deferred||qOptional(x)&&!x.checked?'Đăng ký bổ sung':'Đăng ký sau');b.type='button';b.className='secondary';b.disabled=qBusy;b.style.cssText='padding:6px 10px;font-weight:700;color:#1556cb';b.onclick=()=>qDefer(x,!(deferred||qOptional(x)&&!x.checked));line.append(detail,b);return line;}
 function qControls(){
  $('a31QuickCount').textContent=qConfigs.filter(x=>x.checked).length+'/'+qConfigs.length+' lớp – môn';
  const all=$('a31QuickAll'),required=qConfigs.filter(x=>!qOptional(x)&&!qSaved(x)&&!qDeferred.has(qKey(x)));all.checked=!!required.length&&required.every(x=>x.checked);all.indeterminate=required.some(x=>x.checked)&&!all.checked;
  $('a31QuickPickedCount').textContent=qPending.length+' ca đang chọn';qRenderProgress();
  $('a31QuickCheck').disabled=qBusy||!qPending.length;
- $('a31QuickSave').hidden=qMode==='test';$('a31QuickSave').disabled=qBusy||!qPending.length||!canRegister();
- $('a31QuickMatrix').disabled=qBusy||!qConfigs.some(x=>x.checked);quickWeek.disabled=qBusy;all.disabled=qBusy;
+ $('a31QuickSave').hidden=qMode==='test';$('a31QuickSave').textContent=qEdit?'LƯU LỊCH ĐÃ SỬA':'LƯU NHÁP TẤT CẢ';$('a31QuickSave').disabled=!ready||qBusy||!qPending.length||!canRegister(!!qEdit);
+ $('a31QuickMatrix').disabled=qBusy||!qConfigs.some(x=>x.checked);quickWeek.disabled=qBusy;all.disabled=qBusy||!!qEdit;
 }
 function qRenderConfigs(){
  quickPairs.replaceChildren();
  let optionalHeading=false;
  for(const x of qConfigs){
-  if(qOptional(x)&&!optionalHeading){optionalHeading=true;const h=qEl('div','ĐĂNG KÝ BỔ SUNG (NẾU CÓ)');h.style.cssText='font-weight:800;color:#D97706;margin:14px 0 6px';quickPairs.append(h);}
+  if(qOptional(x)&&!optionalHeading){optionalHeading=true;const h=qEl('div','ĐĂNG KÝ BỔ SUNG (NẾU CÓ)');h.style.cssText='grid-column:1/-1;font-weight:800;color:#D97706;margin:14px 0 6px';quickPairs.append(h);}
   const card=qEl('div');card.className='a31-quick-pair';card.dataset.checked=String(x.checked);
   const label=qEl('label'),ck=qEl('input');ck.type='checkbox';ck.checked=x.checked;
-  const locked=qPending.some(r=>qKey(r)===qKey(x)),saved=qSaved(x);ck.disabled=qBusy||locked||saved;
+  const locked=qPending.some(r=>qKey(r)===qKey(x)),saved=qSaved(x),isEdit=qEdit&&qKey(qEdit)===qKey(x);ck.disabled=qBusy||locked||saved||!!qEdit;
   ck.onchange=()=>{x.checked=ck.checked;if(ck.checked)qDeferred.delete(qKey(x));qInvalidate();qRenderConfigs();qMsg('Đã đổi lớp; mở ma trận để cập nhật.');};
   label.append(ck,qEl('strong',x.className+' – '+x.subject+' · '+classSession(x.className)));card.append(label);
   const fields=qEl('div');fields.className='a31-quick-fields';
@@ -797,8 +803,62 @@ function qRenderConfigs(){
   if(x.roomChoice==='OTHER'){
    const l=qEl('label','Ghi rõ phòng'),i=qEl('input');i.value=x.other||'';i.maxLength=90;i.disabled=qBusy||locked||!x.checked;i.oninput=()=>{x.other=i.value;qInvalidate();qMsg('Đã đổi phòng; mở ma trận để cập nhật.');};l.append(i);fields.append(l);
   }
-  fields.hidden=!x.checked;card.append(fields);if(locked)card.append(qEl('small','Đã chọn ca; bỏ ca trước khi đổi thông tin.'));else if(saved)card.append(qEl('small','Đã đăng ký trước'));else if(qDeferred.has(qKey(x)))card.append(qEl('small','Đăng ký sau – tích chọn để đăng ký lại.'));quickPairs.append(card);
+  fields.hidden=!x.checked;fields.style.display=x.checked?'':'none';card.append(fields);
+  const savedRow=qSavedRecord(x);
+  const action=(title,fn,disabled=false)=>{const b=qEl('button',title);b.type='button';b.className='secondary';b.style.cssText='margin:6px 6px 0 0;color:#1556cb;font-weight:700';b.disabled=disabled||qBusy||qConfirming;b.onclick=fn;card.append(b);};
+  if(locked)card.append(qEl('small','Đã chọn ca; bỏ ca trước khi đổi thông tin.'));
+  if(savedRow){card.append(qEl('small',displayDate(savedRow.date)+' · '+savedRow.session+' · Tiết '+savedRow.start+(Number(savedRow.start)===Number(savedRow.end)?'':'–'+savedRow.end)+' · '+savedRow.room+' · '+(labels[savedRow.status]||savedRow.status)));
+   if(isEdit)action('Hủy sửa',()=>qEndEdit());
+   else if(!qEdit&&savedRow.status==='DRAFT'&&canRegister(true))action('Sửa lịch',()=>qBeginEdit(savedRow),!!qPending.length);
+   else if(!qEdit&&savedRow.status==='WAIT_TTCM'&&canRegister(true)){if(savedRow.editRequest?.status==='PENDING')card.append(qEl('small','Đang chờ TTCM cho phép sửa'));else action('Đề nghị sửa lịch',()=>void qRequestEdit(savedRow),!!qPending.length);}
+  }else if(qOptional(x)&&!locked&&!qEdit&&!x.checked){action('Đăng ký bổ sung',()=>qDefer(x,false),!canRegister()&&qMode==='real');}
+  else if(qDeferred.has(qKey(x)))card.append(qEl('small','Đăng ký sau – tích chọn để đăng ký lại.'));
+  quickPairs.append(card);
  }qControls();
+}
+function qBeginEdit(row){
+ if(!ready||qMode!=='real'||qBusy||qConfirming||qPending.length||qEdit||!canRegister(true)||row.username!==qOwner||row.status!=='DRAFT')return;
+ const x=qConfigs.find(a=>qKey(a)===qKey(row));if(!x){qMsg('Lịch này không còn trong TKB hiện hành. Liên hệ BGH để xác minh.',true);return;}
+ qEdit={...row};qConfigs.forEach(a=>a.checked=a===x);
+ x.length=Number(row.end)-Number(row.start)+1;x.assessment=row.assessment;x.roomType=row.roomType||'CLASSROOM';
+ const rooms=Array.from($('a21Room').options).map(o=>o.value);x.roomChoice=rooms.includes(row.room)&&row.room!=='OTHER'?row.room:'OTHER';x.other=x.roomChoice==='OTHER'?row.room||'':'';
+ quickWeek.value=qWeekFor(row.date);qInvalidate();qRenderConfigs();qRenderPending();qMsg('Đang sửa lịch '+row.className+' – '+row.subject+'. Lịch cũ được giữ nguyên đến khi máy chủ xác nhận lưu.');void qLoad();
+}
+function qWeekFor(date){return ['2026-12-14','2026-12-21','2026-12-28','2027-01-04'].filter(w=>w<=date).pop()||'2026-12-14';}
+function qEndEdit(){
+ if(qBusy||qConfirming)return;qEdit=null;qPending=[];qConfigs.forEach(x=>x.checked=!qSaved(x)&&!qOptional(x)&&!qDeferred.has(qKey(x)));qInvalidate();qRenderConfigs();qRenderPending();qMsg('Đã hủy sửa; lịch đã lưu không thay đổi.');
+}
+async function qEditMatrix(pair,week){
+ const d=await post('ktScheduleSuggest',{view:'matrix',record:{...pair,id:qEdit.id},week,length:pair.length});
+ const m=d.matrix;if(m?.version!=='A31_MATRIX_R3'||m.cells?.length!==70||!Array.isArray(m.teachingSessions))throw Error('Máy chủ chưa trả ma trận sửa lịch.');
+ return {...m,version:'A31_QUICK_R1',cells:m.cells.map(c=>({...c,subject:pair.subject,candidate:{className:pair.className,subject:pair.subject,assessment:pair.assessment,roomType:pair.roomType,room:pair.room,date:c.date,session:c.session,start:c.start,end:c.end}}))};
+}
+async function qReloadWorkspace(owner,message){
+ qPending=[];qEdit=null;qInvalidate();
+ const token=auth(),d=await get('ktScheduleList',{registrationContext:1});
+ if(auth()!==token||actor?.username!==owner||!quickDialog.open||qOwner!==owner||d.actor?.username!==owner)throw Error('Phiên đã thay đổi. Hãy tải lại lịch.');
+ remote=d.items||[];actor=d.actor;registration=d.registration||null;registrationWindow=d.window||null;windowReceivedAt=Date.now();
+ ready=registration?.version==='A31_TKB_R2'&&!registration.error;paintWindow();paintEligibility();render();
+ qConfigs.forEach(x=>x.checked=!qSaved(x)&&!qOptional(x)&&!qDeferred.has(qKey(x)));qRenderConfigs();qRenderPending();qMsg(message);
+}
+async function qRequestEdit(row){
+ if(!ready||qBusy||qConfirming||qPending.length||qEdit||!canRegister(true)||row.username!==qOwner||row.status!=='WAIT_TTCM')return;
+ const owner=qOwner,seq=qSeq;qConfirming=true;let reason='';
+ try{reason=await editReasonDialog(row);}finally{qConfirming=false;}
+ if(!reason||!qAlive(seq)||!canRegister(true))return;qBusy=true;qRenderConfigs();qRenderPending();
+ try{const d=await post('ktScheduleSave',{view:'requestEdit',recordId:row.id,reason});await qReloadWorkspace(owner,d.message||'Đã gửi đề nghị sửa.');}catch(e){qMsg(e.message,true);}finally{qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
+}
+async function qSendAll(drafts){
+ if(!ready||qBusy||qConfirming||qEdit||qPending.length||!canRegister()||qMode!=='real'||!drafts.length)return;
+ const seq=qSeq,owner=qOwner;
+ if(!await qConfirm('XÁC NHẬN GỬI TTCM','Gửi '+drafts.length+' ca đã lưu? Sau khi gửi chỉ sửa khi được phép.','Gửi TTCM'))return;
+ if(!qAlive(seq)||qBusy||!canRegister())return;
+ qBusy=true;qRenderConfigs();qRenderPending();let done=0,error='';
+ try{for(const row of drafts){if(!qAlive(seq)||!canRegister()||row.username!==owner||row.status!=='DRAFT')throw Error('Phiên hoặc thời hạn đăng ký đã thay đổi.');
+  qMsg('Đang gửi '+(done+1)+'/'+drafts.length+' ca…');const d=await post('ktScheduleSave',{sendId:row.id,expectedUpdatedAt:row.updatedAt||'',requestId:txId('send',[row.id,row.updatedAt])});
+  if(d.item?.id!==row.id||!['WAIT_TTCM','WAIT_BGH','APPROVED'].includes(d.item.status))throw Error('Máy chủ chưa xác nhận lịch '+row.className);done++;
+ }}catch(e){error=e.message;}
+ finally{try{await qReloadWorkspace(owner,'Máy chủ xác nhận '+done+'/'+drafts.length+' ca đã gửi. '+(error?'Dừng tại lỗi: '+error+'; kiểm tra lại trạng thái trước khi gửi tiếp.':''));}catch(e){qMsg('Đã nhận xác nhận '+done+' ca; chưa tải lại được lịch. Không gửi lại trước khi làm mới dữ liệu. '+e.message,true);ready=false;}qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
 }
 function qConfigRecords(){
  const rows=qConfigs.filter(x=>x.checked).map(x=>({className:x.className,subject:x.subject,length:x.length,assessment:x.assessment,roomType:x.roomType,room:x.roomChoice==='OTHER'?String(x.other||'').trim():x.roomChoice}));
@@ -851,17 +911,17 @@ async function qLoad(){
  if(qBusy||!quickDialog.open)return; qInvalidate();const seq=qSeq;
  try{
   const pairs=qConfigRecords();qBusy=true;qRenderConfigs();qRenderPending();qMsg('Đang đối chiếu TKB và lịch chung…');
-  const d=await qRequest('quickMatrix',{pairs,pending:qPending,week:quickWeek.value});
+  const d=qEdit?null:await qRequest('quickMatrix',{pairs,pending:qPending,week:quickWeek.value});
+  const m=qEdit?await qEditMatrix(pairs[0],quickWeek.value):d.quick;
   if(!qAlive(seq))return;
-  if(qMode==='test')testValidate(d);
-  const m=d.quick;if(m?.version!=='A31_QUICK_R1'||m.cells?.length!==70||m.dates?.length!==7||!Array.isArray(m.teachingSessions)||!m.teachingSessions.length)throw Error('Cần cập nhật module 35 mới nhất.');
+  if(qMode==='test')testValidate(d);if(m?.version!=='A31_QUICK_R1'||m.cells?.length!==70||m.dates?.length!==7||!Array.isArray(m.teachingSessions)||!m.teachingSessions.length)throw Error('Cần cập nhật module 35 mới nhất.');
   qMatrix=m;qMsg('Ma trận chung · '+qConfigs.filter(x=>x.checked).length+' lớp – môn · Bấm ô xanh để chọn, ô đỏ xem lý do. Chuyển tuần vẫn giữ các ca đã chọn.');
  }catch(e){if(qAlive(seq))qMsg(e.message,true);}
  finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 async function qCheck(){
  if(qBusy||!qPending.length)return;const seq=qSeq;qBusy=true;qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);qMsg('Đang kiểm tra tất cả ca đã chọn…');
- try{const d=await qRequest('quickCheck',{pending:qPending});if(!qAlive(seq))return;if(qMode==='test')testValidate(d);if(d.checked!==qPending.length)throw Error('Backend chưa xác nhận đủ số ca.');qMsg('ĐẠT: '+d.checked+' ca hợp lệ tại thời điểm kiểm tra. Chưa ghi dữ liệu.');}
+ try{let d;if(qEdit){const row=qPending[0],pair={...row,length:Number(row.end)-Number(row.start)+1},m=await qEditMatrix(pair,qWeekFor(row.date));if(!m.cells.some(c=>c.date===row.date&&c.session===row.session&&c.start===row.start&&c.end===row.end&&c.state==='AVAILABLE'))throw Error('Ca sửa không còn phù hợp. Mở lại ma trận.');d={checked:1};}else d=await qRequest('quickCheck',{pending:qPending});if(!qAlive(seq))return;if(qMode==='test')testValidate(d);if(d.checked!==qPending.length)throw Error('Backend chưa xác nhận đủ số ca.');qMsg('ĐẠT: '+d.checked+' ca hợp lệ tại thời điểm kiểm tra. Chưa ghi dữ liệu.');}
  catch(e){if(qAlive(seq))qMsg(e.message,true);}finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 let qConfirming=false;
@@ -872,18 +932,18 @@ async function qConfirm(title,message,accept){
  finally{qConfirming=false;}
 }
 async function qSave(){
- if(qMode!=='real'||qBusy||qConfirming||!qPending.length||!ready||!canRegister()||actor?.username!==qOwner)return;
- const seq=qSeq,owner=qOwner,records=qPending.map(r=>({...r}));
+ if(qMode!=='real'||qBusy||qConfirming||!qPending.length||!ready||!canRegister(!!qEdit)||actor?.username!==qOwner)return;
+ const seq=qSeq,owner=qOwner,records=qPending.map(r=>({...r})),edit=qEdit?{...qEdit}:null;
  if(!await qConfirm('XÁC NHẬN LƯU NHÁP','Thầy/cô có '+records.length+' ca kiểm tra đã chọn.\nLưu nháp trên HVA–EDOS? Hồ sơ chưa gửi TTCM.','Lưu nháp'))return;
  if(!qAlive(seq)||qBusy||qMode!=='real'||qOwner!==owner||actor?.username!==owner||!ready)return;
  qBusy=true;qRenderConfigs();qRenderPending();qMsg('Đang kiểm tra và lưu các ca…');
  try{
-  const d=await post('ktScheduleSave',{view:'quickBatch',records,requestId:txId('quick',records)});if(!qAlive(seq))return;
+  const d=edit?await post('ktScheduleSave',{record:{...records[0],id:edit.id},expectedUpdatedAt:edit.updatedAt||'',requestId:txId('edit',[edit.id,edit.updatedAt,records[0]])}):await post('ktScheduleSave',{view:'quickBatch',records,requestId:txId('quick',records)});if(!qAlive(seq))return;
+  if(edit){if(d.item?.id!==edit.id||d.item?.status!=='DRAFT'||d.item?.username!==owner)throw Error('Máy chủ chưa xác nhận sửa đúng lịch.');d.items=[d.item];}
   if(!Array.isArray(d.items)||d.items.length!==records.length||d.items.some(x=>!x.id||x.status!=='DRAFT'||x.username!==qOwner))throw Error('Backend chưa xác nhận đầy đủ. Kiểm tra danh sách đã lưu trước khi thử lại.');
-  const ids=d.items.map(x=>x.id);qPending=[];qClose(true);await refresh();
-  status(ready&&ids.every(id=>remote.some(r=>r.id===id&&r.username===actor?.username))?'Đã lưu và đọc lại '+ids.length+' ca. Chọn Gửi TTCM tại danh sách bên dưới.':'Backend đã xác nhận lưu '+ids.length+' ca; chưa đọc lại đầy đủ. Kiểm tra kết nối trước khi đăng ký lại.');
+  const ids=d.items.map(x=>x.id);try{await qReloadWorkspace(owner,'Máy chủ đã xác nhận lưu '+ids.length+' ca. Rà soát thẻ lịch và bấm GỬI TTCM TẤT CẢ khi hoàn thành.');if(!ready||!ids.every(id=>remote.some(r=>r.id===id&&r.username===owner)))throw Error('Chưa đọc lại đủ các lịch đã lưu.');}catch(e){ready=false;qMsg('Máy chủ đã xác nhận lưu, nhưng chưa đọc lại đầy đủ. Đóng và làm mới dữ liệu; không đăng ký lại. '+e.message,true);}
  }catch(e){if(qAlive(seq))qMsg('Chưa xác nhận lưu: '+e.message+' Không tự gửi lại; kiểm tra danh sách đã lưu nếu mất kết nối.',true);}
- finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
+ finally{qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 function qClose(force=false){
  if(force){qReset();return;}
@@ -895,16 +955,16 @@ function qClose(force=false){
  });
 }
 function qReset(){
- qInvalidate();qMode='';qTarget='';qOwner='';qConfigs=[];qPending=[];if(quickDialog?.open)quickDialog.close();
+ qInvalidate();qEdit=null;qMode='';qTarget='';qOwner='';qConfigs=[];qPending=[];if(ktExportHost.parentElement===quickDialog) table.insertAdjacentElement('afterend',ktExportHost);if(quickDialog?.open)quickDialog.close();
 }
 function qOpen(mode,person,classes){
  if(qBusy||!quickDialog||typeof quickDialog.showModal!=='function')return;
- qMode=mode;qTarget=person.username;qOwner=actor?.username||'';qPending=[];qInvalidate();const deferOwner=mode+'|'+qOwner+'|'+qTarget;if(qDeferredOwner!==deferOwner){qDeferred=new Set();qDeferredOwner=deferOwner;}
+ qMode=mode;qEdit=null;qTarget=person.username;qOwner=actor?.username||'';qPending=[];qInvalidate();const deferOwner=mode+'|'+qOwner+'|'+qTarget;if(qDeferredOwner!==deferOwner){qDeferred=new Set();qDeferredOwner=deferOwner;}
  const assessment=Array.from($('a21Assessment').options).find(o=>o.value==='Kiểm tra viết')?.value||Array.from($('a21Assessment').options).find(o=>o.value)?.value||'';
  const seen=new Set();qConfigs=classes.filter(r=>{const k=qKey(r);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>Number(qOptional(a))-Number(qOptional(b))||a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi')).map(r=>({...r,checked:!qOptional(r)&&!qDeferred.has(qKey(r)),length:1,assessment,roomType:'CLASSROOM',roomChoice:qDefaultRoom(r.className),other:''}));
  if(mode==='real')qConfigs.forEach(x=>{if(remote.some(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status)))x.checked=false;});
  $('a31QuickTitle').textContent=mode==='test'?'KIỂM THỬ ĐĂNG KÝ NHIỀU LỚP':'ĐĂNG KÝ LỊCH KIỂM TRA KHÔNG TẬP TRUNG';$('a31QuickActor').textContent=person.name+' · '+person.team;$('a31QuickWarning').hidden=mode!=='test';
- quickWeek.value='2026-12-14';quickDialog.showModal();qRenderConfigs();qRenderPending();
+ quickWeek.value='2026-12-14';if(mode==='real')quickDialog.append(ktExportHost);quickDialog.showModal();qRenderConfigs();qRenderPending();
  qMsg(mode==='test'?'Đã chọn tất cả lớp/môn để mô phỏng trên lịch thật. Rà soát phòng, số tiết và hình thức.':'Đã chọn mặc định các lớp/môn chính chưa đăng ký. GDĐP và HĐTN–HN chọn bổ sung nếu có. Mỗi lớp chỉ chọn một ca trong một lượt.');
  if(qConfigs.some(x=>x.checked)&&qConfigs.filter(x=>x.checked).every(x=>x.roomChoice&&x.assessment))void qLoad();
 }
