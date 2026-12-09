@@ -43,6 +43,7 @@ function buildGrades(selected=''){
  if(grades.includes(selected))gradeSelect.value=selected;
 }
 function isExtraSubject(subject){const k=String(subject||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');return ['gdtc','giaoducthechat','gdqpan','giaoducquocphongvaanninh'].includes(k);}
+function examEnd(subject){const k=String(subject||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');return ['gdqpan','giaoducquocphongvaanninh'].includes(k)?'2027-01-09':'2027-01-05';}
 function classSession(cls,subject){
  const m=String(cls||'').match(/^(10|11|12)\/([1-9]\d*)$/);if(!m)return '';
  const g=Number(m[1]),n=Number(m[2]);if(n>(g===12?12:9))return '';
@@ -144,7 +145,7 @@ function calendarDraw(){
   const iso=calendarIso(calendarYear,calendarMonth,d);
   const button=document.createElement('button');
   button.type='button';button.textContent=String(d);button.dataset.date=iso;
-  button.disabled=iso<'2026-12-14'||iso>'2027-01-05'||['2026-12-24','2026-12-25'].includes(iso);
+  button.disabled=iso<'2026-12-14'||iso>examEnd(subjectSelect.value)||['2026-12-24','2026-12-25'].includes(iso);
   button.setAttribute('aria-label',isoToVi(iso));
   button.setAttribute('aria-pressed',String(viToIso(dateInput.value)===iso));
   calDays.appendChild(button);
@@ -278,7 +279,7 @@ function localCheck(r){
  if(centralized.includes(String(r.subject||'').trim().toLocaleLowerCase('vi')))
   problems.push('Môn này kiểm tra tập trung cuối kỳ I theo Kế hoạch 400; không đăng ký lịch không tập trung trong đợt này.');
  if(r.className&&!/^(10|11|12)\/(?:[1-9]|[1-9][0-9])$/.test(r.className))problems.push('Lớp chưa đúng định dạng.');
- if(r.date&&(r.date<'2026-12-14'||r.date>'2027-01-05'))problems.push('Ngày ngoài thời gian 14/12/2026–05/01/2027.');
+ if(r.date&&(r.date<'2026-12-14'||r.date>examEnd(r.subject)))problems.push('Ngày ngoài thời gian kiểm tra của môn: 14/12/2026–'+(examEnd(r.subject)==='2027-01-09'?'09':'05')+'/01/2027.');
  if(['2026-12-24','2026-12-25'].includes(r.date))problems.push('Không tổ chức kiểm tra ngày 24–25/12/2026.');
  if(r.start&&r.end&&+r.start>+r.end)problems.push('Tiết bắt đầu lớn hơn tiết kết thúc.');
  const fixed={'2026-12-21':{'Sáng':'12','Chiều':'11'},'2026-12-22':{'Sáng':'10','Chiều':'12'},'2026-12-23':{'Sáng':'11','Chiều':'10'}};
@@ -719,7 +720,7 @@ function showRegistrationGuide(){
  const body=qEl('div');body.className='a11-dialog-body';const intro=qEl('p','Kiểm tra cuối học kỳ I – năm học 2026–2027. Chỉ đăng ký môn kiểm tra tại lớp theo TKB. Toán, Ngữ văn, Lịch sử và Tiếng Anh kiểm tra tập trung.');body.append(intro);
  if(registrationWindow?.opensAt&&registrationWindow?.closesAt)body.append(qEl('p','Thời hạn đăng ký: '+windowDate(registrationWindow.opensAt)+' – '+windowDate(registrationWindow.closesAt)+'.'));
  const ol=qEl('ol');ol.style.cssText='padding-left:22px;line-height:1.65';for(const s of ['Mở A.3.1 – Đăng ký lịch kiểm tra. Hệ thống tự nhận diện tài khoản, lớp và môn theo TKB.','Chọn lớp – môn, số tiết, hình thức và phòng kiểm tra. GDĐP, HĐTN–HN đăng ký bổ sung nếu có.','Mở ma trận chung, chọn tuần và ca phù hợp. Ô đã có lịch của GV khác giúp đối chiếu trùng tiết; chọn ca mới của cùng lớp sẽ thay ca chưa lưu.','Kiểm tra tất cả, sau đó lưu nháp tất cả. Bản nháp chưa được gửi TTCM.','Ngay trong giao diện đăng ký, rà soát các thẻ lớp, sửa nếu cần, xuất lịch và bấm GỬI TTCM TẤT CẢ. Kiểm tra trạng thái Đã gửi TTCM.','Trong thời hạn và khi BGH cho phép, sửa bản nháp hoặc đề nghị sửa lịch đã gửi. Hết hạn chỉ tra cứu và tải lịch đã lưu.']){const li=qEl('li');const pos=s.indexOf('. ');if(pos>=0){li.append(qEl('strong',s.slice(0,pos+1)),document.createTextNode(s.slice(pos+1)));}else li.textContent=s;li.style.marginBottom='12px';ol.append(li);}body.append(ol);
- const note=qEl('p','Lưu ý: Thời gian kiểm tra tại lớp từ 14/12/2026 đến 05/01/2027; không đăng ký kiểm tra ngày 24–25/12/2026. Chỉ chọn ca được hệ thống xác nhận. Không gửi lại khi chưa đối chiếu kết quả giao dịch.');note.style.cssText='background:#fff4df;border-radius:8px;padding:10px;color:#87520c';body.append(note);
+ const note=qEl('p','Lưu ý: Thời gian kiểm tra tại lớp: 14/12/2026–05/01/2027; riêng GDQP–AN đến 09/01/2027. Không đăng ký kiểm tra ngày 24–25/12/2026. Chỉ chọn ca được hệ thống xác nhận. Không gửi lại khi chưa đối chiếu kết quả giao dịch.');note.style.cssText='background:#fff4df;border-radius:8px;padding:10px;color:#87520c';body.append(note);
  const actions=qEl('div');actions.className='a11-dialog-actions';const close=qEl('button','Đóng');close.type='button';close.className='btn secondary';const open=qEl('button','Mở đăng ký');open.type='button';open.className='btn';open.disabled=!ready||!canRegister()||!slots().length;close.onclick=()=>d.close();open.onclick=()=>{d.close();if(ready&&canRegister()&&slots().length&&!quickDialog?.open)qOpen('real',actor,ownPairs());};actions.append(close,open);d.append(head,body,actions);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
 }
 guideBtn.onclick=showRegistrationGuide;
