@@ -2066,6 +2066,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(pendingNotices)html+='<section style="margin:12px 0;padding:14px;border:1px solid #f0d3a0;border-radius:12px;background:#fff9ed"><h4 style="color:#a65b08;font-weight:800"><i class="bi bi-bell-fill"></i> NHẮC NHỞ CÔNG VỤ</h4><p style="margin:8px 0;color:#123e67">Thầy/Cô có <strong>'+pendingNotices+' thông báo chưa xem từ 6 giờ trở lên</strong>. Đề nghị Thầy/Cô kiểm tra và cập nhật thông tin công vụ.</p><button type="button" data-nvs-open-overdue-notices style="background:#1556cb!important;color:#fff!important;border:0;border-radius:8px;padding:8px 12px;font-size:12px!important;font-weight:800!important"><i class="bi bi-bell"></i> Xem thông báo</button></section>';
   // TV01 là cửa vào tất cả nhiệm vụ; KTĐG là nhóm chuyên biệt chỉ hiện khi có dữ liệu.
   html+='<section class="nvs-work-general" style="margin:14px 0;padding:14px;border:1px solid #d2e5f6;border-radius:12px;background:#f7fbff"><h4 style="margin:0 0 7px;color:#07518d">CÔNG VIỆC ĐƯỢC GIAO</h4><p class="nvs-quick-note" style="margin:0 0 11px">Tiếp nhận, theo dõi tiến độ và báo cáo kết quả các nhiệm vụ được giao.</p><div class="nvs-work-status" aria-label="Bốn trạng thái công việc"><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Chưa tiếp nhận').length:'—')+'</b>Chờ tiếp nhận</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đang thực hiện').length:'—')+'</b>Đang thực hiện</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Đã hoàn thành').length:'—')+'</b>Hoàn thành</div><div><b>'+(generalLoaded?generalTasks.filter(t=>t.status==='Quá hạn').length:'—')+'</b>Quá hạn</div></div><p class="nvs-quick-note" style="font-size:11px;margin:7px 0 11px">'+(generalLoaded?'Số liệu từ Giao việc – Theo dõi; nhiệm vụ KTĐG hiển thị riêng.':'Chưa có dữ liệu xác nhận từ Giao việc – Theo dõi.')+'</p><a href="./NVS_GiaoViec_TheoDoi.html?view=mine" style="display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;background:#0876c9;color:#fff;font-weight:750;text-decoration:none">Mở danh sách nhiệm vụ <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section>';
+  if(ktTeamTask)html+='<section style="margin:14px 0;padding:14px;border:1px solid #bdd5f4;border-radius:12px;background:#f7fbff"><h4 style="color:#1556cb">KT01 – XÁC NHẬN LỊCH KIỂM TRA CỦA TỔ</h4><p>'+esc(ktTeamTask.team)+' · '+esc(ktTeamTask.count)+' lịch/lớp – môn</p><p style="font-weight:800;color:'+(ktTeamTask.status==='PENDING'?'#b42332':'#08754f')+'">'+(ktTeamTask.status==='PENDING'?'Chờ TTCM xác nhận và trình BGH':'Đã trình BGH – hoàn thành nhiệm vụ TTCM')+'</p><a href="./KT04_ToChucKiemTraVaThi.html?edrev=20261209sign1" style="color:#1556cb;font-weight:800">MỞ HỒ SƠ CỦA TỔ</a></section>';
   html+=renderPollWork();
   if(workLoaded&&myTasks.length)html+='<h4 style="margin-top:16px">NHIỆM VỤ KIỂM TRA – ĐÁNH GIÁ</h4>';
   if(workError)html+='<p class="nvs-quick-note" role="alert" style="color:#b42332">'+esc(workError)+'</p>';
@@ -2171,7 +2172,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(!d.ok||!d.success)throw ktInboxError('KT01-API');
   if(Array.isArray(d.inbox)){
    if(d.inbox.some(n=>!n||n.id==null))throw ktInboxError('KT01-DATA');
-   return {kind:'inbox',items:d.inbox,approval:ktPendingApproval(d)};
+   return {kind:'inbox',items:d.inbox,approval:ktPendingApproval(d),teamTask:d.actor?.chief===true&&d.signingVersion==='KT01_SIGN_R1'?d.teamTask:null};
   }
   // Current module 35 provides schedule items and actor metadata, not an inbox.
   // Recognize this exact contract, never treat arbitrary missing inbox as empty.
@@ -2246,7 +2247,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function updateWorkCount(){
    if(!workLoaded||!generalLoaded)return;
    const unfinished=t=>!['HOÀN THÀNH','ĐÃ HOÀN THÀNH','ĐÃ HỦY','HỦY'].includes(String(t.status||'').trim().toUpperCase());
-   const taskCount=myTasks.filter(unfinished).length+generalTasks.filter(unfinished).length+(overdueNoticeCount()>0?1:0);
+   const taskCount=myTasks.filter(unfinished).length+generalTasks.filter(unfinished).length+(overdueNoticeCount()>0?1:0)+(ktTeamTask?.status==='PENDING'?1:0);
    window.NVS_setQuickCounts({work:taskCount});
  }
  function setQuickStale(key){
@@ -2305,6 +2306,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(!loaded||noticeError)return;
   const unread=bellNotices().filter(n=>!n.daDoc).length;window.NVS_setQuickCounts({notice:unread});window.HVA_EDOS_BADGE?.sync(unread,identity());updateWorkCount();
  }
+ let ktTeamTask=null;
  let noticeMain=[],noticeKt=[],noticeOwner='',noticeKtLoading=null,noticeKtLast=0,noticeKtLoaded=false,noticeKtScheduleOnly=false,noticeRetryAt=0,noticeFailures=0;
  let noticeManualBusy=false,noticeManualMessage='',noticeManualFailed=false,noticeManualGeneration=0;
  function noticeSameSession(id){const current=identity();return current.username===id.username&&current.token===id.token;}
@@ -2319,6 +2321,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
    const result=await nvsKt01Inbox(id.token);
    if(!noticeSameSession(id))return {success:false};
    approvalPaint(result.approval,id);
+   ktTeamTask=result.teamTask&&['PENDING','DONE'].includes(result.teamTask.status)?result.teamTask:null;updateWorkCount();noticePaint();
    if(result.kind==='schedule-only'){
     // Never discard previously received inbox data if the server contract changes.
     if(noticeKt.length||noticeKtLoaded)return {success:false,code:'KT01-DATA'};
@@ -2334,9 +2337,9 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  async function loadNotices(force,manual=false){
   const id=identity();
-  if(!id.username||!id.token){approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();noticePaint();return;}
+  if(!id.username||!id.token){ktTeamTask=null;approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();noticePaint();return;}
   const owner=id.username+'|'+id.token;
-  if(noticeOwner!==owner){approvalReset();noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();}
+  if(noticeOwner!==owner){ktTeamTask=null;approvalReset();noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();}
   if(loading)return loading;
   if(!manual&&Date.now()<noticeRetryAt)return;
   if(loaded&&!force&&noticeLoadedFor===id.username)return;
