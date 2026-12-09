@@ -90,7 +90,7 @@ function hvaKTLMarkNotice_(a,id){
  return {ok:true,success:true,message:'Đã đọc.'};
 }
 // PCCM source authorized by BGH 09/12/2026. Read only. Never infer a teacher by given name.
-var HVA_KTL_PCCM_SOURCE_='13W0byiWjS6yAsb71m3OjgPMLEAoIQdjIdkF1BFHGP1A';
+var HVA_KTL_PCCM_SOURCE_='1OZYeUBh5Neex2mD49Vw5GL9K8gaulve852hZlzmErgI';
 var HVA_KTL_PERSONNEL_SOURCE_='17IlljRPaCelw53lgM_71FSvLe_r19Uw5u_DA9LeV1PY';
 function hvaKTLPccmKey_(cls,subject){return String(cls||'').trim()+'|'+hvaKTLSubjectKey_(subject);}
 function hvaKTLPccmBuild_(raw,ids,roles){
@@ -122,17 +122,61 @@ function hvaKTLPccmBuild_(raw,ids,roles){
  if(!pairs.some(function(x){return x.required;}))issue('','PCCM không có danh mục môn chính cần kiểm tra tại lớp.');
  return {pairs:pairs,teams:teams,errors:errors};
 }
+// HKI CSDL ngành export provided by BGH 09/12/2026. No changes to either source.
+function hvaKTLPccmCSDLBuild_(rows,ids,roles){
+ ids=ids.map(function(x){return x.slice();});
+ var errors=[],warnings=[],index=Object.create(null),raw=[],seenTeacher=Object.create(null);
+ function issue(team,message){errors.push({team:hvaKTLNorm_(team),message:message});}
+ // The CSDL ID of this exact person is present in the new export, but empty in EDOS personnel.
+ // Temporary strictly scoped bridge: exact EDOS username, name, subject and source ID, no writeback.
+ var hoang=ids.map(function(x,i){return {x:x,i:i,r:roles[i]||[]};}).filter(function(z){return hvaKTLNameKey_(z.x[1])===hvaKTLNameKey_('Trương Quang Hoàng')&&String(z.r[2]||'').trim().toLowerCase()==='hoangtq'&&hvaKTLSubjectKey_(z.r[1])==='giao duc quoc phong va an ninh';});
+ if(hoang.length===1&&!String(hoang[0].x[0]||'').trim()&&rows.some(function(x){return String(x[1])==='48107005508'&&hvaKTLNameKey_(x[2])===hvaKTLNameKey_('Trương Quang Hoàng');})&&!ids.some(function(x){return String(x[0])==='48107005508';})){
+  ids[hoang[0].i][0]='48107005508';warnings.push('Trương Quang Hoàng: mã định danh 48107005508 từ CSDL ngành; EDOS đang trống, ánh xạ tạm đúng tài khoản hoangtq. BGH cần bổ sung mã ở danh mục nhân sự.');
+ }
+ ids.forEach(function(x,i){var id=String(x[0]||'').trim(),r=roles[i]||[];if(!id)return;if(index[id])issue('','Mã định danh trùng trong EDOS.');else index[id]={name:String(x[1]||''),team:String(r[0]||''),username:String(r[2]||'')};});
+ rows.forEach(function(x,i){
+  if(!/^\d+$/.test(String(x[0]||'').trim()))return;
+  var id=String(x[1]||'').trim(),name=String(x[2]||'').trim(),p=index[id],content=[x[4],x[5]].map(function(v){return String(v||'').trim();}).filter(Boolean).join('\n');
+  if(!content)return;
+  if(!p||!p.username||!p.team||hvaKTLNameKey_(p.name)!==hvaKTLNameKey_(name)){issue(p&&p.team||'','CSDL dòng '+(i+7)+': không khớp định danh '+name);return;}
+  if(seenTeacher[id]){issue(p.team,'CSDL trùng dòng GV '+name);return;}seenTeacher[id]=true;
+  content.split(/\r?\n/).forEach(function(line){
+   line=line.trim();if(!line)return;var m=line.match(/^([^:]+):\s*(.+)$/),subject=m&&hvaKTLSubjectDisplay_(m[1].trim());
+   if(!m||!subject){issue(p.team,'CSDL không đọc được môn–lớp của '+name+': '+line);return;}
+   var key=hvaKTLSubjectKey_(subject),type=key==='noi dung giao duc cua dia phuong'?'GDDP':key==='hoat dong trai nghiem, huong nghiep'?'HDTN':'DAY_LOP';
+   m[2].split(',').forEach(function(v){var cls=v.trim();try{hvaKTLClassSession_(cls);}catch(e){issue(p.team,'CSDL lớp không hợp lệ: '+name+' – '+cls);return;}raw.push(['2026-2027',id,name,p.team,type,subject,cls,1]);});
+  });
+ });
+ // Do not select the first teacher when the export assigns the same class-subject twice.
+ var grouped=Object.create(null);raw.forEach(function(x){var k=hvaKTLPccmKey_(x[6],x[5]);(grouped[k]||(grouped[k]=[])).push(x);});
+ var quarantined=Object.create(null);
+ Object.keys(grouped).forEach(function(k){var list=grouped[k];if(new Set(list.map(function(x){return x[1];})).size<=1)return;
+  quarantined[k]=true;list.forEach(function(x){issue(x[3],'CSDL trùng phân công '+x[6]+' – '+x[5]+' ('+list.map(function(y){return y[2];}).join('; ')+'). Chưa xác nhận GV phụ trách.');});
+ });
+ var src=hvaKTLPccmBuild_(raw.filter(function(x){return !quarantined[hvaKTLPccmKey_(x[6],x[5])];}),ids,roles);
+ src.errors=src.errors.concat(errors);src.warnings=warnings;src.source='CSDL ngành HKI – 09/12/2026';src.rawAssignments=raw.length;src.quarantined=Object.keys(quarantined);
+ // All 30 classes must have their two optional activities accounted for in the source.
+ ['Hoạt động trải nghiệm, hướng nghiệp','Nội dung giáo dục của địa phương'].forEach(function(subject){
+  for(var g=10;g<=12;g++)for(var n=1;n<=(g===12?12:9);n++){var cls=g+'/'+n;if(!grouped[hvaKTLPccmKey_(cls,subject)])src.warnings.push('CSDL chưa có '+cls+' – '+subject+'. Cần xác minh, không tự bổ sung.');}
+ });
+ var mandatory=src.pairs.filter(function(x){return x.required;}).length;
+ if(mandatory!==180)src.errors.push({team:'',message:'Mẫu số môn chính KH400 hiện '+mandatory+'/180; cần xác minh nguồn.'});
+ return src;
+}
 function hvaKTLPccmSource_(){
- var sh=SpreadsheetApp.openById(HVA_KTL_PCCM_SOURCE_).getSheetByName('05_DB_PhanCong');
+ var sh=SpreadsheetApp.openById(HVA_KTL_PCCM_SOURCE_).getSheetByName('Sheet1');
  var ns=SpreadsheetApp.openById(HVA_KTL_PERSONNEL_SOURCE_).getSheetByName('Du_lieu_NhanSu_HVA');
- if(!sh||!ns||sh.getLastRow()<2||ns.getLastRow()<7||sh.getLastRow()>3000||ns.getLastRow()>1000)throw Error('Nguồn PCCM/nhân sự chưa sẵn sàng.');
- var header=sh.getRange(1,1,1,8).getDisplayValues()[0].join('|');
- if(header!=='NamHoc|MaDinhDanh|HoTen|ToCM|LoaiPhanCong|MonHoc|TenLop|SoTiet')throw Error('Cấu trúc PCCM đã thay đổi.');
+ if(!sh||!ns||sh.getLastRow()<7||ns.getLastRow()<7||sh.getLastRow()>1000||ns.getLastRow()>1000)throw Error('Nguồn PCCM/nhân sự chưa sẵn sàng.');
+ var title=sh.getRange(3,1,2,1).getDisplayValues().map(function(x){return x[0];}).join('|');
+ if(title.indexOf('BẢNG PHÂN CÔNG CHUYÊN MÔN HỌC KỲ I')<0||title.indexOf('2026-2027')<0)throw Error('Sai học kỳ/năm học PCCM CSDL ngành.');
+ var header=sh.getRange(6,1,1,6).getDisplayValues()[0].map(function(x){return String(x).trim();}).join('|');
+ if(header!=='STT|Mã định danh Bộ GD&ĐT|Họ tên giáo viên|Ngày sinh|Môn dạy|Môn dạy lớp lựa chọn, tự chọn, chuyên đề')throw Error('Cấu trúc PCCM CSDL ngành đã thay đổi.');
  var h=ns.getRange(6,12,1,3).getDisplayValues()[0].join('|');
  if(h!=='Tổ/Bộ phận|Môn dạy|Tên đăng nhập'||ns.getRange(6,2,1,2).getDisplayValues()[0].join('|')!=='Mã định danh Bộ GD&ĐT|Họ tên')throw Error('Cấu trúc nhân sự đã thay đổi.');
  var n=ns.getLastRow()-6;
- return hvaKTLPccmBuild_(sh.getRange(2,1,sh.getLastRow()-1,8).getDisplayValues(),ns.getRange(7,2,n,2).getDisplayValues(),ns.getRange(7,12,n,3).getDisplayValues());
+ return hvaKTLPccmCSDLBuild_(sh.getRange(7,1,sh.getLastRow()-6,6).getDisplayValues(),ns.getRange(7,2,n,2).getDisplayValues(),ns.getRange(7,12,n,3).getDisplayValues());
 }
+
 function hvaKTLPccmReview_(team,items,source,overview){
  try{source=source||hvaKTLPccmSource_();}catch(e){return {ready:false,total:0,submitted:0,teacherTotal:0,teacherDone:0,missing:[],errors:['Chưa đọc được PCCM chính thức: '+String(e.message||e)]};}
  var tk=hvaKTLNorm_(team),expected=source.pairs.filter(function(x){return hvaKTLNorm_(x.team)===tk;}),required=expected.filter(function(x){return x.required;}),allowed=Object.create(null),got=Object.create(null),byUser=Object.create(null);
@@ -862,7 +906,7 @@ function HVA_KT01_FULL_AUDIT(){
  test('05. Đọc hồ sơ tổ',function(){batches=readJsonSheet('DH_KT01_LICH_DUYET_TO',HVA_KTL_BATCH_HEADERS_);report.stats.batches=batches.length;return batches.length+' hồ sơ';});
  test('06. Đọc thông báo',function(){notices=readJsonSheet('DH_KT01_THONG_BAO',['ID','Loai','To CM','Nguoi gui','Noi dung','Thoi diem','Nguoi da doc','JSON']);report.stats.notices=notices.reduce(function(o,x){var k=x.data.kind||'UNKNOWN';o[k]=(o[k]||0)+1;return o;},{});var seen=Object.create(null);notices.forEach(function(x){if(seen[x.data.id])throw Error('Trùng thông báo dòng '+x.row);seen[x.data.id]=true;if(x.data.kind==='WINDOW_PUBLISH'&&(!Array.isArray(x.data.targets)||!x.data.targets.length))issue('Thông báo dòng '+x.row,'Không có người nhận');});return notices.length+' thông báo; giữ nguyên người nhận và trạng thái đã đọc.';});
  if(!notices.some(function(x){return x.data.kind==='WINDOW_PUBLISH';}))add('07. Thông báo phát hành đợt','WARN','Chưa thấy bản WINDOW_PUBLISH trong nguồn KT01.');else add('07. Thông báo phát hành đợt','INFO','Có bản ghi; phải kiểm tra hiển thị và người nhận bằng phiên GV thật.');
- test('08. Nguồn PCCM chính thức',function(){src=hvaKTLPccmSource_();report.stats.pccm={total:src.pairs.length,required:src.pairs.filter(function(x){return x.required;}).length,optional:src.pairs.filter(function(x){return !x.required;}).length};src.errors.forEach(function(e){issue('PCCM '+e.team,e.message);});if(src.errors.length)throw Error(src.errors.length+' lỗi nguồn PCCM.');return report.stats.pccm.required+' lớp–môn bắt buộc; '+report.stats.pccm.optional+' bổ sung';});
+ test('08. Nguồn PCCM chính thức',function(){src=hvaKTLPccmSource_();report.stats.pccm={total:src.pairs.length,required:src.pairs.filter(function(x){return x.required;}).length,optional:src.pairs.filter(function(x){return !x.required;}).length};report.stats.pccm.source=src.source;report.stats.pccm.rawAssignments=src.rawAssignments;report.stats.pccm.quarantined=src.quarantined||[];(src.warnings||[]).forEach(function(e){issue('PCCM cần xác minh',e);});src.errors.forEach(function(e){issue('PCCM '+e.team,e.message);});if(src.errors.length)throw Error(src.errors.length+' lỗi nguồn PCCM.');return report.stats.pccm.required+' lớp–môn bắt buộc; '+report.stats.pccm.optional+' bổ sung';});
  test('09. Nguồn TKB chính',function(){grid=hvaKTLTkbGrid_();return grid.length+' dòng nguồn TKB';});
  test('10. TKB trái buổi GDTC, GDQP–AN',function(){var a=HVA_KTL_EXTRA_TKB_,names=Array.from(new Set(a.map(function(x){return x.teacher;}))),slots=[];names.forEach(function(n){slots=slots.concat(hvaKTLExtraSlots_(n));});if(a.length!==62||slots.length!==124)throw Error('Sai số ca/tiết trong ảnh chụp nguồn hiện hành.');['GDTC','GDQP&AN'].forEach(function(sub){if(new Set(a.filter(function(x){return x.subject===sub;}).map(function(x){return x.cls;})).size!==30)throw Error('Thiếu lớp '+sub);});if(slots.some(function(x){return x.session!==hvaKTLSubjectSession_(x.className,x.subject);}))throw Error('Sai buổi GDTC/QPAN.');report.stats.extra={blocks:a.length,periods:slots.length,teachers:names.length};return '30 lớp GDTC; 30 lớp GDQP–AN; 62 ca 2 tiết.';});
  test('11. Tính tuần GDQP–AN',function(){var w=['2026-12-14','2026-12-21','2026-12-28','2027-01-04'].map(function(d){return {date:d,week:hvaKTLWeekNumber_(d)};});report.stats.qpanWeeks=w;if(!w.every(function(x,i){return i===0||x.week===w[i-1].week+1;}))throw Error('Mốc tuần không liên tục.');return w.map(function(x){return x.date+': tuần '+x.week;}).join('; ');});
