@@ -104,7 +104,7 @@ function hvaKTLPccmReview_(team,items){
  errors:['Chưa có danh mục PCCM được xác nhận tại DH_KT01_PCCM_DOT. Không thể tự xác nhận đã đủ.']};
  var rows=items.map(function(x){return x.data;}).filter(function(x){
  return hvaKTLNorm_(x.team)===hvaKTLNorm_(team)&&x.status==='WAIT_TTCM';});
- var got={},errors=sourceErrors.slice();rows.forEach(function(x){var k=hvaKTLNorm_(x.className)+'|'+hvaKTLNorm_(x.subject);if(got[k])errors.push('Trùng lịch đã gửi: '+x.className+' – '+x.subject);got[k]=x;});
+ var got={},errors=sourceErrors.slice();if(rows.some(function(x){return x.editRequest&&x.editRequest.status==='PENDING';}))errors.push('Tổ còn đề nghị sửa lịch chưa xử lý.');rows.forEach(function(x){var k=hvaKTLNorm_(x.className)+'|'+hvaKTLNorm_(x.subject);if(got[k])errors.push('Trùng lịch đã gửi: '+x.className+' – '+x.subject);got[k]=x;});
  var missing=required.filter(function(x){return !got[x.key];});
  if(items.some(function(x){return hvaKTLNorm_(x.data.team)===hvaKTLNorm_(team)&&x.data.status==='DRAFT';}))errors.push('Tổ còn bản nháp chưa gửi hoặc chưa xử lý.');
  required.forEach(function(x){var d=got[x.key];if(d&&hvaKTLNorm_(d.username)!==hvaKTLNorm_(x.username))
@@ -636,6 +636,7 @@ function hvaKTLPost_(action,p){
     if(!draftHit||draftHit.data.username!==actor.username)throw Error('Không tìm thấy bản nháp thuộc tài khoản.');
     if(draftHit.data.status!=='DRAFT'){if(requestId&&draftHit.data.sendRequestId===requestId)return {ok:true,success:true,item:draftHit.data,replayed:true,message:'Đăng ký đã gửi trước đó.'};throw Error('Chỉ gửi được lịch đang ở trạng thái bản nháp.');}
     hvaKTLWindowGate_(windowState,false);
+    if(String(p.expectedUpdatedAt||'')!==String(draftHit.data.updatedAt||''))throw Error('Bản nháp đã thay đổi; tải lại trước khi gửi.');
     if(bs.some(function(x){return hvaKTLNorm_(x.data.team)===teamKey&&['WAIT_BGH','APPROVED'].indexOf(x.data.status)>=0;}))
      throw Error('Tổ đã có lịch trình BGH hoặc đã được duyệt. Cần quy trình điều chỉnh.');
     var checked=hvaKTLTime_(draftHit.data);hvaKTLCheckTkb_(checked,hvaKTLRegistration_(actor));hvaKTLClash_(Object.assign({},checked,{username:actor.username}),items,sendId);
@@ -687,6 +688,7 @@ function hvaKTLPost_(action,p){
    if(!p.confirmComplete||reason.length<10)throw Error('TTCM phải rà danh sách GV, lớp, môn và xác nhận đầy đủ; ghi căn cứ rà soát ít nhất 10 ký tự.');
    var teamRows=items.filter(function(x){return hvaKTLNorm_(x.data.team)===teamKey&&x.data.status==='WAIT_TTCM';});
    if(!teamRows.length)throw Error('Tổ chưa có lịch đăng ký chờ xác nhận.');
+   if(teamRows.some(function(x){return x.data.editRequest&&x.data.editRequest.status==='PENDING';}))throw Error('Tổ còn đề nghị sửa chưa được xử lý.');
    var review=hvaKTLPccmReview_(actor.team,items);
    if(!review.ready)throw Error('Chưa đủ điều kiện gửi BGH. '+
     (review.missing.length?'Thiếu '+review.missing.length+'/'+review.total+': '+review.missing.slice(0,8).join('; ')+'. ':'')+
