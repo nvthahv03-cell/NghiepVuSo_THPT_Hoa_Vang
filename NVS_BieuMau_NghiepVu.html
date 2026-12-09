@@ -1072,7 +1072,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 };
 </script><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script>
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
-<script defer src="./NVS_A22_Controller.js?v=20261203_A43confirm1"></script>
+<script defer src="./NVS_A22_Controller.js?v=20261209-A43authors-links-r1"></script>
 <script defer src="./HVA_KT_ScheduleExport.js?v=20261209-pdf-r3"></script>
 <script defer src="./NVS_A21_DangKyLichKT.js?v=20261209-qp-extension-r11"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
@@ -1084,6 +1084,7 @@ html.hva-a43-compact #a22SubmissionEditor #send{width:100%;min-height:48px;font-
 #a43-other-cell[hidden]{display:none!important}
 #a43-template-row button small{display:none!important}#a43-template-row button{display:inline-flex!important;align-items:center;gap:8px}#a43-template-row button i{font-style:normal}
 #hva-a43-card .a43-required{color:#dc2626!important;font-weight:800}#a43-recipients{border:1px solid #bdd5f4;border-radius:10px;padding:12px;background:#f8fbff;margin:16px 0 0}#a43-recipients h3{margin:0 0 9px;font-size:15px;color:#173c79}#a43-recipients .a43-recipient-row{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:14px;color:#173c79}#a43-recipients .a43-recipient-row i{color:#1d65ed}
+ #hva-a43-card .a43-box{padding:14px;border:1px solid #bdd5f4;border-radius:10px;background:#f8fbff}#hva-a43-card .a43-author-controls,#hva-a43-card .a43-link-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;margin:8px 0;align-items:center}#hva-a43-card .a43-link-row{grid-template-columns:120px minmax(0,1fr) auto auto}#hva-a43-card .a43-box button{border:1px solid #b4cdef;background:#fff;color:#1554c8;border-radius:8px;min-height:40px;padding:7px 12px;font-weight:700;cursor:pointer}#hva-a43-card .a43-box button:disabled{opacity:.45;cursor:not-allowed}#hva-a43-card .a43-author-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #e2edff}#hva-a43-card .a43-author-row span{flex:1;overflow-wrap:anywhere}#hva-a43-card #a43-add-link,#hva-a43-card #a43-add-author{color:white;background:#1C6BFF;border-color:#1C6BFF}#a43-author-retry[hidden]{display:none!important}@media(max-width:650px){#hva-a43-card .a43-author-controls{grid-template-columns:1fr}#hva-a43-card .a43-link-row{grid-template-columns:1fr 1fr}#hva-a43-card .a43-link-row select,#hva-a43-card .a43-link-row input{grid-column:1/-1}}
 html.hva-a43-compact #a11ConfirmDialog{width:min(540px,calc(100vw - 28px));border-radius:14px;overflow:hidden}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-head{background:#1554c8;color:#fff;padding:18px 22px}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-head h3{color:#fff;font-size:17px}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-body{padding:20px 22px;color:#173c59;font-size:15px;line-height:1.8;overflow-wrap:anywhere}html.hva-a43-compact #a11ConfirmDialog .a11-dialog-actions button{min-height:42px;border-radius:8px}html.hva-a43-compact #a11ConfirmAccept{background:#1d65ed!important;color:#fff!important}
 #a43-template-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}#a43-template-row button{min-height:40px;padding:8px 16px;border:1px solid #1d65ed;border-radius:8px;background:#eff5ff!important;color:#1554c8!important;font-weight:700}#a43-template-row button:disabled{opacity:.65;cursor:not-allowed}#a43-template-note{font-size:12px;color:#526981}
 #hva-a43-card h2{font-size:20px;color:#1554c8;margin:0 0 8px}#hva-a43-card .a43-sub{color:#405775;font-size:14px;margin:0 0 16px;line-height:1.5}
@@ -1117,24 +1118,55 @@ document.addEventListener('DOMContentLoaded',()=>{
  grid.append(otherCell);const other=by('a43-other');
  move(title,'Tên sản phẩm *',true);title.value='';title.placeholder='Nhập đầy đủ tên sản phẩm…';
  const titleHelp=document.createElement('small');titleHelp.className='a43-help';titleHelp.id='a43-title-help';titleHelp.textContent='Ghi đúng, đầy đủ tên sản phẩm theo hồ sơ nộp.';title.parentElement.append(titleHelp);title.setAttribute('aria-describedby','a43-title-help');
+
+ const authBox=document.createElement('section');authBox.className='wide a43-box';authBox.innerHTML='<label for="a43-author-team">Tác giả / nhóm tác giả *</label><div class="a43-author-controls"><select id="a43-author-team" aria-label="Chọn tổ chuyên môn" disabled><option>Đang tải danh mục nhân sự...</option></select><select id="a43-author-person" aria-label="Chọn tác giả" disabled><option value="">Chọn giáo viên</option></select><button type="button" id="a43-add-author" disabled>+ Thêm tác giả</button></div><div id="a43-author-list"></div><small id="a43-author-status" class="a43-help" role="status">Đang xác minh người nộp từ phiên đăng nhập.</small><button type="button" id="a43-author-retry" hidden>Tải lại danh mục</button>';
+ grid.append(authBox);
+ const authorTeam=by('a43-author-team'),authorPerson=by('a43-author-person'),authorAdd=by('a43-add-author'),authorList=by('a43-author-list'),authorStatus=by('a43-author-status'),retryAuthors=by('a43-author-retry');
+ let roster=[],authors=[],actor=null,rosterReady=false;
+ const norm=v=>String(v||'').trim().toLowerCase();
+ const oneLine=v=>String(v||'').replace(/[\r\n\t|]+/g,' ').trim();
+ const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
+ const notify=()=>form.dispatchEvent(new Event('input',{bubbles:true}));
+ function refreshNames(){authorPerson.replaceChildren(new Option('Chọn giáo viên',''));roster.filter(p=>p.team===authorTeam.value&&!authors.some(a=>a.username===p.username)).sort((a,b)=>a.name.localeCompare(b.name,'vi')).forEach(p=>authorPerson.add(new Option(p.name,p.username)));authorPerson.disabled=!rosterReady;authorAdd.disabled=!rosterReady||!authorPerson.value;}
+ function renderAuthors(){authorList.replaceChildren();authors.forEach((p,i)=>{const row=el('div');row.className='a43-author-row';const label=el('span',(i+1)+'. '+p.name+' · '+p.team);const up=el('button','↑');up.type='button';up.title='Đưa lên trước';up.disabled=i===0;up.onclick=()=>{[authors[i-1],authors[i]]=[authors[i],authors[i-1]];renderAuthors();notify();};const down=el('button','↓');down.type='button';down.title='Đưa xuống sau';down.disabled=i===authors.length-1;down.onclick=()=>{[authors[i],authors[i+1]]=[authors[i+1],authors[i]];renderAuthors();notify();};const remove=el('button','Xóa');remove.type='button';remove.onclick=()=>{authors.splice(i,1);renderAuthors();notify();};row.append(label,up,down,remove);authorList.append(row);});authorStatus.textContent=rosterReady?(authors.length?authors.length+' tác giả · '+(authors.length===1?'Cá nhân':'Nhóm tác giả'):'Chưa chọn tác giả.'):'Chưa xác minh danh mục nhân sự.';refreshNames();}
+ authorTeam.onchange=refreshNames;authorPerson.onchange=()=>{authorAdd.disabled=!authorPerson.value||!rosterReady;};
+ authorAdd.onclick=()=>{const p=roster.find(x=>x.username===authorPerson.value&&x.team===authorTeam.value);if(!p||authors.some(a=>a.username===p.username)||authors.length>=30)return;authors.push(p);renderAuthors();notify();};
+ async function loadAuthors(){rosterReady=false;authorTeam.disabled=true;authorPerson.disabled=true;authorAdd.disabled=true;retryAuthors.hidden=true;authorStatus.textContent='Đang tải danh mục nhân sự – thầy/cô vui lòng không thao tác.';authorStatus.style.color='#b42332';
+  try{const api=window.HVAPersonnel;if(!api)throw Error('Thiếu dịch vụ nhân sự');const user=api.currentUser(),username=norm(user.username||user.tenDangNhap||user.userName);const auth=api.ensureAuth(),session=auth.withAuthBody({}).sessionToken;if(!username||!session)throw Error('Phiên đăng nhập không hợp lệ');const groups=await api.buildGroups();if(auth.withAuthBody({}).sessionToken!==session)throw Error('Phiên đã thay đổi');const map=new Map(),conflicts=new Set();
+  for(const group of groups)for(const p of group.members||[]){const u=norm(p.username),name=oneLine(p.hoTen),team=oneLine(p.tenTo);if(!u||!name||!team)continue;const old=map.get(u);if(old&&(old.name!==name||old.team!==team))conflicts.add(u);else map.set(u,{username:u,name,team});}
+  conflicts.forEach(u=>map.delete(u));actor=map.get(username);if(!actor)throw Error('Chưa xác minh được người nộp trong danh mục nhân sự');roster=[...map.values()];if(!roster.length)throw Error('Danh mục nhân sự trống');by('owner').value=actor.name;by('team').value=actor.team;by('owner').readOnly=true;by('team').readOnly=true;syncIdentity();authors=authors.map(a=>map.get(a.username)).filter(Boolean);if(!authors.length)authors=[actor];authorTeam.replaceChildren(...[...new Set(roster.map(p=>p.team))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>new Option(t,t)));authorTeam.value=actor.team;authorTeam.disabled=false;rosterReady=true;authorStatus.style.color='#405775';renderAuthors();notify();
+  }catch(e){actor=null;rosterReady=false;authorStatus.textContent='Không tải được nhân sự: '+e.message;retryAuthors.hidden=false;}
+ }
+ retryAuthors.onclick=loadAuthors;
  const examples={'Chuyên đề':'Ví dụ: Phát triển năng lực giải quyết vấn đề cho học sinh trong dạy học môn Toán','Tham luận':'Ví dụ: Công tác chủ nhiệm lớp trong việc nâng cao chất lượng giáo dục học sinh','Sinh hoạt chuyên môn':'Ví dụ: Đổi mới phương pháp kiểm tra, đánh giá theo định hướng phát triển năng lực học sinh','Sản phẩm chuyên môn khác':'Nhập đúng, đầy đủ tên chính thức của sản phẩm'};
  function updateType(){const isOther=type.value==='Sản phẩm chuyên môn khác';otherCell.hidden=!isOther;other.disabled=!isOther;other.required=isOther;if(!isOther)other.value='';title.placeholder=examples[type.value]||'Nhập đầy đủ tên sản phẩm…';titleHelp.textContent='Ghi đúng, đầy đủ tên sản phẩm theo hồ sơ nộp.';}
  type.addEventListener('change',updateType);updateType();
  if(template){const updateTemplate=()=>{const strong=template.querySelector('strong');if(strong&&strong.textContent!=='Tải biểu mẫu')strong.textContent='Tải biểu mẫu';templateNote.textContent=template.disabled?'Chưa cập nhật biểu mẫu.':'Mở biểu mẫu do nhà trường cung cấp.';};updateTemplate();new MutationObserver(updateTemplate).observe(template,{attributes:true,attributeFilter:['disabled'],childList:true,subtree:true});}
- move(evidence,'Liên kết sản phẩm trên Google Drive / Docs *',true);evidence.parentElement.querySelector('small').textContent='Chia sẻ quyền xem cho BGH và TTCM; có thể dùng liên kết thư mục chứa các tệp sản phẩm.';
+
+ const fileBox=document.createElement('section');fileBox.className='wide a43-box';fileBox.innerHTML='<label>Tệp sản phẩm và tài liệu kèm theo *</label><div id="a43-link-list"></div><button type="button" id="a43-add-link">+ Thêm liên kết</button><small class="a43-help">Ít nhất một liên kết Google Drive / Docs. Chia sẻ quyền xem cho người tiếp nhận. Có thể nộp Word, PDF, PPT, video hoặc thư mục tài liệu.</small>';
+ grid.append(fileBox);
+ const fileList=by('a43-link-list'),types=['Word','PDF','PPT','Excel','Video','Học liệu số','Thư mục tài liệu','Khác'];
+ const evidenceCell=evidence.parentElement;evidenceCell.hidden=true;evidenceCell.style.display='none';evidence.required=false;
+ function safeDrive(raw){try{const u=new URL(raw);return u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname)&&!u.username&&!u.password&&!u.port?u:null;}catch(_){return null;}}
+ function linkKey(raw){const u=safeDrive(raw);if(!u)return '';const m=u.pathname.match(/\/(?:d|folders)\/([A-Za-z0-9_-]+)/);return m?'id:'+m[1]:u.searchParams.get('id')?'id:'+u.searchParams.get('id'):u.origin+u.pathname.replace(/\/$/,'');}
+ function readLinks(){return [...fileList.children].map(row=>({type:row.querySelector('select').value,url:row.querySelector('input').value.trim()}));}
+ function addLink(kind='PDF',value=''){if(fileList.children.length>=10)return;const row=el('div');row.className='a43-link-row';const sel=el('select');sel.setAttribute('aria-label','Loại tài liệu');types.forEach(t=>sel.add(new Option(t,t)));sel.value=kind;const input=el('input');input.type='url';input.maxLength=1500;input.placeholder='Dán liên kết Google Drive / Docs…';input.value=value;input.required=true;input.setAttribute('aria-label','Liên kết tài liệu');const open=el('button','Mở');open.type='button';open.onclick=()=>{const u=safeDrive(input.value.trim());if(!u){input.setCustomValidity('Nhập liên kết Google Drive / Docs hợp lệ.');input.reportValidity();input.setCustomValidity('');return;}window.open(u.href,'_blank','noopener,noreferrer');};const del=el('button','Xóa');del.type='button';del.onclick=()=>{if(fileList.children.length===1)return;row.remove();refreshLinks();notify();};row.append(sel,input,open,del);fileList.append(row);refreshLinks();}
+ function refreshLinks(){[...fileList.children].forEach(row=>row.lastElementChild.disabled=fileList.children.length===1);by('a43-add-link').disabled=fileList.children.length>=10;}
+ by('a43-add-link').onclick=()=>{addLink('Khác');notify();fileList.lastElementChild.querySelector('input').focus();};
+ addLink('PDF',evidence.value.trim());
+ function a43PayloadError(){if(!rosterReady||!actor)return 'Chưa xác minh người nộp và danh mục nhân sự.';if(!authors.length)return 'Vui lòng chọn ít nhất một tác giả.';const rows=readLinks();if(!rows.length||rows.some(x=>!safeDrive(x.url)))return 'Vui lòng nhập liên kết Google Drive / Docs hợp lệ cho từng tài liệu.';const keys=rows.map(x=>linkKey(x.url));if(new Set(keys).size!==keys.length)return 'Có liên kết tài liệu trùng nhau.';if(buildResult().length>8000)return 'Danh sách tài liệu quá dài. Vui lòng rút gọn liên kết.';return '';}
+ function buildResult(){return [type.value==='Sản phẩm chuyên môn khác'&&other.value.trim()?'Loại sản phẩm cụ thể: '+oneLine(other.value):'', 'Hình thức tác giả: '+(authors.length>1?'Nhóm tác giả':'Cá nhân'),...authors.map((p,i)=>'Tác giả '+(i+1)+': '+p.name+' | '+p.team+' | '+p.username),...readLinks().filter(x=>x.url).map((x,i)=>'Tài liệu '+(i+1)+' ['+x.type+']: '+x.url)].filter(Boolean).join('\n');}
+ window.HVAA43Form=Object.freeze({validate:a43PayloadError,sync:()=>sync()});
+
  move(content,'Thông tin bổ sung (không bắt buộc)',true);content.placeholder='Ghi chú ngắn nếu cần…';content.rows=2;
  for(const label of card.querySelectorAll('label')){const t=label.textContent.trim();if(t.endsWith('*')){const star=document.createElement('span');star.className='a43-required';star.textContent='*';label.replaceChildren(document.createTextNode(t.slice(0,-1).trimEnd()+' '),star);}}
  const recipients=document.createElement('section');recipients.id='a43-recipients';
  recipients.innerHTML='<h3>Nơi tiếp nhận hồ sơ</h3><div class="a43-recipient-row"><i class="bi bi-check-square-fill" aria-hidden="true"></i> Ban giám hiệu</div><div class="a43-recipient-row"><i class="bi bi-check-square-fill" aria-hidden="true"></i> Tổ trưởng chuyên môn (đồng nhận)</div><small class="a43-help">Tuyến tiếp nhận hiện hành do máy chủ xác định. Chưa hỗ trợ chọn riêng nơi nhận.</small>';
  card.append(recipients);
 
- const sync=()=>{by('a22_tenChuyenDe').value=title.value.trim();by('a22_sanPhamUrl').value=evidence.value.trim();
- // Preserve the existing server schema and enum; store the specific type in
- // the existing supplementary result field, separately from the exact title.
- by('result').value=type.value==='Sản phẩm chuyên môn khác'&&other.value.trim()?'Loại sản phẩm cụ thể: '+other.value.trim():'';
- };
+ const sync=()=>{evidence.value=readLinks()[0]?.url||'';by('a22_tenChuyenDe').value=title.value.trim();by('a22_sanPhamUrl').value=evidence.value;by('result').value=buildResult();};
  const syncIdentity=()=>{by('a43-person').textContent=by('owner').value||'Chưa xác định';by('a43-team').textContent=by('team').value||'Chưa xác định';by('a43-year').textContent=by('schoolYear').value;};
- syncIdentity();
+ syncIdentity();by('owner').readOnly=true;by('team').readOnly=true;void loadAuthors();
  by('a22MoreFields').open=false;
  // Generic controller toggles extras required by details state; native capture check
  // keeps the product type mandatory without requiring a duplicated description.
@@ -1142,6 +1174,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  type.addEventListener('change',sync);
  by('send').addEventListener('click',event=>{
   sync();
+  const payloadError=a43PayloadError();if(payloadError){event.preventDefault();event.stopImmediatePropagation();by('feedback').textContent=payloadError;by('feedback').style.color='#a22532';return;}
   if(!type.value||(type.value==='Sản phẩm chuyên môn khác'&&!other.value.trim())||!title.value.trim()||!by('owner').value.trim()||!by('team').value.trim()){
    event.preventDefault();event.stopImmediatePropagation();
    by('feedback').textContent=!type.value?'Vui lòng chọn loại sản phẩm.':type.value==='Sản phẩm chuyên môn khác'&&!other.value.trim()?'Vui lòng ghi rõ loại sản phẩm khác.':!title.value.trim()?'Vui lòng nhập tên sản phẩm.':'Chưa xác định người nộp hoặc tổ chuyên môn. Vui lòng đăng nhập lại EDOS.';
