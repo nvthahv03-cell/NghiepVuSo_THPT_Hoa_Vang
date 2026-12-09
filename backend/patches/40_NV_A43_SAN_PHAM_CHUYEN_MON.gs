@@ -92,7 +92,11 @@ function hvaA43Write_(p,ctx,b,targets,started){
   }
   var read=sh.getRange(rowNo,1,1,head.length).getDisplayValues()[0];
   if(read[0]!==old[0]||read[1]!==doc.requestId||read[4]!==ctx.actor.username||read[11]!==doc.raw||!same(read[9],targets.bgh)||!same(read[10],targets.cc))throw Error('Chưa xác minh đủ dữ liệu đã ghi; thử lại cùng mã yêu cầu.');
-  return {ok:true,success:true,recordId:read[0],status:read[8],bghCount:targets.bgh.length,ccCount:targets.cc.length,recipientMode:mode,a43Verified:true,authorCount:b.authors.length,linkCount:b.links.length,ownerName:ctx.actor.name,productType:p.document.extras.loaiHoatDong,createdAt:read[7],durationMs:Date.now()-started,notificationStatus:'NOT_CONFIGURED'};
+  var receipt={ok:true,success:true,recordId:read[0],status:read[8],bghCount:targets.bgh.length,ccCount:targets.cc.length,recipientMode:mode,a43Verified:true,authorCount:b.authors.length,linkCount:b.links.length,ownerName:ctx.actor.name,productType:p.document.extras.loaiHoatDong,createdAt:read[7],durationMs:Date.now()-started,notificationStatus:'NOT_CONFIGURED'};
+  // Only assert on-time when an explicit offset-aware school deadline exists.
+  var deadline=typeof PropertiesService==='undefined'?'':hvaA43Text_(PropertiesService.getScriptProperties().getProperty('HVA_A43_DEADLINE'));
+  if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(deadline)&&Number.isFinite(Date.parse(deadline))&&Number.isFinite(Date.parse(read[7])))receipt.onTime=Date.parse(read[7])<=Date.parse(deadline);
+  return receipt;
  }finally{lock.releaseLock();}
 }
 function hvaA43Route_(action,p){
@@ -100,6 +104,7 @@ function hvaA43Route_(action,p){
  try{
   var ctx=hvaA43Session_(p);
   if(action==='nvsA43Personnel'){
+   if(typeof nvsA22Validate_!=='function'||typeof nvsA22Sheet_!=='function')throw Error('Thiếu hàm kiểm tra/kho A22 hiện hành.');
    var t=hvaA43Targets_(ctx,'BGH');
    return nvsResp_({ok:true,success:true,version:'A43-1',recipientSelection:true,canCC:t.canCC,actor:hvaA43PublicPerson_(ctx.actor),people:Array.from(ctx.people.values()).map(hvaA43PublicPerson_)});
   }
