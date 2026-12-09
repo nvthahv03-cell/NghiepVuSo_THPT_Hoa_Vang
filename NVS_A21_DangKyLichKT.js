@@ -64,11 +64,21 @@ function buildClassSelect(grade,selected='',subject=''){
  if(classes.includes(selected))classSelect.value=selected;
  buildSubjects(subject);
 }
+const eligibilityNotice=document.createElement('div');eligibilityNotice.hidden=true;eligibilityNotice.setAttribute('role','status');eligibilityNotice.style.cssText='margin:12px 0;padding:16px;border:1px solid #b9d7fa;border-radius:12px;background:#eff6ff;color:#1556cb;line-height:1.6';form.before(eligibilityNotice);
+function paintEligibility(){
+ const verified=registration?.version==='A31_TKB_R2'&&!registration.error;
+ const notRequired=verified&&registration.eligibility==='NOT_REQUIRED'&&!slots().length;
+ const review=verified&&!slots().length&&!notRequired;
+ const hide=notRequired||review;
+ form.hidden=hide;form.style.display=hide?'none':'';
+ eligibilityNotice.hidden=!hide;eligibilityNotice.replaceChildren();
+ if(hide){const h=document.createElement('strong');h.textContent=notRequired?'✓ THẦY/CÔ KHÔNG PHẢI ĐĂNG KÝ':'CHƯA XÁC ĐỊNH ĐỦ DỮ LIỆU PHÂN CÔNG';const p=document.createElement('p');p.textContent=notRequired?'Theo TKB hiện hành và kế hoạch kiểm tra cuối học kỳ I, thầy/cô không có lớp – môn thuộc diện đăng ký lịch kiểm tra không tập trung.':'Chưa đủ căn cứ xác nhận thầy/cô thuộc hoặc không thuộc diện đăng ký. Vui lòng liên hệ TTCM để rà soát TKB.';eligibilityNotice.append(h,p);}
+}
 function applyRegistration(){
  const grade=gradeSelect.value,cls=classSelect.value,sub=subjectSelect.value;
  buildGrades(grade);buildClassSelect(gradeSelect.value,cls,sub);
  const note=$('a31TkbSource');if(note)note.textContent=registration?.error?'Chưa xác minh được TKB: '+registration.error:registration?.version==='A31_TKB_R2'?(registration.source+' · '+(slots().length?sortedUnique(slots().map(s=>s.className)).length+' lớp có tiết kiểm tra không tập trung':'Không có tiết thuộc đợt kiểm tra trong nguồn TKB. Liên hệ TTCM nếu thiếu dữ liệu.')):'Chưa kết nối nguồn TKB; chưa thể đăng ký.';
- updatePreview();
+ paintEligibility();updatePreview();
 }
 function isoToVi(s){
  const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -320,7 +330,7 @@ function render(){
  ktExportHost.hidden=!ready||!actor?.username;
  if(!ready){table.textContent='Chưa kết nối bảng lịch chung toàn trường.';return;}
  const rows=remote.filter(x=>x.username===actor?.username);
- if(!rows.length){table.textContent='Thầy/cô chưa đăng ký lịch kiểm tra nào trên Backend.';return;}
+ if(!rows.length){table.textContent=registration?.eligibility==='NOT_REQUIRED'?'':'Thầy/cô chưa đăng ký lịch kiểm tra nào trên Backend.';ktExportHost.hidden=!slots().length;return;}
  table.innerHTML='<strong>Đăng ký của tôi (dữ liệu Backend)</strong>'+rows.map(x=>`
  <div class="a21-schedule-entry"><span><b>${esc(x.className)} – ${esc(x.subject)}</b> · ${esc(displayDate(x.date))} · ${esc(x.session)} · Tiết ${esc(x.start)}–${esc(x.end)} · ${esc(x.room||'Chưa có phòng')}
  <small style="display:block;color:#52738d;line-height:1.6">${approvalText(x)}</small></span>
@@ -328,7 +338,7 @@ function render(){
 }
 async function refresh(){
  const turn=++requestId;
- qClose(true);if(quickEntry)quickEntry.hidden=true;ready=false;registration=null;testSetAllowed(false);matrixInvalidate(true);render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
+ qClose(true);if(quickEntry)quickEntry.hidden=true;ready=false;registration=null;paintEligibility();testSetAllowed(false);matrixInvalidate(true);render();status('Đang kiểm tra phiên và kết nối bảng lịch chung EDOS…');
  if(relogin)relogin.hidden=true;
  $('a21SaveDraft').disabled=true;
  try{
@@ -340,7 +350,7 @@ async function refresh(){
   ready=registration?.version==='A31_TKB_R2'&&!registration.error;
   if(quickEntry)quickEntry.hidden=!ready||!slots().length;
   render();
-  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready;
+  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready||!slots().length;
  }catch(e){
   if(turn!==requestId)return;
   ready=false;registration=null;applyRegistration();render();updateActorCard(null);$('a21ConnectionActions').hidden=false;void testProbe(turn);
