@@ -54,6 +54,25 @@ html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
 .ktl-date-fields label{font-size:14px;font-weight:650;color:#244a72;min-width:0}
 .ktl-date-fields input{display:block;width:100%;min-height:46px;margin-top:6px;border:1px solid #9ebee9;border-radius:8px;background:white;padding:10px 12px;font-size:16px;font-weight:650;color:#173950;font-variant-numeric:tabular-nums}
 .ktl-window-help{font-size:13px;color:#52738d}
+.ktl-picker-wrap{display:flex;align-items:stretch;margin-top:6px;border:1px solid #9ebee9;border-radius:8px;overflow:hidden;background:white}
+.ktl-picker-wrap input{min-width:0;flex:1;width:0!important;border:0!important;border-radius:0!important;margin:0!important;padding:8px!important}
+#kt01ScheduleModule .ktl-picker-button{flex:0 0 40px;border:0!important;border-left:1px solid #bdd5f4!important;border-radius:0!important;background:#eaf3ff!important;color:#1556cb!important;font-size:19px;min-height:44px;padding:0!important}
+.ktl-picker-wrap:focus-within{outline:2px solid #1C6BFF;outline-offset:1px}
+.ktl-picker-dialog{width:min(360px,94vw);padding:0;border:1px solid #bdd5f4;border-radius:12px;color:#173950;box-shadow:0 15px 45px #123d6640;background:white}
+.ktl-picker-dialog::backdrop{background:#17395070}
+.ktl-picker-dialog h3{background:#1C6BFF!important;color:white!important;padding:15px 18px;margin:0!important;font-size:16px;font-weight:800}
+.ktl-picker-body{padding:16px}
+.ktl-calendar-nav,.ktl-picker-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ktl-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:12px}
+.ktl-calendar-grid strong{font-size:12px;color:#1556cb;padding:4px 0}
+.ktl-picker-dialog button{border:1px solid #bdd5f4;background:#eff6ff;color:#1556cb;border-radius:7px;font-weight:700;min-height:36px;padding:5px 8px;cursor:pointer}
+.ktl-calendar-grid button{padding:3px;min-width:0;background:white}
+.ktl-calendar-grid button[aria-pressed=true],.ktl-picker-dialog .ktl-picker-ok{background:#1C6BFF;color:#fff;border-color:#1C6BFF}
+.ktl-picker-actions{border-top:1px solid #dce7f4;padding:12px 16px}
+.ktl-picker-actions button{flex:1;min-height:42px}
+.ktl-time-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ktl-time-options select{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #9ebee9;border-radius:7px;background:white;font-size:17px}
+
 #ktlWindowPanel>label{font-size:15px;line-height:1.7;margin:14px 0!important}
 #ktlWindowPanel input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:7px}
 #kt01ScheduleModule #ktlWindowSave,#kt01ScheduleModule #ktlWindowPublish{min-height:44px;padding:10px 18px!important;font-size:14px}
@@ -67,4 +86,4 @@ html body>.hva-report-head .hva-report-online{font-size:9px;padding:5px}
 <div id="kt01Identity" class="kt01-identity" role="status"><i class="bi bi-person-fill" aria-hidden="true"></i><strong id="kt01IdentityName">Đang xác thực tài khoản</strong><span id="kt01IdentityRole"></span></div>
 <div class="kt01-task-tabs" style="grid-template-columns:1fr"><button type="button" aria-pressed="true" aria-controls="kt01SchedulePane"><i class="bi bi-calendar-check" aria-hidden="true"></i>Điều phối lịch kiểm tra tại lớp</button></div>
 <div id="kt01SchedulePane"></div><noscript>Cần bật JavaScript để xem và điều phối lịch kiểm tra.</noscript>
-</main><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./HVA_KT_ScheduleExport.js?v=20261209-pdf-r3"></script><script defer src="./KT01_LichKiemTra_KhongTapTrung.js?v=20261209-vndate-r4"></script></body></html>
+</main><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./HVA_KT_ScheduleExport.js?v=20261209-pdf-r3"></script><script defer src="./KT01_LichKiemTra_KhongTapTrung.js?v=20261209-picker-r5"></script></body></html>
