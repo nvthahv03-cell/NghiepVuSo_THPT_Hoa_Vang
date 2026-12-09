@@ -96,8 +96,8 @@ function hvaKTLActor_(p){
  var role=hvaKTLNorm_([x.viTriViecLam,x.chucVu,x.vaiTro].join(' '));
  return {username:String(x.username),name:String(x.hoTen||''),team:String(x.toBoPhan||''),
   chief:/(^| )(to truong|to truong chuyen mon|ttcm)( |$)/.test(role),
-  bgh:/(^| )(pho hieu truong|hieu truong|hieu pho|bgh|pht|ht)( |$)/.test(role),
-  testAllowed:/(^| )(pho hieu truong|hieu truong|hieu pho|bgh|pht|ht|admin|quan tri he thong)( |$)/.test(role)};
+  bgh:/(^| )(pho hieu truong|hieu truong|hieu pho|ban giam hieu|bgh|pht|ht)( |$)/.test(role),
+  testAllowed:/(^| )(pho hieu truong|hieu truong|hieu pho|ban giam hieu|bgh|pht|ht|admin|quan tri he thong)( |$)/.test(role)};
 }
 function hvaKTLRead_(sheet,n){var last=sheet.getLastRow();if(last<=1)return [];
  return sheet.getRange(2,1,last-1,n).getValues().map(function(v,i){try{return {row:i+2,data:JSON.parse(v[n-1])};}catch(_){return null;}}).filter(Boolean);}
