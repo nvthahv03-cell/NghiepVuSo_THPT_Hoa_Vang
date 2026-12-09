@@ -85,7 +85,7 @@ function a22RefreshPresentation(){
  const quick=by('a22QuickTools');if(quick)quick.hidden=true;
  const evidence=by('evidence'),evidenceLabel=document.querySelector('label[for="evidence"]');
  if(evidenceLabel&&code!=='A.4.3')evidenceLabel.textContent=a1?'Liên kết hồ sơ đã hoàn thiện trên Google Drive / Docs *':'Liên kết hồ sơ đã hoàn thiện trên Google Drive / Docs *';
- if(evidence){evidence.required=true;evidence.placeholder='https://drive.google.com/...';}
+ if(evidence){evidence.required=code!=='A.4.3';evidence.placeholder='https://drive.google.com/...';}
  const openLabel=by('a22OpenSubmission');
  if(openLabel){const strong=openLabel.querySelector('strong'),small=openLabel.querySelector('small');
   if(strong)strong.textContent=a21?'II. Nộp hồ sơ':'Nộp hồ sơ';
@@ -300,6 +300,7 @@ by('owner').value=clean(u.hoTen||u.fullName||u.name||'');
 by('team').value=clean(u.toBoPhan||u.tenTo||u.to||'');
 setCode(defaultCode);
 function collect(){
+ if(by('code').value==='A.4.3')window.HVAA43Form?.sync();
  if(baseIsA21())a21ApplyActor();
  const base=Object.fromEntries(ids.map(id=>[id,a1Read(by(id))]));
  const extras=Object.fromEntries(D[base.code].fields.map(spec=>[spec.key,a1Read(by('a22_'+spec.key))]));
@@ -307,6 +308,7 @@ function collect(){
 }
 function baseIsA21(){return usesSignStandard(by('code').value)}
 function validate(){
+ if(by('code').value==='A.4.3'){const err=window.HVAA43Form?.validate()??'Chưa khởi tạo giao diện tác giả và tài liệu A.4.3.';if(err){notice(err);return false;}window.HVAA43Form.sync();}
  if(baseIsA21()){a21ApplyActor();if(!a21VerifiedActor||!by('owner').value||!by('team').value){notice('Chưa truy xuất được thông tin người lập từ phiên EDOS. Vui lòng kiểm tra kết nối lịch kiểm tra hoặc đăng nhập lại.');return false;}}
  // Khi chỉ nộp liên kết: trường chi tiết trong phần thu gọn là thông tin bổ sung,
  // không ép giáo viên nhập lại toàn bộ nội dung đã có trong tài liệu.
@@ -484,7 +486,7 @@ by('send').addEventListener('click',async()=>{
  if(confirmedCode==='A.2.1'){if(!await window.hvaA21Dialog('Xác nhận nộp hồ sơ','Thầy/Cô xác nhận nộp hồ sơ đợt kiểm tra đến BGH và đồng nhận TTCM?','Xác nhận gửi'))return;}
  else if(confirmedCode==='A.4.3'){
   const data=collect();
-  const message='Loại sản phẩm: '+data.extras.loaiHoatDong+(data.base.result?' · '+data.base.result:'')+'\nTên sản phẩm: '+data.base.title+'\nNgười nộp: '+data.base.owner+'\nNơi tiếp nhận: Ban giám hiệu và đồng nhận TTCM (tuyến hiện hành).\n\nThầy/Cô kiểm tra thông tin và quyền chia sẻ tài liệu trước khi xác nhận.';
+  const message='Loại sản phẩm: '+data.extras.loaiHoatDong+'\nTên sản phẩm: '+data.base.title+'\nNgười nộp: '+data.base.owner+'\n'+data.base.result+'\nNơi tiếp nhận: Ban giám hiệu và đồng nhận TTCM (tuyến hiện hành).\n\nThầy/Cô kiểm tra thông tin và quyền chia sẻ tài liệu trước khi xác nhận.';
   if(!await window.hvaA21Dialog('XÁC NHẬN NỘP SẢN PHẨM',message,'Xác nhận nộp'))return;
  }else if(!window.confirm('Xác nhận nộp hồ sơ '+confirmedCode+' vào hộp tiếp nhận BGH và đồng nhận TTCM?'))return;
  if(by('send').disabled||confirmedCode!==by('code').value||confirmedData!==JSON.stringify(collect()))return;
