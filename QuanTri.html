@@ -345,6 +345,38 @@ const total=catalog.length,drafts=catalog.filter(x=>x.state==='draft').length;
 by('qtGroupTotal').textContent=String(groups.length);by('qtTotal').textContent=String(total);by('qtDraftTotal').textContent=String(drafts);
 search.addEventListener('input',render);render();
 })();
+</script><script id="qt-kt01-r1">
+window.HVA_QT_KT01_MOUNT=function(host){
+const node=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
+const button=(txt,fn)=>{const e=node('button',txt);e.type='button';e.onclick=fn;return e};
+const status=node('p','Đang tải dữ liệu - Thầy cô vui lòng không thao tác!');status.style.color='#b91c1c';status.setAttribute('role','status');host.append(status);
+const summary=node('div'),toolbar=node('div'),detail=node('div'),warnings=node('div');toolbar.className='qc-toolbar';detail.hidden=true;warnings.hidden=true;host.append(summary,toolbar,warnings,detail);
+const labels={DRAFT:'Bản nháp',WAIT_TTCM:'Chờ TTCM',WAIT_BGH:'Chờ BGH',APPROVED:'Đã phê duyệt',RETURNED:'Trả lại',CANCELLED:'Đã hủy'};
+let rows=[],actor=null,full=false,loaded=false,epoch=0;
+const source=node('a','Mở Sheet nguồn');source.className='qc-link';source.href='https://docs.google.com/spreadsheets/d/1RU3RgDunFVTw316Bl1sYCk0JwHXH3sbMwzwN9-86VlA/edit#gid=2026120901';source.target='_blank';source.rel='noopener noreferrer';
+const filter=node('input');filter.placeholder='Tìm giáo viên, tổ, lớp, môn...';filter.setAttribute('aria-label','Lọc lịch kiểm tra');filter.dataset.hvaVoiceSearch='off';
+const state=node('select');for(const [v,t] of [['','Tất cả trạng thái'],...Object.entries(labels)]){const o=node('option',t);o.value=v;state.append(o)}
+const table=node('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:14px';const wrap=node('div');wrap.style.overflowX='auto';wrap.append(table);detail.append(filter,state,wrap);
+const cols=['Giáo viên','Tổ CM','Môn','Lớp','Ngày','Buổi','Tiết đầu','Tiết cuối','Phòng','Trạng thái'];
+const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s))?String(s).split('-').reverse().join('/'):String(s||'');
+const row=x=>[x.teacher||x.teacherName||x.name||x.hoTen||x.username,x.team,x.subject,x.className,date(x.date),x.session,x.start,x.end,x.room||'Cần bổ sung',labels[x.status]||x.status].map(v=>String(v??''));
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+function selected(){return rows.filter(x=>(!state.value||x.status===state.value)&&norm(row(x).join(' ')).includes(norm(filter.value)))}
+function renderTable(){table.replaceChildren();const h=node('thead'),tr=node('tr');cols.forEach(v=>{const th=node('th',v);th.style.cssText='padding:8px;background:#1C6BFF;color:white;text-align:left';tr.append(th)});h.append(tr);table.append(h);const b=node('tbody');selected().forEach(x=>{const tr=node('tr');row(x).forEach(v=>{const td=node('td',v);td.style.cssText='padding:8px;border-bottom:1px solid #dce7f5';tr.append(td)});b.append(tr)});table.append(b)}
+filter.oninput=renderTable;state.onchange=renderTable;
+const expand=button('Thống kê chi tiết',()=>{detail.hidden=!detail.hidden;expand.textContent=detail.hidden?'Thống kê chi tiết':'Thu gọn thống kê';renderTable()});
+const warn=button('Cảnh báo',()=>{warnings.hidden=!warnings.hidden});warn.style.color='#b91c1c';
+function report(){if(!loaded||!window.HVA_QUANTRI_ACCESS.viewer())throw Error('Chưa có dữ liệu hoặc phiên hết hạn');return [['TRƯỜNG THPT HÒA VANG – HVA-EDOS'],['THỐNG KÊ ĐĂNG KÝ LỊCH KIỂM TRA'],['Phạm vi',full?'Toàn bộ bản ghi trong kho':'Chỉ lịch máy chủ cho phép xem; chưa gồm toàn bộ bản nháp'],['Người trích xuất',actor.name||actor.username],['Thời điểm',new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})],['Số bản ghi',String(selected().length)],cols,...selected().map(row)]}
+const excel=button('Xuất Excel',()=>{try{const b=window.HVA_ADMIN_LOOKUP_EXPORT.buildXlsx(report()),url=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=node('a');a.href=url;a.download='HVA_EDOS_KT01.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){status.textContent=e.message}});
+const pdf=button('PDF / Trình ký',()=>{try{const data=report(),w=window.open('','_blank');if(!w)throw Error('Trình duyệt chặn cửa sổ in.');const d=w.document;d.title='HVA-EDOS KT01';const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:12mm}body{font:12px Arial}table{border-collapse:collapse;width:100%}td{border:1px solid #aaa;padding:5px}h2{text-align:center}';d.head.append(style);for(const a of data.slice(0,6)){const p=d.createElement(a.length===1?'h2':'p');p.textContent=a.join(': ');d.body.append(p)}const t=d.createElement('table');for(const a of data.slice(6)){const tr=d.createElement('tr');for(const v of a){const td=d.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)}d.body.append(t);const p=d.createElement('p');p.textContent='Người lập báo cáo                                    Người có thẩm quyền ký';d.body.append(p);w.print()}catch(e){status.textContent=e.message}});
+const reload=button('Tải lại',load);toolbar.append(reload,expand,warn,source,excel,pdf);
+async function load(){const n=++epoch;loaded=false;rows=[];summary.replaceChildren();warnings.replaceChildren();table.replaceChildren();[expand,warn,excel,pdf,reload].forEach(b=>b.disabled=true);status.style.color='#b91c1c';status.textContent='Đang tải dữ liệu - Thầy cô vui lòng không thao tác!';
+try{const a=window.HVAPersonnel?.ensureAuth?.();if(!a?.getSessionState?.().validLocal||!window.HVA_QUANTRI_ACCESS.viewer())throw Error('Phiên không hợp lệ');const token=a.withAuthBody({}).sessionToken;const d=await new Promise((resolve,reject)=>{const u=new URL('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec'),cb='qcKT'+Date.now()+Math.floor(Math.random()*1e6),s=node('script');let timer;const end=()=>{clearTimeout(timer);s.remove();delete window[cb]};window[cb]=v=>{end();resolve(v)};s.onerror=()=>{end();reject(Error('Không kết nối Backend KT01'))};timer=setTimeout(()=>{end();reject(Error('Backend KT01 không phản hồi'))},20000);Object.entries({action:'ktScheduleList',view:'adminOverview',sessionToken:token,callback:cb}).forEach(([k,v])=>u.searchParams.set(k,v));s.src=u.toString();document.head.append(s)});if(n!==epoch||!host.isConnected)return;if(!d?.success||d.actor?.bgh!==true||!Array.isArray(d.items)||a.withAuthBody({}).sessionToken!==token)throw Error(d?.message||'Máy chủ chưa xác nhận quyền BGH hoặc nguồn lịch');actor=d.actor;full=d.mode==='KT01_ADMIN_R1';rows=d.items.filter(x=>x.status!=='CANCELLED');loaded=true;status.style.color=full?'#18794e':'#a45800';status.textContent=full?'Đã tải dữ liệu từ KT01.':'Backend hiện hành chỉ trả lịch được phép xem; chưa bao gồm bản nháp của GV khác. Cần cập nhật module 35.';
+summary.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px';for(const [label,v] of [['GV có lịch',new Set(rows.map(x=>x.username)).size],['Số lịch',rows.length],['Bản nháp',full?rows.filter(x=>x.status==='DRAFT').length:'—'],...['WAIT_TTCM','WAIT_BGH','APPROVED'].map(s=>[labels[s],rows.filter(x=>x.status===s).length])]){const card=node('div');card.style.cssText='border:1px solid #cbdcf5;border-radius:10px;padding:12px;text-align:center';const strong=node('strong',v);strong.style.cssText='display:block;color:#1C6BFF;font-size:26px';card.append(node('span',label),strong);summary.append(card)}
+const bad=rows.filter(x=>!x.room||!x.roomType);warn.textContent='Cảnh báo ('+bad.length+')';warnings.append(node('h3','Lịch thiếu phòng hoặc loại phòng'));bad.forEach(x=>warnings.append(node('p',row(x).slice(0,9).join(' · '))));if(!bad.length)warnings.append(node('p','Không phát hiện thiếu phòng trong phạm vi đã tải.'));warnings.append(node('p','Chưa có mẫu số PCCM toàn trường được xác nhận; không tính tỷ lệ hoàn thành toàn trường.'));renderTable();[expand,warn,excel,pdf].forEach(b=>b.disabled=false)
+}catch(e){if(n===epoch)status.textContent=String(e.message||e)}finally{if(n===epoch)reload.disabled=false}}
+load();
+};
 </script><script id="qt-center-r1-script">
 (function(){
 'use strict';
@@ -353,7 +385,7 @@ if(!window.HVA_QUANTRI_ACCESS?.viewer())return;
 const main=document.querySelector('#qtWorkspace>main.shell');if(!main)return;
 const original=[...main.children];
 const center=document.createElement('section');center.id='qtCenter';
-center.innerHTML='<h1>TRUNG TÂM QUẢN TRỊ <span style="color:#FF9B25!important;font-weight:900">EDOS</span></h1><div class="qc-layout"><nav class="qc-nav" aria-label="Danh mục truy xuất"><div class="qc-search"><input id="qcQuery" type="search" placeholder="Tìm mã, tên nghiệp vụ..." aria-label="Tìm nghiệp vụ"><button id="qcFind" type="button" title="Tìm kiếm" aria-label="Tìm kiếm"><svg class="qc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button><button id="qcMic" type="button" title="Tìm bằng giọng nói" aria-label="Tìm bằng giọng nói"><svg class="qc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button></div><p class="qc-muted" id="qcSearchStatus" role="status"></p><div id="qcTree"></div></nav><div class="qc-content"><h2 id="qcTitle">KHÔNG GIAN TRUY XUẤT DỮ LIỆU</h2><p id="qcPath" class="qc-muted" aria-live="polite">Chọn nghiệp vụ ở danh mục để truy xuất dữ liệu.</p><div id="qcPane"></div></div></div>';
+center.innerHTML='<h1>TRUNG TÂM QUẢN TRỊ <span style="color:#FF9B25!important;font-weight:900">EDOS</span></h1><div class="qc-layout"><nav class="qc-nav" aria-label="Danh mục truy xuất"><div class="qc-search"><input id="qcQuery" data-hva-voice-search="off" type="search" placeholder="Tìm mã, tên nghiệp vụ..." aria-label="Tìm nghiệp vụ"><button id="qcFind" type="button" title="Tìm kiếm" aria-label="Tìm kiếm"><svg class="qc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button><button id="qcMic" type="button" title="Tìm bằng giọng nói" aria-label="Tìm bằng giọng nói"><svg class="qc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button></div><p class="qc-muted" id="qcSearchStatus" role="status"></p><div id="qcTree"></div></nav><div class="qc-content"><h2 id="qcTitle">KHÔNG GIAN TRUY XUẤT DỮ LIỆU</h2><p id="qcPath" class="qc-muted" aria-live="polite">Chọn nghiệp vụ ở danh mục để truy xuất dữ liệu.</p><div id="qcPane"></div></div></div>';
 main.prepend(center);
 const by=id=>document.getElementById(id),pane=by('qcPane'),tree=by('qcTree'),q=by('qcQuery'),msg=by('qcSearchStatus');
 const nativeIds=['qt55Monitor','qt42RecoveryHub','nvReopenHub','qt56Chat','qtSearchHub','qt41MaintenanceHub'];
@@ -364,7 +396,7 @@ const groups=[
 ['I. QUẢN TRỊ NGHIỆP VỤ',[
 ['A.1 – Hồ sơ chuyên môn',[['Hộp tiếp nhận hồ sơ nhóm A','./NVS_A22_HopTiepNhan.html'],['Kế hoạch bài dạy',''],['Sổ chủ nhiệm điện tử',''],['Hồ sơ tổ chuyên môn',''],['Hồ sơ giáo dục hòa nhập','']]],
 ['A.2 – Báo cáo công tác',[['Tra cứu tổng hợp EDOS','./NVS_QuanTri_TraCuu.html'],['Tiến độ thực hiện chương trình',''],['Công tác chuyển đổi số','']]],
-['A.3 – Kiểm tra, đánh giá',[['A.3.1 – Đăng ký lịch kiểm tra',''],['Hồ sơ đợt kiểm tra',''],['Kiểm tra bù, kiểm tra lại','']]],
+['A.3 – Kiểm tra, đánh giá',[['A.3.1 – Đăng ký lịch kiểm tra','#kt01Admin'],['Hồ sơ đợt kiểm tra',''],['Kiểm tra bù, kiểm tra lại','']]],
 ['A.4 – Nghiên cứu khoa học',[['Hồ sơ nghiên cứu khoa học','']]],
 ['A.5 – Hoạt động giáo dục',[['Dạy bù – Dạy thay','']]],
 ['A.6 – Nghiệp vụ khác',[['Đề nghị mở lại nghiệp vụ','#nvReopenHub']]]]],
@@ -372,7 +404,7 @@ const groups=[
 ['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
 ['Điều hành chuyên môn',[['Phân công chuyên môn',''],['Lịch – TKB','']]],
 ['Thông tin – Lấy ý kiến',[['Khảo sát – Bình chọn',''],['EDOS_CHAT','#qt56Chat']]],
-['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01',''],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
+['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01','#kt01Admin'],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
 ['Quản trị học sinh',[['Quản lý nề nếp học sinh','./NVS_NeNepQuanTri.html'],['Hồ sơ học sinh','']]],
 ['Hoạt động giáo dục – Đoàn TN – Văn phòng',[['Sổ văn thư điện tử',''],['Hoạt động Đoàn','']]],
 ['Tài chính – Tài sản – Cơ sở vật chất',[['Quản lý tài sản',''],['Thiết bị','']]],
@@ -394,6 +426,7 @@ function select(leaf,path,button){
  if(mounted){mounted.hidden=true;main.append(mounted);mounted=null}
  pane.replaceChildren();if(active)active.removeAttribute('aria-current');active=button;button.setAttribute('aria-current','true');
  by('qcTitle').textContent=leaf[0];by('qcPath').textContent=path;
+ if(leaf[1]==='#kt01Admin'){window.HVA_QT_KT01_MOUNT(pane);return;}
  if(leaf[1].startsWith('#')&&native.has(leaf[1].slice(1))){
   mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;return;
  }
