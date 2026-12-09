@@ -1122,38 +1122,51 @@ document.addEventListener('DOMContentLoaded',()=>{
  const authBox=document.createElement('section');authBox.className='wide a43-box';authBox.innerHTML='<label for="a43-author-team">Tác giả / nhóm tác giả *</label><div class="a43-author-controls"><select id="a43-author-team" aria-label="Chọn tổ chuyên môn" disabled><option>Đang tải danh mục nhân sự...</option></select><select id="a43-author-person" aria-label="Chọn tác giả" disabled><option value="">Chọn giáo viên</option></select><button type="button" id="a43-add-author" disabled>+ Thêm tác giả</button></div><div id="a43-author-list"></div><small id="a43-author-status" class="a43-help" role="status">Đang xác minh người nộp từ phiên đăng nhập.</small><button type="button" id="a43-author-retry" hidden>Tải lại danh mục</button>';
  grid.append(authBox);
  const authorTeam=by('a43-author-team'),authorPerson=by('a43-author-person'),authorAdd=by('a43-add-author'),authorList=by('a43-author-list'),authorStatus=by('a43-author-status'),retryAuthors=by('a43-author-retry');
- let roster=[],authors=[],actor=null,rosterReady=false;
+ let roster=[],authors=[],actor=null,rosterReady=false,missingTeams=[];
  const norm=v=>String(v||'').trim().toLowerCase();
  const oneLine=v=>String(v||'').replace(/[\r\n\t|]+/g,' ').trim();
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
  const notify=()=>form.dispatchEvent(new Event('input',{bubbles:true}));
  function refreshNames(){authorPerson.replaceChildren(new Option('Chọn giáo viên',''));roster.filter(p=>p.team===authorTeam.value&&!authors.some(a=>a.username===p.username)).sort((a,b)=>a.name.localeCompare(b.name,'vi')).forEach(p=>authorPerson.add(new Option(p.name,p.username)));authorPerson.disabled=!rosterReady;authorAdd.disabled=!rosterReady||!authorPerson.value;}
- function renderAuthors(){authorList.replaceChildren();authors.forEach((p,i)=>{const row=el('div');row.className='a43-author-row';const label=el('span',(i+1)+'. '+p.name+' · '+p.team);const up=el('button','↑');up.type='button';up.title='Đưa lên trước';up.disabled=i===0;up.onclick=()=>{[authors[i-1],authors[i]]=[authors[i],authors[i-1]];renderAuthors();notify();};const down=el('button','↓');down.type='button';down.title='Đưa xuống sau';down.disabled=i===authors.length-1;down.onclick=()=>{[authors[i],authors[i+1]]=[authors[i+1],authors[i]];renderAuthors();notify();};const remove=el('button','Xóa');remove.type='button';remove.onclick=()=>{authors.splice(i,1);renderAuthors();notify();};row.append(label,up,down,remove);authorList.append(row);});authorStatus.textContent=rosterReady?(authors.length?authors.length+' tác giả · '+(authors.length===1?'Cá nhân':'Nhóm tác giả'):'Chưa chọn tác giả.'):'Chưa xác minh danh mục nhân sự.';refreshNames();}
+ function renderAuthors(){authorList.replaceChildren();authors.forEach((p,i)=>{const row=el('div');row.className='a43-author-row';const label=el('span',(i+1)+'. '+p.name+' · '+p.team);const up=el('button','↑');up.type='button';up.title='Đưa lên trước';up.disabled=i===0;up.onclick=()=>{[authors[i-1],authors[i]]=[authors[i],authors[i-1]];renderAuthors();notify();};const down=el('button','↓');down.type='button';down.title='Đưa xuống sau';down.disabled=i===authors.length-1;down.onclick=()=>{[authors[i],authors[i+1]]=[authors[i+1],authors[i]];renderAuthors();notify();};const remove=el('button','Xóa');remove.type='button';remove.onclick=()=>{authors.splice(i,1);renderAuthors();notify();};row.append(label,up,down,remove);authorList.append(row);});authorStatus.textContent=rosterReady?(authors.length?authors.length+' tác giả · '+(authors.length===1?'Cá nhân':'Nhóm tác giả'):'Chưa chọn tác giả.'):'Chưa xác minh danh mục nhân sự.';if(missingTeams.length){authorStatus.textContent+=' · Chưa tải được: '+missingTeams.join(', ')+'. Có thể tải lại danh mục.';authorStatus.style.color='#b42332';retryAuthors.hidden=false;}refreshNames();}
  authorTeam.onchange=refreshNames;authorPerson.onchange=()=>{authorAdd.disabled=!authorPerson.value||!rosterReady;};
  authorAdd.onclick=()=>{const p=roster.find(x=>x.username===authorPerson.value&&x.team===authorTeam.value);if(!p||authors.some(a=>a.username===p.username)||authors.length>=30)return;authors.push(p);renderAuthors();notify();};
  async function loadAuthorGroups(api){
-  // Use the same authenticated GET search as the existing EDOS DTHT screen.
-  // The meeting JSONP route is a fallback, not the only way to load personnel.
   const units=api.units();
   const jobs=[{label:'Ban giám hiệu',query:'',category:'BGH'},...units.map(u=>({label:u.label,query:u.query,category:'TEAM'}))];
-  try{
-   const groups=await Promise.all(jobs.map(async job=>{
-    const raw=await api.get('searchNhanSuQuick',{category:job.category,q:job.query});
-    const rows=Array.isArray(raw)?raw:[raw?.data,raw?.results,raw?.items,raw?.people,raw?.danhSach].find(Array.isArray);
-    if(!Array.isArray(rows))throw Error('Phản hồi danh mục không hợp lệ: '+job.label);
-    return {kind:job.category,tenTo:job.query||job.label,members:rows.map(m=>({...api.normalize(m,job.label),username:m.username||m.tenDangNhap||m.userName,tenTo:m.to||m.toBoPhan||m.tenTo||job.query||job.label}))};
-   }));
-   if(!groups.some(g=>g.members.length))throw Error('Danh mục tìm kiếm rỗng');
-   return groups;
-  }catch(getError){
-   try{const groups=await api.buildGroups();if(!groups.some(g=>g.members?.length))throw Error('Danh mục cuộc họp rỗng');return groups;}
-   catch(jsonpError){throw Error('Tuyến tra cứu: '+getError.message+'; tuyến cuộc họp: '+jsonpError.message);}
+  const aliases={'Ngoại Ngữ':['Tiếng Anh','Ngoại ngữ'],'Sử - Địa - GD KT&PL':['Sử - Địa - GDKT&PL','Lịch sử - Địa lí - GDKT&PL']};
+  function rowsOf(raw){
+   if(Array.isArray(raw))return raw;
+   if(!raw||typeof raw!=='object')return null;
+   for(const k of ['data','results','items','people','danhSach','members','records']){
+    if(Array.isArray(raw[k]))return raw[k];
+    if(raw[k]&&typeof raw[k]==='object'){for(const j of ['data','results','items','people','danhSach','members','records'])if(Array.isArray(raw[k][j]))return raw[k][j];}
+   }
+   return null;
   }
+  const results=await Promise.allSettled(jobs.map(async job=>{
+   let last='Danh mục rỗng';
+   for(const q of [...new Set([job.query,...(aliases[job.query]||[])])]){
+    try{
+     const raw=await api.get('searchNhanSuQuick',{category:job.category,q});
+     const rows=rowsOf(raw);
+     if(!rows?.length){last=String(raw?.message||'Danh mục rỗng hoặc sai cấu trúc');continue;}
+     const members=rows.map(m=>({...api.normalize(m,job.label),username:m.username||m.tenDangNhap||m.userName,tenTo:m.to||m.toBoPhan||m.tenTo||job.query||job.label})).filter(p=>p.username&&p.hoTen&&p.tenTo);
+     if(members.length)return {kind:job.category,tenTo:job.query||job.label,members};
+     last='Không có định danh nhân sự hợp lệ';
+    }catch(e){last=e.message;}
+   }
+   throw Error(last);
+  }));
+  const groups=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  const missing=jobs.filter((_,i)=>results[i].status==='rejected').map(j=>j.label);
+  if(!groups.length)throw Error('Không tải được tổ nào từ danh mục nhân sự EDOS.');
+  return {groups,missing};
  }
  async function loadAuthors(){rosterReady=false;authorTeam.disabled=true;authorPerson.disabled=true;authorAdd.disabled=true;retryAuthors.hidden=true;authorStatus.textContent='Đang tải danh mục nhân sự – thầy/cô vui lòng không thao tác.';authorStatus.style.color='#b42332';
-  try{const api=window.HVAPersonnel;if(!api)throw Error('Thiếu dịch vụ nhân sự');const user=api.currentUser(),username=norm(user.username||user.tenDangNhap||user.userName);const auth=api.ensureAuth(),session=auth.withAuthBody({}).sessionToken;if(!username||!session)throw Error('Phiên đăng nhập không hợp lệ');const groups=await loadAuthorGroups(api);if(auth.withAuthBody({}).sessionToken!==session)throw Error('Phiên đã thay đổi');const map=new Map(),conflicts=new Set();
+  try{const api=window.HVAPersonnel;if(!api)throw Error('Thiếu dịch vụ nhân sự');const user=api.currentUser(),username=norm(user.username||user.tenDangNhap||user.userName);const auth=api.ensureAuth(),session=auth.withAuthBody({}).sessionToken;if(!username||!session)throw Error('Phiên đăng nhập không hợp lệ');const loaded=await loadAuthorGroups(api),groups=loaded.groups;missingTeams=loaded.missing;if(auth.withAuthBody({}).sessionToken!==session)throw Error('Phiên đã thay đổi');const map=new Map(),conflicts=new Set();
   for(const group of groups)for(const p of group.members||[]){const u=norm(p.username||p.raw?.tenDangNhap||p.raw?.userName),name=oneLine(p.hoTen),team=oneLine(p.tenTo||((['TEAM','BGH'].includes(String(group.kind).toUpperCase())||String(group.groupKey).toUpperCase()==='BGH')?group.tenTo:''));if(!u||!name||!team)continue;const old=map.get(u);if(old&&(old.name!==name||old.team!==team))conflicts.add(u);else map.set(u,{username:u,name,team});}
-  conflicts.forEach(u=>map.delete(u));actor=map.get(username);if(!actor)throw Error('Chưa xác minh được người nộp trong danh mục nhân sự');roster=[...map.values()];if(!roster.length)throw Error('Danh mục nhân sự trống');by('owner').value=actor.name;by('team').value=actor.team;by('owner').readOnly=true;by('team').readOnly=true;syncIdentity();authors=authors.map(a=>map.get(a.username)).filter(Boolean);if(!authors.length)authors=[actor];authorTeam.replaceChildren(...[...new Set(roster.map(p=>p.team))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>new Option(t,t)));authorTeam.value=actor.team;authorTeam.disabled=false;rosterReady=true;authorStatus.style.color='#405775';renderAuthors();notify();
+  conflicts.forEach(u=>map.delete(u));actor=map.get(username);if(!actor)throw Error('Chưa xác minh được người nộp trong danh mục nhân sự');roster=[...map.values()];if(!roster.length)throw Error('Danh mục nhân sự trống');by('owner').value=actor.name;by('team').value=actor.team;by('owner').readOnly=true;by('team').readOnly=true;syncIdentity();if(authors.some(a=>!map.has(a.username)))throw Error('Chưa tải lại được đầy đủ các tác giả đã chọn; không tự xóa tác giả.');authors=authors.map(a=>map.get(a.username));if(!authors.length)authors=[actor];authorTeam.replaceChildren(...[...new Set(roster.map(p=>p.team))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>new Option(t,t)));authorTeam.value=actor.team;authorTeam.disabled=false;rosterReady=true;authorStatus.style.color='#405775';renderAuthors();notify();
   }catch(e){actor=null;rosterReady=false;authorTeam.replaceChildren(new Option('Chưa tải được danh mục nhân sự',''));authorStatus.textContent='Không tải được nhân sự: '+e.message;retryAuthors.hidden=false;}
  }
  retryAuthors.onclick=loadAuthors;
