@@ -683,6 +683,10 @@ if(testEntry&&testDialog){
 const quickEntry=$('a31QuickEntry'),quickDialog=$('a31QuickDialog'),quickPairs=$('a31QuickPairs'),quickTables=$('a31QuickTables'),quickPicked=$('a31QuickPicked'),quickWeek=$('a31QuickWeek');
 let qMode='',qTarget='',qConfigs=[],qPending=[],qMatrix=null,qSeq=0,qBusy=false,qOwner='';
 const qKey=r=>r.className+'|'+r.subject;
+const qOptional=r=>['Nội dung giáo dục của địa phương','Hoạt động trải nghiệm, hướng nghiệp'].includes(r.subject);
+let qDeferred=new Set(),qDeferredOwner='';
+function qSaved(x){return qMode==='real'&&remote.some(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status));}
+function qDefer(x,after){if(qBusy||qConfirming||qSaved(x)||qPending.some(r=>qKey(r)===qKey(x)))return;const k=qKey(x);if(after){qDeferred.add(k);x.checked=false;}else{qDeferred.delete(k);x.checked=true;}qInvalidate();qRenderConfigs();qMsg(after?'Đã chuyển '+x.className+' – '+x.subject+' sang đăng ký sau. Các ca khác vẫn được giữ.':'Đã đưa lớp – môn vào danh sách chọn. Mở ma trận để đăng ký.');}
 // Real GV and BGH simulation use the exact same multi-class dialog and renderer.
 function ownPairs(){return Array.from(new Map(slots().map(s=>[qKey(s),{className:s.className,subject:s.subject}])).values());}
 function openQuickOnEntry(){
@@ -704,7 +708,7 @@ function qAlive(seq){return quickDialog?.open&&seq===qSeq&&(qMode==='test'?testC
 // only when every class/subject pair has a selected or previously saved active slot.
 function qProgress(configs,pending,previous){
  const picked=new Set(pending.map(qKey)),saved=new Set(previous.map(qKey)),groups=new Map();
- for(const x of configs){if(!groups.has(x.className))groups.set(x.className,[]);groups.get(x.className).push(x);}
+ for(const x of configs.filter(r=>!qOptional(r))){if(!groups.has(x.className))groups.set(x.className,[]);groups.get(x.className).push(x);}
  const result={total:groups.size,selected:0,previous:0,missing:[],complete:0};
  for(const [cls,rows] of groups){
   const left=rows.filter(x=>!picked.has(qKey(x))&&!saved.has(qKey(x)));
@@ -730,15 +734,16 @@ function qRenderProgress(){
  if(p.missing.length){
   const missing=qEl('div');missing.className='a31-quick-missing';
   missing.append(qEl('strong',p.missing.some(x=>x.partial)?'Lớp/môn còn thiếu ca:':'Lớp chưa chọn ca:'));
-  for(const x of p.missing){
-   const detail=qEl('span',x.className+' – '+x.pairs.map(r=>r.subject+(!r.checked?' (chưa đưa vào ma trận)':'')).join(', '));detail.className='a31-missing-chip';missing.append(detail);
-  }box.append(missing);
+  for(const x of p.missing)for(const r of x.pairs)missing.append(qLaterRow(r));
+  box.append(missing);
  }else if(p.total){const ok=qEl('div','✓ Đã đủ ca cho tất cả các lớp trong danh mục.');ok.className='a31-quick-all-done';box.append(ok);}
+ const optional=qConfigs.filter(qOptional);if(optional.length){const section=qEl('div');section.className='a31-quick-missing';section.append(qEl('strong','Đăng ký bổ sung (nếu có) – chưa tính vào tỷ lệ bắt buộc'));for(const x of optional){if(qPending.some(r=>qKey(r)===qKey(x))||qSaved(x)){section.append(qEl('div',x.className+' – '+x.subject+' · '+(qSaved(x)?'Đã lưu':'Đang chọn')));}else section.append(qLaterRow(x));}box.append(section);}
  if(qMode==='test')box.append(qEl('small','Kiểm thử: tiến độ chỉ tính các ca mô phỏng đang chọn, không tính đăng ký đã lưu.'));
 }
+function qLaterRow(x){const deferred=qDeferred.has(qKey(x));const line=qEl('div');line.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0';const detail=qEl('span',x.className+' – '+x.subject+(deferred?' · Đăng ký sau':!x.checked?' · Chưa đưa vào ma trận':''));detail.className='a31-missing-chip';const b=qEl('button',deferred?'Đăng ký ngay':'Đăng ký sau');b.type='button';b.className='secondary';b.disabled=qBusy;b.style.cssText='padding:6px 10px;font-weight:700;color:#1556cb';b.onclick=()=>qDefer(x,!deferred);line.append(detail,b);return line;}
 function qControls(){
  $('a31QuickCount').textContent=qConfigs.filter(x=>x.checked).length+'/'+qConfigs.length+' lớp – môn';
- const all=$('a31QuickAll');all.checked=!!qConfigs.length&&qConfigs.every(x=>x.checked);all.indeterminate=qConfigs.some(x=>x.checked)&&!all.checked;
+ const all=$('a31QuickAll'),required=qConfigs.filter(x=>!qOptional(x)&&!qSaved(x)&&!qDeferred.has(qKey(x)));all.checked=!!required.length&&required.every(x=>x.checked);all.indeterminate=required.some(x=>x.checked)&&!all.checked;
  $('a31QuickPickedCount').textContent=qPending.length+' ca đang chọn';qRenderProgress();
  $('a31QuickCheck').disabled=qBusy||!qPending.length;
  $('a31QuickSave').hidden=qMode==='test';$('a31QuickSave').disabled=qBusy||!qPending.length;
@@ -746,11 +751,13 @@ function qControls(){
 }
 function qRenderConfigs(){
  quickPairs.replaceChildren();
+ let optionalHeading=false;
  for(const x of qConfigs){
+  if(qOptional(x)&&!optionalHeading){optionalHeading=true;const h=qEl('div','ĐĂNG KÝ BỔ SUNG (NẾU CÓ)');h.style.cssText='font-weight:800;color:#D97706;margin:14px 0 6px';quickPairs.append(h);}
   const card=qEl('div');card.className='a31-quick-pair';card.dataset.checked=String(x.checked);
   const label=qEl('label'),ck=qEl('input');ck.type='checkbox';ck.checked=x.checked;
-  const locked=qPending.some(r=>qKey(r)===qKey(x));ck.disabled=qBusy||locked;
-  ck.onchange=()=>{x.checked=ck.checked;qInvalidate();qRenderConfigs();qMsg('Đã đổi lớp; mở ma trận để cập nhật.');};
+  const locked=qPending.some(r=>qKey(r)===qKey(x)),saved=qSaved(x);ck.disabled=qBusy||locked||saved;
+  ck.onchange=()=>{x.checked=ck.checked;if(ck.checked)qDeferred.delete(qKey(x));qInvalidate();qRenderConfigs();qMsg('Đã đổi lớp; mở ma trận để cập nhật.');};
   label.append(ck,qEl('strong',x.className+' – '+x.subject+' · '+classSession(x.className)));card.append(label);
   const fields=qEl('div');fields.className='a31-quick-fields';
   function select(labelText,k,opts){
@@ -765,7 +772,7 @@ function qRenderConfigs(){
   if(x.roomChoice==='OTHER'){
    const l=qEl('label','Ghi rõ phòng'),i=qEl('input');i.value=x.other||'';i.maxLength=90;i.disabled=qBusy||locked||!x.checked;i.oninput=()=>{x.other=i.value;qInvalidate();qMsg('Đã đổi phòng; mở ma trận để cập nhật.');};l.append(i);fields.append(l);
   }
-  fields.hidden=!x.checked;card.append(fields);if(locked)card.append(qEl('small','Đã chọn ca; bỏ ca trước khi đổi thông tin.'));quickPairs.append(card);
+  fields.hidden=!x.checked;card.append(fields);if(locked)card.append(qEl('small','Đã chọn ca; bỏ ca trước khi đổi thông tin.'));else if(saved)card.append(qEl('small','Đã đăng ký trước'));else if(qDeferred.has(qKey(x)))card.append(qEl('small','Đăng ký sau – tích chọn để đăng ký lại.'));quickPairs.append(card);
  }qControls();
 }
 function qConfigRecords(){
@@ -784,7 +791,11 @@ function qRenderPending(){
  }qControls();
 }
 function qConflict(r){
- return qPending.some(x=>qKey(x)===qKey(r)||x.date===r.date&&x.session===r.session&&Number(x.start)<=Number(r.end)&&Number(r.start)<=Number(x.end));
+ return qHasConflict(qPending,r);
+}
+function qHasConflict(pending,r){return pending.some(x=>x.className!==r.className&&x.date===r.date&&x.session===r.session&&Number(x.start)<=Number(r.end)&&Number(r.start)<=Number(x.end));
+}
+function qReplaceClass(pending,r){return pending.filter(x=>x.className!==r.className).concat({...r});
 }
 function qDraw(m){
  quickTables.replaceChildren();quickTables.hidden=false;
@@ -803,8 +814,8 @@ function qDraw(m){
    b.onclick=()=>{
     if(qBusy||qMatrix!==m||!quickDialog.open)return;
     if(picked){qPending=qPending.filter(z=>qKey(z)!==qKey(picked));qInvalidate();qRenderPending();qRenderConfigs();void qLoad();return;}
-    if(state!=='AVAILABLE'){qMsg(state!==x.state?'Ca bị trùng với lựa chọn hiện tại.':x.reason||'Không đủ điều kiện.',true);return;}
-    qPending.push({...r});qRenderPending();qRenderConfigs();qDraw(m);qMsg('Đã chọn '+r.className+' – '+r.subject+'. Chọn tiếp các lớp khác; kiểm tra toàn bộ trước khi lưu.');
+    if(state!=='AVAILABLE'){qMsg(state!==x.state?'Ca bị trùng với lựa chọn của lớp khác.':x.reason||'Không đủ điều kiện.',true);return;}
+    const replaced=qPending.some(z=>z.className===r.className);qPending=qReplaceClass(qPending,r);qDeferred.delete(qKey(r));qRenderPending();qRenderConfigs();if(replaced){void qLoad();}else{qDraw(m);qMsg('Đã chọn '+r.className+' – '+r.subject+'. Chọn tiếp các lớp khác; kiểm tra toàn bộ trước khi lưu.');}
    };
    td.append(b);matrixBookingDetails(td,x);row.append(td);
   }body.append(row);}t.append(body);wrap.append(t);quickTables.append(wrap);
@@ -863,19 +874,19 @@ function qReset(){
 }
 function qOpen(mode,person,classes){
  if(qBusy||!quickDialog||typeof quickDialog.showModal!=='function')return;
- qMode=mode;qTarget=person.username;qOwner=actor?.username||'';qPending=[];qInvalidate();
+ qMode=mode;qTarget=person.username;qOwner=actor?.username||'';qPending=[];qInvalidate();const deferOwner=mode+'|'+qOwner+'|'+qTarget;if(qDeferredOwner!==deferOwner){qDeferred=new Set();qDeferredOwner=deferOwner;}
  const assessment=Array.from($('a21Assessment').options).find(o=>o.value==='Kiểm tra viết')?.value||Array.from($('a21Assessment').options).find(o=>o.value)?.value||'';
- const seen=new Set();qConfigs=classes.filter(r=>{const k=qKey(r);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi')).map(r=>({...r,checked:true,length:1,assessment,roomType:'CLASSROOM',roomChoice:qDefaultRoom(r.className),other:''}));
+ const seen=new Set();qConfigs=classes.filter(r=>{const k=qKey(r);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>Number(qOptional(a))-Number(qOptional(b))||a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi')).map(r=>({...r,checked:!qOptional(r)&&!qDeferred.has(qKey(r)),length:1,assessment,roomType:'CLASSROOM',roomChoice:qDefaultRoom(r.className),other:''}));
  if(mode==='real')qConfigs.forEach(x=>{if(remote.some(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status)))x.checked=false;});
  $('a31QuickTitle').textContent=mode==='test'?'KIỂM THỬ ĐĂNG KÝ NHIỀU LỚP':'ĐĂNG KÝ LỊCH KIỂM TRA KHÔNG TẬP TRUNG';$('a31QuickActor').textContent=person.name+' · '+person.team;$('a31QuickWarning').hidden=mode!=='test';
  quickWeek.value='2026-12-14';quickDialog.showModal();qRenderConfigs();qRenderPending();
- qMsg(mode==='test'?'Đã chọn tất cả lớp/môn để mô phỏng trên lịch thật. Rà soát phòng, số tiết và hình thức.':'Đã chọn mặc định các lớp/môn chưa đăng ký. Rà soát phòng, số tiết và hình thức.');
+ qMsg(mode==='test'?'Đã chọn tất cả lớp/môn để mô phỏng trên lịch thật. Rà soát phòng, số tiết và hình thức.':'Đã chọn mặc định các lớp/môn chính chưa đăng ký. GDĐP và HĐTN–HN chọn bổ sung nếu có. Mỗi lớp chỉ chọn một ca trong một lượt.');
  if(qConfigs.some(x=>x.checked)&&qConfigs.filter(x=>x.checked).every(x=>x.roomChoice&&x.assessment))void qLoad();
 }
 if(quickEntry&&quickDialog){
  $('a31QuickOpen').onclick=()=>{if(ready&&!busy&&actor?.username)qOpen('real',actor,ownPairs());};
  $('a31QuickTestOpen').onclick=()=>{const t=testPerson();if(!testCap||!t){testMsg('Chọn giáo viên trước.',true);return;}qOpen('test',t,t.classes||[]);};
- $('a31QuickAll').onchange=e=>{qConfigs.forEach(x=>{if(!qPending.some(r=>qKey(r)===qKey(x)))x.checked=e.target.checked;});qInvalidate();qRenderConfigs();qMsg('Đã đổi danh sách lớp. Mở ma trận để cập nhật.');};
+ $('a31QuickAll').onchange=e=>{qConfigs.forEach(x=>{if(!qOptional(x)&&!qSaved(x)&&!qDeferred.has(qKey(x))&&!qPending.some(r=>qKey(r)===qKey(x)))x.checked=e.target.checked;});qInvalidate();qRenderConfigs();qMsg('Đã đổi danh sách lớp. Mở ma trận để cập nhật.');};
  $('a31QuickClose').onclick=()=>qClose();quickDialog.addEventListener('cancel',e=>{e.preventDefault();qClose();});$('a31QuickMatrix').onclick=()=>void qLoad();quickWeek.onchange=()=>void qLoad();$('a31QuickCheck').onclick=()=>void qCheck();$('a31QuickSave').onclick=()=>void qSave();
 }
 
