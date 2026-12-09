@@ -819,3 +819,65 @@ function hvaKTLGet_(action,p){
  return hvaJSON_(d);
 }
 function hvaKTLPostDispatch_(action,p){return hvaJSON_(hvaKTLPost_(action,p));}
+
+
+/**
+ * KT01 full read-only diagnostic. Run manually from Apps Script editor.
+ * No Router, no writes, no real submissions, no notices, no permissions changes.
+ */
+function HVA_KT01_FULL_AUDIT(){
+ var started=Date.now(),report={version:'KT01_FULL_AUDIT_R1',at:new Date().toISOString(),readOnly:true,checks:[],issues:[],stats:{},manual:[]};
+ var items=[],batches=[],notices=[],src=null,grid=null,windowState=null,cache=Object.create(null),badPairs=0,badRecords=0;
+ function add(name,status,detail){report.checks.push({name:name,status:status,detail:detail||''});}
+ function issue(scope,detail){report.issues.push({scope:scope,detail:String(detail||'').slice(0,500)});}
+ function test(name,fn){try{var v=fn();if(v===false)throw Error('Điều kiện kiểm tra không đạt.');add(name,'PASS',typeof v==='string'?v:'');}catch(e){add(name,'FAIL',String(e.message||e));}}
+ function readJsonSheet(name,headers){
+  if(typeof hvaEdosDatabaseForSheet_!=='function')throw Error('Thiếu ánh xạ CSDL chuẩn.');
+  var sh=SpreadsheetApp.openById(hvaEdosDatabaseForSheet_(name)).getSheetByName(name);
+  if(!sh)throw Error('Không tìm thấy '+name);
+  if(sh.getRange(1,1,1,headers.length).getDisplayValues()[0].join('|')!==headers.join('|'))throw Error('Sai cấu trúc '+name);
+  if(sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,headers.length).getValues().map(function(v,i){
+   if(!v.some(function(x){return x!==''&&x!==null;}))return null;
+   var d;try{d=JSON.parse(v[headers.length-1]);}catch(e){throw Error('JSON không hợp lệ tại '+name+' dòng '+(i+2));}
+   if(!d||!d.id||String(v[0])!==String(d.id))throw Error('ID không hợp lệ tại '+name+' dòng '+(i+2));
+   return {row:i+2,data:d};
+  }).filter(Boolean);
+ }
+ test('01. Hàm tích hợp Backend',function(){var missing=[];if(typeof nvsActor_!=='function')missing.push('nvsActor_');if(typeof hvaTraCuuNhanSuTheoUser_!=='function')missing.push('hvaTraCuuNhanSuTheoUser_');if(typeof nvsGetPeople_!=='function')missing.push('nvsGetPeople_');if(typeof hvaEdosDatabaseForSheet_!=='function')missing.push('hvaEdosDatabaseForSheet_');if(typeof hvaJSON_!=='function')missing.push('hvaJSON_');if(typeof CommonDb==='undefined')missing.push('CommonDb');if(missing.length)throw Error('Thiếu: '+missing.join(', '));return 'Các hàm phụ thuộc tồn tại; chưa kiểm tra Router HTTP.';});
+ test('02. Đọc thiết lập đợt đăng ký',function(){windowState=hvaKTLWindow_();report.stats.window=hvaKTLWindowPublic_(windowState);delete report.stats.window.updatedBy;if(windowState.status==='UNCONFIGURED'||!isFinite(Date.parse(windowState.opensAt))||!(Date.parse(windowState.closesAt)>Date.parse(windowState.opensAt)))throw Error('Chưa cấu hình hoặc sai thời hạn.');return windowState.status+' | phiên bản '+windowState.revision;});
+ if(windowState&&windowState.status==='OPEN')add('03. An toàn nghiệm thu','WARN','Đang mở đăng ký. Kết quả đọc có thể thay đổi trong lúc kiểm tra.');else add('03. An toàn nghiệm thu','INFO','Không thay đổi trạng thái đợt.');
+ test('04. Đọc bảng lịch',function(){items=readJsonSheet('DH_KT01_LICH_KTTT',HVA_KTL_HEADERS_);report.stats.schedules=items.length;var seen=Object.create(null);items.forEach(function(x){if(seen[x.data.id])throw Error('Trùng ID dòng '+x.row);seen[x.data.id]=true;if(!x.data.username||!x.data.status)throw Error('Thiếu tài khoản/trạng thái dòng '+x.row);});return items.length+' bản ghi';});
+ test('05. Đọc hồ sơ tổ',function(){batches=readJsonSheet('DH_KT01_LICH_DUYET_TO',HVA_KTL_BATCH_HEADERS_);report.stats.batches=batches.length;return batches.length+' hồ sơ';});
+ test('06. Đọc thông báo',function(){notices=readJsonSheet('DH_KT01_THONG_BAO',['ID','Loai','To CM','Nguoi gui','Noi dung','Thoi diem','Nguoi da doc','JSON']);report.stats.notices=notices.reduce(function(o,x){var k=x.data.kind||'UNKNOWN';o[k]=(o[k]||0)+1;return o;},{});var seen=Object.create(null);notices.forEach(function(x){if(seen[x.data.id])throw Error('Trùng thông báo dòng '+x.row);seen[x.data.id]=true;if(x.data.kind==='WINDOW_PUBLISH'&&(!Array.isArray(x.data.targets)||!x.data.targets.length))issue('Thông báo dòng '+x.row,'Không có người nhận');});return notices.length+' thông báo; giữ nguyên người nhận và trạng thái đã đọc.';});
+ if(!notices.some(function(x){return x.data.kind==='WINDOW_PUBLISH';}))add('07. Thông báo phát hành đợt','WARN','Chưa thấy bản WINDOW_PUBLISH trong nguồn KT01.');else add('07. Thông báo phát hành đợt','INFO','Có bản ghi; phải kiểm tra hiển thị và người nhận bằng phiên GV thật.');
+ test('08. Nguồn PCCM chính thức',function(){src=hvaKTLPccmSource_();report.stats.pccm={total:src.pairs.length,required:src.pairs.filter(function(x){return x.required;}).length,optional:src.pairs.filter(function(x){return !x.required;}).length};src.errors.forEach(function(e){issue('PCCM '+e.team,e.message);});if(src.errors.length)throw Error(src.errors.length+' lỗi nguồn PCCM.');return report.stats.pccm.required+' lớp–môn bắt buộc; '+report.stats.pccm.optional+' bổ sung';});
+ test('09. Nguồn TKB chính',function(){grid=hvaKTLTkbGrid_();return grid.length+' dòng nguồn TKB';});
+ test('10. TKB trái buổi GDTC, GDQP–AN',function(){var a=HVA_KTL_EXTRA_TKB_,names=Array.from(new Set(a.map(function(x){return x.teacher;}))),slots=[];names.forEach(function(n){slots=slots.concat(hvaKTLExtraSlots_(n));});if(a.length!==62||slots.length!==124)throw Error('Sai số ca/tiết trong ảnh chụp nguồn hiện hành.');['GDTC','GDQP&AN'].forEach(function(sub){if(new Set(a.filter(function(x){return x.subject===sub;}).map(function(x){return x.cls;})).size!==30)throw Error('Thiếu lớp '+sub);});if(slots.some(function(x){return x.session!==hvaKTLSubjectSession_(x.className,x.subject);}))throw Error('Sai buổi GDTC/QPAN.');report.stats.extra={blocks:a.length,periods:slots.length,teachers:names.length};return '30 lớp GDTC; 30 lớp GDQP–AN; 62 ca 2 tiết.';});
+ test('11. Tính tuần GDQP–AN',function(){var w=['2026-12-14','2026-12-21','2026-12-28','2027-01-04'].map(function(d){return {date:d,week:hvaKTLWeekNumber_(d)};});report.stats.qpanWeeks=w;if(!w.every(function(x,i){return i===0||x.week===w[i-1].week+1;}))throw Error('Mốc tuần không liên tục.');return w.map(function(x){return x.date+': tuần '+x.week;}).join('; ');});
+ add('12. Xác nhận mốc tuần GDQP–AN','MANUAL','BGH đối chiếu mốc tuần 1 thực tế với HVA_KTL_QPAN_WEEK1 (mặc định 07/09/2026).');
+ if(src&&grid){
+  src.pairs.forEach(function(p){try{var k=hvaKTLNameKey_(p.username);if(!cache[k])cache[k]=hvaKTLRegistration_({name:p.name},grid);var c=cache[k],slots=c.slots.filter(function(s){return s.className===p.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(p.subject)&&s.session===hvaKTLSubjectSession_(p.className,p.subject);});if(!slots.length)throw Error('Không có lớp–môn đúng buổi trong TKB.');var eligible=false;for(var d=new Date('2026-12-14T00:00:00Z');d.toISOString().slice(0,10)<='2027-01-05'&&!eligible;d.setUTCDate(d.getUTCDate()+1)){var date=d.toISOString().slice(0,10),day=d.getUTCDay();slots.some(function(s){if(s.day!==day||!hvaKTLSlotOnDate_(s,date))return false;try{hvaKTLTime_({date:date,className:p.className,subject:p.subject,session:s.session,start:s.period,end:s.period,assessment:'Kiểm tra viết',roomType:'CLASSROOM',room:'AUDIT_ONLY'});eligible=true;return true;}catch(_){return false;}});}if(!eligible)throw Error('Không có tiết hợp lệ trong đợt KH400.');}catch(e){badPairs++;issue('PCCM ↔ TKB'+(p.required?' (bắt buộc)':' (bổ sung)'),p.name+' – '+p.className+' – '+p.subject+': '+String(e.message||e));}});
+  report.stats.pccmTkb={total:src.pairs.length,matched:src.pairs.length-badPairs,needsReview:badPairs};
+  add('13. Đối chiếu toàn bộ PCCM–TKB',badPairs?'FAIL':'PASS',report.stats.pccmTkb.matched+'/'+src.pairs.length+' cặp khớp');
+ }else add('13. Đối chiếu toàn bộ PCCM–TKB','BLOCKED','Thiếu nguồn PCCM/TKB.');
+ if(grid){
+  var statusCounts={};items.forEach(function(x){var d=x.data;statusCounts[d.status]=(statusCounts[d.status]||0)+1;if(['CANCELLED','RETURNED'].indexOf(d.status)>=0)return;try{if(['DRAFT','WAIT_TTCM','WAIT_BGH','APPROVED'].indexOf(d.status)<0)throw Error('Trạng thái không hợp lệ.');var checked=hvaKTLTime_(d);hvaKTLCheckRecordTkb_(Object.assign({},checked,{username:d.username}),grid,cache);hvaKTLClash_(d,items,d.id);if(src&&!src.pairs.some(function(p){return hvaKTLNameKey_(p.username)===hvaKTLNameKey_(d.username)&&hvaKTLNorm_(p.team)===hvaKTLNorm_(d.team)&&p.key===hvaKTLPccmKey_(d.className,d.subject);}))throw Error('Lịch không khớp PCCM hiện đọc.');}catch(e){badRecords++;issue('Lịch dòng '+x.row,d.teacher+' – '+d.className+' – '+d.subject+': '+String(e.message||e));}});
+  report.stats.statusCounts=statusCounts;report.stats.invalidActiveRecords=badRecords;
+  add('14. Kiểm tra từng lịch đã lưu',badRecords?'FAIL':'PASS',badRecords+' bản ghi cần xử lý; không sửa tự động.');
+ }else add('14. Kiểm tra từng lịch đã lưu','BLOCKED','Thiếu TKB.');
+ test('15. Liên kết hồ sơ tổ và trạng thái',function(){var bad=0;items.forEach(function(x){var d=x.data;if(['WAIT_BGH','APPROVED'].indexOf(d.status)<0)return;var b=batches.find(function(y){return y.data.id===d.batchId;});if(!b||b.data.status!==d.status||hvaKTLNorm_(b.data.team)!==hvaKTLNorm_(d.team)){bad++;issue('Hồ sơ tổ',d.className+' – '+d.subject+': thiếu hoặc sai liên kết gói lịch.');}});batches.forEach(function(x){var b=x.data;if(['WAIT_BGH','APPROVED'].indexOf(b.status)<0)return;var linked=items.filter(function(y){return y.data.batchId===b.id;});if(linked.length!==Number(b.count)){bad++;issue('Hồ sơ tổ '+b.team,'Số lịch không khớp gói hồ sơ.');}if(!b.chiefProof||!b.chiefProof.contentHash||(b.status==='APPROVED'&&(!b.approvalProof||!b.approvalProof.contentHash))){bad++;issue('Hồ sơ tổ '+b.team,'Thiếu bằng chứng xác nhận/phê duyệt; cần kiểm tra bản ký.');}});if(bad)throw Error(bad+' lỗi liên kết/hồ sơ.');return 'Không phát hiện sai liên kết trong dữ liệu đã đọc.';});
+ if(src){report.stats.teamProgress=Object.keys(src.teams).map(function(k){var t=src.teams[k],p=hvaKTLPccmReview_(t,items,src,true);return {team:t,total:p.total,submitted:p.submitted,teacherTotal:p.teacherTotal,teacherDone:p.teacherDone,ready:p.ready,errors:p.errors.length};});add('16. Tiến độ từng tổ','INFO','Chỉ tính lớp–môn bắt buộc đúng người đã gửi; chưa hoàn thành không phải lỗi vận hành.');}
+ test('17. Quy tắc số môn mỗi buổi',function(){if(hvaKTLSessionLimit_('Sáng')!==3||hvaKTLSessionLimit_('Chiều')!==2)throw Error('Chưa đúng quy tắc đã thống nhất: sáng tối đa 3, chiều tối đa 2.');return 'Sáng 3; chiều 2';});
+ test('18. Mô phỏng khóa đợt',function(){var blocked=false;try{hvaKTLWindowGate_({status:'CLOSED',allowEdit:true},false);}catch(_){blocked=true;}if(!blocked)throw Error('Không chặn ghi khi đóng.');hvaKTLWindowGate_({status:'OPEN',allowEdit:true},true);return 'Chặn đóng, cho phép sửa khi mở và được cấp quyền.';});
+ test('19. Mô phỏng phạm vi thông báo',function(){var a={username:'chief',team:'Tổ A',chief:true},b={username:'other',team:'Tổ B',chief:true},g={username:'gv',team:'Tổ A',chief:false},n={kind:'TEAM_READY',team:'Tổ A'};if(!hvaKTLNoticeAllowed_(n,a)||hvaKTLNoticeAllowed_(n,b)||hvaKTLNoticeAllowed_(n,g))throw Error('Thông báo hoàn thành sai phạm vi.');return 'Đúng tổ TTCM, không cấp sang tổ khác/GV.';});
+ report.manual=['Router HTTP và phiên đăng nhập sau deploy: kiểm tra GV/TTCM/BGH/TPCM theo QT02.','Mở thông báo đã phát hành trên tài khoản GV thật; không phát hành lại tự động.','Ma trận trên trình duyệt; lưu/sửa/gửi TTCM chỉ trên bản sao test.','Việc của tôi; ký xác nhận TTCM; trình BGH; phê duyệt; xuất Excel/PDF trên bản sao test.','Xác minh mốc tuần GDQP–AN và dữ liệu sai lệch PCCM/TKB.'];
+ report.summary=report.checks.reduce(function(o,x){o[x.status]=(o[x.status]||0)+1;return o;},{});
+ report.result=report.summary.FAIL||report.summary.BLOCKED?'NOT_PASS':'REVIEW_REQUIRED';
+ report.durationMs=Date.now()-started;
+ Logger.log(JSON.stringify({version:report.version,result:report.result,readOnly:true,summary:report.summary,stats:report.stats,durationMs:report.durationMs}));
+ report.checks.forEach(function(x){Logger.log('['+x.status+'] '+x.name+' | '+x.detail);});
+ report.issues.forEach(function(x){Logger.log('[CHI TIẾT] '+x.scope+' | '+x.detail);});
+ report.manual.forEach(function(x){Logger.log('[NGHIỆM THU THỰC TẾ] '+x);});
+ return report;
+}
