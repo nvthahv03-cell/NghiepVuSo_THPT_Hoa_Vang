@@ -345,6 +345,32 @@ function hvaKTLClash_(r,items,except){
     ' trong cùng buổi và trùng tiết. Hãy chọn phòng hoặc tiết khác.');
 
 }
+// KT01 internal confirmation, reuse A1.1/DTHT verifier; never persist CCCD, token or signature image.
+function hvaKTLHash_(value){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value)));}
+function hvaKTLSnapshot_(rows){
+ return hvaKTLHash_(JSON.stringify(rows.map(function(x){var d=x.data;return [d.id,d.username,d.teacher,d.team,d.className,d.subject,d.date,d.session,Number(d.start),Number(d.end),d.assessment,d.roomType,d.room];}).sort(function(a,b){return String(a[0]).localeCompare(String(b[0]));})));
+}
+function hvaKTLSigningProof_(p,actor,rows,stage,reference,now,note){
+ var s=p.signing||{},snapshot=hvaKTLSnapshot_(rows);
+ if(s.version!=='KT01_SIGN_R1'||s.confirmed!==true||s.snapshot!==snapshot)throw Error('Hồ sơ đã thay đổi hoặc chưa xác nhận nội dung; tải lại và ký lại.');
+ if(['PAPER','ELECTRONIC'].indexOf(s.method)<0)throw Error('Chọn hình thức ký.');
+ var proof={version:'KT01_SIGN_R1',stage:stage,reference:reference,username:actor.username,name:actor.name,at:now,method:s.method,snapshot:snapshot,contentHash:hvaKTLHash_(JSON.stringify([stage,reference,snapshot,String(note||'')])),status:'CHO_KY_TAY'};
+ if(s.method==='ELECTRONIC'){
+  if(typeof hvaA11VerifyElectronic_!=='function')throw Error('Backend chưa có bộ xác thực chữ ký điện tử A1.1; không thể ký.');
+  var checked=hvaA11VerifyElectronic_(p,actor,{verificationToken:s.verificationToken,signerVerified:s.signerVerified,signed:s.signed,chuKyBase64:s.chuKyBase64});
+  if(!checked||!checked.hash||!checked.verificationToken)throw Error('Chưa xác nhận được bằng chứng ký.');
+  proof.status='XAC_NHAN_DIEN_TU_NOI_BO';proof.imageHash=checked.hash;
+  CacheService.getScriptCache().remove('HVA_A11_SIGN_'+checked.verificationToken);
+ }
+ return proof;
+}
+function hvaKTLTeamTask_(actor,items,batches,review){
+ if(!actor.chief||!review)return null;
+ var key=hvaKTLNorm_(actor.team),active=batches.filter(function(x){return hvaKTLNorm_(x.data.team)===key&&['WAIT_BGH','APPROVED'].indexOf(x.data.status)>=0;});
+ if(active.length)return {id:'KT01_TEAM:'+key,team:actor.team,status:'DONE',count:active[0].data.count};
+ if(!review.ready)return null;
+ return {id:'KT01_TEAM:'+key,team:actor.team,status:'PENDING',count:review.total};
+}
 function hvaKTLList_(action,p){
  var actor=hvaKTLActor_(p);
  if(action==='ktScheduleList'&&String(p.view||'')==='adminOverview'){
@@ -361,18 +387,20 @@ function hvaKTLList_(action,p){
    return x.data.username===actor.username ||
     (x.data.status!=='DRAFT'&&(actor.bgh||actor.chief&&hvaKTLNorm_(x.data.team)===hvaKTLNorm_(actor.team)));
   });
-  return {ok:true,success:true,items:mine.map(function(x){
+  var review=actor.chief?hvaKTLPccmReview_(actor.team,items):null;
+  var teamRows=actor.chief?items.filter(function(x){return hvaKTLNorm_(x.data.team)===hvaKTLNorm_(actor.team)&&x.data.status==='WAIT_TTCM';}):[];
+  return {ok:true,success:true,signingVersion:'KT01_SIGN_R1',teamSnapshot:teamRows.length?hvaKTLSnapshot_(teamRows):'',teamTask:hvaKTLTeamTask_(actor,items,batches,review),items:mine.map(function(x){
    var d=Object.assign({},x.data),b=batchIndex[d.batchId];
    // Server-originated approver details, never trust client-submitted names.
    if(b){d.review={chief:b.chief||'',chiefName:b.chiefName||b.chief||'',
     confirmedAt:b.submittedAt||'',approver:b.approver||'',approverName:b.approverName||b.approver||'',
     approvedAt:b.decidedAt||'',comment:b.comment||'',batchStatus:b.status||''};}
    return d;
-  }),registration:registration,inbox:hvaKTLInbox_(actor),pccm:actor.chief?hvaKTLPccmReview_(actor.team,items):null,actor:{username:actor.username,team:actor.team,name:actor.name,chief:actor.chief,bgh:actor.bgh,testAllowed:actor.testAllowed===true}};
+  }),registration:registration,inbox:hvaKTLInbox_(actor),pccm:review,actor:{username:actor.username,team:actor.team,name:actor.name,chief:actor.chief,bgh:actor.bgh,testAllowed:actor.testAllowed===true}};
  }
  if(!actor.bgh&&!actor.chief)throw Error('Chỉ TTCM/BGH xem được hồ sơ trình duyệt.');
- var bs=batches.filter(function(x){return actor.bgh||hvaKTLNorm_(x.data.team)===hvaKTLNorm_(actor.team);}).map(function(x){return x.data;});
- return {ok:true,success:true,batches:bs,actor:{username:actor.username,team:actor.team,chief:actor.chief,bgh:actor.bgh}};
+ var bs=batches.filter(function(x){return actor.bgh||hvaKTLNorm_(x.data.team)===hvaKTLNorm_(actor.team);}).map(function(x){var d=Object.assign({},x.data);if(d.status==='WAIT_BGH')d.snapshot=hvaKTLSnapshot_(items.filter(function(y){return y.data.batchId===d.id;}));return d;});
+ return {ok:true,success:true,signingVersion:'KT01_SIGN_R1',batches:bs,actor:{username:actor.username,team:actor.team,chief:actor.chief,bgh:actor.bgh}};
 }
 
 /* A.3.1 TEST R1: explicit read-only route, before CommonDb.ensureSheet and lock.
@@ -598,6 +626,7 @@ function hvaKTLPost_(action,p){
    var batch={id:'KTLTO-'+Utilities.getUuid(),team:actor.team,status:'WAIT_BGH',
     chief:actor.username,chiefName:actor.name,submittedAt:now,approver:'',approverName:'',decidedAt:'',comment:'',
     completenessNote:reason,count:teamRows.length,version:1};
+   batch.chiefProof=hvaKTLSigningProof_(p,actor,teamRows,'TEAM_SUBMIT',batch.id,now,reason);
    teamRows.forEach(function(x){x.data.status='WAIT_BGH';x.data.batchId=batch.id;x.data.updatedAt=now;sh.getRange(x.row,1,1,15).setValues([hvaKTLRow_(x.data)]);});
    bh.appendRow(hvaKTLBatchRow_(batch));hvaKTLLog_('TEAM_SUBMIT',actor,batch.id,'TTCM: '+actor.name+' | '+reason);
    hvaKTLNotice_('TEAM_SUBMIT',actor,batch.id,'TTCM '+actor.name+' trình BGH '+teamRows.length+
@@ -617,6 +646,7 @@ function hvaKTLPost_(action,p){
     try{var checked=hvaKTLTime_(x.data);hvaKTLCheckRecordTkb_(Object.assign({},checked,{username:x.data.username}),tkbGrid,tkbCache);hvaKTLClash_(x.data,items,x.data.id);}
     catch(err){throw Error('Lịch '+x.data.className+' – '+x.data.subject+': '+String(err.message||err));}
    });}
+   if(decision==='APPROVED')hit.data.approvalProof=hvaKTLSigningProof_(p,actor,selected,'BGH_APPROVE',bid,now,comment);
    hit.data.status=decision;hit.data.approver=actor.username;hit.data.approverName=actor.name;hit.data.decidedAt=now;hit.data.comment=comment;
    bh.getRange(hit.row,1,1,10).setValues([hvaKTLBatchRow_(hit.data)]);
    selected.forEach(function(x){x.data.status=decision==='APPROVED'?'APPROVED':'WAIT_TTCM';x.data.updatedAt=now;
