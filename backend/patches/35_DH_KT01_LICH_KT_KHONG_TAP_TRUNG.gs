@@ -282,7 +282,7 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
  return {version:'A31_MATRIX_R3',bookingOverlay:'A31_BOOKINGS_R1',week:week,length:length,dates:dates,cells:cells,teachingSessions:ctx.teachingSessions||hvaKTLTeachingSessions_(ctx.slots)};
 }
 
-function hvaKTLSessionLimit_(session){return session==='Sáng'?3:2;}
+function hvaKTLSessionLimit_(session){return 2;}
 function hvaKTLActiveClassDay_(items,cls,date,session,except){
  return items.map(function(x){return x.data;}).filter(function(x){return x.id!==except&&['CANCELLED','RETURNED'].indexOf(x.status)<0&&x.className===cls&&x.date===date&&x.session===session;});
 }
