@@ -116,6 +116,7 @@ window.HVAKTExport?.mount(ktExportHost,{kind:'management',load:()=>jsonp('ktSche
 function localDateTime(s){if(!s)return '';const d=new Date(s);if(!Number.isFinite(d.getTime()))return '';return new Date(d.getTime()+7*3600000).toISOString().slice(0,16);}
 function paintWindow(){
  const w=registrationWindow;const pane=$('ktlWindowPanel');pane.hidden=!actor?.bgh;if(!actor?.bgh)return;
+ if(new URLSearchParams(location.search).get('view')==='registration-window'&&!pane.dataset.opened){pane.dataset.opened='1';pane.open=true;requestAnimationFrame(()=>pane.scrollIntoView({block:'start',behavior:'smooth'}));}
  const supported=w?.version==='KT01_WINDOW_R1';
  $('ktlWindowState').textContent=supported?({UNCONFIGURED:'Chưa thiết lập. Chưa mở đăng ký.',OPEN:'ĐANG MỞ ĐĂNG KÝ',SCHEDULED:'Chưa đến giờ mở',CLOSED:'Đã đóng thủ công',EXPIRED:'Đã hết hạn'}[w.status]||w.status):'Cần cập nhật module 35 mới.';
  $('ktlWindowStart').value=localDateTime(w?.opensAt);$('ktlWindowEnd').value=localDateTime(w?.closesAt);$('ktlWindowEdit').checked=w?.allowEdit===true;$('ktlWindowClosed').checked=w?.closed===true;
