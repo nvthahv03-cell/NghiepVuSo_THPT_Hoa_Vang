@@ -478,10 +478,12 @@ function hvaKTLTestRoute_(actor,p){
 /* A31 QUICK R1: read-only merged matrix, explicit staged validation, one batch draft write under existing lock. */
 function hvaKTLQuickValidate_(records,ctx,items,actor){
  if(!Array.isArray(records)||records.length>30)throw Error('Tối đa 30 ca mỗi lượt.');
- var staged=[],all=items.slice();
+ var staged=[],all=items.slice(),selectedClasses=Object.create(null);
  records.forEach(function(raw,i){
   try{
    var r=hvaKTLTime_(raw||{});hvaKTLCheckTkb_(r,ctx);
+   if(selectedClasses[r.className])throw Error('Mỗi lớp chỉ chọn 01 ca trong một lượt đăng ký.');
+   selectedClasses[r.className]=true;
    var d=Object.assign({},r,{id:'QUICK_PENDING_'+i,username:actor.username,teacher:actor.name,team:actor.team,status:'PENDING_SELECTION'});
    hvaKTLClash_(d,all,'');staged.push(d);all.push({data:d});
   }catch(e){throw Error('Ca '+(i+1)+' ('+String(raw&&raw.className||'?')+'): '+String(e.message||e));}
@@ -490,7 +492,7 @@ function hvaKTLQuickValidate_(records,ctx,items,actor){
 }
 function hvaKTLQuickMatrix_(p,ctx,items,actor){
  var pairs=p.pairs;if(!Array.isArray(pairs)||!pairs.length||pairs.length>30)throw Error('Chọn từ 1 đến 30 lớp/môn.');
- var pending=hvaKTLQuickValidate_(p.pending||[],ctx,items,actor),all=items.concat(pending.map(function(d){return {data:d};}));
+ var pending=hvaKTLQuickValidate_(p.pending||[],ctx,items,actor);
  var keys=Object.create(null),matrices=[],week=String(p.week||'');
  pairs.forEach(function(raw){
   var k=String(raw.className)+'|'+hvaKTLSubjectKey_(raw.subject);
@@ -498,6 +500,8 @@ function hvaKTLQuickMatrix_(p,ctx,items,actor){
   keys[k]=true;
   var n=Number(raw.length);if(!Number.isInteger(n)||n<1||n>5)throw Error('Số tiết không hợp lệ.');
   if(!ctx.slots.some(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);}))throw Error('Lớp/môn ngoài TKB.');
+  // A new candidate may replace the unsaved choice of its own class only. Never exclude saved records.
+  var all=items.concat(pending.filter(function(d){return d.className!==String(raw.className);}).map(function(d){return {data:d};}));
   var m=hvaKTLMatrix_(raw,ctx,all,actor.username,'',week,n);
   matrices.push({raw:raw,m:m});
  });
