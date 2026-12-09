@@ -394,7 +394,7 @@ try{
   const entered=cccd.value.trim();cccd.value='';
   try{const a=window.HVAPersonnel?.ensureAuth?.();if(!a?.getSessionState?.().validLocal||!window.HVA_QUANTRI_ACCESS.viewer()||actor.username!==currentActor)throw Error('Phiên không hợp lệ.');
    const token=a.withAuthBody({}).sessionToken;
-   const response=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nvsA11VerifySigner',sessionToken:token,cccd:entered})});
+   const response=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nvsA11VerifySigner',sessionToken:token,username:currentActor,cccd:entered})});
    const d=await response.json();if(closed||mode.value!=='electronic'||a.withAuthBody({}).sessionToken!==token||actor.username!==currentActor)return;
    if(!response.ok||!(d?.ok===true||d?.success===true)||!d.verificationToken)throw Error('Máy chủ chưa xác nhận CCCD hoặc chưa cấp mã xác minh.');
    verified=true;verifiedToken=token;feedback.textContent='Đã xác thực CCCD chính chủ. Tải ảnh chữ ký và xác nhận bản xem trước.';refresh();
@@ -461,7 +461,7 @@ const groups=[
 ['I. QUẢN TRỊ NGHIỆP VỤ',[
 ['A.1 – Hồ sơ chuyên môn',[['Hộp tiếp nhận hồ sơ nhóm A','./NVS_A22_HopTiepNhan.html'],['Kế hoạch bài dạy',''],['Sổ chủ nhiệm điện tử',''],['Hồ sơ tổ chuyên môn',''],['Hồ sơ giáo dục hòa nhập','']]],
 ['A.2 – Báo cáo công tác',[['Tra cứu tổng hợp EDOS','./NVS_QuanTri_TraCuu.html'],['Tiến độ thực hiện chương trình',''],['Công tác chuyển đổi số','']]],
-['A.3 – Kiểm tra, đánh giá',[['A.3.1 – Đăng ký lịch kiểm tra','#kt01Admin'],['Hồ sơ chờ phê duyệt KT01','./KT04_ToChucKiemTraVaThi.html'],['Hồ sơ đợt kiểm tra',''],['Kiểm tra bù, kiểm tra lại','']]],
+['A.3 – Kiểm tra, đánh giá',[['A.3.1 – Đăng ký lịch kiểm tra','#kt01Admin'],['Hồ sơ chờ phê duyệt KT01','./KT04_ToChucKiemTraVaThi.html?edrev=20261209sign1'],['Hồ sơ đợt kiểm tra',''],['Kiểm tra bù, kiểm tra lại','']]],
 ['A.4 – Nghiên cứu khoa học',[['Hồ sơ nghiên cứu khoa học','']]],
 ['A.5 – Hoạt động giáo dục',[['Dạy bù – Dạy thay','']]],
 ['A.6 – Nghiệp vụ khác',[['Đề nghị mở lại nghiệp vụ','#nvReopenHub']]]]],
