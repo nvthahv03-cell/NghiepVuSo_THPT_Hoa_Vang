@@ -3,14 +3,15 @@
 (function(){
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
+const pageView=new URLSearchParams(location.search).get('view')||'',windowOnly=pageView==='registration-window',approvalOnly=pageView==='approval';
 const root=document.createElement('section');root.className='panel';root.id='kt01ScheduleModule';root.style.cssText='padding:20px;margin:16px 0;border:2px solid #9acded;border-radius:16px;background:white';
 root.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-<h2 style="color:#D97706;margin:0">Điều phối lịch kiểm tra tại lớp</h2>
+<h2 id="ktlWorkspaceTitle" style="color:#1556cb;margin:0">Điều phối lịch kiểm tra tại lớp</h2>
 <button id="ktlRefresh" type="button" style="padding:11px 14px;border:1px solid #a8cde6;border-radius:9px">Làm mới lịch</button></div>
 <div id="ktlInfo" style="font-size:13px;margin:13px 0;padding:12px;background:#eef7ff;border-radius:9px" role="status">Đang kiểm tra kết nối Backend…</div>
 <div id="ktlActorInfo" style="font-size:12px;color:#164b73;padding:10px 12px;background:#f4faff;border:1px solid #d3e7f6;border-radius:9px" aria-live="polite">Đang xác minh tài khoản EDOS…</div>
 <details id="ktlWindowPanel" hidden style="margin:14px 0;border:1px solid #bdd5f4;border-radius:10px;padding:14px;background:#f8fbff"><summary style="font-weight:800;color:#1556cb;cursor:pointer">THIẾT LẬP ĐỢT ĐĂNG KÝ – CUỐI HỌC KỲ I</summary>
-<p id="ktlWindowState" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px"><label>Mở đăng ký (giờ Việt Nam)<input id="ktlWindowStart" type="datetime-local" style="display:block;width:100%"></label><label>Hết hạn đăng ký (giờ Việt Nam)<input id="ktlWindowEnd" type="datetime-local" style="display:block;width:100%"></label></div>
+<p id="ktlWindowState" role="status"></p><div class="ktl-window-grid"><section class="ktl-date-block"><strong>01. MỞ ĐĂNG KÝ</strong><div class="ktl-date-fields"><label>Ngày mở <input id="ktlWindowStart" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label><label>Giờ mở <input id="ktlWindowStartTime" type="text" inputmode="numeric" maxlength="5" placeholder="HH:mm" autocomplete="off"></label></div></section><section class="ktl-date-block"><strong>02. HẾT HẠN ĐĂNG KÝ</strong><div class="ktl-date-fields"><label>Ngày hết hạn <input id="ktlWindowEnd" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label><label>Giờ hết hạn <input id="ktlWindowEndTime" type="text" inputmode="numeric" maxlength="5" placeholder="HH:mm" autocomplete="off"></label></div></section></div><p class="ktl-window-help">Định dạng ngày dd/mm/yyyy; giờ 24 giờ (HH:mm), múi giờ Việt Nam.</p>
 <label style="display:block;margin:10px 0"><input id="ktlWindowEdit" type="checkbox"> Cho phép điều chỉnh trong thời hạn</label><label style="display:block;margin:10px 0"><input id="ktlWindowClosed" type="checkbox"> Đóng đăng ký thủ công</label><p style="font-size:13px">Hết hạn sẽ tự động khóa ghi dữ liệu trên backend. Thời hạn đăng ký không phải thời gian tổ chức kiểm tra.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="ktlWindowSave" style="padding:10px">Lưu thiết lập</button><button type="button" id="ktlWindowPublish" style="padding:10px">Lưu và phát hành thông báo</button></div></details>
 <section id="ktlEditRequests" hidden style="margin:14px 0;padding:14px;background:#fff9ed;border:1px solid #e9d9aa;border-radius:10px"><strong>ĐỀ NGHỊ SỬA LỊCH ĐANG CHỜ XỬ LÝ</strong><div id="ktlEditList"></div></section>
 <div id="ktlInboxPanel" style="margin:12px 0;padding:12px;background:#f3f9ff;border:1px solid #c4deef;border-radius:10px" hidden>
@@ -26,7 +27,7 @@ root.innerHTML=`<div style="display:flex;align-items:center;justify-content:spac
  <button type="button" id="ktlSubmit" style="padding:10px 14px;border-radius:9px">Xác nhận lịch tổ – Gửi BGH</button>
  </div>
 <div id="ktlBatchArea"><h3 style="color:#13547f">Hồ sơ lịch trình BGH</h3><div id="ktlBatches">Chưa tải danh sách.</div></div>
-<h3 style="color:#13547f">Lịch kiểm tra của giáo viên</h3>
+<h3 id="ktlRecordsTitle" style="color:#13547f">Lịch kiểm tra của giáo viên</h3>
 <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px" id="ktlTable"><thead><tr>
 <th>Giáo viên</th><th>Tổ</th><th>Lớp</th><th>Môn</th><th>Ngày</th><th>Buổi / Tiết</th><th>Phòng / Khu vực</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
 <div id="ktlDecision" hidden style="margin-top:18px;padding:14px;border:1px solid #b9d7e8;border-radius:10px">
@@ -42,6 +43,9 @@ if(!main)return;
 const slot=document.getElementById('kt01SchedulePane');
 if(slot)slot.append(root);else main.insertBefore(root,main.firstChild?.nextSibling||null);
 const $=id=>document.getElementById(id);
+root.classList.toggle('ktl-window-only',windowOnly);root.classList.toggle('ktl-approval-only',approvalOnly);
+if(windowOnly){$('ktlWorkspaceTitle').textContent='THIẾT LẬP THỜI HẠN ĐĂNG KÝ KIỂM TRA';const title=document.querySelector('.hva-kt-page-title');if(title)title.textContent='THIẾT LẬP THỜI HẠN ĐĂNG KÝ KIỂM TRA';const tabs=document.querySelector('.kt01-task-tabs');if(tabs)tabs.hidden=true;}
+if(approvalOnly){$('ktlWorkspaceTitle').textContent='HỒ SƠ XÁC NHẬN VÀ PHÊ DUYỆT LỊCH KIỂM TRA';}
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let records=[],batches=[],actor=null,selected='',ready=false,busy=false;
 let inbox=[],pccm=null,signingVersion='',teamSnapshot='',registrationWindow=null;
@@ -114,19 +118,22 @@ function approvalLabel(x){
 const ktExportHost=document.createElement('div');$('ktlTable').parentElement.insertAdjacentElement('beforebegin',ktExportHost);ktExportHost.hidden=true;
 window.HVAKTExport?.mount(ktExportHost,{kind:'management',load:()=>jsonp('ktScheduleList')});
 function localDateTime(s){if(!s)return '';const d=new Date(s);if(!Number.isFinite(d.getTime()))return '';return new Date(d.getTime()+7*3600000).toISOString().slice(0,16);}
+function viDate(iso){const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:'—';}
+function windowInput(date,time){const m=String(date||'').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/),t=String(time||'').trim().match(/^([01]\d|2[0-3]):([0-5]\d)$/);if(!m||!t)throw Error('Nhập đúng ngày dd/mm/yyyy và giờ HH:mm (24 giờ).');const iso=m[3]+'-'+m[2]+'-'+m[1],d=new Date(iso+'T00:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==iso)throw Error('Ngày không hợp lệ.');return iso+'T'+t[0];}
+function setWindowFields(prefix,value){const v=localDateTime(value);$(prefix).value=v?viDate(v):'';$(prefix+'Time').value=v?v.slice(11,16):'';}
 function paintWindow(){
- const w=registrationWindow;const pane=$('ktlWindowPanel');pane.hidden=!actor?.bgh;if(!actor?.bgh)return;
- if(new URLSearchParams(location.search).get('view')==='registration-window'&&!pane.dataset.opened){pane.dataset.opened='1';pane.open=true;requestAnimationFrame(()=>pane.scrollIntoView({block:'start',behavior:'smooth'}));}
+ const w=registrationWindow;const pane=$('ktlWindowPanel');pane.hidden=!actor?.bgh||!windowOnly;if(!actor?.bgh||!windowOnly)return;
+ pane.open=true;
  const supported=w?.version==='KT01_WINDOW_R1';
  $('ktlWindowState').textContent=supported?({UNCONFIGURED:'Chưa thiết lập. Chưa mở đăng ký.',OPEN:'ĐANG MỞ ĐĂNG KÝ',SCHEDULED:'Chưa đến giờ mở',CLOSED:'Đã đóng thủ công',EXPIRED:'Đã hết hạn'}[w.status]||w.status):'Cần cập nhật module 35 mới.';
- $('ktlWindowStart').value=localDateTime(w?.opensAt);$('ktlWindowEnd').value=localDateTime(w?.closesAt);$('ktlWindowEdit').checked=w?.allowEdit===true;$('ktlWindowClosed').checked=w?.closed===true;
+ setWindowFields('ktlWindowStart',w?.opensAt);setWindowFields('ktlWindowEnd',w?.closesAt);$('ktlWindowEdit').checked=w?.allowEdit===true;$('ktlWindowClosed').checked=w?.closed===true;
  $('ktlWindowSave').disabled=!supported;$('ktlWindowPublish').disabled=!supported;
 }
 function managerConfirm(title,body){return new Promise(resolve=>{const d=document.createElement('dialog');d.style.cssText='width:min(480px,92vw);padding:20px;border:1px solid #bdd5f4;border-radius:12px';const h=document.createElement('h3');h.style.color='#1556cb';h.textContent=title;const p=document.createElement('p');p.textContent=body;const cancel=document.createElement('button'),ok=document.createElement('button');cancel.textContent='Quay lại';ok.textContent='Xác nhận';let yes=false;cancel.onclick=()=>d.close();ok.onclick=()=>{yes=true;d.close();};d.append(h,p,cancel,ok);d.addEventListener('close',()=>{d.remove();resolve(yes)},{once:true});document.body.append(d);d.showModal();cancel.focus();});}
-async function saveWindow(publish){if(!ready||busy||!actor?.bgh||registrationWindow?.version!=='KT01_WINDOW_R1')return;const a=$('ktlWindowStart').value,b=$('ktlWindowEnd').value;if(!a||!b){status('Nhập đầy đủ thời hạn mở và đóng.',true);return;}const w={expectedRevision:registrationWindow.revision,opensAt:a+'+07:00',closesAt:b+'+07:00',allowEdit:$('ktlWindowEdit').checked,closed:$('ktlWindowClosed').checked,publish};busy=true;try{if(!await managerConfirm(publish?'PHÁT HÀNH THÔNG BÁO KT01':'LƯU THỜI HẠN KT01',a.replace('T',' ')+' – '+b.replace('T',' ')+' (giờ Việt Nam). '+(publish?'Gửi thông báo đến GV có môn kiểm tra tại lớp theo TKB.':'Chỉ lưu cấu hình.')))return;const d=await post('ktScheduleSave',{view:'configureWindow',window:w});await load();status(d.message+(publish?' · '+d.recipients+' tài khoản.':''));}catch(e){status('Chưa xác nhận thiết lập: '+e.message,true);}finally{busy=false;}}
+async function saveWindow(publish){if(!ready||busy||!actor?.bgh||registrationWindow?.version!=='KT01_WINDOW_R1')return;let a,b;try{a=windowInput($('ktlWindowStart').value,$('ktlWindowStartTime').value);b=windowInput($('ktlWindowEnd').value,$('ktlWindowEndTime').value);if(a>=b)throw Error('Hạn cuối phải sau giờ mở đăng ký.');}catch(e){status(e.message,true);return;}const w={expectedRevision:registrationWindow.revision,opensAt:a+'+07:00',closesAt:b+'+07:00',allowEdit:$('ktlWindowEdit').checked,closed:$('ktlWindowClosed').checked,publish};busy=true;try{if(!await managerConfirm(publish?'PHÁT HÀNH THÔNG BÁO KT01':'LƯU THỜI HẠN KT01',viDate(a)+' '+a.slice(11,16)+' – '+viDate(b)+' '+b.slice(11,16)+' (giờ Việt Nam). '+(publish?'Gửi thông báo đến GV có môn kiểm tra tại lớp theo TKB.':'Chỉ lưu cấu hình.')))return;const d=await post('ktScheduleSave',{view:'configureWindow',window:w});await load();status(d.message+(publish?' · '+d.recipients+' tài khoản.':''));}catch(e){status('Chưa xác nhận thiết lập: '+e.message,true);}finally{busy=false;}}
 function paintEditRequests(){const rows=records.filter(x=>x.status==='WAIT_TTCM'&&x.editRequest?.status==='PENDING');$('ktlEditRequests').hidden=!(actor?.chief||actor?.bgh)||!rows.length;$('ktlEditList').innerHTML=rows.map(x=>'<div style="padding:10px;border-bottom:1px solid #ddd"><b>'+esc(x.teacher)+' · '+esc(x.className)+' – '+esc(x.subject)+'</b><p>'+esc(x.editRequest.reason)+'</p><button type="button" data-edit-grant="'+esc(x.id)+'" data-decision="GRANT">Cho phép sửa</button> <button type="button" data-edit-grant="'+esc(x.id)+'" data-decision="DENY">Từ chối</button></div>').join('');}
 function render(){
- paintWindow();paintEditRequests();
+ paintWindow();paintEditRequests();if(windowOnly){$('ktlEditRequests').hidden=true;$('ktlInboxPanel').hidden=true;$('ktlTeamArea').hidden=true;$('ktlBatchArea').hidden=true;$('ktlRecordsTitle').hidden=true;$('ktlTable').parentElement.hidden=true;ktExportHost.hidden=true;$('ktlDecision').hidden=true;const name=$('kt01IdentityName'),role=$('kt01IdentityRole');if(name)name.textContent=actor?.name||'Chưa xác minh';if(role)role.textContent=actor?.team||'';if(actor&&!actor.bgh)status('Chỉ BGH được thiết lập thời hạn.',true);return;}
  ktExportHost.hidden=!ready||!(actor?.chief===true||actor?.bgh===true);
  $('ktlTeamArea').hidden=!actor?.chief;
  const identity=$('ktlActorInfo');
@@ -157,7 +164,7 @@ function render(){
  const tbody=$('ktlTable').querySelector('tbody');
  const visible=records.slice().sort((a,b)=>String(a.date+a.session+a.className).localeCompare(String(b.date+b.session+b.className)));
  tbody.innerHTML=visible.map(x=>`<tr style="border-top:1px solid #dae8f1"><td style="padding:8px">${esc(x.teacher)}</td><td style="padding:8px">${esc(x.team)}</td><td style="padding:8px">${esc(x.className)}</td>
- <td style="padding:8px">${esc(x.subject)}</td><td style="padding:8px">${esc(x.date)}</td><td style="padding:8px">${esc(x.session)} · ${esc(x.start)}–${esc(x.end)}</td>
+ <td style="padding:8px">${esc(x.subject)}</td><td style="padding:8px">${esc(viDate(x.date))}</td><td style="padding:8px">${esc(x.session)} · ${esc(x.start)}–${esc(x.end)}</td>
  <td style="padding:8px">${esc(x.room||'Chưa có phòng')}</td>
  <td style="padding:8px">${esc(statusText[x.status]||x.status)}</td></tr>`).join('');
  if(!visible.length)tbody.innerHTML='<tr><td colspan="8" style="padding:12px">Chưa có lịch đăng ký trong phạm vi được xem.</td></tr>';
@@ -173,7 +180,7 @@ async function load(){
  try{
  const [r,b]=await Promise.all([jsonp('ktScheduleList'),jsonp('ktScheduleBatches')]);
  actor=r.actor;records=r.items||[];batches=b.batches||[];inbox=r.inbox||[];pccm=r.pccm||null;registrationWindow=r.window||null;signingVersion=r.signingVersion===b.signingVersion?r.signingVersion:'';teamSnapshot=r.teamSnapshot||'';ready=true;
- render();status(records.length+' lịch · '+batches.filter(x=>x.status==='WAIT_BGH').length+' chờ BGH · '+batches.filter(x=>x.status==='APPROVED').length+' đã duyệt');
+ render();if(windowOnly){status(actor?.bgh?'Đã tải cấu hình thời hạn.':'Chỉ BGH được thiết lập thời hạn.',!actor?.bgh);return;}status(records.length+' lịch · '+batches.filter(x=>x.status==='WAIT_BGH').length+' chờ BGH · '+batches.filter(x=>x.status==='APPROVED').length+' đã duyệt');
  }catch(e){actor=null;records=[];batches=[];inbox=[];pccm=null;registrationWindow=null;render();status('KT01 chưa kết nối quy trình lịch: '+e.message,true);}
 }
 $('ktlRefresh').addEventListener('click',load);
