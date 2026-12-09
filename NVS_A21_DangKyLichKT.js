@@ -347,7 +347,7 @@ function render(){
  table.innerHTML='<strong>Đăng ký của tôi (dữ liệu Backend)</strong>'+rows.map(x=>`
  <div class="a21-schedule-entry"><span><b>${esc(x.className)} – ${esc(x.subject)}</b> · ${esc(displayDate(x.date))} · ${esc(x.session)} · Tiết ${esc(x.start)}–${esc(x.end)} · ${esc(x.room||'Chưa có phòng')}
  <small style="display:block;color:#52738d;line-height:1.6">${approvalText(x)}</small></span>
- ${x.status==='DRAFT'?'<div class="a21-entry-actions"><button type="button" class="secondary" data-edit="'+esc(x.id)+'">Sửa nháp</button><button type="button" class="a21-send-ttcm" data-send="'+esc(x.id)+'">Gửi TTCM <span aria-hidden="true">➜</span></button></div>':x.status==='WAIT_TTCM'?'<div class="a21-entry-actions">'+(!String(x.room||'').trim()?'<button type="button" class="secondary" data-edit="'+esc(x.id)+'">Bổ sung phòng</button>':'')+'<span class="a21-submitted-tag" title="Đã chuyển vào danh sách chờ xác nhận của TTCM">✓ Đã gửi TTCM</span></div>':''}</div>`).join('');
+ ${x.status==='DRAFT'?'<div class="a21-entry-actions">'+(canRegister(true)?'<button type="button" class="secondary" data-edit="'+esc(x.id)+'">Sửa lịch</button>':'')+(canRegister()?'<button type="button" class="a21-send-ttcm" data-send="'+esc(x.id)+'">Gửi TTCM</button>':'')+'</div>':x.status==='WAIT_TTCM'?'<div class="a21-entry-actions">'+(x.editRequest?.status==='PENDING'?'<span>Đang chờ TTCM cho phép sửa</span>':canRegister(true)?'<button type="button" class="secondary" data-request-edit="'+esc(x.id)+'">Đề nghị sửa lịch</button>':'')+'<span class="a21-submitted-tag">✓ Đã gửi TTCM</span></div>':''}</div>`).join('');
 }
 function refresh(){
  let token;try{token=auth();}catch(_){token='';}
@@ -397,7 +397,12 @@ submitAction?.addEventListener('click',()=>{
 });
 
 $('a21ScheduleClose')?.addEventListener('click',()=>{autoOpenQuick=false;qClose(true);testClose();matrixInvalidate(true);panel.hidden=true;btn.classList.remove('a21-action-active');btn.setAttribute('aria-pressed','false');});
+function editReasonDialog(x){
+ return new Promise(resolve=>{const d=document.createElement('dialog');d.className='a11-dialog';const head=document.createElement('div');head.className='a11-dialog-head';const h=document.createElement('h3');h.textContent='ĐỀ NGHỊ SỬA LỊCH';head.append(h);const body=document.createElement('div');body.className='a11-dialog-body';const p=document.createElement('p');p.textContent=x.className+' – '+x.subject+' · Gửi TTCM xem xét.';const t=document.createElement('textarea');t.rows=4;t.maxLength=500;t.placeholder='Nhập lý do điều chỉnh (ít nhất 5 ký tự)';t.style.cssText='width:100%;padding:8px';body.append(p,t);const actions=document.createElement('div');actions.className='a11-dialog-actions';const cancel=document.createElement('button'),send=document.createElement('button');cancel.className='btn secondary';cancel.textContent='Quay lại';send.className='btn';send.textContent='Gửi đề nghị';send.disabled=true;t.oninput=()=>send.disabled=t.value.trim().length<5;let value='';cancel.onclick=()=>d.close();send.onclick=()=>{value=t.value.trim();d.close()};actions.append(cancel,send);d.append(head,body,actions);d.addEventListener('close',()=>{d.remove();resolve(value)},{once:true});document.body.append(d);d.showModal();t.focus();});
+}
 table.addEventListener('click',async e=>{
+ const reqId=e.target.closest('[data-request-edit]')?.dataset.requestEdit;
+ if(reqId){if(busy||!ready||!canRegister(true))return;const x=remote.find(r=>r.id===reqId&&r.username===actor?.username&&r.status==='WAIT_TTCM');if(!x)return;const owner=actor.username;const reason=await editReasonDialog(x);if(!reason||busy||!canRegister(true)||actor?.username!==owner)return;busy=true;try{const d=await post('ktScheduleSave',{view:'requestEdit',recordId:reqId,reason});await refresh();status(d.message);}catch(err){status(err.message,true);}finally{busy=false;}return;}
  const sendId=e.target.closest('[data-send]')?.dataset.send;
  if(sendId){
   if(busy||!ready||!canRegister())return;
