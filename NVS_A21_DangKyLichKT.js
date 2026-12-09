@@ -8,7 +8,11 @@ if(!btn||!panel||!form)return;
 const info=$('a21ScheduleMessage'),table=$('a21ScheduleDrafts');
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-let remote=[],actor=null,ready=false,busy=false,editingId='',registration=null;
+let remote=[],actor=null,ready=false,busy=false,editingId='',registration=null,registrationWindow=null,windowReceivedAt=0,editingVersion='';
+const txIds=new Map();
+function txId(kind,payload){const key=String(actor?.username||'')+'|'+kind+'|'+JSON.stringify(payload);if(!txIds.has(key))txIds.set(key,globalThis.crypto?.randomUUID?.()||('KT01_'+Date.now()+'_'+Math.random().toString(36).slice(2)));return txIds.get(key);}
+function canRegister(edit=false){if(registrationWindow?.version!=='KT01_WINDOW_R1'||registrationWindow.closed||!registrationWindow.opensAt||!registrationWindow.closesAt)return false;const now=Date.parse(registrationWindow.serverNow)+Math.max(0,Date.now()-windowReceivedAt);return now>=Date.parse(registrationWindow.opensAt)&&now<Date.parse(registrationWindow.closesAt)&&(!edit||registrationWindow.allowEdit===true);}
+function windowDate(v){return v?new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'—';}
 const labels={DRAFT:'Bản nháp – chưa gửi TTCM',WAIT_TTCM:'Đã gửi TTCM – chờ xác nhận',WAIT_BGH:'Đã gửi BGH',APPROVED:'Đã được BGH duyệt'};
 const byCode=()=>$('code')?.value==='A.2.1';
 const needsActor=()=>['A.2.1','A.2.2'].includes($('code')?.value);
@@ -68,13 +72,15 @@ let singleMode=false,loading=false,loadedAt=0,loadedSession='',inflight=null,inf
 const identity=$('a21ActorName')?.parentElement;if(identity)$('a31QuickEntry').before(identity);
 const singleToggle=document.createElement('button');singleToggle.type='button';singleToggle.className='secondary';singleToggle.textContent='Đăng ký từng lớp / sửa bản nháp';singleToggle.hidden=true;form.before(singleToggle);
 singleToggle.onclick=()=>{singleMode=!singleMode;paintEligibility();if(singleMode)form.scrollIntoView({behavior:'smooth',block:'nearest'});};
+const windowNotice=document.createElement('div');windowNotice.setAttribute('role','status');windowNotice.style.cssText='margin:10px 0;padding:12px;border:1px solid #bdd5f4;border-radius:9px;font-weight:700';windowNotice.hidden=true;form.before(windowNotice);
+function paintWindow(){windowNotice.hidden=!ready;if(!ready)return;const open=canRegister();windowNotice.style.color=open?'#1556cb':'#b42332';windowNotice.style.background=open?'#eff6ff':'#fff1f0';windowNotice.textContent=registrationWindow?.version!=='KT01_WINDOW_R1'?'Chưa kết nối cấu hình thời hạn. Cần cập nhật module 35.':registrationWindow.status==='UNCONFIGURED'?'BGH chưa thiết lập thời hạn đăng ký.':(open?'ĐANG MỞ ĐĂNG KÝ':'ĐĂNG KÝ ĐANG KHÓA')+' · '+windowDate(registrationWindow.opensAt)+' – '+windowDate(registrationWindow.closesAt)+' · Giờ Việt Nam'+(open?'':' · Chỉ tra cứu lịch đã lưu.');}
 const eligibilityNotice=document.createElement('div');eligibilityNotice.hidden=true;eligibilityNotice.setAttribute('role','status');eligibilityNotice.style.cssText='margin:12px 0;padding:16px;border:1px solid #b9d7fa;border-radius:12px;background:#eff6ff;color:#1556cb;line-height:1.6';form.before(eligibilityNotice);
 function paintEligibility(){
  const verified=registration?.version==='A31_TKB_R2'&&!registration.error;
  const notRequired=verified&&registration.eligibility==='NOT_REQUIRED'&&!slots().length;
  const review=verified&&!slots().length&&!notRequired;
  const hide=notRequired||review;
- const eligible=verified&&slots().length>0;singleToggle.hidden=!eligible;singleToggle.textContent=singleMode?'Thu gọn đăng ký từng lớp':'Đăng ký từng lớp / sửa bản nháp';
+ const eligible=verified&&slots().length>0&&canRegister(!!editingId);singleToggle.hidden=!eligible;singleToggle.textContent=singleMode?'Thu gọn đăng ký từng lớp':'Đăng ký từng lớp / sửa bản nháp';
  form.hidden=!eligible||!singleMode;form.style.display=form.hidden?'none':'';
  eligibilityNotice.hidden=!hide;eligibilityNotice.replaceChildren();
  if(hide){const h=document.createElement('strong');h.textContent=notRequired?'✓ THẦY/CÔ KHÔNG PHẢI ĐĂNG KÝ':'CHƯA XÁC ĐỊNH ĐỦ DỮ LIỆU PHÂN CÔNG';const p=document.createElement('p');p.textContent=notRequired?'Theo TKB hiện hành và kế hoạch kiểm tra cuối học kỳ I, thầy/cô không có lớp – môn thuộc diện đăng ký lịch kiểm tra không tập trung.':'Chưa đủ căn cứ xác nhận thầy/cô thuộc hoặc không thuộc diện đăng ký. Vui lòng liên hệ TTCM để rà soát TKB.';eligibilityNotice.append(h,p);}
@@ -351,7 +357,7 @@ function refresh(){
 }
 async function refreshData(token){
  const turn=++requestId;
- qClose(true);if(quickEntry)quickEntry.hidden=true;ready=false;loading=true;registration=null;loadedAt=0;paintEligibility();updateActorCard(null);testSetAllowed(false);matrixInvalidate(true);render();status('Đang tải dữ liệu – Thầy/cô vui lòng không thao tác!',true);
+ qClose(true);if(quickEntry)quickEntry.hidden=true;ready=false;loading=true;registration=null;registrationWindow=null;windowNotice.hidden=true;loadedAt=0;paintEligibility();updateActorCard(null);testSetAllowed(false);matrixInvalidate(true);render();status('Đang tải dữ liệu – Thầy/cô vui lòng không thao tác!',true);
  if(relogin)relogin.hidden=true;
  $('a21SaveDraft').disabled=true;
  try{
@@ -359,12 +365,12 @@ async function refreshData(token){
   auth();
   const d=await get('ktScheduleList',{registrationContext:1});
   if(turn!==requestId||!byCode()||auth()!==token)return;
-  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;updateActorCard(actor);applyRegistration();testSetAllowed(actor.testAllowed===true);
+  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;registrationWindow=d.window||null;windowReceivedAt=Date.now();updateActorCard(actor);applyRegistration();testSetAllowed(actor.testAllowed===true);
   ready=registration?.version==='A31_TKB_R2'&&!registration.error;
   loading=false;loadedAt=ready?Date.now():0;loadedSession=ready?token:'';
-  if(quickEntry)quickEntry.hidden=!ready||!slots().length;
-  render();
-  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready||!slots().length;
+  if(quickEntry)quickEntry.hidden=!ready||!slots().length||!canRegister();
+  paintWindow();paintEligibility();render();
+  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready||!slots().length||!canRegister(!!editingId);
   if(ready)openQuickOnEntry();
  }catch(e){
   if(turn!==requestId)return;
@@ -394,27 +400,27 @@ $('a21ScheduleClose')?.addEventListener('click',()=>{autoOpenQuick=false;qClose(
 table.addEventListener('click',async e=>{
  const sendId=e.target.closest('[data-send]')?.dataset.send;
  if(sendId){
-  if(busy||!ready)return;
+  if(busy||!ready||!canRegister())return;
   const draft=remote.find(x=>x.id===sendId&&x.username===actor?.username&&x.status==='DRAFT');
   if(!draft)return;
   // Ensure a deliberate user action; don't silently forward when saving.
   if(!await window.hvaA21Dialog('Xác nhận gửi lịch kiểm tra','Gửi lịch '+draft.className+' – '+draft.subject+' cho TTCM '+(actor?.team||'')+'? Sau khi gửi, không thể sửa trực tiếp.','Xác nhận gửi'))return;if(busy||!ready||!remote.some(x=>x.id===sendId&&x.username===actor?.username&&x.status==='DRAFT'))return;
   busy=true;const btn=e.target.closest('button');if(btn)btn.disabled=true;
   try{
-   const sent=await post('ktScheduleSave',{sendId});
+   const sent=await post('ktScheduleSave',{sendId,requestId:txId('send',sendId)});
    await refresh();
    status(sent.message||'Đã gửi đăng ký cho TTCM.');if(ready&&remote.some(x=>x.id===sendId&&x.username===actor?.username&&['WAIT_TTCM','WAIT_BGH','APPROVED'].includes(x.status)))await window.hvaA21Dialog('Gửi lịch thành công','Đăng ký '+draft.className+' – '+draft.subject+' đã chuyển đến TTCM.','Đóng',true);
   }catch(err){status('CHƯA gửi TTCM: '+String(err.message||err),true);}
   finally{busy=false;if(btn?.isConnected)btn.disabled=false;}
   return;
  }
- const id=e.target.closest('[data-edit]')?.dataset.edit;if(!id||busy)return;
+ const id=e.target.closest('[data-edit]')?.dataset.edit;if(!id||busy||!canRegister(true))return;
  const x=remote.find(r=>r.id===id&&r.username===actor?.username&&(
   r.status==='DRAFT'||r.status==='WAIT_TTCM'&&!String(r.room||'').trim()));if(!x)return;
  form.dataset.editingLegacy=x.status==='WAIT_TTCM'?'true':'false';
  const save=$('a21SaveDraft');
  if(save)save.textContent=x.status==='WAIT_TTCM'?'Cập nhật phòng cho lịch đã gửi':'Lưu nháp trên EDOS';
- editingId=x.id;singleMode=true;paintEligibility();matrixInvalidate(true);
+ editingId=x.id;editingVersion=x.updatedAt||'';singleMode=true;paintEligibility();matrixInvalidate(true);
  gradeSelect.value=String(x.className||'').split('/')[0];
  buildClassSelect(gradeSelect.value,x.className,x.subject);
  const vals={a21Subject:x.subject,a21Date:isoToVi(x.date),a21Session:x.session,a21Start:x.start,a21End:x.end,a21Assessment:x.assessment,a21RoomType:x.roomType||'CLASSROOM',a21Room: /^P\.\s*(?:0[1-9]|1[0-7])$/.test(x.room||'')?x.room:'OTHER'};
@@ -425,13 +431,13 @@ table.addEventListener('click',async e=>{
 });
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
- if(!ready){status('Chưa kết nối được Backend chung; không thể gửi đăng ký.',true);return;}
+ if(!ready||!canRegister(!!editingId)){status('Chưa mở đăng ký hoặc đã hết thời hạn cho phép.',true);return;}
  // A matching legacy WAIT_TTCM record without room must be updated, not duplicated.
  if(!editingId){
   const cls=$('a21Class').value.trim(),sub=$('a21Subject').value.trim();
   const legacy=remote.filter(x=>x.username===actor?.username&&x.status==='WAIT_TTCM'&&!String(x.room||'').trim()
     &&x.className===cls&&x.subject===sub&&x.date===viToIso($('a21Date').value)&&x.session===$('a21Session').value);
-  if(legacy.length===1){editingId=legacy[0].id;form.dataset.editingLegacy='true';}
+  if(legacy.length===1){editingId=legacy[0].id;editingVersion=legacy[0].updatedAt||'';form.dataset.editingLegacy='true';}
  }
  const r={id:editingId||'',className:$('a21Class').value.trim(),subject:$('a21Subject').value.trim(),
  date:viToIso($('a21Date').value),session:$('a21Session').value,start:+$('a21Start').value,end:+$('a21End').value,
@@ -439,7 +445,7 @@ form.addEventListener('submit',async e=>{
  const issues=localCheck(r);if(!r.room)issues.unshift('Cần nhập số/tên phòng hoặc khu vực kiểm tra.');if(!r.date)issues.unshift('Ngày kiểm tra phải nhập đúng định dạng dd/mm/yyyy.');if(issues.length){status(issues.join(' • '),true);return;}
  busy=true;form.querySelector('button[type="submit"]').disabled=true;
  try{
-  const data=await post('ktScheduleSave',{record:r});
+  const data=await post('ktScheduleSave',{record:r,expectedUpdatedAt:editingVersion,requestId:txId('single',r)});
   // Older deployed module 35 may acknowledge the save without persisting room.
   // Preserve the form and verify both the POST result and subsequent GET.
   const ack=data.item||{};
@@ -453,13 +459,13 @@ form.addEventListener('submit',async e=>{
    throw Error('Backend phản hồi nhưng đọc lại không thấy phòng '+r.room+
     ' của đúng lịch. Không tự xoá thông tin; kiểm tra module 35 và phiên bản triển khai.');
   }
-  editingId='';delete form.dataset.editingLegacy;
+  editingId='';editingVersion='';delete form.dataset.editingLegacy;
   if($('a21SaveDraft'))$('a21SaveDraft').textContent='Lưu nháp trên EDOS';
   form.reset();buildClassSelect('');calendarClose();setRoomMode();updatePreview();
   status(saved.status==='DRAFT'?'✓ Đã lưu bản nháp với phòng '+saved.room+'. Chọn Gửi TTCM trong danh sách bên dưới.':
    '✓ Đã cập nhật phòng '+saved.room+' cho lịch ĐÃ GỬI TTCM; không cần gửi lại.');
  }catch(err){status('CHƯA lưu được lịch: '+String(err.message||err)+' Thầy/cô có thể điều chỉnh hoặc bấm Trợ lý đề xuất lịch.',true);}
- finally{busy=false;form.querySelector('button[type="submit"]').disabled=!ready;}
+ finally{busy=false;form.querySelector('button[type="submit"]').disabled=!ready||!canRegister(!!editingId);}
 });
 const suggestBox=document.createElement('section');suggestBox.style.cssText='margin:12px 0;padding:12px;border:1px solid #b8d7fc;border-radius:10px;background:#f6faff';
 const suggestBtn=document.createElement('button');suggestBtn.type='button';suggestBtn.className='secondary';suggestBtn.textContent='✦ Trợ lý đề xuất lịch';suggestBtn.style.cssText='color:#1C6BFF;font-weight:700';
@@ -691,7 +697,7 @@ function qDefer(x,after){if(qBusy||qConfirming||qSaved(x)||qPending.some(r=>qKey
 function ownPairs(){return Array.from(new Map(slots().map(s=>[qKey(s),{className:s.className,subject:s.subject}])).values());}
 function openQuickOnEntry(){
  if(!autoOpenQuick)return;autoOpenQuick=false;
- if(!ready||!actor?.username||panel.hidden||!byCode()||busy||qBusy||actor.testAllowed||testDialog?.open||quickDialog?.open)return;
+ if(!ready||!canRegister()||!actor?.username||panel.hidden||!byCode()||busy||qBusy||actor.testAllowed||testDialog?.open||quickDialog?.open)return;
  const pairs=ownPairs(),saved=new Set(remote.filter(r=>r.username===actor.username&&!['CANCELLED','RETURNED'].includes(r.status)).map(qKey));
  if(pairs.some(x=>!saved.has(qKey(x))))qOpen('real',actor,pairs);
 }
@@ -746,7 +752,7 @@ function qControls(){
  const all=$('a31QuickAll'),required=qConfigs.filter(x=>!qOptional(x)&&!qSaved(x)&&!qDeferred.has(qKey(x)));all.checked=!!required.length&&required.every(x=>x.checked);all.indeterminate=required.some(x=>x.checked)&&!all.checked;
  $('a31QuickPickedCount').textContent=qPending.length+' ca đang chọn';qRenderProgress();
  $('a31QuickCheck').disabled=qBusy||!qPending.length;
- $('a31QuickSave').hidden=qMode==='test';$('a31QuickSave').disabled=qBusy||!qPending.length;
+ $('a31QuickSave').hidden=qMode==='test';$('a31QuickSave').disabled=qBusy||!qPending.length||!canRegister();
  $('a31QuickMatrix').disabled=qBusy||!qConfigs.some(x=>x.checked);quickWeek.disabled=qBusy;all.disabled=qBusy;
 }
 function qRenderConfigs(){
@@ -847,13 +853,13 @@ async function qConfirm(title,message,accept){
  finally{qConfirming=false;}
 }
 async function qSave(){
- if(qMode!=='real'||qBusy||qConfirming||!qPending.length||!ready||actor?.username!==qOwner)return;
+ if(qMode!=='real'||qBusy||qConfirming||!qPending.length||!ready||!canRegister()||actor?.username!==qOwner)return;
  const seq=qSeq,owner=qOwner,records=qPending.map(r=>({...r}));
  if(!await qConfirm('XÁC NHẬN LƯU NHÁP','Thầy/cô có '+records.length+' ca kiểm tra đã chọn.\nLưu nháp trên HVA–EDOS? Hồ sơ chưa gửi TTCM.','Lưu nháp'))return;
  if(!qAlive(seq)||qBusy||qMode!=='real'||qOwner!==owner||actor?.username!==owner||!ready)return;
  qBusy=true;qRenderConfigs();qRenderPending();qMsg('Đang kiểm tra và lưu các ca…');
  try{
-  const d=await post('ktScheduleSave',{view:'quickBatch',records});if(!qAlive(seq))return;
+  const d=await post('ktScheduleSave',{view:'quickBatch',records,requestId:txId('quick',records)});if(!qAlive(seq))return;
   if(!Array.isArray(d.items)||d.items.length!==records.length||d.items.some(x=>!x.id||x.status!=='DRAFT'||x.username!==qOwner))throw Error('Backend chưa xác nhận đầy đủ. Kiểm tra danh sách đã lưu trước khi thử lại.');
   const ids=d.items.map(x=>x.id);qPending=[];qClose(true);await refresh();
   status(ready&&ids.every(id=>remote.some(r=>r.id===id&&r.username===actor?.username))?'Đã lưu và đọc lại '+ids.length+' ca. Chọn Gửi TTCM tại danh sách bên dưới.':'Backend đã xác nhận lưu '+ids.length+' ca; chưa đọc lại đầy đủ. Kiểm tra kết nối trước khi đăng ký lại.');
@@ -884,7 +890,7 @@ function qOpen(mode,person,classes){
  if(qConfigs.some(x=>x.checked)&&qConfigs.filter(x=>x.checked).every(x=>x.roomChoice&&x.assessment))void qLoad();
 }
 if(quickEntry&&quickDialog){
- $('a31QuickOpen').onclick=()=>{if(ready&&!busy&&actor?.username)qOpen('real',actor,ownPairs());};
+ $('a31QuickOpen').onclick=()=>{if(ready&&!busy&&canRegister()&&actor?.username)qOpen('real',actor,ownPairs());};
  $('a31QuickTestOpen').onclick=()=>{const t=testPerson();if(!testCap||!t){testMsg('Chọn giáo viên trước.',true);return;}qOpen('test',t,t.classes||[]);};
  $('a31QuickAll').onchange=e=>{qConfigs.forEach(x=>{if(!qOptional(x)&&!qSaved(x)&&!qDeferred.has(qKey(x))&&!qPending.some(r=>qKey(r)===qKey(x)))x.checked=e.target.checked;});qInvalidate();qRenderConfigs();qMsg('Đã đổi danh sách lớp. Mở ma trận để cập nhật.');};
  $('a31QuickClose').onclick=()=>qClose();quickDialog.addEventListener('cancel',e=>{e.preventDefault();qClose();});$('a31QuickMatrix').onclick=()=>void qLoad();quickWeek.onchange=()=>void qLoad();$('a31QuickCheck').onclick=()=>void qCheck();$('a31QuickSave').onclick=()=>void qSave();
