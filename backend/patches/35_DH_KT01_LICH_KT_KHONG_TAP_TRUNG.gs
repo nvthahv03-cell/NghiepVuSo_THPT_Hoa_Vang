@@ -210,7 +210,9 @@ function hvaKTLTeachingSessions_(slots){
 }
 function hvaKTLRegistration_(actor,grid){
  var sourceGrid=grid||hvaKTLTkbGrid_(),all=hvaKTLParseTkb_(sourceGrid,actor.name,true);
- return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:hvaKTLParseTkb_(sourceGrid,actor.name),teachingSessions:hvaKTLTeachingSessions_(all)};
+ var slots=hvaKTLParseTkb_(sourceGrid,actor.name),central=['ngu van','toan','tieng anh','lich su'];
+ var eligibility=slots.length?'REQUIRED':all.length&&all.every(function(s){return central.indexOf(hvaKTLSubjectKey_(s.subject))>=0;})?'NOT_REQUIRED':'REVIEW_REQUIRED';
+ return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:slots,eligibility:eligibility,teachingSessions:hvaKTLTeachingSessions_(all)};
 }
 function hvaKTLCheckRecordTkb_(r,grid,cache){
  var u=String(r.username||'').trim(),key=u.toLowerCase();
