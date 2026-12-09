@@ -56,18 +56,37 @@ function auth(){
  if(!a?.getSessionState?.().validLocal)throw Error('Phiên EDOS không hợp lệ; vui lòng đăng nhập lại tại Trang chủ.');
  return a.withAuthBody({}).sessionToken;
 }
-function jsonp(action){
- const token=auth();
+function jsonpRead(action,token){
  return new Promise((resolve,reject)=>{
  const cb='ktlCallback'+Date.now()+'_'+Math.floor(Math.random()*999999),url=new URL(API);
  url.searchParams.set('action',action);url.searchParams.set('sessionToken',token);url.searchParams.set('callback',cb);
  const script=document.createElement('script');let timer,done=false;
  const finish=()=>{clearTimeout(timer);script.remove();try{delete window[cb]}catch(_){}};
+ const fail=msg=>{if(done)return;done=true;finish();reject(Object.assign(Error(msg),{transport:true}));};
  window[cb]=d=>{if(done)return;done=true;finish();d?.ok&&d?.success?resolve(d):reject(Error(d?.message||'Backend thiếu tuyến '+action));};
- script.onerror=()=>{if(done)return;done=true;finish();reject(Error('Không kết nối được Backend KT01.'))};
- timer=setTimeout(()=>{if(done)return;done=true;finish();reject(Error('Backend KT01 không phản hồi.'))},16000);
+ script.onerror=()=>fail('Không tải được JSONP KT01.');
+ script.onload=()=>{if(!done)setTimeout(()=>fail('Backend không trả callback JSONP.'),300);};
+ timer=setTimeout(()=>fail('Backend KT01 không phản hồi JSONP.'),16000);
  script.src=url.toString();document.head.appendChild(script);
  });
+}
+async function jsonp(action){
+ const token=auth();
+ try{return await jsonpRead(action,token);}catch(first){
+  if(!first.transport)throw first;
+  if(auth()!==token)throw Error('Phiên EDOS đã thay đổi; vui lòng tải lại.');
+  const url=new URL(API);url.searchParams.set('action',action);url.searchParams.set('sessionToken',token);
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+  try{
+   let response;try{response=await fetch(url.toString(),{method:'GET',cache:'no-store',signal:ac.signal});}
+   catch(_){throw Error(first.message+' Kênh GET dự phòng cũng không kết nối được. Kiểm tra mạng hoặc Web App Apps Script.');}
+   if(!response.ok)throw Error('Backend KT01 trả HTTP '+response.status+'.');
+   let d;try{d=await response.json();}catch(_){throw Error('Backend KT01 không trả JSON hợp lệ. Kiểm tra phiên bản Web App.');}
+   if(auth()!==token)throw Error('Phiên EDOS đã thay đổi; vui lòng tải lại.');
+   if(!d?.ok||!d?.success)throw Error(d?.message||'Backend chưa xác nhận '+action);
+   return d;
+  }finally{clearTimeout(timer);}
+ }
 }
 async function post(action,payload){
  const sessionToken=auth();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -189,9 +208,9 @@ function render(){
  </div>`).join('')||'Chưa có tổ trình lịch.';
 }
 async function load(){
- ready=false;ktExportHost.hidden=true;status('Đang đọc lịch đăng ký chung và hồ sơ các tổ...');
+ ready=false;ktExportHost.hidden=true;status(windowOnly?'Đang tải cấu hình thời hạn – Thầy/cô vui lòng không thao tác!':'Đang đọc lịch đăng ký chung và hồ sơ các tổ...');
  try{
- const [r,b]=await Promise.all([jsonp('ktScheduleList'),jsonp('ktScheduleBatches')]);
+ const [r,b]=windowOnly?[await jsonp('ktScheduleList'),{}]:await Promise.all([jsonp('ktScheduleList'),jsonp('ktScheduleBatches')]);
  actor=r.actor;records=r.items||[];batches=b.batches||[];inbox=r.inbox||[];pccm=r.pccm||null;registrationWindow=r.window||null;signingVersion=r.signingVersion===b.signingVersion?r.signingVersion:'';teamSnapshot=r.teamSnapshot||'';ready=true;
  render();if(windowOnly){status(actor?.bgh?'Đã tải cấu hình thời hạn.':'Chỉ BGH được thiết lập thời hạn.',!actor?.bgh);return;}status(records.length+' lịch · '+batches.filter(x=>x.status==='WAIT_BGH').length+' chờ BGH · '+batches.filter(x=>x.status==='APPROVED').length+' đã duyệt');
  }catch(e){actor=null;records=[];batches=[];inbox=[];pccm=null;registrationWindow=null;render();status('KT01 chưa kết nối quy trình lịch: '+e.message,true);}
