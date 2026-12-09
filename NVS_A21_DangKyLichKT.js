@@ -498,17 +498,22 @@ function matrixBookingDetails(td,cell){
   }wrap.append(box);
  }td.append(wrap);
 }
-function matrixDisplaySessions(data){
+function selectedClassSessions(classes,allowed){
+ const required=[...new Set(classes.map(classSession))];
+ if(!required.length||required.some(s=>!s||!allowed.includes(s)))throw Error('Buổi học của lớp đã chọn không khớp dữ liệu TKB. Vui lòng rà soát.');
+ return ['Sáng','Chiều'].filter(s=>required.includes(s));
+}
+function matrixDisplaySessions(data,classes){
  if(data?.bookingOverlay!=='A31_BOOKINGS_R1')throw Error('Cần cập nhật module 35 để hiển thị các ca đã đăng ký và giới hạn môn mới.');
  const sessions=data?.teachingSessions;
  if(!Array.isArray(sessions)||!sessions.length||sessions.some(s=>!['Sáng','Chiều'].includes(s)))throw Error('Cần cập nhật module 35 để xác định đầy đủ buổi dạy của giáo viên.');
- return ['Sáng','Chiều'].filter(s=>sessions.includes(s));
+ return selectedClassSessions(classes,sessions);
 }
 function drawMatrix(data,key,seq,turn){
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
  const map=new Map(data.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));
  const days=['T2','T3','T4','T5','T6','T7','CN'];
- const displaySessions=matrixDisplaySessions(data);
+ const displaySessions=matrixDisplaySessions(data,[classSelect.value]);
  const available=data.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;
  matrixTables.replaceChildren();
  for(const session of displaySessions){
@@ -545,7 +550,7 @@ function drawMatrix(data,key,seq,turn){
   }
   t.append(body);wrap.append(t);matrixTables.append(wrap);
  }
- matrixSetMsg('Buổi dạy: '+displaySessions.join(' và ')+' · '+(available?'Có '+available+' ca có thể chọn trong tuần. Bấm ô xanh để điền lịch; bấm ô đỏ để xem nguyên nhân. Các thẻ bên dưới ô là lịch đã đăng ký của lớp đang chọn.':'Tuần này chưa có ca phù hợp. Chọn tuần khác, đổi số tiết hoặc dùng Trợ lý đề xuất lịch.'));
+ matrixSetMsg('Buổi học của lớp đã chọn: '+displaySessions.join(' và ')+' · '+(available?'Có '+available+' ca có thể chọn trong tuần. Bấm ô xanh để điền lịch; bấm ô đỏ để xem nguyên nhân. Các thẻ bên dưới ô là lịch đã đăng ký của lớp đang chọn.':'Tuần này chưa có ca phù hợp. Chọn tuần khác, đổi số tiết hoặc dùng Trợ lý đề xuất lịch.'));
 }
 async function matrixLoad(){
  if(!matrixPanel||!matrixTables)return;
@@ -612,7 +617,7 @@ function testPayload(view,extra={}){
 function testDrawMatrix(m,seq){
  if(m?.version!=='A31_MATRIX_R3'||m.dates?.length!==7||m.cells?.length!==70)throw Error('Ma trận kiểm thử chưa đầy đủ.');
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
- const displaySessions=matrixDisplaySessions(m);
+ const displaySessions=matrixDisplaySessions(m,[testPerson()?.classes?.[Number(testClass.value)]?.className]);
  const map=new Map(m.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));testTables.replaceChildren();testTables.hidden=false;
  for(const session of displaySessions){
   const wrap=el('div');wrap.className='a31-matrix-scroll';const t=el('table');t.className='a31-matrix-table';t.append(el('caption','BUỔI '+session.toLocaleUpperCase('vi')));
@@ -623,7 +628,7 @@ function testDrawMatrix(m,seq){
    td.append(b);matrixBookingDetails(td,x);row.append(td);
   }body.append(row);}t.append(body);wrap.append(t);testTables.append(wrap);
  }
- const n=m.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;testMsg('Buổi dạy: '+displaySessions.join(' và ')+' · Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Thẻ bên dưới ô là lịch đã đăng ký của lớp đang chọn. Không có ca nào được lưu.');
+ const n=m.cells.filter(x=>displaySessions.includes(x.session)&&x.state==='AVAILABLE').length;testMsg('Buổi học của lớp đã chọn: '+displaySessions.join(' và ')+' · Có '+n+' ca phù hợp trong tuần. Bấm ô xanh để kiểm tra lại, ô đỏ để xem lý do. Thẻ bên dưới ô là lịch đã đăng ký của lớp đang chọn. Không có ca nào được lưu.');
 }
 async function testCheck(x,seq){
  const checkTurn=++testCheckSeq;
@@ -656,8 +661,8 @@ const qKey=r=>r.className+'|'+r.subject;
 const qEl=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 function qMsg(msg,error=false){$('a31QuickStatus').textContent=msg;$('a31QuickStatus').style.color=error?'#a22732':'#17467b';}
 function qDefaultRoom(cls){
- const a=['10/1','10/2','10/3','10/4','10/5','10/6','10/7','10/8','10/9','11/1','11/2','11/3'];
- const b=['11/7','11/8','11/9','12/1','12/2','12/3','12/4','12/5','12/6','12/7','12/8','12/9'];
+ const a=['10/1','10/2','10/3','10/4','10/5','10/6','10/7','10/8','10/9','11/1','11/2','11/3','11/4','11/5','11/6'];
+ const b=['11/7','11/8','11/9','12/1','12/2','12/3','12/4','12/5','12/6','12/7','12/8','12/9','12/10','12/11','12/12'];
  let n=Math.max(a.indexOf(cls),b.indexOf(cls));return n>=0?'P. '+String(n+1).padStart(2,'0'):'';
 }
 function qInvalidate(){qSeq++;qMatrix=null;quickTables.replaceChildren();quickTables.hidden=true;}
@@ -751,7 +756,7 @@ function qConflict(r){
 function qDraw(m){
  quickTables.replaceChildren();quickTables.hidden=false;
  const map=new Map(m.cells.map(x=>[x.date+'|'+x.session+'|'+x.start,x]));
- for(const session of ['Sáng','Chiều'].filter(s=>m.teachingSessions.includes(s))){
+ for(const session of selectedClassSessions(qConfigs.filter(x=>x.checked).map(x=>x.className),m.teachingSessions)){
   const wrap=qEl('div');wrap.className='a31-matrix-scroll';const t=qEl('table');t.className='a31-matrix-table';t.append(qEl('caption','BUỔI '+session.toLocaleUpperCase('vi')));
   const h=qEl('thead'),hr=qEl('tr');hr.append(qEl('th','Tiết'));m.dates.forEach((d,i)=>{const th=qEl('th',['T2','T3','T4','T5','T6','T7','CN'][i]);th.append(qEl('div',displayDate(d).slice(0,5)));hr.append(th);});h.append(hr);t.append(h);const body=qEl('tbody');
   for(let p=1;p<=5;p++){const row=qEl('tr');row.append(qEl('th',String(p)));for(const d of m.dates){
