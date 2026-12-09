@@ -52,6 +52,26 @@ function a43Lock(lock){
  if(lock){if(!a43Fields.length)a43Fields=[...card.querySelectorAll('input,select,textarea,button')].map(el=>[el,el.disabled]);a43Fields.forEach(([el])=>el.disabled=true);}
  else{a43Fields.forEach(([el,was])=>el.disabled=was);a43Fields=[];}
 }
+function a43Dialog(data,receipt){
+ const old=by('a43ConfirmDialog');if(old?.open)return Promise.resolve(false);if(old)old.remove();
+ const d=document.createElement('dialog');d.id='a43ConfirmDialog';d.setAttribute('aria-labelledby','a43ConfirmTitle');
+ const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
+ const head=node('div','a43-confirm-head'),brand=node('div','a43-confirm-brand','HVA–');brand.append(node('b','','EDOS'));const title=node('div','a43-confirm-title',receipt?'ĐÃ TIẾP NHẬN HỒ SƠ':'XÁC NHẬN NỘP SẢN PHẨM CHUYÊN MÔN');title.id='a43ConfirmTitle';head.append(brand,title);
+ const body=node('div','a43-confirm-body'),actions=node('div','a43-confirm-actions');
+ const field=(label,value)=>{body.append(node('div','a43-confirm-label',label),node('div','',value));};
+ if(receipt){field('Mã tiếp nhận',receipt.recordId);field('Trạng thái',receipt.status||'Đã tiếp nhận');field('Tác giả và tài liệu',String(receipt.authorCount)+' tác giả · '+String(receipt.linkCount)+' liên kết');}
+ else {
+  const info=window.HVAA43Form.summary();field('Loại sản phẩm',data.extras.loaiHoatDong+(info.other?' – '+info.other:''));field('Tên sản phẩm',data.base.title);field('Người nộp',data.base.owner);
+  body.append(node('div','a43-confirm-label',info.authors.length>1?'Nhóm tác giả ('+info.authors.length+')':'Tác giả'));
+  const list=node('ol');info.authors.forEach(p=>list.append(node('li','',p.name+' – '+p.team)));body.append(list,node('div','a43-confirm-label','Liên kết tài liệu ('+info.links.length+')'));
+  const links=node('div','a43-confirm-links');info.links.forEach((item,i)=>{const a=node('a','',(i+1)+'. Mở '+item.type);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);});body.append(links);
+  if(data.base.content)field('Thông tin bổ sung',data.base.content);
+  field('Nơi tiếp nhận','Ban giám hiệu và TTCM (theo tuyến hiện hành)');
+  body.append(node('p','a43-confirm-note','Thầy/cô kiểm tra quyền xem các liên kết trước khi xác nhận. Hồ sơ chỉ được ghi nhận khi EDOS cấp mã và xác minh dữ liệu.'));
+ }
+ const no=node('button','a43-confirm-no','Quay lại'),yes=node('button','a43-confirm-yes',receipt?'Đóng':'Xác nhận nộp');no.type=yes.type='button';if(!receipt)actions.append(no);actions.append(yes);d.append(head,body,actions);document.body.append(d);
+ return new Promise(resolve=>{let done=false;function finish(value){if(done)return;done=true;if(d.open)d.close();d.remove();resolve(value);}no.addEventListener('click',()=>finish(false));yes.addEventListener('click',()=>finish(true));d.addEventListener('cancel',e=>{e.preventDefault();finish(false);});d.addEventListener('close',()=>finish(false));try{d.showModal();(receipt?yes:no).focus();}catch(e){finish(false);}});
+}
 function a43Receipt(r){
  const card=by('hva-a43-card');if(!card)return;
  let box=by('a43-receipt');if(!box){box=document.createElement('section');box.id='a43-receipt';box.setAttribute('role','status');box.style.cssText='margin:16px 0 0;padding:14px;border:1px solid #86bda7;border-radius:10px;background:#effaf5;color:#176044';card.append(box);}
@@ -485,9 +505,7 @@ by('send').addEventListener('click',async()=>{
  const confirmedCode=by('code').value,confirmedData=JSON.stringify(collect());
  if(confirmedCode==='A.2.1'){if(!await window.hvaA21Dialog('Xác nhận nộp hồ sơ','Thầy/Cô xác nhận nộp hồ sơ đợt kiểm tra đến BGH và đồng nhận TTCM?','Xác nhận gửi'))return;}
  else if(confirmedCode==='A.4.3'){
-  const data=collect();
-  const message='Loại sản phẩm: '+data.extras.loaiHoatDong+'\nTên sản phẩm: '+data.base.title+'\nNgười nộp: '+data.base.owner+'\n'+data.base.result+'\nNơi tiếp nhận: Ban giám hiệu và đồng nhận TTCM (tuyến hiện hành).\n\nThầy/Cô kiểm tra thông tin và quyền chia sẻ tài liệu trước khi xác nhận.';
-  if(!await window.hvaA21Dialog('XÁC NHẬN NỘP SẢN PHẨM',message,'Xác nhận nộp'))return;
+  if(!await a43Dialog(collect(),null))return;
  }else if(!window.confirm('Xác nhận nộp hồ sơ '+confirmedCode+' vào hộp tiếp nhận BGH và đồng nhận TTCM?'))return;
  if(by('send').disabled||confirmedCode!==by('code').value||confirmedData!==JSON.stringify(collect()))return;
  const btn=by('send');btn.disabled=true;btn.textContent=confirmedCode==='A.4.3'?'ĐANG GỬI HỒ SƠ...':'Đang kiểm tra tiếp nhận...';
@@ -504,7 +522,8 @@ by('send').addEventListener('click',async()=>{
   by('previewPanel').classList.remove('hidden');by('previewPanel').scrollIntoView({behavior:'smooth'});
   submittedId=r.recordId;
   if(confirmedCode==='A.4.3'){a43Frozen=true;a43Receipt(r);by('previewPanel').classList.add('hidden');by('send').textContent='ĐÃ TIẾP NHẬN · '+submittedId;}
-  if(confirmedCode==='A.2.1'||confirmedCode==='A.4.3')await window.hvaA21Dialog('Gửi hồ sơ thành công','Mã tiếp nhận: '+r.recordId+'\nTrạng thái: '+r.status,'Đóng',true);
+  if(confirmedCode==='A.4.3')await a43Dialog(null,r);
+  else if(confirmedCode==='A.2.1')await window.hvaA21Dialog('Gửi hồ sơ thành công','Mã tiếp nhận: '+r.recordId+'\nTrạng thái: '+r.status,'Đóng',true);
  }catch(err){if(confirmedCode==='A.4.3'){a43Frozen=true;notice('CHƯA XÁC NHẬN TIẾP NHẬN: '+err.message+' Hồ sơ được giữ nguyên. Kiểm tra Tra cứu hồ sơ trước khi thử lại cùng mã yêu cầu.');let retry=by('a43-retry');if(!retry){retry=document.createElement('button');retry.type='button';retry.id='a43-retry';retry.className='secondary';retry.textContent='Thử lại cùng yêu cầu';by('feedback').after(retry);retry.addEventListener('click',()=>{if(a43Busy||submittedId)return;retry.remove();a43Frozen=false;btn.disabled=false;btn.click();});}}else notice('CHƯA XÁC NHẬN NỘP HỒ SƠ: '+err.message+' Nếu mạng gián đoạn, hãy thử lại mà không sửa nội dung để tránh gửi trùng.')}
  finally{if(confirmedCode==='A.4.3'){a43Busy=false;if(!a43Frozen&&!submittedId)a43Lock(false);}btn.disabled=!canSubmit||!!submittedId||a43Frozen;btn.textContent=submittedId?'Đã tiếp nhận hồ sơ · '+submittedId:canSubmit?(by('code').value==='A.1.3-KH'?'Gửi liên kết kế hoạch đến BGH / TTCM':'Nộp hồ sơ đến BGH / TTCM'):'Gửi hồ sơ · Chờ kết nối';a22RefreshPresentation()}
 });
