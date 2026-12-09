@@ -412,7 +412,7 @@ table.addEventListener('click',async e=>{
   if(!await window.hvaA21Dialog('Xác nhận gửi lịch kiểm tra','Gửi lịch '+draft.className+' – '+draft.subject+' cho TTCM '+(actor?.team||'')+'? Sau khi gửi, không thể sửa trực tiếp.','Xác nhận gửi'))return;if(busy||!ready||!remote.some(x=>x.id===sendId&&x.username===actor?.username&&x.status==='DRAFT'))return;
   busy=true;const btn=e.target.closest('button');if(btn)btn.disabled=true;
   try{
-   const sent=await post('ktScheduleSave',{sendId,requestId:txId('send',sendId)});
+   const sent=await post('ktScheduleSave',{sendId,expectedUpdatedAt:draft.updatedAt||'',requestId:txId('send',[sendId,draft.updatedAt])});
    await refresh();
    status(sent.message||'Đã gửi đăng ký cho TTCM.');if(ready&&remote.some(x=>x.id===sendId&&x.username===actor?.username&&['WAIT_TTCM','WAIT_BGH','APPROVED'].includes(x.status)))await window.hvaA21Dialog('Gửi lịch thành công','Đăng ký '+draft.className+' – '+draft.subject+' đã chuyển đến TTCM.','Đóng',true);
   }catch(err){status('CHƯA gửi TTCM: '+String(err.message||err),true);}
@@ -904,4 +904,7 @@ if(quickEntry&&quickDialog){
 async function refreshSubmissionActor(){const turn=++requestId;updateActorCard(null);try{auth();const d=await get('ktScheduleList');if(turn!==requestId||!needsActor())return;const a=d.actor||{};if(!a.username||!(a.name||a.hoTen)||!(a.team||a.toBoPhan))throw Error('Thiếu thông tin nhân sự từ máy chủ.');updateActorCard(a);}catch(e){if(turn===requestId&&needsActor())updateActorCard(null);}}
 function refreshForCode(){if(byCode())refresh();else if(needsActor())refreshSubmissionActor();else{requestId++;updateActorCard(null);}}
 $('code')?.addEventListener('change',()=>{sync();refreshForCode();});sync();render();updateActorCard(null);setRoomMode();updatePreview();refreshForCode();
+// Reflect the server-clock deadline without interrupting selected but unsaved slots.
+let lastWindowUI='';
+setInterval(()=>{if(!byCode()||!ready||!registrationWindow||busy||qBusy||qConfirming)return;const state=String(canRegister())+'|'+String(canRegister(true));if(state===lastWindowUI)return;lastWindowUI=state;paintWindow();paintEligibility();render();if(quickEntry)quickEntry.hidden=!slots().length||!canRegister();$('a21SaveDraft').disabled=!canRegister(!!editingId);if(quickDialog?.open&&qMode==='real'){qControls();if(!canRegister())qMsg('Đã hết thời hạn đăng ký. Không thể lưu các ca chưa gửi.',true);}},1000);
 })();
