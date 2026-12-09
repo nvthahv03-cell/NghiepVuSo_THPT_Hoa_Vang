@@ -2237,7 +2237,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     '<div style="margin-top:9px;font-size:14px;line-height:1.65;color:#173650;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):noticeLinkedText(n.noiDung||n.content||''))+'</div>'+
     (noticeDeadline(n)?'<div class="nvs-inbox-deadline">Hạn thực hiện: '+esc(noticeDeadline(n))+'</div>':'')+noticeAttachments(n)+
     (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> ĐÃ XEM</button>')+
-    (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="./KT01_QuanLyDotKiemTraVaThi.html" style="color:#07518d;font-weight:700">Mở KT01 để xử lý</a></div>':'')+'</div></article>';}).join('');
+    (String(n.id||'').startsWith('KT01:')?'<div style="margin-top:7px"><a href="'+esc(n.ktRoute||'./KT04_ToChucKiemTraVaThi.html')+'" style="color:#07518d;font-weight:700">Mở hồ sơ KT01 để xử lý</a></div>':'')+'</div></article>';}).join('');
  }
  function overdueNoticeCount(now=Date.now()){
    if(!loaded||noticeError||noticeLoadedFor!==identity().username)return 0;
@@ -2325,7 +2325,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     noticeKtScheduleOnly=!result.approval;noticeKtLast=Date.now();
     return {success:true,scheduleOnly:true};
    }
-   noticeKt=result.items.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN'}));
+   noticeKt=result.items.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN',ktRoute:String(n.id).startsWith('KT01:TEAM_SUBMIT:')?'./QuanTri.html?view=kt01-approval':'./KT04_ToChucKiemTraVaThi.html'}));
    noticeKtLoaded=true;noticeKtLast=Date.now();if(loaded&&noticeLoadedFor===id.username)noticeMerge();
    return {success:true};
   }catch(e){if(noticeSameSession(id))noticeKtLast=Date.now();return {success:false,code:e.ktCode||'KT01-NET'};}
