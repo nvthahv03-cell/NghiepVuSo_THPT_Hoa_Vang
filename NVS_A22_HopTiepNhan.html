@@ -7,14 +7,15 @@
 </style></head><body>
 <header><a href="./DieuHanh.html">← Điều hành</a><h1>HỘP TIẾP NHẬN HỒ SƠ NGHIỆP VỤ NHÓM A</h1><p>HVA–EDOS · Ban Giám hiệu / Tổ trưởng chuyên môn / Người lập hồ sơ</p></header>
 <main><div class="notice"><strong>Trạng thái kết nối:</strong> Hộp tiếp nhận chỉ có dữ liệu khi Backend tổng đã triển khai các action A22. Hồ sơ hiển thị ở đây là bản tiếp nhận, <strong>chưa đồng nghĩa đã phê duyệt hoặc ký số</strong>. Chỉ hiện hồ sơ mà tài khoản được phân quyền đọc.</div>
-<section class="card"><div class="toolbar"><h2>Danh sách hồ sơ được tiếp nhận</h2><button type="button" class="btn" id="reload">Tải hồ sơ</button></div><p id="status" role="status" aria-live="polite">Đang kiểm tra dịch vụ A22.</p><div class="table"><table><thead><tr><th>Mã</th><th>Nghiệp vụ / tiêu đề</th><th>Người lập · Tổ</th><th>Tiếp nhận</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead><tbody id="rows"><tr><td colspan="6">Chưa tải được dữ liệu.</td></tr></tbody></table></div></section>
-<section id="detail" class="card" hidden><div class="toolbar"><h2 id="detailTitle">Chi tiết hồ sơ</h2><button type="button" class="btn secondary" id="closeDetail">Đóng</button></div><pre id="detailText"></pre></section>
+<section class="card"><div class="toolbar"><h2 id="listTitle">Danh sách hồ sơ được tiếp nhận</h2><button type="button" class="btn" id="reload">Tải hồ sơ</button></div><p id="status" role="status" aria-live="polite">Đang kiểm tra dịch vụ A22.</p><div class="table"><table><thead><tr><th>Mã</th><th>Nghiệp vụ / tiêu đề</th><th>Người lập · Tổ</th><th>Tiếp nhận</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead><tbody id="rows"><tr><td colspan="6">Chưa tải được dữ liệu.</td></tr></tbody></table></div></section>
+<section id="detail" class="card" hidden><div class="toolbar"><h2 id="detailTitle">Chi tiết hồ sơ</h2><button type="button" class="btn secondary" id="closeDetail">Đóng</button></div><pre id="detailText"></pre><div id="a43DetailLinks" hidden></div></section>
 </main><footer>HVA–EDOS · Chỉ hiển thị dữ liệu đã được Backend xác thực.</footer>
 <script src="./NVS_A22_Definitions.js"></script>
 <script>
 (function(){'use strict';
 const url='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const by=id=>document.getElementById(id);
+const onlyA43=new URLSearchParams(location.search).get('code')==='A.4.3';if(onlyA43){by('listTitle').textContent='A.4.3 – Sản phẩm chuyên môn';document.querySelector('header a').href='./QuanTri.html';document.querySelector('header a').textContent='← Quản trị';}
 const token=()=>{for(const s of ['localStorage','sessionStorage'])try{const v=window[s].getItem('hvaSessionToken');if(v)return v}catch(_){}return ''};
 const say=(txt,error=false)=>{by('status').textContent=txt;by('status').classList.toggle('error',error)};
 async function api(action,extra={}){
@@ -26,8 +27,10 @@ async function api(action,extra={}){
  return data;
 }
 const td=(tr,s)=>{const x=document.createElement('td');x.textContent=String(s??'');tr.append(x);return x};
+function a43Links(value,primary){const rows=[];for(const line of String(value||'').split(/\r?\n/)){const m=line.match(/^Tài liệu \d+ \[([^\]]+)\]: (https:\/\/\S+)$/);if(m)rows.push({type:m[1],url:m[2]});}if(!rows.length&&primary)rows.push({type:'Tài liệu sản phẩm',url:String(primary)});return rows.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname)&&!u.username&&!u.password&&!u.port;}catch(_){return false;}});}
+function renderA43Links(f){const box=by('a43DetailLinks');box.replaceChildren();const links=a43Links(f.result,f.evidence);box.hidden=!links.length;if(!links.length)return;const h=document.createElement('h3');h.textContent='MỞ TÀI LIỆU SẢN PHẨM';box.append(h);for(const [i,x] of links.entries()){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.className='btn secondary';a.style.cssText='display:inline-block;margin:4px;text-decoration:none';a.textContent=(i+1)+'. '+x.type;box.append(a);}}
 async function detail(id){
- const panel=by('detail');panel.hidden=false;by('detailText').textContent='Đang nạp hồ sơ...';
+ const panel=by('detail');panel.hidden=false;by('a43DetailLinks').hidden=true;by('a43DetailLinks').replaceChildren();by('detailText').textContent='Đang nạp hồ sơ...';
  try{
   const r=await api('nvsA22Get',{recordId:id}),f=r.form||{},def=window.HVA_A22_DEFS?.[r.code];
   const lines=['TRƯỜNG THPT HÒA VANG','HỒ SƠ NHÓM A – CHƯA PHÊ DUYỆT','','Mã tiếp nhận: '+r.recordId,'Nghiệp vụ: '+r.code+' – '+(def?.title||''),'Tiêu đề: '+r.title,'Người lập: '+r.owner,'Tổ / bộ phận: '+r.team,'Ngày tiếp nhận: '+r.createdAt,'Trạng thái: '+r.status,'','THÔNG TIN CHI TIẾT'];
@@ -36,19 +39,19 @@ async function detail(id){
   for(const spec of def?.fields||[])lines.push(spec.label+': '+String(f.extras?.[spec.key]||'—'));
   lines.push('','NỘI DUNG VÀ CĂN CỨ',String(f.content||'—'),'','KẾT QUẢ / KIẾN NGHỊ',String(f.result||'—'),'','MINH CHỨNG',String(f.evidence||'—'));
   by('detailTitle').textContent='Chi tiết '+r.code+' · '+r.recordId;
-  by('detailText').textContent=lines.join('\n');
+  by('detailText').textContent=lines.join('\n');if(r.code==='A.4.3')renderA43Links(f);
  }catch(err){by('detailText').textContent='Chưa thể xem hồ sơ: '+err.message}
  panel.scrollIntoView({behavior:'smooth'});
 }
 async function load(){
  by('reload').disabled=true;say('Đang truy vấn hồ sơ theo quyền tài khoản...');
  try{
-  const r=await api('nvsA22List'),records=Array.isArray(r.records)?r.records:[];
+  const r=await api('nvsA22List'),records=(Array.isArray(r.records)?r.records:[]).filter(x=>!onlyA43||x.code==='A.4.3');
   const root=by('rows');root.replaceChildren();
   if(!records.length){const tr=document.createElement('tr');td(tr,'Chưa có hồ sơ được phân quyền hiển thị.').colSpan=6;root.append(tr)}
   records.forEach(x=>{
     const tr=document.createElement('tr');
-    td(tr,x.code);td(tr,x.title);td(tr,String(x.owner||'')+' · '+String(x.team||''));td(tr,x.createdAt);td(tr,x.status);
+    td(tr,x.recordId||x.code);td(tr,x.title);td(tr,String(x.owner||'')+' · '+String(x.team||''));td(tr,x.createdAt);td(tr,x.status);
     const col=document.createElement('td'),b=document.createElement('button');b.className='btn secondary';b.type='button';b.textContent='Xem';b.addEventListener('click',()=>detail(String(x.recordId||'')));col.append(b);tr.append(col);root.append(tr);
   });
   say('Đã tải '+records.length+' hồ sơ theo quyền tài khoản.');
