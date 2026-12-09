@@ -2328,7 +2328,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     noticeKtScheduleOnly=!result.approval;noticeKtLast=Date.now();
     return {success:true,scheduleOnly:true};
    }
-   noticeKt=result.items.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN',ktRoute:String(n.id).startsWith('KT01:TEAM_SUBMIT:')?'./QuanTri.html?view=kt01-approval':'./KT04_ToChucKiemTraVaThi.html'}));
+   noticeKt=result.items.map(n=>({id:n.id,tieuDe:n.title,noiDung:n.content,thoiGian:n.createdAt,daDoc:!!n.read,phamVi:'CA_NHAN',ktRoute:String(n.id).startsWith('KT01:TEAM_SUBMIT:')?'./QuanTri.html?view=kt01-approval':/^KT01:(WINDOW_PUBLISH|EDIT_GRANTED):/.test(String(n.id))?'./NVS_BieuMau_NghiepVu.html?code=A.2.1':'./KT04_ToChucKiemTraVaThi.html'}));
    noticeKtLoaded=true;noticeKtLast=Date.now();if(loaded&&noticeLoadedFor===id.username)noticeMerge();
    return {success:true};
   }catch(e){if(noticeSameSession(id))noticeKtLast=Date.now();return {success:false,code:e.ktCode||'KT01-NET'};}
