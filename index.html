@@ -2226,16 +2226,25 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function noticeSortTime(n){const t=Date.parse(n.thoiGian||n.createdAt||'');return Number.isFinite(t)?t:-Infinity;}
  function noticeDeadline(n){const raw=String(n.han||n.deadline||n.dueDate||'');const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(raw);return m?m[4]+':'+m[5]+' – '+m[3]+'/'+m[2]+'/'+m[1]:raw;}
  function noticeAttachments(n){const body=String(n.noiDung||n.content||'');const existing=new Set([...body.matchAll(/https:\/\/[^\s<>"']+/g)].map(m=>noticeSafeUrl(m[0].replace(/[.,;!?]+$/,''))));const urls=[...new Set([n.link,n.documentUrl,n.dich].map(noticeSafeUrl).filter(u=>u&&!existing.has(u)))];return urls.length?'<div class="nvs-inbox-docs"><strong>Tài liệu đính kèm</strong>'+urls.map((u,i)=>'<a class="nvs-inbox-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(noticeLinkName(u))+(urls.length>1?' '+(i+1):'')+'</a>').join('')+'</div>':'';}
+ function kt01WindowNotice(n){return String(n.id||'').startsWith('KT01:WINDOW_PUBLISH:');}
+ function kt01WindowBody(n){
+  const raw=String(n.noiDung||n.content||'');
+  // Format the actual issued notice, not the current configuration; preserve the original message.
+  const m=raw.match(/^(.+?)\.\s*Mở:\s*(\d{2}):(\d{2})\s+(\d{2}\/\d{2}\/\d{4});\s*hết hạn:\s*(\d{2}):(\d{2})\s+(\d{2}\/\d{2}\/\d{4})\.\s*([\s\S]*)$/);
+  if(!m)return noticeLinkedText(raw);
+  const line=(label,time,date,colour)=>'<div style="margin:7px 0;font-size:15px;line-height:1.6;font-weight:800;color:'+colour+'"><span aria-hidden="true">• </span>'+label+': '+esc(time)+' ngày '+esc(date)+'</div>';
+  return '<div style="font-size:15px;color:#182c42;font-weight:600;line-height:1.7">'+noticeLinkedText(m[1]+'.')+'</div><div style="background:#f4f8ff;border-left:3px solid #1C6BFF;border-radius:8px;padding:8px 12px;margin:12px 0">'+line('Thời gian mở đăng ký',m[2]+'h'+m[3],m[4],'#1556CB')+line('Hạn cuối đăng ký',m[5]+'h'+m[6],m[7],'#B42332')+'</div><div style="color:#182c42;font-size:15px;line-height:1.75;font-weight:500">'+noticeLinkedText(m[8])+'</div><p style="margin:10px 0 0;font-size:15px;font-weight:750;color:#1556CB">Thầy/cô đọc hướng dẫn và mở đăng ký tại các nút bên dưới.</p>';
+ }
  const noticeExpanded=new Set();
  function noticeCards(list){
    const latest=bellNotices().slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a))[0];
    return list.slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a)).map(n=>{const expanded=noticeExpanded.has(String(n.id));return '<article class="nvs-inbox-card">'+
-    '<strong style="color:#12468a;font-size:16px">'+noticeBrand(n.tieuDe||n.title||'Thông tin công vụ')+'</strong>'+
+    '<strong style="color:#12468a;font-size:16px">'+noticeBrand(kt01WindowNotice(n)?'THÔNG BÁO ĐĂNG KÝ LỊCH KIỂM TRA CUỐI HỌC KỲ I':n.tieuDe||n.title||'Thông tin công vụ')+'</strong>'+
     (n.daDoc?'':' <span style="color:#be123c;font-size:11px;font-weight:800">Chưa đọc</span>')+
     (!n.daDoc&&latest&&String(n.id)===String(latest.id)?' <span class="edos-notice-new">NEW</span>':'')+
     '<div style="margin-top:8px;color:#536980;font-size:12px">'+esc(noticeDate(n.thoiGian||n.createdAt||''))+'</div>'+
     '<button type="button" class="nvs-inbox-open" data-nvs-notice-open="'+esc(n.id)+'" aria-expanded="'+expanded+'"><i class="bi bi-envelope-open"></i> '+(expanded?'THU GỌN':'MỞ THÔNG BÁO')+'</button><div '+(expanded?'':'hidden')+' class="nvs-inbox-content">'+
-    '<div style="margin-top:9px;font-size:14px;line-height:1.65;color:#173650;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):noticeLinkedText(n.noiDung||n.content||''))+'</div>'+
+    '<div style="margin-top:9px;font-size:14px;line-height:1.65;color:#173650;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):kt01WindowNotice(n)?kt01WindowBody(n):noticeLinkedText(n.noiDung||n.content||''))+'</div>'+
     (noticeDeadline(n)?'<div class="nvs-inbox-deadline">Hạn thực hiện: '+esc(noticeDeadline(n))+'</div>':'')+noticeAttachments(n)+
     (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> ĐÃ XEM</button>')+
     (String(n.id||'').startsWith('KT01:')?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(String(n.id).startsWith('KT01:WINDOW_PUBLISH:')?'<a href="./NVS_BieuMau_NghiepVu.html?code=A.2.1&amp;guide=kt01" style="display:inline-block;padding:9px 12px;border:1px solid #bdd5f4;border-radius:8px;background:#eff6ff;color:#1556cb;font-weight:800;text-decoration:none">HƯỚNG DẪN ĐĂNG KÝ</a>':'')+'<a href="'+esc(n.ktRoute||'./KT04_ToChucKiemTraVaThi.html')+'" style="display:inline-block;padding:9px 12px;border-radius:8px;background:#1C6BFF;color:white;font-weight:800;text-decoration:none">'+(/^KT01:(WINDOW_PUBLISH|EDIT_GRANTED):/.test(String(n.id))?'MỞ ĐĂNG KÝ KIỂM TRA':'MỞ HỒ SƠ KT01')+'</a></div>':'')+'</div></article>';}).join('');
