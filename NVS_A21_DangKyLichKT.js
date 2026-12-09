@@ -828,10 +828,19 @@ async function qCheck(){
  try{const d=await qRequest('quickCheck',{pending:qPending});if(!qAlive(seq))return;if(qMode==='test')testValidate(d);if(d.checked!==qPending.length)throw Error('Backend chưa xác nhận đủ số ca.');qMsg('ĐẠT: '+d.checked+' ca hợp lệ tại thời điểm kiểm tra. Chưa ghi dữ liệu.');}
  catch(e){if(qAlive(seq))qMsg(e.message,true);}finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
+let qConfirming=false;
+async function qConfirm(title,message,accept){
+ if(qConfirming||typeof window.hvaA21Dialog!=='function')return false;
+ qConfirming=true;
+ try{return await window.hvaA21Dialog(title,message,accept);}
+ finally{qConfirming=false;}
+}
 async function qSave(){
- if(qMode!=='real'||qBusy||!qPending.length||!ready||actor?.username!==qOwner)return;
- if(!window.confirm('Lưu '+qPending.length+' ca dưới dạng bản nháp trên EDOS? Chưa gửi TTCM.'))return;
- const records=qPending.map(r=>({...r})),seq=qSeq;qBusy=true;qRenderConfigs();qRenderPending();qMsg('Đang kiểm tra và lưu các ca…');
+ if(qMode!=='real'||qBusy||qConfirming||!qPending.length||!ready||actor?.username!==qOwner)return;
+ const seq=qSeq,owner=qOwner,records=qPending.map(r=>({...r}));
+ if(!await qConfirm('XÁC NHẬN LƯU NHÁP','Thầy/cô có '+records.length+' ca kiểm tra đã chọn.\nLưu nháp trên HVA–EDOS? Hồ sơ chưa gửi TTCM.','Lưu nháp'))return;
+ if(!qAlive(seq)||qBusy||qMode!=='real'||qOwner!==owner||actor?.username!==owner||!ready)return;
+ qBusy=true;qRenderConfigs();qRenderPending();qMsg('Đang kiểm tra và lưu các ca…');
  try{
   const d=await post('ktScheduleSave',{view:'quickBatch',records});if(!qAlive(seq))return;
   if(!Array.isArray(d.items)||d.items.length!==records.length||d.items.some(x=>!x.id||x.status!=='DRAFT'||x.username!==qOwner))throw Error('Backend chưa xác nhận đầy đủ. Kiểm tra danh sách đã lưu trước khi thử lại.');
@@ -841,8 +850,15 @@ async function qSave(){
  finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 function qClose(force=false){
- if(!force&&qBusy)return;
- if(!force&&qPending.length&&!window.confirm('Đóng và bỏ các ca chưa lưu?'))return;
+ if(force){qReset();return;}
+ if(qBusy||qConfirming)return;
+ if(!qPending.length){qReset();return;}
+ const seq=qSeq,owner=qOwner,mode=qMode;
+ void qConfirm('XÁC NHẬN ĐÓNG ĐĂNG KÝ','Thầy/cô có '+qPending.length+' ca kiểm tra chưa lưu.\nNếu đóng, các ca này sẽ bị bỏ. Dữ liệu đã lưu trên HVA–EDOS không bị ảnh hưởng.','Đóng và bỏ ca').then(ok=>{
+  if(ok&&!qBusy&&quickDialog?.open&&qSeq===seq&&qOwner===owner&&qMode===mode)qReset();
+ });
+}
+function qReset(){
  qInvalidate();qMode='';qTarget='';qOwner='';qConfigs=[];qPending=[];if(quickDialog?.open)quickDialog.close();
 }
 function qOpen(mode,person,classes){
