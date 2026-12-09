@@ -65,7 +65,7 @@ function buildClassSelect(grade,selected='',subject=''){
  buildSubjects(subject);
 }
 let singleMode=false,loading=false,loadedAt=0,loadedSession='',inflight=null,inflightSession='';
-const identity=$('a21ActorName')?.parentElement;if(identity)form.before(identity);
+const identity=$('a21ActorName')?.parentElement;if(identity)$('a31QuickEntry').before(identity);
 const singleToggle=document.createElement('button');singleToggle.type='button';singleToggle.className='secondary';singleToggle.textContent='Đăng ký từng lớp / sửa bản nháp';singleToggle.hidden=true;form.before(singleToggle);
 singleToggle.onclick=()=>{singleMode=!singleMode;paintEligibility();if(singleMode)form.scrollIntoView({behavior:'smooth',block:'nearest'});};
 const eligibilityNotice=document.createElement('div');eligibilityNotice.hidden=true;eligibilityNotice.setAttribute('role','status');eligibilityNotice.style.cssText='margin:12px 0;padding:16px;border:1px solid #b9d7fa;border-radius:12px;background:#eff6ff;color:#1556cb;line-height:1.6';form.before(eligibilityNotice);
@@ -180,7 +180,7 @@ document.addEventListener('keydown',e=>{
 });
 buildGrades();buildClassSelect('');
 const sourceNote=document.createElement('p');sourceNote.id='a31TkbSource';sourceNote.setAttribute('role','status');sourceNote.style.cssText='color:#1C6BFF;font-size:.85rem;font-weight:600;margin:8px 0';sourceNote.textContent='Đang xác minh nguồn TKB…';
-$('a21ActorName')?.parentElement?.insertAdjacentElement('afterend',sourceNote);
+$('a21ActorName')?.parentElement?.insertAdjacentElement('afterend',sourceNote);sourceNote.after(info);
 const relogin=$('a21LoginAgain');
 let requestId=0;
 function status(s,err=false){info.textContent=s;info.style.color=err?'#a22732':'#086e57';}
@@ -201,7 +201,7 @@ function sync(){
  qClose(true);if(quickEntry)quickEntry.hidden=true;testSetAllowed(false);matrixInvalidate(true);
  const active=byCode();btn.hidden=!active;
  if(!active){
-  panel.hidden=true;
+  inflight=null;inflightSession='';loadedAt=0;loadedSession='';singleMode=false;panel.hidden=true;
   btn.classList.remove('a21-action-active');
   submitAction?.classList.remove('a21-action-active');
  }else{
@@ -687,7 +687,7 @@ let selectedPairs=new Set(),chooserOwner='';
 function paintQuickChooser(){
  const rows=Array.from(new Map(slots().map(s=>[qKey(s),{className:s.className,subject:s.subject}])).values()).sort((a,b)=>a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi'));
  quickChooser.hidden=!rows.length||!!registration?.error;quickChooser.replaceChildren();if(quickChooser.hidden)return;
- const owner=actor?.username||'';const available=rows.filter(x=>!remote.some(r=>r.username===owner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status)));
+ const owner=actor?.username||'';const registeredKeys=new Set(remote.filter(r=>r.username===owner&&!['CANCELLED','RETURNED'].includes(r.status)).map(qKey));const available=rows.filter(x=>!registeredKeys.has(qKey(x)));
  if(chooserOwner!==owner){chooserOwner=owner;selectedPairs=new Set(available.map(qKey));}else selectedPairs=new Set(available.filter(x=>selectedPairs.has(qKey(x))).map(qKey));
  const title=document.createElement('strong');title.textContent='01 · LỚP – MÔN THEO PHÂN CÔNG ('+rows.length+')';title.style.color='#1556cb';quickChooser.append(title);
  const all=document.createElement('label');all.style.cssText='display:block;margin:10px 0;font-weight:700';const ck=document.createElement('input');ck.type='checkbox';all.append(ck,document.createTextNode(' Chọn tất cả lớp – môn chưa đăng ký'));quickChooser.append(all);
