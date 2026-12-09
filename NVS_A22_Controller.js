@@ -496,7 +496,8 @@ by('send').addEventListener('click',async()=>{
  try{
   if(!clientRequestId)clientRequestId=newRequestId();
   const data=collect();
-  const r=await a22API('nvsA22Submit',{document:{clientRequestId,form:data.base,extras:data.extras}});
+  const r=await a22API(confirmedCode==='A.4.3'?'nvsA43Submit':'nvsA22Submit',{document:{clientRequestId,form:data.base,extras:data.extras}});
+  if(confirmedCode==='A.4.3'&&r.a43Verified!==true)throw Error('Backend chưa xác nhận đã lưu đủ tác giả và tài liệu.');
   if(!r.recordId||!r.bghCount||!r.ccCount)throw Error('Backend chưa cấp đủ mã tiếp nhận và người nhận.');
   notice('ĐÃ TIẾP NHẬN hồ sơ số '+r.recordId+' · BGH: '+r.bghCount+' · TTCM: '+r.ccCount+'. Trạng thái: '+r.status+'. '+(r.notificationStatus==='NOT_CONFIGURED'?'Thông báo tự động chưa được cấu hình.':'') ,true);
   by('preview').textContent=linesFor(data).map(x=>x==='BẢN DỰ THẢO — CHƯA KÝ — CHƯA GỬI'?'ĐÃ TIẾP NHẬN — CHỜ PHÊ DUYỆT — CHƯA KÝ SỐ':x).join('\n')+'\n\nMÃ TIẾP NHẬN: '+r.recordId+'\nTRẠNG THÁI: '+r.status;
