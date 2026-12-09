@@ -701,12 +701,26 @@ function qDefer(x,after){if(qBusy||qConfirming||qSaved(x)||qPending.some(r=>qKey
 // Real GV and BGH simulation use the exact same multi-class dialog and renderer.
 function ownPairs(){return Array.from(new Map(slots().map(s=>[qKey(s),{className:s.className,subject:s.subject}])).values());}
 function openQuickOnEntry(){
+ if(guideOnEntry&&ready&&byCode()&&!panel.hidden){guideOnEntry=false;autoOpenQuick=false;showRegistrationGuide();return;}
  if(!autoOpenQuick)return;autoOpenQuick=false;
  if(!ready||!canRegister()||!actor?.username||panel.hidden||!byCode()||busy||qBusy||actor.testAllowed||testDialog?.open||quickDialog?.open)return;
  const pairs=ownPairs(),saved=new Set(remote.filter(r=>r.username===actor.username&&!['CANCELLED','RETURNED'].includes(r.status)).map(qKey));
  if(pairs.some(x=>!saved.has(qKey(x))))qOpen('real',actor,pairs);
 }
 const qEl=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
+let guideOnEntry=new URLSearchParams(location.search).get('guide')==='kt01';
+const guideBtn=qEl('button','HƯỚNG DẪN ĐĂNG KÝ');guideBtn.type='button';guideBtn.className='secondary';guideBtn.style.cssText='color:#1556cb;font-weight:800;margin:8px 0;padding:9px 14px;border:1px solid #bdd5f4;border-radius:8px;background:#eff6ff';form.before(guideBtn);
+function showRegistrationGuide(){
+ if(document.getElementById('kt01RegistrationGuide')?.open)return;
+ const d=qEl('dialog');d.id='kt01RegistrationGuide';d.className='a11-dialog';d.style.cssText='width:min(660px,94vw);max-height:90dvh;overflow:auto';
+ const head=qEl('div');head.className='a11-dialog-head';const h=qEl('h3','HVA–EDOS | HƯỚNG DẪN ĐĂNG KÝ LỊCH KIỂM TRA');head.append(h);
+ const body=qEl('div');body.className='a11-dialog-body';const intro=qEl('p','Kiểm tra cuối học kỳ I – năm học 2026–2027. Chỉ đăng ký môn kiểm tra tại lớp theo TKB. Toán, Ngữ văn, Lịch sử và Tiếng Anh kiểm tra tập trung.');body.append(intro);
+ if(registrationWindow?.opensAt&&registrationWindow?.closesAt)body.append(qEl('p','Thời hạn đăng ký: '+windowDate(registrationWindow.opensAt)+' – '+windowDate(registrationWindow.closesAt)+'.'));
+ const ol=qEl('ol');ol.style.cssText='padding-left:22px;line-height:1.65';for(const s of ['Mở A.3.1 – Đăng ký lịch kiểm tra. Hệ thống tự nhận diện tài khoản, lớp và môn theo TKB.','Chọn lớp – môn, số tiết, hình thức và phòng kiểm tra. GDĐP, HĐTN–HN đăng ký bổ sung nếu có.','Mở ma trận chung, chọn tuần và ca phù hợp. Ô đã có lịch của GV khác giúp đối chiếu trùng tiết; chọn ca mới của cùng lớp sẽ thay ca chưa lưu.','Kiểm tra tất cả, sau đó lưu nháp tất cả. Bản nháp chưa được gửi TTCM.','Tại danh sách đăng ký của tôi, rà soát, xuất lịch nếu cần và bấm Gửi TTCM từng lịch. Kiểm tra trạng thái Đã gửi TTCM.','Trong thời hạn và khi BGH cho phép, sửa bản nháp hoặc đề nghị sửa lịch đã gửi. Hết hạn chỉ tra cứu và tải lịch đã lưu.']){const li=qEl('li',s);li.style.marginBottom='9px';ol.append(li);}body.append(ol);
+ const note=qEl('p','Lưu ý: Thời gian kiểm tra tại lớp từ 14/12/2026 đến 05/01/2027; không đăng ký kiểm tra ngày 24–25/12/2026. Chỉ chọn ca được hệ thống xác nhận. Không gửi lại khi chưa đối chiếu kết quả giao dịch.');note.style.cssText='background:#fff4df;border-radius:8px;padding:10px;color:#87520c';body.append(note);
+ const actions=qEl('div');actions.className='a11-dialog-actions';const close=qEl('button','Đóng');close.type='button';close.className='btn secondary';const open=qEl('button','Mở đăng ký');open.type='button';open.className='btn';open.disabled=!ready||!canRegister()||!slots().length;close.onclick=()=>d.close();open.onclick=()=>{d.close();if(ready&&canRegister()&&slots().length&&!quickDialog?.open)qOpen('real',actor,ownPairs());};actions.append(close,open);d.append(head,body,actions);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+}
+guideBtn.onclick=showRegistrationGuide;
 function qMsg(msg,error=false){$('a31QuickStatus').textContent=msg;$('a31QuickStatus').style.color=error?'#a22732':'#17467b';}
 function qDefaultRoom(cls){
  const a=['10/1','10/2','10/3','10/4','10/5','10/6','10/7','10/8','10/9','11/1','11/2','11/3','11/4','11/5','11/6'];
