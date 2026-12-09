@@ -1,6 +1,6 @@
 /**
  * HVA-EDOS V5 | A.4.3 - Nop san pham chuyen mon.
- * Router doPost BEFORE A22 default: if (['nvsA43Personnel','nvsA43Submit'].includes(action)) return hvaA43Route_(action,payload);
+ * Router doPost BEFORE A22 default: if (['nvsA43Personnel','nvsA43Submit','nvsA43AdminList'].includes(action)) return hvaA43Route_(action,payload);
  * R2: A43-only recipient selection and single locked write/readback using A22 storage/validation.
  * No new sheet, no doPost replacement, no changes to existing A22 records or routes.
  * Deploy and validate in a test copy before school-wide release.
@@ -99,10 +99,42 @@ function hvaA43Write_(p,ctx,b,targets,started){
   return receipt;
  }finally{lock.releaseLock();}
 }
+// QT3.5: read-only projection of the existing A22 source. No parallel store.
+function hvaA43AdminList_(ctx){
+ var isBGH=/(^| )(hieu truong|pho hieu truong|hieu pho|ban giam hieu|bgh|ht|pht)( |$)/.test(hvaA43Roles_(ctx.actor.roles));
+ if(!isBGH)throw Error('QT3.5 chỉ dành cho BGH; TTCM tra cứu tại hộp tiếp nhận theo quyền.');
+ var sh=SpreadsheetApp.openById('1EfgyLEwFFthxT2VdgolnGOu7-xtTrsw9dA-B4f4vWvk').getSheetByName('NVS_HO_SO_A22');
+ if(!sh)throw Error('Không tìm thấy kho A22. Không tự tạo sheet.');
+ var header=['RecordId','RequestId','Code','Title','Owner','OwnerName','Team','CreatedAt','Status','BGH','CC_TTCM','PayloadJson','UpdatedAt'];
+ if(sh.getRange(1,1,1,13).getDisplayValues()[0].join('|')!==header.join('|'))throw Error('Sai cấu trúc kho A22.');
+ var rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,13).getDisplayValues():[],u=ctx.actor.username,records=[],warnings=[];
+ var has=function(v){return String(v||'').toLowerCase().split(',').map(function(x){return x.trim();}).includes(u);};
+ rows.forEach(function(r){
+  if(r[2]!=='A.4.3'||!(hvaA43Key_(r[4])===u||has(r[9])||has(r[10])))return;
+  try{
+   var f=JSON.parse(r[11]);if(f.code!=='A.4.3')throw Error('Sai mã nghiệp vụ');
+   var authors=[],links=[],seen=new Set(),seenLinks=new Set(),other='';
+   String(f.result||'').split(/\r?\n/).forEach(function(line){
+    var a=/^Tác giả (\d+): (.*?) \| (.*?) \| (.+)$/.exec(line);
+    if(a){var key=hvaA43Key_(a[4]);if(seen.has(key))throw Error('Trùng tác giả');seen.add(key);authors.push({order:Number(a[1]),name:a[2],team:a[3]});return;}
+    var l=/^Tài liệu (\d+) \[([^\]]+)\]: (https:\/\/\S+)$/.exec(line);
+    if(l){var k=hvaA43LinkKey_(l[3]);if(!k||seenLinks.has(k))throw Error('Liên kết không hợp lệ hoặc trùng');seenLinks.add(k);links.push({order:Number(l[1]),url:l[3]});return;}
+    if(line.indexOf('Loại sản phẩm cụ thể: ')===0)other=line.slice('Loại sản phẩm cụ thể: '.length);
+   });
+   if(!links.length&&hvaA43LinkKey_(f.evidence))links.push({order:1,url:f.evidence});
+   if(!authors.length)warnings.push({recordId:r[0],message:'Hồ sơ cũ chưa kê khai tác giả riêng; không suy đoán từ người nộp.'});
+   if(!links.length)warnings.push({recordId:r[0],message:'Chưa có liên kết hợp lệ.'});
+   records.push({recordId:r[0],title:f.title||r[3],owner:r[5],team:r[6],schoolYear:f.schoolYear||'',type:f.extras&&f.extras.loaiHoatDong||'',other:other,authors:authors.sort(function(a,b){return a.order-b.order;}),links:links.sort(function(a,b){return a.order-b.order;}),createdAt:r[7],status:r[8],recipientMode:r[10]?'BGH và đồng nhận':'BGH',note:f.content||''});
+  }catch(e){warnings.push({recordId:r[0],message:String(e.message||e)});}
+ });
+ records.sort(function(a,b){return b.createdAt.localeCompare(a.createdAt);});
+ return {ok:true,success:true,version:'A43-QT-1',viewer:ctx.actor.name,records:records,warnings:warnings,teams:Array.from(new Set(Array.from(ctx.people.values()).map(function(p){return p.team;}))).sort(function(a,b){return a.localeCompare(b,'vi');}),scope:'Chỉ hồ sơ có quyền đọc theo kho A22',readOnly:true};
+}
 function hvaA43Route_(action,p){
  var started=Date.now();
  try{
   var ctx=hvaA43Session_(p);
+  if(action==='nvsA43AdminList')return nvsResp_(hvaA43AdminList_(ctx));
   if(action==='nvsA43Personnel'){
    if(typeof nvsA22Validate_!=='function'||typeof nvsA22Sheet_!=='function')throw Error('Thiếu hàm kiểm tra/kho A22 hiện hành.');
    var t=hvaA43Targets_(ctx,'BGH');
