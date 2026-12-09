@@ -222,9 +222,11 @@ function hvaKTLClassSession_(className){
  if(n>(g===12?12:9))throw Error('Lớp không thuộc danh mục 30 lớp chính thức.');
  return g===10||g===11&&n<=6?'Sáng':'Chiều';
 }
-function hvaKTLCheckClassSession_(className,session){
- var expected=hvaKTLClassSession_(className);
- if(session!==expected)throw Error('Lớp '+className+' học chính khóa buổi '+expected.toLowerCase()+'; chỉ được kiểm tra trong buổi này.');
+function hvaKTLExtraSubject_(subject){return ['giao duc the chat','giao duc quoc phong va an ninh'].indexOf(hvaKTLSubjectKey_(subject))>=0;}
+function hvaKTLSubjectSession_(className,subject){var s=hvaKTLClassSession_(className);return hvaKTLExtraSubject_(subject)?(s==='Sáng'?'Chiều':'Sáng'):s;}
+function hvaKTLCheckClassSession_(className,session,subject){
+ var expected=hvaKTLSubjectSession_(className,subject);
+ if(session!==expected)throw Error('Lớp '+className+' – '+subject+' chỉ được kiểm tra buổi '+expected.toLowerCase()+' theo TKB '+(hvaKTLExtraSubject_(subject)?'trái buổi.':'chính khóa.'));
 }
 function hvaKTLTime_(r){
  var d=String(r.date||''),className=String(r.className||'').trim(),
@@ -235,7 +237,7 @@ function hvaKTLTime_(r){
  if(['2026-12-24','2026-12-25'].indexOf(d)>=0)throw Error('Không tổ chức kiểm tra ngày 24–25/12/2026.');
  if(!/^(10|11|12)\/(?:[1-9]|[1-9][0-9])$/.test(className))throw Error('Lớp phải đúng dạng 10/3, 11/5 hoặc 12/9.');
  if(['Sáng','Chiều'].indexOf(ses)<0||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>5||a>b)throw Error('Buổi/tiết không hợp lệ.');
- hvaKTLCheckClassSession_(className,ses);
+ hvaKTLCheckClassSession_(className,ses,sub);
  if(!sub||sub.length>120||!r.assessment||String(r.assessment).length>120)throw Error('Thiếu môn hoặc hình thức kiểm tra.');
  var roomType=String(r.roomType||'CLASSROOM').trim();
  var room=hvaKTLRoomDisplay_(String(r.room||'').trim().replace(/\s+/g,' '));
@@ -256,7 +258,7 @@ function hvaKTLTime_(r){
  * Missing/ambiguous matches are not evidence of free time.
  */
 function hvaKTLSubjectKey_(v){
- var k=hvaKTLNorm_(v),aliases={'ngoai ngu':'tieng anh','ngoai ngu 1':'tieng anh','cong nghe cn':'cong nghe','cong nghe nn':'cong nghe','gdqp-an':'giao duc quoc phong va an ninh','gdkt&pl':'giao duc kinh te va phap luat','cnnn':'cong nghe','hdtn':'hoat dong trai nghiem, huong nghiep','gddp':'noi dung giao duc cua dia phuong','gdtc':'giao duc the chat','gdqpan':'giao duc quoc phong va an ninh'};
+ var k=hvaKTLNorm_(v),aliases={'ngoai ngu':'tieng anh','ngoai ngu 1':'tieng anh','cong nghe cn':'cong nghe','cong nghe nn':'cong nghe','gdqp-an':'giao duc quoc phong va an ninh','gdqp&an':'giao duc quoc phong va an ninh','gdkt&pl':'giao duc kinh te va phap luat','cnnn':'cong nghe','hdtn':'hoat dong trai nghiem, huong nghiep','gddp':'noi dung giao duc cua dia phuong','gdtc':'giao duc the chat','gdqpan':'giao duc quoc phong va an ninh'};
  return aliases[k]||k;
 }
 function hvaKTLSubjectDisplay_(s){
@@ -297,13 +299,38 @@ function hvaKTLTkbGrid_(){
 // Class groups determine teaching shifts, including subjects assessed centrally.
 // A Saturday cell labelled morning for an afternoon class must not create a second shift.
 function hvaKTLTeachingSessions_(slots){
- return ['Sáng','Chiều'].filter(function(session){return slots.some(function(s){return hvaKTLClassSession_(s.className)===session;});});
+ return ['Sáng','Chiều'].filter(function(session){return slots.some(function(s){return hvaKTLSubjectSession_(s.className,s.subject)===session;});});
 }
+// TKB GDTC/QPAN: source PDF HKI 2026–2027, pages 1–3; 62 double-period blocks.
+ // Source snapshot: TKB_TraCuu.html, corrected omitted QPAN 10/3 odd and 10/4 even.
+var HVA_KTL_EXTRA_TKB_=[{"day":"Hai","p":1,"cls":"12/11","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Hai","p":3,"cls":"12/12","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Hai","p":7,"cls":"10/1","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Hai","p":7,"cls":"11/5","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Hai","p":9,"cls":"10/2","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Hai","p":9,"cls":"11/6","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Ba","p":1,"cls":"12/1","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Ba","p":1,"cls":"12/9","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Ba","p":3,"cls":"12/4","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Ba","p":3,"cls":"11/7","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Ba","p":7,"cls":"10/3","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Ba","p":7,"cls":"10/6","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Ba","p":9,"cls":"10/4","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Ba","p":9,"cls":"10/7","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Tư","p":1,"cls":"12/2","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Tư","p":1,"cls":"12/10","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Tư","p":3,"cls":"12/3","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Tư","p":3,"cls":"11/9","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Tư","p":7,"cls":"11/1","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Tư","p":9,"cls":"11/2","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Năm","p":1,"cls":"12/5","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Năm","p":3,"cls":"12/6","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Năm","p":7,"cls":"10/8","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Năm","p":7,"cls":"11/3","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Năm","p":9,"cls":"10/9","teacher":"Trần Thị Tuyết Phương","subject":"GDTC","weeks":null},{"day":"Năm","p":9,"cls":"11/4","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Sáu","p":1,"cls":"11/8","teacher":"Ngô Văn Nam Thịnh","subject":"GDTC","weeks":null},{"day":"Sáu","p":1,"cls":"12/7","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Sáu","p":3,"cls":"12/8","teacher":"Phan Hùng Long","subject":"GDTC","weeks":null},{"day":"Sáu","p":7,"cls":"10/5","teacher":"Nguyễn Thành Trung","subject":"GDTC","weeks":null},{"day":"Hai","p":1,"cls":"12/12","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Hai","p":3,"cls":"12/11","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Hai","p":7,"cls":"11/6","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Hai","p":7,"cls":"10/2","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Hai","p":9,"cls":"11/5","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Hai","p":9,"cls":"10/1","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Ba","p":1,"cls":"12/4","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Ba","p":1,"cls":"11/7","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Ba","p":3,"cls":"12/1","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Ba","p":7,"cls":"10/4","teacher":"Hoàng Xuân Sỹ","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Tư","p":1,"cls":"11/9","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Tư","p":3,"cls":"12/10","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Năm","p":7,"cls":"10/9","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Năm","p":9,"cls":"10/8","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Sáu","p":3,"cls":"11/8","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Ba","p":3,"cls":"12/9","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Tư","p":1,"cls":"12/3","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Tư","p":3,"cls":"12/2","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Năm","p":1,"cls":"12/6","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Năm","p":3,"cls":"12/5","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Sáu","p":1,"cls":"12/8","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Sáu","p":3,"cls":"12/7","teacher":"Phan Minh Hưng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Ba","p":7,"cls":"10/7","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Ba","p":9,"cls":"10/3","teacher":"Hoàng Xuân Sỹ","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Ba","p":9,"cls":"10/6","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Tư","p":7,"cls":"11/2","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Tư","p":9,"cls":"11/1","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Năm","p":7,"cls":"11/4","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Năm","p":9,"cls":"11/3","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Sáu","p":9,"cls":"10/5","teacher":"Trương Quang Hoàng","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]},{"day":"Ba","p":9,"cls":"10/3","teacher":"Hoàng Xuân Sỹ","subject":"GDQP&AN","weeks":[1,3,5,7,9,11,13,15,17]},{"day":"Ba","p":7,"cls":"10/4","teacher":"Hoàng Xuân Sỹ","subject":"GDQP&AN","weeks":[2,4,6,8,10,12,14,16,18]}];
+function hvaKTLExtraSlots_(name){
+ var days={'Hai':1,'Ba':2,'Tư':3,'Năm':4,'Sáu':5},key=hvaKTLNameKey_(name),out=[];
+ HVA_KTL_EXTRA_TKB_.forEach(function(x){
+  if(hvaKTLNameKey_(x.teacher)!==key)return;
+  var subject=hvaKTLSubjectDisplay_(x.subject),session=x.p>5?'Chiều':'Sáng',p=x.p>5?x.p-5:x.p;
+  if(!subject||!days[x.day]||session!==hvaKTLSubjectSession_(x.cls,subject)||p<1||p+1>5)throw Error('Nguồn TKB trái buổi không hợp lệ.');
+  [p,p+1].forEach(function(period){out.push({className:x.cls,subject:subject,day:days[x.day],session:session,period:period,weeks:x.weeks||null,source:'GDTC_QPAN_HKI'});});
+ });return out;
+}
+// Week numbers follow school teaching week 1, Monday 07/09/2026.
+// Can override after BGH verifies actual QPAN week numbering; no inference from ISO week.
+function hvaKTLWeekNumber_(date,anchor){
+ var start=anchor||'2026-09-07';
+ if(!anchor&&typeof PropertiesService!=='undefined'){var configured=PropertiesService.getScriptProperties().getProperty('HVA_KTL_QPAN_WEEK1');if(configured)start=configured;}
+ var a=new Date(start+'T00:00:00Z'),d=new Date(date+'T00:00:00Z');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||isNaN(a.getTime())||a.toISOString().slice(0,10)!==start||a.getUTCDay()!==1||isNaN(d.getTime()))throw Error('Mốc tuần QPAN chưa hợp lệ.');
+ return Math.floor((d-a)/604800000)+1;
+}
+function hvaKTLSlotOnDate_(s,date){return !Array.isArray(s.weeks)||s.weeks.indexOf(hvaKTLWeekNumber_(date))>=0;}
 function hvaKTLRegistration_(actor,grid){
- var sourceGrid=grid||hvaKTLTkbGrid_(),all=hvaKTLParseTkb_(sourceGrid,actor.name,true);
- var slots=hvaKTLParseTkb_(sourceGrid,actor.name),central=['ngu van','toan','tieng anh','lich su'];
+ var sourceGrid=grid||hvaKTLTkbGrid_(),extra=hvaKTLExtraSlots_(actor.name),all=[];
+ try{all=hvaKTLParseTkb_(sourceGrid,actor.name,true);}catch(e){if(!extra.length||String(e.message||e)!=='Chưa tìm thấy đúng họ tên trong nguồn TKB.')throw e;}
+ // Specialized TKB is authoritative for these two subjects, never duplicate main-grid cells.
+ all=all.filter(function(s){return !hvaKTLExtraSubject_(s.subject);}).concat(extra);
+ var central=['ngu van','toan','tieng anh','lich su'],slots=all.filter(function(s){return s.subject&&central.indexOf(hvaKTLSubjectKey_(s.subject))<0;});
  var eligibility=slots.length?'REQUIRED':all.length&&all.every(function(s){return central.indexOf(hvaKTLSubjectKey_(s.subject))>=0;})?'NOT_REQUIRED':'REVIEW_REQUIRED';
- return {version:'A31_TKB_R2',source:'TKB lần 2 – áp dụng từ 02/11/2026',slots:slots,eligibility:eligibility,teachingSessions:hvaKTLTeachingSessions_(all)};
+ return {version:'A31_TKB_R2',extraVersion:'GDTC_QPAN_HKI_R1',source:'TKB lần 2 – áp dụng từ 02/11/2026; bổ sung TKB GDTC/GDQP–AN HKI',slots:slots,eligibility:eligibility,teachingSessions:hvaKTLTeachingSessions_(all)};
 }
 function hvaKTLCheckRecordTkb_(r,grid,cache){
  var u=String(r.username||'').trim(),key=u.toLowerCase();
@@ -316,14 +343,14 @@ function hvaKTLCheckRecordTkb_(r,grid,cache){
  hvaKTLCheckTkb_(r,cache[key]);
 }
 function hvaKTLCheckTkb_(r,ctx){
- hvaKTLCheckClassSession_(r.className,r.session);
+ hvaKTLCheckClassSession_(r.className,r.session,r.subject);
  var day=new Date(r.date+'T00:00:00Z').getUTCDay();
  var mine=ctx.slots.filter(function(s){return s.className===r.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(r.subject);});
  if(!mine.length)throw Error('Lớp/môn không có trong TKB của tài khoản. Nếu dữ liệu thiếu, báo TTCM/BGH xác minh.');
  for(var p=r.start;p<=r.end;p++){
-  if(!mine.some(function(s){return s.day===day&&s.session===r.session&&s.period===p;}))
+  if(!mine.some(function(s){return s.day===day&&s.session===r.session&&s.period===p&&hvaKTLSlotOnDate_(s,r.date);}))
    throw Error('Không khớp TKB giáo viên tại tiết '+p+' ('+r.session+'). Chọn đúng tiết hoặc dùng Trợ lý đề xuất lịch.');
-  if(ctx.slots.some(function(s){return s.day===day&&s.session===r.session&&s.period===p&&(s.className!==r.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(r.subject));}))
+  if(ctx.slots.some(function(s){return s.day===day&&s.session===r.session&&s.period===p&&hvaKTLSlotOnDate_(s,r.date)&&(s.className!==r.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(r.subject));}))
    throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết '+p+'; cần xác minh.');
  }
 }
@@ -355,13 +382,13 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
  if(!Number.isInteger(length)||length<1||length>5)throw Error('Chọn số tiết liên tiếp từ 1 đến 5.');
  if(!raw.className||!raw.subject||!raw.room||!raw.assessment)throw Error('Chọn lớp, môn, hình thức và phòng trước khi mở ma trận.');
  if(!ctx.slots.some(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);}))throw Error('Lớp/môn chưa có trong TKB của tài khoản.');
- var classSession=hvaKTLClassSession_(raw.className),cells=[],dates=[],d=new Date(week+'T00:00:00Z');
+ var classSession=hvaKTLSubjectSession_(raw.className,raw.subject),cells=[],dates=[],d=new Date(week+'T00:00:00Z');
  for(var i=0;i<7;i++,d.setUTCDate(d.getUTCDate()+1)){
   var date=d.toISOString().slice(0,10),day=d.getUTCDay();dates.push(date);
   ['Sáng','Chiều'].forEach(function(session){
    var booked=hvaKTLActiveClassDay_(items,raw.className,date,session,except),count=new Set(booked.map(function(x){return hvaKTLSubjectKey_(x.subject);})).size,limit=hvaKTLSessionLimit_(session);
    for(var p=1;p<=5;p++){
-    var own=ctx.slots.filter(function(s){return s.day===day&&s.session===session&&s.period===p;});
+    var own=ctx.slots.filter(function(s){return s.day===day&&s.session===session&&s.period===p&&hvaKTLSlotOnDate_(s,date);});
     var mine=own.filter(function(s){return s.className===raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(raw.subject);});
     var cell={date:date,session:session,start:p,end:p+length-1,state:'NO_TKB',label:'—',reason:'Không có tiết trong nguồn TKB của tài khoản.'};
     cell.bookings=booked.filter(function(x){return Number(x.start)<=p&&p<=Number(x.end);}).map(function(x){return {teacher:String(x.teacher||'Chưa có họ tên'),subject:String(x.subject||''),room:String(x.room||''),start:Number(x.start),end:Number(x.end),status:String(x.status||'')};});
@@ -369,7 +396,7 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
     if(date<'2026-12-14'||date>'2027-01-05'||['2026-12-24','2026-12-25'].indexOf(date)>=0){
      cell.state='EXCLUDED';cell.reason=date>'2027-01-05'?'Ngoài đợt kiểm tra.':'Ngày không tổ chức kiểm tra.';
     }else if(session!==classSession){
-     cell.state=mine.length?'BLOCKED':'EXCLUDED';cell.label=mine.length?raw.className:'—';cell.reason='Lớp '+raw.className+' học chính khóa buổi '+classSession.toLowerCase()+'; không đăng ký trái buổi.';
+     cell.state=mine.length?'BLOCKED':'EXCLUDED';cell.label=mine.length?raw.className:'—';cell.reason='Lớp '+raw.className+' – '+raw.subject+' kiểm tra buổi '+classSession.toLowerCase()+' theo TKB.';
     }else if(!mine.length&&own.length){
      cell.state='OTHER';cell.label=own.map(function(s){return s.className;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ');
      cell.reason='Tiết dạy lớp/môn khác.';
@@ -379,7 +406,7 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
       if(own.some(function(s){return s.className!==raw.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(raw.subject);}))throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết; cần xác minh.');
       var r=hvaKTLTime_(Object.assign({},raw,{date:date,session:session,start:p,end:p+length-1}));
       hvaKTLCheckTkb_(r,ctx);
-      for(var q=r.start;q<=r.end;q++)if(ctx.slots.some(function(s){return s.day===day&&s.session===session&&s.period===q&&(s.className!==r.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(r.subject));}))throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết; cần xác minh.');
+      for(var q=r.start;q<=r.end;q++)if(ctx.slots.some(function(s){return s.day===day&&s.session===session&&s.period===q&&hvaKTLSlotOnDate_(s,date)&&(s.className!==r.className||hvaKTLSubjectKey_(s.subject)!==hvaKTLSubjectKey_(r.subject));}))throw Error('Nguồn TKB có nhiều lớp/môn tại cùng tiết; cần xác minh.');
       hvaKTLClash_(Object.assign({},r,{username:user}),items,except);
       cell.state='AVAILABLE';cell.reason='Phù hợp dữ liệu tại thời điểm kiểm tra; chưa giữ chỗ.';
      }catch(e){cell.state='BLOCKED';cell.reason=String(e.message||e);}
@@ -603,7 +630,7 @@ function hvaKTLQuickMatrix_(p,ctx,items,actor){
  var cells=first.cells.map(function(base,i){
   var overlay=items.map(function(x){return x.data;}).filter(function(x){return selectedClasses[x.className]&&['CANCELLED','RETURNED'].indexOf(x.status)<0&&x.date===base.date&&x.session===base.session&&Number(x.start)<=base.start&&Number(x.end)>=base.start;}).map(function(x){return {className:String(x.className),teacher:String(x.teacher||'Chưa có họ tên'),subject:String(x.subject||''),room:String(x.room||''),start:Number(x.start),end:Number(x.end),status:String(x.status||'')};});
   var day=new Date(base.date+'T00:00:00Z').getUTCDay();
-  var matching=matrices.filter(function(x){return ctx.slots.some(function(s){return s.className===x.raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(x.raw.subject)&&s.day===day&&s.session===base.session&&s.period===base.start;});});
+  var matching=matrices.filter(function(x){return ctx.slots.some(function(s){return s.className===x.raw.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(x.raw.subject)&&s.day===day&&s.session===base.session&&s.period===base.start&&hvaKTLSlotOnDate_(s,base.date);});});
   var picked=pending.find(function(r){return r.date===base.date&&r.session===base.session&&r.start<=base.start&&r.end>=base.start;});
   if(picked){
    return Object.assign({},base,{state:'SELECTED',label:picked.className,subject:picked.subject,reason:'Ca đang chọn, chưa lưu.',candidate:picked,bookings:overlay,subjectCount:null,subjectLimit:null});
@@ -612,7 +639,7 @@ function hvaKTLQuickMatrix_(p,ctx,items,actor){
    var x=matching[0],cell=x.m.cells[i];
    return Object.assign({},cell,{bookings:overlay,subject:x.raw.subject,candidate:{className:x.raw.className,subject:x.raw.subject,assessment:x.raw.assessment,roomType:x.raw.roomType,room:x.raw.room,date:cell.date,session:cell.session,start:cell.start,end:cell.end}});
   }
-  var own=ctx.slots.filter(function(s){return s.day===day&&s.session===base.session&&s.period===base.start;});
+  var own=ctx.slots.filter(function(s){return s.day===day&&s.session===base.session&&s.period===base.start&&hvaKTLSlotOnDate_(s,base.date);});
   return {date:base.date,session:base.session,start:base.start,end:base.start,state:matching.length>1?'BLOCKED':(['2026-12-24','2026-12-25'].indexOf(base.date)>=0||base.date>'2027-01-05')?'EXCLUDED':own.length?'OTHER':'NO_TKB',label:own.map(function(s){return s.className;}).filter(function(s,i,a){return a.indexOf(s)===i;}).join(', ')||'—',reason:matching.length>1?'TKB mâu thuẫn; cần xác minh.':'Không thuộc lớp/môn đã chọn.',bookings:overlay};
  });
  return {version:'A31_QUICK_R1',week:week,dates:first.dates,teachingSessions:first.teachingSessions,cells:cells};
