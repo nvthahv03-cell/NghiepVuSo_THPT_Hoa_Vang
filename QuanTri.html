@@ -426,7 +426,7 @@ const groups=[
 ['I. QUẢN TRỊ NGHIỆP VỤ',[
 ['A.1 – Hồ sơ chuyên môn',[['Hộp tiếp nhận hồ sơ nhóm A','./NVS_A22_HopTiepNhan.html'],['Kế hoạch bài dạy',''],['Sổ chủ nhiệm điện tử',''],['Hồ sơ tổ chuyên môn',''],['Hồ sơ giáo dục hòa nhập','']]],
 ['A.2 – Báo cáo công tác',[['Tra cứu tổng hợp EDOS','./NVS_QuanTri_TraCuu.html'],['Tiến độ thực hiện chương trình',''],['Công tác chuyển đổi số','']]],
-['A.3 – Kiểm tra, đánh giá',[['A.3.1 – Đăng ký lịch kiểm tra','#kt01Admin'],['Hồ sơ đợt kiểm tra',''],['Kiểm tra bù, kiểm tra lại','']]],
+['A.3 – Kiểm tra, đánh giá',[['A.3.1 – Đăng ký lịch kiểm tra','#kt01Admin'],['Hồ sơ chờ phê duyệt KT01','./KT04_ToChucKiemTraVaThi.html'],['Hồ sơ đợt kiểm tra',''],['Kiểm tra bù, kiểm tra lại','']]],
 ['A.4 – Nghiên cứu khoa học',[['Hồ sơ nghiên cứu khoa học','']]],
 ['A.5 – Hoạt động giáo dục',[['Dạy bù – Dạy thay','']]],
 ['A.6 – Nghiệp vụ khác',[['Đề nghị mở lại nghiệp vụ','#nvReopenHub']]]]],
@@ -470,7 +470,7 @@ function render(){
  groups.forEach(([title,subs])=>{const d=node('details'),s=node('summary',title);d.append(s);
  subs.forEach(([sub,leaves])=>{const sd=node('details'),ss=node('summary',sub);sd.append(ss);let n=0;
  leaves.forEach(leaf=>{const path=title+' / '+sub+' / '+leaf[0];if(search&&!norm(path).includes(search))return;
- const b=node('button',leaf[0]);b.type='button';b.className='qc-leaf';b.onclick=()=>select(leaf,path,b);sd.append(b);n++;count++});
+ const b=node('button',leaf[0]);b.type='button';b.className='qc-leaf';if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);sd.append(b);n++;count++});
  if(n){sd.open=!!search;d.append(sd)}});
  if(d.children.length>1){d.open=!!search;tree.append(d)}});
  msg.textContent=search?'Tìm thấy '+count+' mục':'Xổ nhóm để chọn nghiệp vụ.';
@@ -478,5 +478,6 @@ function render(){
 q.addEventListener('input',render);by('qcFind').onclick=render;
 by('qcMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){msg.textContent='Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Vui lòng nhập từ khóa.';return}try{const rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.onresult=e=>{q.value=e.results[0][0].transcript;render()};rec.onerror=()=>{msg.textContent='Không nhận được giọng nói hoặc chưa cấp quyền microphone.'};msg.textContent='Đang nghe...';rec.start()}catch(e){msg.textContent='Không thể mở microphone.'}};
 render();
+if(new URLSearchParams(location.search).get('view')==='kt01-approval'){const b=tree.querySelector('[data-qc-route="kt01-approval"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
 })();
 </script></body></html>
