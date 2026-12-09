@@ -471,7 +471,8 @@ async function a22API(action,payload={}){
  if(!data||!(data.success||data.ok))throw Error(String(data?.message||'Backend chưa tiếp nhận hồ sơ.'));
  return data;
 }
-async function probeBackend(){
+async function probeBackend(a43Legacy=false){
+ if(by('code').value==='A.4.3'&&!a43Legacy){canSubmit=false;by('send').disabled=true;a22SetConnection('offline','Đang xác minh tuyến tiếp nhận A.4.3');return;}
  if(!token()){a22SetConnection('offline','Chưa đăng nhập EDOS · Có thể soạn và lưu nháp');notice('Chưa có phiên EDOS; có thể chuẩn bị và tải bản nháp, chưa thể gửi hồ sơ.');return}
  try{
   const r=await a22API('nvsA22Capabilities');
@@ -489,6 +490,7 @@ async function probeBackend(){
   notice('Chưa thể nộp hồ sơ: '+err.message+' Có thể lưu nháp và xuất JSON.');
  }
 }
+window.addEventListener('hva:a43-ready',e=>{if(by('code').value!=='A.4.3')return;const d=e.detail||{};if(d.ready&&d.recipientSelection!==true){void probeBackend(true);return;}canSubmit=d.ready===true;by('send').disabled=!canSubmit;a22SetConnection(canSubmit?'ready':'offline',canSubmit?'Đã xác thực A.4.3 · Có thể chọn nơi tiếp nhận và nộp hồ sơ':'Chưa xác thực tuyến A.4.3');a22RefreshPresentation();});
 by('form').addEventListener('input',()=>{if(by('code').value==='A.4.3'&&(a43Busy||a43Frozen||submittedId))return;clientRequestId=null;submittedId='';by('previewPanel').classList.add('hidden');by('send').disabled=!canSubmit;a22RefreshPresentation();});
 by('a22MoreFields')?.addEventListener('toggle',()=>{
  const more=by('a22MoreFields');for(const spec of D[by('code').value].fields){const el=by('a22_'+spec.key);if(el)el.required=!!spec.required&&(baseIsA21()||more.open);}
