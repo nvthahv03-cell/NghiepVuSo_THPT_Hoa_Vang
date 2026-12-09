@@ -40,7 +40,7 @@ if(slot)slot.append(root);else main.insertBefore(root,main.firstChild?.nextSibli
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let records=[],batches=[],actor=null,selected='',ready=false,busy=false;
-let inbox=[],pccm=null;
+let inbox=[],pccm=null,signingVersion='',teamSnapshot='';
 const statusText={WAIT_TTCM:'Chờ TTCM',WAIT_BGH:'Chờ BGH',APPROVED:'Đã phê duyệt',RETURNED:'BGH trả lại'};
 function status(s,error=false){const e=$('ktlInfo');e.textContent=s;e.style.background=error?'#fff1eb':'#eef7ff';e.style.color=error?'#a93231':'#0b5686';}
 function auth(){
@@ -67,6 +67,35 @@ async function post(action,payload){
  if(!r.ok)throw Error('Backend HTTP '+r.status);
  const d=await r.json();if(!d?.success||!d?.ok)throw Error(d?.message||'Backend chưa xác nhận.');
  return d;
+}
+function signingDialog(snapshot,rows,title,note){
+ return new Promise((resolve,reject)=>{
+ if(signingVersion!=='KT01_SIGN_R1'||!snapshot||!rows.length){reject(Error('Cần cập nhật module 35 mới và tải lại hồ sơ trước khi ký.'));return;}
+ const owner=actor.username,token=auth(),dlg=document.createElement('dialog');dlg.style.cssText='width:min(850px,94vw);max-height:90dvh;overflow:auto;border:1px solid #bdd5f4;border-radius:12px;padding:18px;color:#173650';
+ const add=(tag,t,parent=dlg)=>{const e=document.createElement(tag);if(t)e.textContent=t;parent.append(e);return e};
+ const h=add('h2',title);h.style.color='#1556cb';add('p','Người xác nhận: '+(actor.name||owner)+' · '+rows.length+' lịch.');add('p','Nội dung rà soát: '+(note||'Không có ý kiến bổ sung.'));
+ const preview=add('div');preview.style.cssText='max-height:30vh;overflow:auto;border:1px solid #d4e4f5;padding:8px;margin:8px 0';rows.forEach(x=>add('p',[x.className,x.subject,x.teacher,x.date,x.session,'Tiết '+x.start+'–'+x.end,x.room].join(' · '),preview));
+ const method=add('select');method.add(new Option('Chọn hình thức ký',''));method.add(new Option('Ký tay – chờ bản giấy','PAPER'));method.add(new Option('Ký điện tử nội bộ – như DTHT','ELECTRONIC'));
+ const box=add('section');box.hidden=true;box.style.cssText='padding:12px;background:#f4f8ff;border-radius:8px;margin:8px 0';
+ add('p','Xác thực CCCD chính chủ. Ảnh chữ ký chỉ dùng để xác lập mã kiểm tra; không lưu CCCD hoặc ảnh vào Sheet. Đây không phải chữ ký số CA.',box);
+ const cccd=add('input','',box);cccd.type='password';cccd.inputMode='numeric';cccd.maxLength=12;cccd.autocomplete='off';cccd.placeholder='CCCD 12 chữ số';cccd.setAttribute('aria-label','CCCD chính chủ');
+ const verify=add('button','Xác thực CCCD',box);verify.type='button';const file=add('input','',box);file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Ảnh chữ ký chính chủ');
+ const img=add('img','',box);img.hidden=true;img.alt='Ảnh chữ ký xem trước';img.style.cssText='max-width:180px;max-height:80px;object-fit:contain';
+ const msg=add('p','',box);msg.setAttribute('role','status');
+ const lab=add('label'),ck=add('input','',lab);ck.type='checkbox';lab.append(document.createTextNode(' Tôi đã rà soát toàn bộ lịch và xác nhận nội dung hồ sơ này.'));
+ const submit=add('button','Xác nhận và gửi');submit.type='button';submit.style.cssText='display:block;margin-top:12px;padding:10px 18px;background:#1556cb;color:white;border:0;border-radius:8px';
+ const cancel=add('button','Hủy');cancel.type='button';cancel.style.marginTop='8px';
+ let verificationToken='',image='',generation=0,finished=false;
+ function sync(){submit.disabled=!(ck.checked&&method.value&&(method.value==='PAPER'||verificationToken&&image));}
+ function clear(){generation++;verificationToken='';image='';cccd.value='';file.value='';img.removeAttribute('src');img.hidden=true;ck.checked=false;msg.textContent='';sync()}
+ method.onchange=()=>{clear();box.hidden=method.value!=='ELECTRONIC'};
+ cccd.oninput=()=>{generation++;verificationToken='';ck.checked=false;sync()};
+ verify.onclick=async()=>{const n=++generation,entered=cccd.value.trim();if(!/^\d{12}$/.test(entered)){msg.textContent='Nhập đúng 12 chữ số.';return;}cccd.value='';verificationToken='';ck.checked=false;sync();verify.disabled=true;msg.textContent='Đang xác thực…';try{const d=await post('nvsA11VerifySigner',{username:owner,cccd:entered});if(finished||n!==generation||auth()!==token)return;if(!d.verificationToken)throw Error('Thiếu mã xác minh.');verificationToken=String(d.verificationToken);msg.textContent='Xác thực thành công; mã có hiệu lực ngắn hạn.';}catch(e){if(!finished&&n===generation)msg.textContent='Chưa xác thực được CCCD.';}finally{verify.disabled=false;sync()}};
+ file.onchange=()=>{const f=file.files?.[0];image='';img.hidden=true;ck.checked=false;sync();if(!f)return;if(f.size>1000000||!['image/png','image/jpeg','image/webp'].includes(f.type)){msg.textContent='Ảnh PNG/JPEG/WebP tối đa 1 MB.';return;}const reader=new FileReader();reader.onload=()=>{if(finished||file.files?.[0]!==f||method.value!=='ELECTRONIC')return;image=String(reader.result);img.src=image;img.hidden=false;sync()};reader.readAsDataURL(f)};
+ ck.onchange=sync;cancel.onclick=()=>dlg.close();dlg.addEventListener('close',()=>{finished=true;clear();dlg.remove();resolve(null)});
+ submit.onclick=()=>{if(submit.disabled)return;try{if(auth()!==token||actor?.username!==owner)throw Error('Phiên đã thay đổi.');const s={version:'KT01_SIGN_R1',snapshot,method:method.value,confirmed:true};if(method.value==='ELECTRONIC')Object.assign(s,{verificationToken,signerVerified:true,signed:true,chuKyBase64:image});finished=true;clear();dlg.remove();resolve(s);}catch(e){finished=true;clear();dlg.remove();reject(e)}};
+ document.body.append(dlg);sync();dlg.showModal();
+ });
 }
 function formatVN(t){
  if(!t)return '';
@@ -118,7 +147,7 @@ function render(){
  $('ktlBatches').innerHTML=batches.map(x=>`<div style="margin:7px 0;padding:10px;border:1px solid #d2e4ef;border-radius:10px">
  <b>${esc(x.team)}</b> · ${esc(x.count)} lịch
  <small style="display:block;color:#176146;font-weight:700;line-height:1.7">${approvalLabel(x)}</small>
- <small style="display:block;color:#54738b;line-height:1.6">Xác nhận: ${esc(formatVN(x.submittedAt))}${x.decidedAt?' · Quyết định BGH: '+esc(formatVN(x.decidedAt)):''}${x.comment?' · Ý kiến BGH: '+esc(x.comment):''}</small>
+ <small style="display:block;color:#54738b;line-height:1.6">Xác nhận: ${esc(formatVN(x.submittedAt))}${x.decidedAt?' · Quyết định BGH: '+esc(formatVN(x.decidedAt)):''}${x.comment?' · Ý kiến BGH: '+esc(x.comment):''}</small><small style="display:block;color:#1556cb">${[x.chiefProof,x.approvalProof].filter(Boolean).map(p=>esc(p.name)+' · '+esc(p.status==='CHO_KY_TAY'?'Chờ ký tay':'Xác nhận điện tử nội bộ')+' · '+esc(formatVN(p.at))).join(' | ')||'Chưa có bằng chứng ký theo chuẩn mới'}</small>
  ${actor?.bgh&&x.status==='WAIT_BGH'?'<button type="button" data-batch="'+esc(x.id)+'" style="margin-top:7px;padding:8px 12px">Xem và duyệt</button>':''}
  </div>`).join('')||'Chưa có tổ trình lịch.';
 }
@@ -126,7 +155,7 @@ async function load(){
  ready=false;ktExportHost.hidden=true;status('Đang đọc lịch đăng ký chung và hồ sơ các tổ...');
  try{
  const [r,b]=await Promise.all([jsonp('ktScheduleList'),jsonp('ktScheduleBatches')]);
- actor=r.actor;records=r.items||[];batches=b.batches||[];inbox=r.inbox||[];pccm=r.pccm||null;ready=true;
+ actor=r.actor;records=r.items||[];batches=b.batches||[];inbox=r.inbox||[];pccm=r.pccm||null;signingVersion=r.signingVersion===b.signingVersion?r.signingVersion:'';teamSnapshot=r.teamSnapshot||'';ready=true;
  render();status(records.length+' lịch · '+batches.filter(x=>x.status==='WAIT_BGH').length+' chờ BGH · '+batches.filter(x=>x.status==='APPROVED').length+' đã duyệt');
  }catch(e){actor=null;records=[];batches=[];inbox=[];pccm=null;render();status('KT01 chưa kết nối quy trình lịch: '+e.message,true);}
 }
@@ -140,7 +169,7 @@ $('ktlInboxList').addEventListener('click',async e=>{
 $('ktlSubmit').addEventListener('click',async()=>{
  if(!ready||busy)return;busy=true;
  try{
- const d=await post('ktScheduleTeamSubmit',{confirmComplete:$('ktlComplete').checked,completenessNote:$('ktlCompleteNote').value.trim()});
+ const note=$('ktlCompleteNote').value.trim();if(!$('ktlComplete').checked||note.length<10)throw Error('Xác nhận đã rà soát và ghi căn cứ ít nhất 10 ký tự.');const signing=await signingDialog(teamSnapshot,records.filter(x=>x.status==='WAIT_TTCM'&&x.team===actor.team),'TTCM – XÁC NHẬN VÀ TRÌNH BGH',note);if(!signing)return;const d=await post('ktScheduleTeamSubmit',{confirmComplete:true,completenessNote:note,signing});if(!d.batch?.chiefProof)throw Error('Backend chưa trả bằng chứng xác nhận; tải lại hồ sơ để đối chiếu trước khi gửi tiếp.');
  status(d.message);await load();
  }catch(e){status('Chưa gửi BGH: '+e.message,true);}
  finally{busy=false;}
@@ -164,7 +193,7 @@ async function decide(decision){
  if(!ready||!actor?.bgh||!selected||busy)return;
  busy=true;
  try{
-  const d=await post('ktScheduleDecide',{batchId:selected,decision,comment:$('ktlComment').value.trim()});
+  const batchId=selected,comment=$('ktlComment').value.trim();let signing;if(decision==='APPROVED'){signing=await signingDialog(batches.find(x=>x.id===batchId)?.snapshot,records.filter(x=>x.batchId===batchId),'BGH – PHÊ DUYỆT HỒ SƠ LỊCH KIỂM TRA',comment);if(!signing)return;}const d=await post('ktScheduleDecide',{batchId,decision,comment,signing});if(decision==='APPROVED'&&!d.batch?.approvalProof)throw Error('Backend chưa trả bằng chứng xác nhận; tải lại hồ sơ để đối chiếu.');
   $('ktlDecision').hidden=true;selected='';status(d.message);await load();
  }catch(e){status('Chưa ghi quyết định: '+e.message,true);}
  finally{busy=false;}
