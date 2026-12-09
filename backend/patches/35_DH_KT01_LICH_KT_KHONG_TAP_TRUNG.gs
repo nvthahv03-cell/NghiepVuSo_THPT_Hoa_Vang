@@ -78,7 +78,7 @@ function hvaKTLInbox_(a){
  return hvaKTLNoticeRows_().filter(function(x){return hvaKTLNoticeAllowed_(x.data,a);})
  .map(function(x){var n=x.data;return {id:n.id,title:n.title,content:n.content,createdAt:n.createdAt,
  read:(n.readBy||[]).some(function(u){return hvaKTLNorm_(u)===hvaKTLNorm_(a.username);}),
- link:n.kind==='TEAM_SUBMIT'?'./QuanTri.html?view=kt01-approval':['WINDOW_PUBLISH','EDIT_GRANTED'].indexOf(n.kind)>=0?'./NVS_BieuMau_NghiepVu.html?code=A.2.1':'./KT04_ToChucKiemTraVaThi.html'};})
+ link:['TEAM_READY','TEAM_SUBMIT','EDIT_REQUEST'].indexOf(n.kind)>=0?'./QuanTri.html?view=kt01-approval':['WINDOW_PUBLISH','EDIT_GRANTED'].indexOf(n.kind)>=0?'./NVS_BieuMau_NghiepVu.html?code=A.2.1':'./KT04_ToChucKiemTraVaThi.html'};})
  .sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt));});
 }
 function hvaKTLMarkNotice_(a,id){
@@ -89,33 +89,75 @@ function hvaKTLMarkNotice_(a,id){
  hvaKTLNoticeSh_().getRange(x.row,1,1,8).setValues([[n.id,n.kind,n.team,n.actor,n.content,n.createdAt,n.readBy.join(','),JSON.stringify(n)]]);
  return {ok:true,success:true,message:'Đã đọc.'};
 }
-function hvaKTLPccmReview_(team,items){
- var sh=hvaKTLPccmSh_(),n=sh.getLastRow();
- var raw=n>1?sh.getRange(2,1,n-1,5).getValues():[];
- var source=raw.filter(function(x){return hvaKTLNorm_(x[0])===hvaKTLNorm_(team)&&['1','true','x','co'].indexOf(hvaKTLNorm_(x[4]))>=0;});
- var required=[],seen={},sourceErrors=[];source.forEach(function(x){
-  var teacher=String(x[1]||'').trim(),cls=String(x[2]||'').trim(),subject=String(x[3]||'').trim();
-  if(!teacher||!cls||!subject){sourceErrors.push('Dòng PCCM thiếu GV, lớp hoặc môn.');return;}
-  var key=hvaKTLNorm_(cls)+'|'+hvaKTLNorm_(subject);
-  if(seen[key]&&hvaKTLNorm_(seen[key])!==hvaKTLNorm_(teacher))sourceErrors.push('PCCM trùng lớp – môn, khác GV: '+cls+' – '+subject);
-  if(!seen[key]){required.push({username:teacher,className:cls,subject:subject,key:key});seen[key]=teacher;}
+// PCCM source authorized by BGH 09/12/2026. Read only. Never infer a teacher by given name.
+var HVA_KTL_PCCM_SOURCE_='13W0byiWjS6yAsb71m3OjgPMLEAoIQdjIdkF1BFHGP1A';
+var HVA_KTL_PERSONNEL_SOURCE_='17IlljRPaCelw53lgM_71FSvLe_r19Uw5u_DA9LeV1PY';
+function hvaKTLPccmKey_(cls,subject){return String(cls||'').trim()+'|'+hvaKTLSubjectKey_(subject);}
+function hvaKTLPccmBuild_(raw,ids,roles){
+ var people=Object.create(null),users=Object.create(null),teams=Object.create(null),pairs=[],errors=[];
+ function issue(team,message){errors.push({team:hvaKTLNorm_(team),message:message});}
+ ids.forEach(function(x,i){
+  var id=String(x[0]||'').trim(),name=String(x[1]||'').trim(),r=roles[i]||[],team=String(r[0]||'').trim(),username=String(r[2]||'').trim();
+  if(!id||!name||!username||!team)return;
+  if(people[id]){issue('','Mã định danh nhân sự bị trùng.');return;}
+  var u=hvaKTLNameKey_(username);if(users[u])issue('','Tên đăng nhập nhân sự bị trùng.');
+  users[u]=true;people[id]={name:name,team:team,username:username};
  });
- if(!required.length)return {ready:false,total:0,submitted:0,missing:[],
- errors:['Chưa có danh mục PCCM được xác nhận tại DH_KT01_PCCM_DOT. Không thể tự xác nhận đã đủ.']};
- var rows=items.map(function(x){return x.data;}).filter(function(x){
- return hvaKTLNorm_(x.team)===hvaKTLNorm_(team)&&x.status==='WAIT_TTCM';});
- var got={},errors=sourceErrors.slice();if(rows.some(function(x){return x.editRequest&&x.editRequest.status==='PENDING';}))errors.push('Tổ còn đề nghị sửa lịch chưa xử lý.');rows.forEach(function(x){var k=hvaKTLNorm_(x.className)+'|'+hvaKTLNorm_(x.subject);if(got[k])errors.push('Trùng lịch đã gửi: '+x.className+' – '+x.subject);got[k]=x;});
+ var seen=Object.create(null),central=['ngu van','toan','tieng anh','lich su'];
+ raw.forEach(function(x){
+  if(String(x[0]).trim()!=='2026-2027')return;
+  var type=String(x[4]||'').trim(),team=String(x[3]||'').trim(),cls=String(x[6]||'').trim(),subject=hvaKTLSubjectDisplay_(x[5]),p=people[String(x[1]||'').trim()];
+  if(['DAY_LOP','HDTN','GDDP'].indexOf(type)<0)return;
+  var tk=hvaKTLNorm_(team);if(team)teams[tk]=team;
+  if(!team||!subject||!/^(10|11|12)\/[1-9]\d*$/.test(cls)||!p||hvaKTLNameKey_(p.name)!==hvaKTLNameKey_(x[2])||hvaKTLNorm_(p.team)!==tk){
+   issue(team,'PCCM chưa khớp nhân sự hoặc môn/lớp: '+String(x[2]||'')+' – '+cls+' – '+String(x[5]||''));return;
+  }
+  if(type==='DAY_LOP'&&central.indexOf(hvaKTLSubjectKey_(subject))>=0)return;
+  var required=type==='DAY_LOP',k=hvaKTLPccmKey_(cls,subject);
+  if(seen[k]){
+   var prev=seen[k];if(prev.username!==p.username||prev.required!==required){issue(team,'PCCM trùng lớp – môn, khác phân công: '+cls+' – '+subject);issue(prev.team,'PCCM trùng lớp – môn, khác phân công: '+cls+' – '+subject);}return;
+  }
+  var row={key:k,team:team,username:p.username,name:p.name,className:cls,subject:subject,required:required};seen[k]=row;pairs.push(row);
+ });
+ if(!pairs.some(function(x){return x.required;}))issue('','PCCM không có danh mục môn chính cần kiểm tra tại lớp.');
+ return {pairs:pairs,teams:teams,errors:errors};
+}
+function hvaKTLPccmSource_(){
+ var sh=SpreadsheetApp.openById(HVA_KTL_PCCM_SOURCE_).getSheetByName('05_DB_PhanCong');
+ var ns=SpreadsheetApp.openById(HVA_KTL_PERSONNEL_SOURCE_).getSheetByName('Du_lieu_NhanSu_HVA');
+ if(!sh||!ns||sh.getLastRow()<2||ns.getLastRow()<7||sh.getLastRow()>3000||ns.getLastRow()>1000)throw Error('Nguồn PCCM/nhân sự chưa sẵn sàng.');
+ var header=sh.getRange(1,1,1,8).getDisplayValues()[0].join('|');
+ if(header!=='NamHoc|MaDinhDanh|HoTen|ToCM|LoaiPhanCong|MonHoc|TenLop|SoTiet')throw Error('Cấu trúc PCCM đã thay đổi.');
+ var h=ns.getRange(6,12,1,3).getDisplayValues()[0].join('|');
+ if(h!=='Tổ/Bộ phận|Môn dạy|Tên đăng nhập'||ns.getRange(6,2,1,2).getDisplayValues()[0].join('|')!=='Mã định danh Bộ GD&ĐT|Họ tên')throw Error('Cấu trúc nhân sự đã thay đổi.');
+ var n=ns.getLastRow()-6;
+ return hvaKTLPccmBuild_(sh.getRange(2,1,sh.getLastRow()-1,8).getDisplayValues(),ns.getRange(7,2,n,2).getDisplayValues(),ns.getRange(7,12,n,3).getDisplayValues());
+}
+function hvaKTLPccmReview_(team,items,source,overview){
+ try{source=source||hvaKTLPccmSource_();}catch(e){return {ready:false,total:0,submitted:0,teacherTotal:0,teacherDone:0,missing:[],errors:['Chưa đọc được PCCM chính thức: '+String(e.message||e)]};}
+ var tk=hvaKTLNorm_(team),expected=source.pairs.filter(function(x){return hvaKTLNorm_(x.team)===tk;}),required=expected.filter(function(x){return x.required;}),allowed=Object.create(null),got=Object.create(null),byUser=Object.create(null);
+ var errors=source.errors.filter(function(e){return !e.team||e.team===tk;}).map(function(e){return e.message;});
+ expected.forEach(function(x){allowed[x.key]=x;});
+ var active=items.map(function(x){return x.data;}).filter(function(x){return hvaKTLNorm_(x.team)===tk&&['DRAFT','WAIT_TTCM','WAIT_BGH','APPROVED'].indexOf(x.status)>=0;});
+ var states=overview?['WAIT_TTCM','WAIT_BGH','APPROVED']:['WAIT_TTCM'];
+ active.forEach(function(x){
+  var key=hvaKTLPccmKey_(x.className,x.subject),p=allowed[key];
+  if(!p||hvaKTLNameKey_(p.username)!==hvaKTLNameKey_(x.username)){errors.push('Lịch không khớp PCCM: '+x.teacher+' – '+x.className+' – '+x.subject);return;}
+  if(x.status==='DRAFT'){errors.push('Còn bản nháp: '+x.className+' – '+x.subject);return;}
+  if(x.editRequest&&x.editRequest.status==='PENDING')errors.push('Còn đề nghị sửa: '+x.className+' – '+x.subject);
+  if(states.indexOf(x.status)<0)return;
+  if(got[key]){errors.push('Trùng lịch đã gửi: '+x.className+' – '+x.subject);return;}
+  try{hvaKTLTime_(x);}catch(e){errors.push(x.className+' – '+x.subject+': '+String(e.message||e));return;}
+  got[key]=x;
+ });
  var missing=required.filter(function(x){return !got[x.key];});
- if(items.some(function(x){return hvaKTLNorm_(x.data.team)===hvaKTLNorm_(team)&&x.data.status==='DRAFT';}))errors.push('Tổ còn bản nháp chưa gửi hoặc chưa xử lý.');
- required.forEach(function(x){var d=got[x.key];if(d&&hvaKTLNorm_(d.username)!==hvaKTLNorm_(x.username))
- errors.push('GV không khớp PCCM: '+x.className+' – '+x.subject);});
- rows.forEach(function(x){
- var key=hvaKTLNorm_(x.className)+'|'+hvaKTLNorm_(x.subject);
- if(!seen[key])errors.push('Lịch ngoài danh mục PCCM: '+x.className+' – '+x.subject);
- try{hvaKTLTime_(x);}catch(e){errors.push(x.className+' – '+x.subject+': '+String(e.message||e));}
- });
- return {ready:!missing.length&&!errors.length,total:required.length,submitted:required.length-missing.length,
- missing:missing.map(function(x){return x.className+' – '+x.subject+' ('+x.username+')';}),errors:errors};
+ required.forEach(function(x){var k=hvaKTLNameKey_(x.username);if(!byUser[k])byUser[k]={name:x.name,total:0,done:0};byUser[k].total++;if(got[x.key])byUser[k].done++;});
+ var teachers=Object.keys(byUser).map(function(k){return byUser[k];});
+ // Optional HDTN/GDDP are not part of the denominator; if actually saved, resolve before forwarding.
+ // No required teachers means no automatic task, even if an optional schedule exists.
+ return {ready:required.length>0&&!missing.length&&!errors.length,total:required.length,submitted:required.length-missing.length,
+ teacherTotal:teachers.length,teacherDone:teachers.filter(function(x){return x.done===x.total;}).length,teachers:teachers,
+ missing:missing.map(function(x){return x.className+' – '+x.subject+' ('+x.name+')';}),errors:errors};
 }
 
 // Under the existing script lock: notify once per exact completed set, never auto-submit.
@@ -128,7 +170,7 @@ function hvaKTLTeamReady_(actor,items){
   teamRows.forEach(function(x){var checked=hvaKTLTime_(x.data);hvaKTLCheckRecordTkb_(Object.assign({},checked,{username:x.data.username}),grid,cache);hvaKTLClash_(x.data,items,x.data.id);});
   var snapshot=JSON.stringify([hvaKTLNorm_(actor.team),teamRows.map(function(x){return [x.data.id,x.data.updatedAt];}).sort(function(a,b){return String(a[0]).localeCompare(String(b[0]));})]);
   var version=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,snapshot,Utilities.Charset.UTF_8).map(function(b){return ('0'+((b+256)%256).toString(16)).slice(-2);}).join('');
-  hvaKTLNotice_('TEAM_READY',actor,version,'Tổ '+actor.team+' đã gửi đủ '+review.total+'/'+review.total+' lớp – môn theo danh mục PCCM. Đề nghị TTCM mở KT04, rà soát, xác nhận và trình BGH phê duyệt.');
+  hvaKTLNotice_('TEAM_READY',actor,version,'Tổ '+actor.team+' đã gửi đủ '+review.total+'/'+review.total+' lớp – môn theo danh mục PCCM. Đề nghị TTCM mở Quản trị – Hồ sơ chờ phê duyệt KT01, rà soát, xác nhận và trình BGH phê duyệt.');
   return {status:'READY_NOTICE',submitted:review.submitted,total:review.total};
  }catch(e){return {status:'CHECK_PENDING',message:'Lịch đã ghi nhận; chưa xác nhận được thông báo hoàn thành của tổ.'};}
 }
@@ -214,7 +256,7 @@ function hvaKTLTime_(r){
  * Missing/ambiguous matches are not evidence of free time.
  */
 function hvaKTLSubjectKey_(v){
- var k=hvaKTLNorm_(v),aliases={'ngoai ngu':'tieng anh','gdkt&pl':'giao duc kinh te va phap luat','cnnn':'cong nghe','hdtn':'hoat dong trai nghiem, huong nghiep','gddp':'noi dung giao duc cua dia phuong','gdtc':'giao duc the chat','gdqpan':'giao duc quoc phong va an ninh'};
+ var k=hvaKTLNorm_(v),aliases={'ngoai ngu':'tieng anh','ngoai ngu 1':'tieng anh','cong nghe cn':'cong nghe','cong nghe nn':'cong nghe','gdqp-an':'giao duc quoc phong va an ninh','gdkt&pl':'giao duc kinh te va phap luat','cnnn':'cong nghe','hdtn':'hoat dong trai nghiem, huong nghiep','gddp':'noi dung giao duc cua dia phuong','gdtc':'giao duc the chat','gdqpan':'giao duc quoc phong va an ninh'};
  return aliases[k]||k;
 }
 function hvaKTLSubjectDisplay_(s){
@@ -420,6 +462,7 @@ function hvaKTLTeamTask_(actor,items,batches,review){
  var key=hvaKTLNorm_(actor.team),active=batches.filter(function(x){return hvaKTLNorm_(x.data.team)===key&&['WAIT_BGH','APPROVED'].indexOf(x.data.status)>=0;});
  if(active.length)return {id:'KT01_TEAM:'+key,team:actor.team,status:'DONE',count:active[0].data.count};
  if(!review.ready)return null;
+ try{var grid=hvaKTLTkbGrid_(),cache=Object.create(null);items.filter(function(x){return hvaKTLNorm_(x.data.team)===key&&x.data.status==='WAIT_TTCM';}).forEach(function(x){var checked=hvaKTLTime_(x.data);hvaKTLCheckRecordTkb_(Object.assign({},checked,{username:x.data.username}),grid,cache);hvaKTLClash_(x.data,items,x.data.id);});}catch(e){return null;}
  return {id:'KT01_TEAM:'+key,team:actor.team,status:'PENDING',count:review.total};
 }
 function hvaKTLList_(action,p){
@@ -427,7 +470,8 @@ function hvaKTLList_(action,p){
  if(action==='ktScheduleList'&&String(p.view||'')==='adminOverview'){
   if(!actor.bgh)throw Error('Chỉ BGH được truy xuất thống kê toàn trường.');
   var all=hvaKTLTestRead_().map(function(x){return x.data;});
-  return {ok:true,success:true,mode:'KT01_ADMIN_R1',items:all,actor:{username:actor.username,name:actor.name,team:actor.team,bgh:true}};
+  var progress=[],pccmError='';try{var src=hvaKTLPccmSource_();progress=Object.keys(src.teams).map(function(k){var team=src.teams[k];return Object.assign({team:team},hvaKTLPccmReview_(team,all.map(function(d){return {data:d};}),src,true));});}catch(e){pccmError=String(e.message||e);}
+  return {ok:true,success:true,mode:'KT01_ADMIN_R1',pccmProgress:progress,pccmError:pccmError,items:all,actor:{username:actor.username,name:actor.name,team:actor.team,bgh:true}};
  }
  var items=hvaKTLRead_(hvaKTLSh_(),15);
  var batches=hvaKTLRead_(hvaKTLBatchSh_(),10);
@@ -643,8 +687,7 @@ function hvaKTLPost_(action,p){
     draftHit.data=Object.assign({},draftHit.data,checked,{status:'WAIT_TTCM',sentAt:now,updatedAt:now,sendRequestId:requestId});
     sh.getRange(draftHit.row,1,1,15).setValues([hvaKTLRow_(draftHit.data)]);
     hvaKTLLog_('SEND_TTCM',actor,sendId,'Giáo viên gửi lịch cho TTCM tổ '+actor.team);
-    hvaKTLNotice_('SEND_TTCM',actor,sendId,'GV '+actor.name+' gửi '+draftHit.data.subject+
-     ' – lớp '+draftHit.data.className+' – ngày '+draftHit.data.date+'. Mở KT01 để rà soát.');
+    // Individual sends update shared records only; no per-schedule notification.
     var completion=hvaKTLTeamReady_(actor,items);
     return {ok:true,success:true,item:draftHit.data,completion:completion,message:'Đã gửi lịch cho TTCM '+actor.team+'; chờ TTCM xác nhận.'};
    }
