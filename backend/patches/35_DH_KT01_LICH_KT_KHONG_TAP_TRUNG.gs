@@ -330,7 +330,13 @@ function hvaKTLClash_(r,items,except){
 
 }
 function hvaKTLList_(action,p){
- var actor=hvaKTLActor_(p),items=hvaKTLRead_(hvaKTLSh_(),15);
+ var actor=hvaKTLActor_(p);
+ if(action==='ktScheduleList'&&String(p.view||'')==='adminOverview'){
+  if(!actor.bgh)throw Error('Chỉ BGH được truy xuất thống kê toàn trường.');
+  var all=hvaKTLTestRead_().map(function(x){return x.data;});
+  return {ok:true,success:true,mode:'KT01_ADMIN_R1',items:all,actor:{username:actor.username,name:actor.name,team:actor.team,bgh:true}};
+ }
+ var items=hvaKTLRead_(hvaKTLSh_(),15);
  var batches=hvaKTLRead_(hvaKTLBatchSh_(),10);
  if(action==='ktScheduleList'){
   var registration=null;if(String(p.registrationContext)==='1'){try{registration=hvaKTLRegistration_(actor);}catch(e){registration={version:'A31_TKB_R2',error:String(e.message||e),slots:[]};}}
