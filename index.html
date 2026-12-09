@@ -2133,12 +2133,12 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  let approvalOwner='',approvalShown='',approvalLast=0;
  function approvalReset(){document.getElementById('edosBghApprovalDialog')?.remove();document.getElementById('edosBghApprovalPending')?.remove();approvalOwner='';approvalShown='';approvalLast=0;}
- function approvalPaint(data,id){
+ function approvalPaint(data,id,previewOnly=false){
   if(!noticeSameSession(id))return;
+  if(document.getElementById('edosBghApprovalDialog')?.dataset.preview==='1')return;
   if(approvalOwner!==id.username+'|'+id.token){approvalReset();approvalOwner=id.username+'|'+id.token;}
   if(!data||data.username!==id.username){approvalReset();return;}
-  if(document.getElementById('edosBghApprovalDialog')?.dataset.preview==='1')return;
-  const preview=new URL(location.href).searchParams.get('kt01PopupTest')==='1';
+  const preview=previewOnly===true;
   if(preview&&(document.hidden||!document.getElementById('dthtAuth')?.classList.contains('hidden')||document.querySelector('dialog[open]')))return;
   const route=approvalRoutes.KT01,groups=preview?[{id:'DEMO-KT01',team:'Tổ chuyên môn minh họa (kiểm thử)',count:3}]:data.groups;
   if(!groups.length){document.getElementById('edosBghApprovalDialog')?.remove();document.getElementById('edosBghApprovalPending')?.remove();approvalShown='';approvalLast=0;return;}
@@ -2516,6 +2516,21 @@ detail.addEventListener('click',e=>{
  // Đồng bộ khi đăng nhập hoàn tất và khi mở lại trang.
  window.NVS_refreshNotifications=()=>{const id=identity();if(!id.username||!id.token)return;loadNotices(true);loadWork(true);loadGeneralWork();loadCalendarCount();if(detail.dataset.current!=='survey'||detail.hidden||!activePollId)loadPolls(true)};
  if(identity().username&&identity().token)window.NVS_refreshNotifications();
+ // Visual preview is independent of KT01 / inbox network calls. It never authorizes real data.
+ function approvalPreviewTick(){
+  if(new URL(location.href).searchParams.get('kt01PopupTest')!=='1')return;
+  const id=identity();if(!id.username||!authToken()||document.hidden||!document.getElementById('dthtAuth')?.classList.contains('hidden'))return;
+  let u={};try{u=JSON.parse(NVS_localStore.getItem('user')||NVS_sessionStore.getItem('user')||'{}')||{};}catch(_){return;}
+  const role=[u.chucVu,u.viTriViecLam,u.vaiTro,u.role,u.chucDanh,u.toBoPhan].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+  if(!/hieu truong|hieu pho|ban giam hieu|(?:^|\W)bgh(?:\W|$)/.test(role))return;
+  approvalPaint({username:id.username,groups:[]},id,true);
+ }
+ if(new URL(location.href).searchParams.get('kt01PopupTest')==='1'){
+  const demoTimer=setInterval(()=>{if(new URL(location.href).searchParams.get('kt01PopupTest')!=='1'){clearInterval(demoTimer);return;}approvalPreviewTick();},700);
+  window.addEventListener('nvs:login-success',approvalPreviewTick);
+  window.addEventListener('pageshow',approvalPreviewTick);
+ }
+
  // Refresh when returning from the publishing center or reopening the EDOS tab.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.NVS_refreshNotifications();});
   window.addEventListener('pageshow',e=>{if(e.persisted)window.NVS_refreshNotifications()});
