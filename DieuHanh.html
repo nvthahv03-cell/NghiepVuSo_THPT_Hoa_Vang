@@ -243,7 +243,49 @@ html body main.wrap .qt12-panel-heading{grid-column:1/-1;color:#1C6BFF;font-size
 #qt12DevelopDialog::backdrop{background:#0d254f66}#qt12DevelopDialog h2{color:#1C6BFF;font-size:20px;margin:0 0 12px}#qt12DevelopDialog p{overflow-wrap:anywhere}#qt12DevelopDialog button{background:#1C6BFF;color:#fff;border:1px solid #FF9B25;border-radius:9px;min-height:44px;padding:9px 24px;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:760px){html body main.wrap .qt12-major{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}html body main.wrap .qt12-major .qt12-toggle{min-height:140px;padding:9px}.qt12-label{font-size:14px}}
 @media(max-width:630px){html body main.wrap .qt12-major .qt12-group>.tiles:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}html body main.wrap .qt12-major .tiles>.tile{font-size:14px!important;min-height:112px!important}}
-</style><style id="dh-menu-r3">.dh-task-merged{min-width:0;border:1px solid #d5dce5;border-radius:10px;background:#fff;overflow:hidden}.dh-task-merged[hidden],.dh-task-merged .tile[hidden]{display:none!important}.dh-task-merged summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:12px;text-align:center;cursor:pointer;font-weight:700;color:#173b5e;list-style:none}.dh-task-merged summary::-webkit-details-marker{display:none}.dh-task-merged summary small{font-size:11px;color:#1C6BFF}.dh-task-links{padding:7px;display:grid;gap:6px}.dh-task-links .tile{min-height:72px!important;min-width:0!important;padding:8px!important}.dh-task-links .tile-ico{width:30px!important;height:30px!important}.dh-task-merged:not(:has(.tile:not([hidden]))){display:none!important}html.qt02-tpcm-restricted .dh-task-links .tile:not([data-qt02-allowed="yes"]){display:none!important}.dh-task-merged summary:focus-visible{outline:2px solid #1C6BFF;outline-offset:-3px}</style><style id="qt12-view-mode-20261209">
+</style><style id="dh-menu-r3">.dh-task-merged{min-width:0;border:1px solid #d5dce5;border-radius:10px;background:#fff;overflow:hidden}.dh-task-merged[hidden],.dh-task-merged .tile[hidden]{display:none!important}.dh-task-merged summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:12px;text-align:center;cursor:pointer;font-weight:700;color:#173b5e;list-style:none}.dh-task-merged summary::-webkit-details-marker{display:none}.dh-task-merged summary small{font-size:11px;color:#1C6BFF}.dh-task-links{padding:7px;display:grid;gap:6px}.dh-task-links .tile{min-height:72px!important;min-width:0!important;padding:8px!important}.dh-task-links .tile-ico{width:30px!important;height:30px!important}.dh-task-merged:not(:has(.tile:not([hidden]))){display:none!important}html.qt02-tpcm-restricted .dh-task-links .tile:not([data-qt02-allowed="yes"]){display:none!important}.dh-task-merged summary:focus-visible{outline:2px solid #1C6BFF;outline-offset:-3px}</style><style id="dh-menu-clean-20261210">
+/* Điều hành only: compact, legible rows. Keep Quản trị, routes and access policy intact. */
+html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles{
+  grid-template-columns:repeat(3,minmax(0,1fr));align-items:start!important;gap:10px!important;
+}
+html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles>.tile{
+  flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;min-height:76px!important;height:auto!important;padding:13px 15px!important;gap:11px!important;font-size:16px!important;line-height:1.45!important;border-radius:10px!important;border-color:#d1dfef!important;
+}
+html body main.wrap .edos-major:not(.qt12-major) .tile-ico{
+  width:26px!important;height:26px!important;min-width:26px!important;flex:0 0 26px!important;border-radius:0!important;background:transparent!important;background-image:none!important;color:#1C6BFF!important;box-shadow:none!important;
+}
+html body main.wrap .edos-major:not(.qt12-major) .tile-ico svg{width:24px!important;height:24px!important;color:inherit!important;stroke:currentColor!important}
+html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles>.tile>span:not(.tile-ico):not(.tile-pending-note){flex:1;min-width:0;color:#173b5e!important;overflow-wrap:anywhere}
+html body main.wrap .edos-major:not(.qt12-major) .tile-pending-note{font-size:11px!important;color:#96601e!important;white-space:normal!important;max-width:105px!important;text-align:right;overflow-wrap:anywhere;flex:0 1 auto}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged{border-radius:10px;border-color:#d1dfef;min-width:0;align-self:start;overflow:visible}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged>summary{min-height:76px;display:grid;grid-template-columns:26px minmax(0,1fr) 18px;gap:11px;padding:13px 15px;text-align:left;align-items:center;justify-content:initial;font-size:16px;line-height:1.45;border-radius:10px}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged>summary>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged>summary small{display:none}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged>summary::after{content:"";width:8px;height:8px;border-right:2px solid #1C6BFF;border-bottom:2px solid #1C6BFF;transform:rotate(45deg);justify-self:center;transition:transform .15s}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged[open]>summary{background:#f2f7ff;border-radius:10px 10px 0 0}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged[open]>summary::after{transform:rotate(225deg)}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-links{padding:6px 10px 10px 16px;gap:5px;border-top:1px solid #e0e9f4}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-links>.tile{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:4px 9px!important;height:auto;min-height:44px!important;padding:10px!important;background:#fff;border:1px solid #e0e9f4;border-radius:8px;box-shadow:none;font-size:14px;line-height:1.4;color:#173b5e;overflow-wrap:anywhere}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-links>.tile>.tile-ico{width:20px!important;height:20px!important;min-width:20px!important;flex:none!important}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-links>.tile>.tile-ico svg{width:18px!important;height:18px!important}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-links>.tile>.tile-pending-note{grid-column:2;max-width:100%!important;text-align:left}
+html body main.wrap .edos-major:not(.qt12-major) .dh-task-links>.tile:hover,html body main.wrap .edos-major:not(.qt12-major) .dh-task-links>.tile:focus-visible{background:#f0f6ff;border-color:#1C6BFF;transform:none}
+@media(max-width:980px){
+ html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:630px){
+ html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles{grid-template-columns:minmax(0,1fr);gap:7px!important}
+ html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles>.tile{display:grid!important;grid-template-columns:24px minmax(0,1fr);min-height:56px!important;padding:11px 12px!important;gap:3px 10px!important;font-size:15px!important}
+ html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles>.tile[hidden]{display:none!important}
+ html.qt02-tpcm-restricted body main.wrap .edos-major:not(.qt12-major)>.group>.tiles>.tile:not([data-qt02-allowed="yes"]){display:none!important}
+ html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles>.tile>.tile-pending-note{grid-column:2;text-align:left;max-width:100%!important}
+ html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged>summary{grid-template-columns:24px minmax(0,1fr) 18px;min-height:56px;padding:11px 12px;font-size:15px;gap:10px}
+ html body main.wrap .edos-major:not(.qt12-major) .tile-ico{width:24px!important;height:24px!important;min-width:24px!important;flex-basis:24px!important}
+ html body main.wrap .edos-major:not(.qt12-major) .tile-ico svg{width:22px!important;height:22px!important}
+ html body main.wrap .edos-major:not(.qt12-major) .dh-task-links{padding-left:22px}
+}
+@media(prefers-reduced-motion:reduce){html body main.wrap .edos-major:not(.qt12-major) .dh-task-merged>summary::after{transition:none}}
+</style><style id="qt12-view-mode-20261209">
 html body main.wrap .qt12-major>.qt12-viewbar{grid-column:1/-1;order:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid #cbdcf5;border-radius:10px;background:#fff;color:#164f96;font-size:14px;font-weight:700}
 .qt12-viewbar .qt12-viewbuttons{display:flex;gap:6px;flex-wrap:wrap}
 .qt12-viewbar button{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1556cb;border:1px solid #bfd4f4;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit}
