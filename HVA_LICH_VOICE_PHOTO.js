@@ -76,7 +76,7 @@ function parseText(str){
  return {rows,unmapped};
 }
 function photoStatus(message,error=false){const x=$('hvaCalendarAssistStatus');if(x){x.textContent=message;x.style.color=error?'#b42332':'#1556cb';x.style.fontWeight='700';}}
-function photoControls(busy){photoBusy=busy;const retry=$('hvaPhotoRetry'),fill=$('hvaFillDraft');if(retry)retry.disabled=busy||!lastPhoto;if(fill)fill.disabled=busy;}
+function photoControls(busy){photoBusy=busy;const retry=$('hvaPhotoRetry'),fill=$('hvaFillDraft');if(retry)retry.disabled=busy||!lastPhoto;if(fill)fill.disabled=busy;const ai=$('hvaPhotoAI'),consent=$('hvaPhotoAIConsent');if(ai)ai.disabled=busy||!lastPhoto||!consent?.checked;}
 function bounded(p,ms,msg){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(msg)),ms))]).finally(()=>clearTimeout(timer));}
 function loadTesseract(){
  if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
@@ -84,25 +84,40 @@ function loadTesseract(){
  tesseractLoad=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';let done=false;const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);if(err){sc.remove();reject(err);}else resolve(window.Tesseract);};const timer=setTimeout(()=>finish(Error('Quá thời gian tải bộ nhận dạng. Kiểm tra kết nối mạng.')),20000);sc.onload=()=>finish(window.Tesseract?.createWorker?null:Error('Bộ nhận dạng chưa khởi tạo.'));sc.onerror=()=>finish(Error('Không tải được thư viện nhận dạng từ CDN.'));document.head.append(sc);}).catch(e=>{tesseractLoad=null;throw e;});
  return tesseractLoad;
 }
-async function normalizePhoto(file){
+async function normalizePhoto(file,mime='image/png'){
  const src=URL.createObjectURL(file);
  try{
   const img=new Image();await bounded(new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Trình duyệt không mở được ảnh. Hãy dùng JPG, PNG hoặc WebP; ảnh HEIC cần chuyển đổi trước.'));img.src=src;}),12000,'Không mở được ảnh trong thời gian cho phép.');
   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)throw Error('Ảnh không có kích thước hợp lệ.');
   const scale=Math.min(1,3000/Math.max(w,h));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Trình duyệt không hỗ trợ xử lý ảnh.');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  return await bounded(new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(Error('Không chuyển đổi được ảnh.')),'image/png')),12000,'Không chuyển đổi được ảnh.');
+  return await bounded(new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(Error('Không chuyển đổi được ảnh.')),mime,0.92)),12000,'Không chuyển đổi được ảnh.');
  }finally{URL.revokeObjectURL(src);}
 }
-async function photo(file){
+async function photo(file,mode='local'){
  if(!allowed||!file)return;
+ if(mode==='ai'&&!$('hvaPhotoAIConsent')?.checked){photoStatus('Cần xác nhận ảnh được phép gửi đến Gemini.',true);return;}
  const seq=++photoSeq;lastPhoto=file;
  if(!(/^image\//.test(file.type)||/\.(?:jpe?g|png|webp|heic|heif)$/i.test(file.name||''))||file.size>20*1024*1024||!file.size){photoControls(false);photoStatus('Ảnh không hợp lệ hoặc vượt 20 MB. Chọn JPG, PNG hoặc WebP rõ nét.',true);return;}
  const text=$('hvaPhotoDraft'),preview=$('hvaPhotoPreview');if(!text)return;const original=text.value;
  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);if(preview){preview.src=previewUrl;preview.hidden=false;}
  let worker=null,expired=false;photoControls(true);photoStatus('Đang mở và chuẩn hóa ảnh…');
  try{
-  const image=await normalizePhoto(file);if(seq!==photoSeq)return;
+  const image=await normalizePhoto(file,mode==='ai'?'image/jpeg':'image/png');if(seq!==photoSeq)return;
+  if(mode==='ai'){
+   if(typeof window.hvaLtApi!=='function')throw Error('Chưa kết nối API lịch tuần.');
+   photoStatus('Đang kiểm tra quyền và kết nối Gemini…');const available=await window.hvaLtApi('ltPhotoStatus');if(seq!==photoSeq)return;
+   if(available.version!=='LT_PHOTO_AI_R1'||available.enabled!==true)throw Error('Chưa kích hoạt Gemini cho lịch công tác. Cần cập nhật backend; có thể dùng nút Đọc cục bộ.');
+   if(image.size>8*1024*1024)throw Error('Ảnh sau chuẩn hóa vượt 8 MB. Hãy chụp từng phần.');
+   const uri=await bounded(new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(String(fr.result||''));fr.onerror=()=>reject(Error('Không mã hóa được ảnh.'));fr.readAsDataURL(image);}),12000,'Không mã hóa được ảnh.');
+   if(seq!==photoSeq)return;if(!$('hvaPhotoAIConsent')?.checked)throw Error('Chưa xác nhận quyền gửi ảnh.');
+   const m=uri.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);if(!m)throw Error('Ảnh đã chuẩn hóa không hợp lệ.');
+   photoStatus('Đang đọc ảnh bằng Gemini – thầy/cô vui lòng không thao tác…');
+   const result=await window.hvaLtApi('ltReadPhoto',{consent:true,mimeType:m[1],imageBase64:m[2]});if(seq!==photoSeq)return;
+   if(result.version!=='LT_PHOTO_AI_R1'||result.requiresReview!==true||typeof result.proposal?.draft!=='string'||!result.proposal.draft.trim())throw Error('Gemini không trả bản nháp hợp lệ.');
+   if(text.value!==original){photoStatus('Đã đọc ảnh nhưng bản nháp đã được chỉnh sửa. Không ghi đè bản đang soạn.',true);return;}
+   text.value=result.proposal.draft;const parsed=parseText(text.value);photoStatus('Gemini đã tạo bản nháp: '+parsed.rows.length+' mục lịch'+(parsed.unmapped.length?', '+parsed.unmapped.length+' dòng cần xác định lại':'')+'. Thầy/cô đối chiếu ảnh trước khi điền.',!!parsed.unmapped.length||!parsed.rows.length);return;
+  }
   photoStatus('Đang tải bộ nhận dạng tiếng Việt…');const t=await loadTesseract();if(seq!==photoSeq)return;
   const pending=t.createWorker('vie+eng',1,{logger:m=>{if(seq===photoSeq){const p=Number.isFinite(m.progress)?' '+Math.round(m.progress*100)+'%':'';photoStatus((m.status==='recognizing text'?'Đang đọc chữ trên ảnh':'Đang chuẩn bị bộ nhận dạng')+p+'…');}}});
   pending.then(w=>{if(expired||seq!==photoSeq)Promise.resolve(w.terminate()).catch(()=>{});},()=>{});
@@ -128,10 +143,10 @@ async function fillDraft(){
 }
 function init(){
  const brand=document.querySelector('.hva-pro-header-inner');if(brand){const legacy=brand.querySelector('.hva-pro-version');if(legacy)legacy.hidden=true;}
- const root=document.createElement('section');root.id='hvaCalendarAssistant';root.className='hva-calendar-assist';root.innerHTML='<h3>🎙 TRỢ LÝ NHẬP LỊCH CÔNG TÁC</h3><p>Chọn nút micro ngay dưới ô Sáng, Chiều hoặc Ghi chú và đọc tiếng Việt. Có thể tải ảnh lịch viết tay để nhận dạng bản nháp.</p><div class="hva-photo-controls"><label>📷 Tải ảnh lịch viết tay <input id="hvaPhotoInput" type="file" accept="image/*" /></label><span>Ảnh chỉ dùng để tạo bản nháp, không tự phát hành.</span></div><img id="hvaPhotoPreview" alt="Ảnh lịch đã tải lên" hidden/><textarea id="hvaPhotoDraft" placeholder="Bản nháp nhận dạng. Mỗi dòng nên có dạng: Thứ Hai sáng: Họp BGH…" rows="5"></textarea><button type="button" id="hvaPhotoRetry" disabled>Đọc lại ảnh</button> <button type="button" id="hvaFillDraft">Điền bản nháp vào lịch tuần</button><div role="status" id="hvaCalendarAssistStatus" aria-live="polite">Chọn một ô lịch để đọc hoặc tải ảnh viết tay.</div>';
+ const root=document.createElement('section');root.id='hvaCalendarAssistant';root.className='hva-calendar-assist';root.innerHTML='<h3>🎙 TRỢ LÝ NHẬP LỊCH CÔNG TÁC</h3><p>Chọn nút micro ngay dưới ô Sáng, Chiều hoặc Ghi chú và đọc tiếng Việt. Có thể tải ảnh lịch viết tay để nhận dạng bản nháp.</p><div class="hva-photo-controls"><label>📷 Tải ảnh lịch viết tay <input id="hvaPhotoInput" type="file" accept="image/*" /></label><span>Ảnh chỉ dùng để tạo bản nháp, không tự phát hành.</span></div><img id="hvaPhotoPreview" alt="Ảnh lịch đã tải lên" hidden/><textarea id="hvaPhotoDraft" placeholder="Bản nháp nhận dạng. Mỗi dòng nên có dạng: Thứ Hai sáng: Họp BGH…" rows="5"></textarea><label style="display:block;font-size:14px;font-weight:600;color:#183b62;line-height:1.65;margin:10px 0"><input type="checkbox" id="hvaPhotoAIConsent"> Cho phép gửi ảnh lịch này đến Gemini để đọc nội dung. Chỉ dùng ảnh được phép xử lý bằng AI.</label><button type="button" id="hvaPhotoAI" disabled>ĐỌC BẰNG GEMINI</button> <button type="button" id="hvaPhotoRetry" disabled>ĐỌC CỤC BỘ / ĐỌC LẠI</button> <button type="button" id="hvaFillDraft">Điền bản nháp vào lịch tuần</button><div role="status" id="hvaCalendarAssistStatus" aria-live="polite">Chọn một ô lịch để đọc hoặc tải ảnh viết tay.</div>';
  const input=$('sang_2');const grid=input?.closest('section')||input?.closest('div[class*="card"]')||input?.closest('table')?.parentElement;
  if(grid)grid.parentElement.insertBefore(root,grid);else document.querySelector('main')?.prepend(root);
- $('hvaPhotoInput')?.addEventListener('change',e=>photo(e.target.files?.[0]));$('hvaFillDraft')?.addEventListener('click',fillDraft);$('hvaPhotoRetry')?.addEventListener('click',()=>{if(lastPhoto&&!photoBusy)void photo(lastPhoto);});
+ $('hvaPhotoInput')?.addEventListener('change',e=>photo(e.target.files?.[0],$('hvaPhotoAIConsent')?.checked?'ai':'local'));$('hvaPhotoAIConsent')?.addEventListener('change',()=>photoControls(photoBusy));$('hvaPhotoAI')?.addEventListener('click',()=>{if(lastPhoto&&!photoBusy)void photo(lastPhoto,'ai');});$('hvaFillDraft')?.addEventListener('click',fillDraft);$('hvaPhotoRetry')?.addEventListener('click',()=>{if(lastPhoto&&!photoBusy)void photo(lastPhoto);});
  secureUI();attachMics();showView();if(!allowed&&!role().hasRole)status('Chưa xác minh vai trò đăng nhập. Chỉ được xem lịch.');
 }
 const css=document.createElement('style');css.textContent='.hva-pro-version{display:none!important} .hva-mic-btn:active{transform:scale(.98)} .hva-mic-btn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px} @media(max-width:700px){.hva-pro-header-inner{gap:8px!important}.hva-calendar-assist{padding:12px!important;margin:12px 0!important}.hva-calendar-assist h3{font-size:14px!important}#btnDropdownTaoLich{white-space:nowrap!important}.hva-photo-controls{display:block!important}.hva-photo-controls label{display:block!important;margin-bottom:12px}} '+'.hva-calendar-assist{background:#fff;border:1px solid #bbd8f5;border-radius:18px;padding:18px;margin:16px 0;color:#153f67;box-shadow:0 8px 25px #0a4e8520}.hva-calendar-assist h3{font-weight:900;font-size:16px;margin-bottom:8px}.hva-calendar-assist p,.hva-photo-controls span{font-size:12px;color:#536d89;margin-bottom:12px}.hva-photo-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}.hva-photo-controls label{cursor:pointer;font-weight:800}.hva-photo-controls input{font-size:11px;max-width:100%}.hva-calendar-assist textarea{width:100%;padding:10px;border:1px solid #c1d7ee;border-radius:10px;display:block;margin:10px 0;font-size:13px}.hva-calendar-assist button,.hva-mic-btn{background:#075b9c;color:#fff;border:0;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer}.hva-mic-btn{display:block;margin:5px 0;background:#e4f2ff;color:#075b9c;border:1px solid #bbd9f5}.hva-calendar-assist #hvaPhotoPreview{max-width:100%;max-height:250px;object-fit:contain;margin:12px 0;border-radius:8px}.hva-calendar-assist #hvaCalendarAssistStatus{margin-top:10px;font-size:12px;color:#24628f}';document.head.appendChild(css);
