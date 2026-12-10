@@ -471,6 +471,59 @@ const bad=rows.filter(x=>!x.room||!x.roomType);warn.textContent='Cảnh báo ('+
 }catch(e){if(n===epoch)status.textContent=String(e.message||e)}finally{if(n===epoch)reload.disabled=false}}
 load();
 };
+</script><script id="qt-ks-admin-r1">
+window.HVA_QT_KS_MOUNT=function(host){
+ const root=document.createElement('section');root.style.cssText='color:#183454;font-size:14px;line-height:1.6';host.append(root);
+ const node=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);return e};
+ const button=(txt,fn)=>{const e=node('button',txt);e.type='button';e.onclick=fn;return e};
+ const status=node('p','Đang tải dữ liệu - Thầy cô vui lòng không thao tác!');status.setAttribute('role','status');
+ const help=node('p','KS3 – Theo dõi nhiệm vụ tham gia khảo sát bên ngoài. Không thu thập câu trả lời khảo sát; trạng thái hoàn thành là kết quả xác nhận trên EDOS. KS1, KS2, KS4 chưa kết nối.');help.style.fontWeight='600';
+ const toolbar=node('div');toolbar.className='qc-toolbar';const counts=node('div');counts.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:12px 0';
+ const filters=node('div');filters.className='qc-toolbar';const select=node('select');select.setAttribute('aria-label','Đợt khảo sát');const query=node('input');query.type='search';query.placeholder='Tìm GV, tổ, đợt khảo sát…';query.dataset.hvaVoiceSearch='off';query.setAttribute('aria-label','Tìm kiếm tiến độ');const state=node('select');state.setAttribute('aria-label','Trạng thái');
+ const warn=node('p');warn.style.color='#b42332';const detail=node('details');detail.open=true;detail.append(node('summary','DANH SÁCH TIẾN ĐỘ'));const wrap=node('div');wrap.style.overflowX='auto';const table=node('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:14px';wrap.append(table);detail.append(wrap);
+ const info=node('div');info.style.cssText='border:1px solid #c8d9f5;border-radius:9px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere';info.hidden=true;
+ let data=null,owner='',epoch=0;
+ const labels=['Chưa tiếp nhận','Đang thực hiện','Yêu cầu bổ sung','Chờ xác nhận','Đã hoàn thành'];
+ const columns=['Họ và tên','Tổ / bộ phận','Đợt khảo sát','Hạn thực hiện','Trạng thái','Tiếp nhận','Báo cáo','Xác nhận','Ghi chú / minh chứng','Cập nhật'];
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+ const date=s=>{const v=String(s||'');if(!v)return '—';const m=v.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2})?)?$/);if(m)return m[3]+'/'+m[2]+'/'+m[1]+(m[4]?' '+m[4]+':'+m[5]:'');if(/^\d{4}-\d{2}-\d{2}T/.test(v)){const d=new Date(v);if(Number.isFinite(+d))return d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}return v;};
+ const auth=()=>{if(!window.HVA_QUANTRI_ACCESS?.viewer())throw Error('Phiên Quản trị không hợp lệ.');const a=window.HVAPersonnel?.ensureAuth?.();if(!a?.getSessionState?.().validLocal)throw Error('Phiên đăng nhập hết hạn.');return a.withAuthBody({}).sessionToken;};
+ function ensure(){if(!data||auth()!==owner)throw Error('Chưa tải dữ liệu hoặc phiên đã thay đổi.');}
+ function opt(s,value,label){const o=node('option',label);o.value=value;s.append(o)}
+ function campaign(id){return data?.campaigns.find(x=>x[0]===id);}
+ function base(){return (data?.progress||[]).filter(x=>!select.value||x[0]===select.value);}
+ function row(r){return [r[4]||r[3],r[5],campaign(r[0])?.[2]||r[0],date(r[6]),r[7],date(r[8]),date(r[9]),date(r[10]),r[11],date(r[12])];}
+ function selected(){return base().filter(r=>(!state.value||r[7]===state.value)&&norm(row(r).join(' ')+' '+r[3]).includes(norm(query.value)));}
+ function fillTable(el,rows){el.replaceChildren();const h=node('thead'),tr=node('tr');columns.forEach(v=>{const th=node('th',v);th.style.cssText='padding:9px;background:#1C6BFF;color:#fff;text-align:left';tr.append(th)});h.append(tr);el.append(h);const b=node('tbody');for(const r of rows){const tr=node('tr');r.forEach(v=>{const td=node('td',v);td.style.cssText='padding:8px;border-bottom:1px solid #dce7f5;min-width:100px;overflow-wrap:anywhere';tr.append(td)});b.append(tr)}el.append(b);}
+ function render(){
+  const list=base(),done=list.filter(r=>r[7]==='Đã hoàn thành').length;
+  counts.replaceChildren();for(const [label,v] of [['Số đợt',select.value?1:data?.campaigns.length||0],['Lượt được giao',list.length],...labels.map(s=>[s,list.filter(r=>r[7]===s).length]),['Tỷ lệ hoàn thành',list.length?(100*done/list.length).toFixed(1)+'%':'—']]){const card=node('div');card.style.cssText='padding:12px;border:1px solid #c8d9f5;border-radius:9px;text-align:center';const strong=node('strong',v);strong.style.cssText='display:block;color:#1556cb;font-size:24px';card.append(node('span',label),strong);counts.append(card)}
+  const x=campaign(select.value);info.hidden=!x;info.textContent=x?x[2]+'\nHạn: '+date(x[5])+' · Người phát hành: '+x[6]+'\n'+x[3]:'';
+  if(x&&/^https:\/\/[^\s]+$/i.test(x[4])){const l=node('a','Mở liên kết khảo sát');l.href=x[4];l.target='_blank';l.rel='noopener noreferrer';l.style.display='block';info.append(l);}
+  const rows=selected();fillTable(table,rows.map(row));if(!rows.length){const tr=node('tr'),td=node('td','Không có bản ghi trong bộ lọc hiện tại.');td.colSpan=columns.length;tr.append(td);table.tBodies[0].append(tr);}
+  detail.firstChild.textContent='DANH SÁCH TIẾN ĐỘ ('+rows.length+')';
+ }
+ function report(){ensure();return [['TRƯỜNG THPT HÒA VANG – HVA-EDOS'],['THỐNG KÊ TIẾN ĐỘ KHẢO SÁT BÊN NGOÀI'],['Đợt khảo sát',campaign(select.value)?.[2]||'Tất cả đợt'],['Người trích xuất',data.actor.name],['Nguồn','Kho khảo sát đã đồng bộ; không phải câu trả lời Google Forms'],['Thời điểm trích xuất',date(new Date().toISOString())],columns,...selected().map(row)]}
+ const excel=button('Xuất Excel',()=>{try{const bytes=window.HVA_ADMIN_LOOKUP_EXPORT.buildXlsx(report());const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=node('a');a.href=url;a.download='HVA_EDOS_KS3_TIEN_DO.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){status.textContent=e.message}});
+ const pdf=button('Xem trước / In PDF',()=>{try{const rows=report(),w=window.open('','_blank');if(!w)throw Error('Trình duyệt chặn cửa sổ xem trước.');const d=w.document;d.title='HVA_EDOS_KS3_TIEN_DO';const css=d.createElement('style');css.textContent='@page{size:A4 landscape;margin:16mm}body{font-family:Arial,sans-serif;color:#111;font-size:11pt}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aaa;padding:5px;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}@media print{button{display:none}}';d.head.append(css);const b=d.createElement('button');b.textContent='In / Lưu PDF';b.onclick=()=>w.print();d.body.append(b);for(const r of rows.slice(0,6)){const p=d.createElement('p');p.textContent=r.join(': ');if(r.length===1)p.style.fontWeight='bold';d.body.append(p);}const t=d.createElement('table'),h=d.createElement('thead'),tr=d.createElement('tr');for(const v of columns){const th=d.createElement('th');th.textContent=v;tr.append(th)}h.append(tr);t.append(h);const body=d.createElement('tbody');for(const r of rows.slice(7)){const tr=d.createElement('tr');for(const v of r){const td=d.createElement('td');td.textContent=v;tr.append(td)}body.append(tr)}t.append(body);d.body.append(t);w.focus()}catch(e){status.textContent=e.message}});
+ const reload=button('Làm mới',load);toolbar.append(reload,excel,pdf);
+ for(const [label,gid] of [['Mở Sheet khảo sát','2026121001'],['Mở Sheet tiến độ','2026121002']]){const a=node('a',label);a.className='qc-link';a.href='https://docs.google.com/spreadsheets/d/118cTIOk2L8kJDWdQ71JsieTIqHlJsaI6qpDLSlp1IMA/edit#gid='+gid;a.target='_blank';a.rel='noopener noreferrer';toolbar.append(a)}
+ filters.append(select,query,state);root.append(help,status,toolbar,filters,counts,info,warn,detail);
+ select.onchange=state.onchange=query.oninput=()=>{try{ensure();render()}catch(e){status.textContent=e.message}};
+ async function load(){
+  const seq=++epoch;data=null;owner='';status.style.color='#b42332';status.textContent='Đang tải dữ liệu - Thầy cô vui lòng không thao tác!';counts.replaceChildren();table.replaceChildren();info.hidden=true;warn.textContent='';select.replaceChildren();state.replaceChildren();[reload,excel,pdf,select,query,state].forEach(x=>x.disabled=true);
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000);
+  try{const token=auth(),res=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ksAdminOverview',sessionToken:token}),signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw Error('Backend HTTP '+res.status);const d=await res.json();if(seq!==epoch||!root.isConnected)return;if(d?.success!==true||d.version!=='KS_ADMIN_R1'||d.actor?.bgh!==true||!Array.isArray(d.campaigns)||!Array.isArray(d.progress)||auth()!==token)throw Error('Chưa xác nhận được quyền và tuyến truy xuất KS3. '+String(d?.message||'Cần cập nhật module backend.'));
+   if(d.campaigns.some(r=>!Array.isArray(r)||r.length!==14)||d.progress.some(r=>!Array.isArray(r)||r.length!==13))throw Error('Cấu trúc dữ liệu khảo sát không hợp lệ.');
+   data=d;owner=token;opt(select,'','Tất cả đợt khảo sát');for(const x of d.campaigns)opt(select,x[0],x[2]||x[0]);opt(state,'','Tất cả trạng thái');for(const s of [...new Set([...labels,...d.progress.map(r=>r[7]).filter(Boolean)])])opt(state,s,s);
+   status.style.color='#1556cb';status.textContent='Đã đọc kho khảo sát lúc '+date(d.readAt)+'. Chỉ gồm hồ sơ đã đồng bộ; không khẳng định dữ liệu đầy đủ ở nguồn Giao việc.';
+   warn.textContent=[...(d.warnings||[]),...(!d.campaigns.length?['Kho khảo sát chưa có đợt được đồng bộ.']:[]),'Thời điểm tiếp nhận/báo cáo/xác nhận để trống nếu nguồn chưa lưu riêng.'].join(' · ');
+   render();[excel,pdf,select,query,state].forEach(x=>x.disabled=false);
+  }catch(e){if(seq===epoch&&root.isConnected)status.textContent='CHƯA TẢI ĐƯỢC DỮ LIỆU: '+String(e.message||e)+' Không được hiểu là chưa có hồ sơ.';}
+  finally{clearTimeout(timer);if(seq===epoch)reload.disabled=false;}
+ }
+ load();
+};
 </script><script id="qt-center-r1-script">
 (function(){
 'use strict';
@@ -757,7 +810,7 @@ const groups=[
 ['II. QUẢN TRỊ ĐIỀU HÀNH',[
 ['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
 ['Điều hành chuyên môn',[['Phân công chuyên môn',''],['Lịch – TKB','']]],
-['Thông tin – Lấy ý kiến',[['Khảo sát – Bình chọn',''],['EDOS_CHAT','#qt56Chat']]],
+['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn',''],['EDOS_CHAT','#qt56Chat']]],
 ['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01','#kt01Admin'],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
 ['Quản trị học sinh',[['Quản lý nề nếp học sinh','./NVS_NeNepQuanTri.html'],['Hồ sơ học sinh','']]],
 ['Hoạt động giáo dục – Đoàn TN – Văn phòng',[['Sổ văn thư điện tử',''],['Hoạt động Đoàn','']]],
@@ -781,6 +834,7 @@ function select(leaf,path,button){
  pane.replaceChildren();if(active)active.removeAttribute('aria-current');active=button;button.setAttribute('aria-current','true');
  by('qcTitle').textContent=leaf[0];by('qcPath').textContent=path;
  if(leaf[1]==='#kt01Admin'){window.HVA_QT_KT01_MOUNT(pane);return;}
+ if(leaf[1]==='#ksAdmin'){window.HVA_QT_KS_MOUNT(pane);return;}
  if(leaf[1].startsWith('#')&&native.has(leaf[1].slice(1))){
   mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;return;
  }
@@ -798,7 +852,7 @@ function render(){
  if(Array.isArray(leaf[2])&&leaf[2].length){const branch=node('details'),heading=node('summary',leaf[0]);branch.className='qc-subbranch';branch.append(heading);let childCount=0;leaf[2].forEach(item=>{childCount+=appendLeaf(branch,item,path);});if(!childCount)return 0;branch.open=!!search;parent.append(branch);return childCount;}
  if(search&&!norm(path).includes(search))return 0;
  const b=node('button',leaf[0]);b.type='button';b.className='qc-leaf';if(!leaf[1]){b.classList.add('qc-pending');b.title='Chưa kết nối tuyến truy xuất';}
- if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);parent.append(b);count++;return 1;
+ if(leaf[1]==='#ksAdmin')b.dataset.qcRoute='ks-admin';if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);parent.append(b);count++;return 1;
  }
  leaves.forEach(leaf=>{n+=appendLeaf(sd,leaf,title+' / '+sub);});
  if(n){sd.open=!!search;d.append(sd)}});
@@ -808,6 +862,6 @@ function render(){
 q.addEventListener('input',render);by('qcFind').onclick=render;
 by('qcMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){msg.textContent='Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Vui lòng nhập từ khóa.';return}try{const rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.onresult=e=>{q.value=e.results[0][0].transcript;render()};rec.onerror=()=>{msg.textContent='Không nhận được giọng nói hoặc chưa cấp quyền microphone.'};msg.textContent='Đang nghe...';rec.start()}catch(e){msg.textContent='Không thể mở microphone.'}};
 render();
-if(new URLSearchParams(location.search).get('view')==='kt01-approval'){const b=tree.querySelector('[data-qc-route="kt01-approval"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
+const requested=new URLSearchParams(location.search).get('view');if(['kt01-approval','ks-admin'].includes(requested)){const b=tree.querySelector('[data-qc-route="'+requested+'"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
 })();
 </script></body></html>
