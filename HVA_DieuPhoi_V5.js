@@ -190,7 +190,7 @@ async function ask(){
  finally{ksAIInFlight=false;ksDocUI(ksDocState==='ready'?'Đã đọc '+ksDocText.length.toLocaleString('vi-VN')+' ký tự.':undefined);}
 }
 function apply(){if(!proposal||!proposal.acknowledged||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');$('opsApply').disabled=true;proposal=null;document.dispatchEvent(new Event('dpDraftApplied'));}
-async function probe(){verifiedSession='';$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang kiểm tra kết nối Giao nhiệm vụ V5…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');verifiedSession=t;$('dpPublish').disabled=false;taskStatus('Đã kết nối Giao nhiệm vụ V5. Chưa tích hợp lịch cá nhân và kiểm tra trùng TKB.');}catch(e){taskStatus('Chưa kết nối: '+e.message,true);}}
+async function probe(){verifiedSession='';$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang kiểm tra kết nối Giao nhiệm vụ V5…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;$('dpPublish').disabled=false;taskStatus('Đã kết nối Giao nhiệm vụ và kho Phân công – Điều phối V5. Chưa tích hợp lịch cá nhân và kiểm tra trùng TKB.');}catch(e){taskStatus('Chưa kết nối: '+e.message,true);}}
 function collectTask(){
  const f=id=>$(id).value.trim(),title=f('title'),activity=f('activityType'),people=window.HVAOperationsExtra?.get();
  if(!title||title.length>200||!activity||!f('details'))throw Error('Nhập tên hoạt động (tối đa 200 ký tự), loại hoạt động và yêu cầu.');
@@ -217,9 +217,9 @@ async function publish(){
   const old=JSON.parse(localStorage.getItem(key)||'null');if(old)throw Error(old.state==='DONE'?'Đã phát hành: '+old.taskId:'Lần gửi trước chưa đối chiếu. Kiểm tra Giao việc – Theo dõi, không gửi lại.');
   if(!await confirmTask(task,names))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
   localStorage.setItem(key,JSON.stringify({state:'PENDING',id,at:new Date().toISOString()}));dispatched=true;taskStatus('ĐANG PHÁT HÀNH – không đóng trang.');
-  const d=await api('nvsTaskCreate',{task:{...task,clientRequestId:id}},90000);
+  const d=await api('dpPublish',{task:{...task,clientRequestId:id}},90000);
   if(!d.taskId)throw Error('Chưa có mã nhiệm vụ từ Backend.');
-  localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));taskStatus('Đã ghi nhận mã nhiệm vụ '+d.taskId+'. Kiểm tra tài khoản người nhận và Giao việc – Theo dõi.');
+  localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));if(d.dpArchive?.success===true&&Number(d.dpArchive.count)===task.assignees.length)taskStatus('Đã phát hành và đối chiếu Sheet: '+d.taskId+' · '+d.dpArchive.count+' người nhận.');else taskStatus('Đã có mã nhiệm vụ '+d.taskId+' nhưng chưa xác nhận lưu kho điều phối. Không gửi lại. '+String(d.dpArchive?.message||'Mở Quản trị để đối chiếu.'),true);
  }catch(e){taskStatus('Chưa xác nhận phát hành: '+e.message+(dispatched?' · Không gửi lại; đối chiếu Giao việc – Theo dõi.':''),true);}
  finally{taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
 }
