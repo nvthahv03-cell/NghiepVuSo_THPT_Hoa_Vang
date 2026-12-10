@@ -83,14 +83,66 @@ function hvaKS3AdminRead_(p){
    const counts=new Map();for(const r of t)counts.set(r[0],(counts.get(r[0])||0)+1);
    for(const r of h)if(Number(r[10])!==(counts.get(r[0])||0))warnings.push('Số người nhận chưa khớp tiến độ: '+r[0]);
    // Archive was refreshed from task source above; event timestamps still require actual evidence.
-   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'SYNCED_ARCHIVE'});
+   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,journal:hvaKS3Journal_(db),warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'SYNCED_ARCHIVE'});
   }finally{lock.releaseLock();}
  }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,250)});}
 }
+
+const HVA_KS_LOG_HEAD_=['Mã sự kiện','Mã đợt khảo sát','Mã nhiệm vụ EDOS','Mã bản ghi nhiệm vụ','Tài khoản GV','Họ và tên','Thao tác','Thời điểm máy chủ','Mã yêu cầu','Nguồn ghi nhận','Ghi chú'];
+function hvaKS3Journal_(db){
+ return hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT_NHAT_KY'),HVA_KS_LOG_HEAD_).filter(r=>r[0]);
+}
+function hvaKS3EventSummary_(rows){
+ const out={viewAt:'',openAt:'',openCount:0,confirmAt:'',confirmedOutside:false};
+ for(const r of rows){
+  if(r[6]==='VIEW'&&(!out.viewAt||r[7]<out.viewAt))out.viewAt=r[7];
+  if(r[6]==='OPEN_LINK'){out.openCount++;if(!out.openAt||r[7]<out.openAt)out.openAt=r[7];}
+  if(r[6]==='CONFIRM'&&(!out.confirmAt||r[7]<out.confirmAt)){out.confirmAt=r[7];out.confirmedOutside=r[10]==='EXTERNAL_PRIOR';}
+ }
+ return out;
+}
+function hvaKS3Event_(p){
+ try{
+  const a=nvsActor_(p||{}),u=String(a&&nvsTaskUser_(a)||'').trim().toLowerCase();
+  if(!u)throw Error('Phiên EDOS không hợp lệ.');
+  const op=String(p.operation||''),event={ks3View:'VIEW',ks3Open:'OPEN_LINK',ks3Confirm:'CONFIRM'}[op];
+  const id=String(p.recordId||''),req=String(p.clientRequestId||'');
+  if(!event||!id||!/^[-a-zA-Z0-9_]{12,100}$/.test(req))throw Error('Yêu cầu nhật ký không hợp lệ.');
+  if(event==='CONFIRM'&&p.attested!==true)throw Error('Cần xác nhận tự chịu trách nhiệm.');
+  const lock=LockService.getScriptLock();if(!lock.tryLock(12000))throw Error('Đang cập nhật nhật ký. Vui lòng thử lại.');
+  try{
+   const tasks=hvaKS3Rows_(nvsTaskSheet_(),HVA_KS_TASK_HEAD_);
+   const matches=tasks.filter(r=>r[0]===id&&hvaKS3Id_(r[1])&&String(r[8]).trim().toLowerCase()===u);
+   if(matches.length!==1)throw Error('Không có quyền ghi nhật ký nhiệm vụ này.');
+   const t=matches[0],db=SpreadsheetApp.openById(HVA_KS_DB_ID_),sh=hvaKS3Header_(db.getSheetByName('NVS_KHAO_SAT_NHAT_KY'),HVA_KS_LOG_HEAD_);
+   const all=hvaKS3Journal_(db),mine=all.filter(r=>r[3]===id&&r[4].toLowerCase()===u);
+   const prior=mine.find(r=>r[8]===req);
+   if(prior&&prior[6]!==event)throw Error('Mã yêu cầu đã sử dụng.');
+   if(prior||(event==='CONFIRM'&&mine.some(r=>r[6]==='CONFIRM')))return nvsResp_({success:true,ks3Event:true,summary:hvaKS3EventSummary_(mine),duplicate:true});
+   if(event==='OPEN_LINK'&&!/^https:\/\/[^\s<>]+$/i.test(t[7]))throw Error('Liên kết khảo sát không hợp lệ.');
+   const row=[Utilities.getUuid(),t[1].slice(3),t[1],id,t[8],t[9],event,new Date().toISOString(),req,'EDOS_VIEC_CUA_TOI',event==='CONFIRM'?(p.outsidePrior===true?'EXTERNAL_PRIOR':'SELF_ATTESTED'):''];
+   sh.appendRow(row.map(hvaKS3Safe_));SpreadsheetApp.flush();
+   return nvsResp_({success:true,ks3Event:true,summary:hvaKS3EventSummary_(mine.concat([row]))});
+  }finally{lock.releaseLock();}
+ }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,250)});}
+}
+
 function hvaKS3TaskRoute_(action,p){
  if(action==='ksAdminOverview')return hvaKS3AdminRead_(p);
+ if(action==='nvsTaskUpdate'&&['ks3View','ks3Open','ks3Confirm'].includes(String(p&&p.operation||'')))return hvaKS3Event_(p);
  // Preserve existing authorization and official task result. Do not turn a successful send into a retryable failure.
  const response=nvsTaskRoute_(action,p);
+ if(action==='nvsTaskList'){
+  // Only append the signed-in recipient's event summary; never expose other users' journal.
+  try{
+   const d=JSON.parse(response.getContent()),a=nvsActor_(p||{}),u=String(a&&nvsTaskUser_(a)||'').trim().toLowerCase();
+   if(!u||!Array.isArray(d.tasks))return response;
+   const log=hvaKS3Journal_(SpreadsheetApp.openById(HVA_KS_DB_ID_)).filter(r=>r[4].toLowerCase()===u);
+   d.ks3JournalAvailable=true;
+   d.tasks=d.tasks.map(t=>t.view==='mine'&&hvaKS3Id_(t.taskId)?Object.assign({},t,{ks3Events:hvaKS3EventSummary_(log.filter(r=>r[3]===String(t.recordId)))}):t);
+   return nvsResp_(d);
+  }catch(_){return response;}
+ }
  if(action!=='nvsTaskCreate'&&action!=='nvsTaskUpdate')return response;
  let d;try{d=JSON.parse(response.getContent());}catch(_){return response;}
  if(d.success!==true)return response;
