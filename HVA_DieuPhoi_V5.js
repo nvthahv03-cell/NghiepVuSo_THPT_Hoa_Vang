@@ -174,13 +174,22 @@ async function ask(){
   proposal={fields,session:t,seq};
   const box=$('opsAnswer');box.replaceChildren();const add=(tag,txt,parent=box)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e;};
   add('strong',fields.title||'DỰ THẢO PHÂN CÔNG');for(const [label,val] of [['Thời gian',[fields.startAt,fields.endAt].filter(Boolean).join(' – ')],['Địa điểm / trực tuyến',[fields.location,fields.meetingLink].filter(Boolean).join(' · ')],['Yêu cầu',fields.details],['Kết quả',fields.deliverable]])if(val){const p=add('p','');add('b',label+': ',p);p.append(document.createTextNode(val));}
-  const warnings=Array.isArray(p.warnings)?p.warnings.filter(x=>typeof x==='string'&&x.trim()):[];if(!fields.startAt||!fields.endAt)warnings.push('Chưa đủ thời gian bắt đầu/kết thúc.');if(!fields.location&&!fields.meetingLink)warnings.push('Chưa có địa điểm hoặc liên kết.');if(warnings.length){const note=add('p','Cần rà soát: '+[...new Set(warnings)].join(' · '));note.className='dp-preview-warn';}
+  const warnings=Array.isArray(p.warnings)?p.warnings.filter(x=>typeof x==='string'&&x.trim()):[];
+  const missing=[];if(!fields.startAt||!fields.endAt)missing.push('Thời gian');if(!fields.location&&!fields.meetingLink)missing.push('Địa điểm / liên kết');
+  proposal.warnings=[...new Set(warnings)];proposal.acknowledged=proposal.warnings.length===0&&!missing.length;
+  if(proposal.warnings.length||missing.length){
+   const notice=add('section','');notice.className='dp-review';
+   if(missing.length){const required=add('p','Còn thiếu: '+missing.join(', ')+'. Bổ sung trước khi phát hành.',notice);required.className='dp-preview-warn';}
+   if(proposal.warnings.length){const fold=add('details','',notice);add('summary','Cảnh báo cần rà soát ('+proposal.warnings.length+')',fold);const ul=add('ul','',fold);for(const warning of proposal.warnings)add('li',warning,ul);}
+   const label=add('label','',notice);label.className='dp-review-check';const tick=document.createElement('input');tick.type='checkbox';label.append(tick,document.createTextNode('Đã rà soát, tiếp tục điền phiếu.'));
+   const current=proposal;tick.onchange=()=>{if(proposal!==current)return;current.acknowledged=tick.checked;$('opsApply').disabled=!tick.checked;};
+  }
   const extra=add('details','');add('summary','Thông tin dự thảo đầy đủ',extra);const full=add('div',[String(p.thamMuu||''),...Object.entries(fields).map(([k,v])=>($(''+k).closest('label')?.querySelector('span')?.textContent||k)+': '+v)].filter(Boolean).join('\n'),extra);full.className='dp-preview-full';
-  $('opsApply').disabled=false;msg('Đã có dự thảo. Đối chiếu văn bản gốc trước khi điền.');
+  $('opsApply').disabled=!proposal.acknowledged;msg(proposal.acknowledged?'Đã có dự thảo. Kiểm tra rồi điền phiếu.':'Rà soát cảnh báo và xác nhận trước khi điền phiếu.');
  }catch(e){msg('Chưa tạo được dự thảo: '+String(e.message||e),true);}
  finally{ksAIInFlight=false;ksDocUI(ksDocState==='ready'?'Đã đọc '+ksDocText.length.toLocaleString('vi-VN')+' ký tự.':undefined);}
 }
-function apply(){if(!proposal||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');document.getElementById('preview')?.click();$('opsApply').disabled=true;proposal=null;}
+function apply(){if(!proposal||!proposal.acknowledged||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');$('opsApply').disabled=true;proposal=null;document.dispatchEvent(new Event('dpDraftApplied'));}
 async function probe(){verifiedSession='';$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang kiểm tra kết nối Giao nhiệm vụ V5…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');verifiedSession=t;$('dpPublish').disabled=false;taskStatus('Đã kết nối Giao nhiệm vụ V5. Chưa tích hợp lịch cá nhân và kiểm tra trùng TKB.');}catch(e){taskStatus('Chưa kết nối: '+e.message,true);}}
 function collectTask(){
  const f=id=>$(id).value.trim(),title=f('title'),activity=f('activityType'),people=window.HVAOperationsExtra?.get();
