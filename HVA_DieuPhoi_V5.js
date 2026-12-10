@@ -22,7 +22,7 @@ function ksDocValidateFile(file){
  if(!file||!file.size)throw Error('Tệp rỗng hoặc chưa được chọn.');
  if(file.size>8*1024*1024)throw Error('Tệp vượt 8 MB.');
  const ext=String(file.name||'').split('.').pop().toLowerCase();
- if(!['pdf','docx','txt'].includes(ext))throw Error('Chỉ hỗ trợ PDF, Word (.docx) và TXT.');
+ if(!['pdf','docx','txt','jpg','jpeg','png','webp'].includes(ext))throw Error('Chỉ hỗ trợ PDF, Word (.docx), TXT, JPG, PNG và WebP.');
  return ext;
 }
 function ksDocCheckedText(value){
@@ -31,8 +31,24 @@ function ksDocCheckedText(value){
  if(s.length>KS_DOC_MAX)throw Error('Văn bản vượt 22.000 ký tự; hãy tách phần cần xử lý. Không tự cắt nội dung.');
  return s;
 }
+function dpBound(p,ms,reason){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(reason)),ms))]).finally(()=>clearTimeout(timer));}
+async function dpReadImage(file){
+ await dpBound(ksDocLibrary('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',()=>!!window.Tesseract?.createWorker),20000,'Không tải được bộ đọc ảnh. Kiểm tra mạng.');
+ let worker=null,expired=false,objectUrl='';
+ try{
+  const src=URL.createObjectURL(file);objectUrl=src;const image=new Image();
+  await dpBound(new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Không mở được ảnh.'));image.src=src;}),12000,'Không mở được ảnh trong thời gian cho phép.');
+  const scale=Math.min(1,3000/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Không hỗ trợ xử lý ảnh.');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const pending=window.Tesseract.createWorker('vie+eng',1,{logger:m=>{if(ksDocState==='reading'&&m.status==='recognizing text')$('ksDocStatus').textContent='Đang đọc ảnh '+Math.round(Number(m.progress||0)*100)+'%…';}});
+  pending.then(w=>{if(expired)Promise.resolve(w.terminate()).catch(()=>{});},()=>{});
+  try{worker=await dpBound(pending,60000,'Không tải được bộ chữ tiếng Việt.');}catch(e){expired=true;throw e;}
+  const out=await dpBound(worker.recognize(canvas),90000,'Đọc ảnh quá thời gian. Chọn ảnh rõ hơn hoặc nhập tay.');
+  return ksDocCheckedText(out?.data?.text);
+ }finally{if(objectUrl)URL.revokeObjectURL(objectUrl);if(worker)try{await dpBound(Promise.resolve(worker.terminate()),3000,'');}catch(_){}}
+}
 async function ksDocRead(file){
  const ext=ksDocValidateFile(file);
+ if(['jpg','jpeg','png','webp'].includes(ext))return dpReadImage(file);
  if(ext==='txt')return ksDocCheckedText(await file.text());
  if(ext==='docx'){
   await ksDocLibrary('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.1/mammoth.browser.min.js',()=>!!window.mammoth);
@@ -50,7 +66,7 @@ async function ksDocRead(file){
 function ksDocUI(message){
  $('ksDocAdd').closest('.ks-doc-row').dataset.state=ksDocState;
  $('ksDocName').textContent=ksDocName||'Thêm văn bản cho Trợ lý đọc';
- $('ksDocStatus').textContent=message||'PDF, Word (.docx), TXT · tối đa 8 MB';
+ $('ksDocStatus').textContent=message||'PDF, Word, TXT, ảnh JPG/PNG/WebP · tối đa 8 MB';
  $('ksDocRemove').hidden=ksDocState==='empty';
  $('ksDocAdd').disabled=ksAIInFlight;$('ksDocRemove').disabled=ksAIInFlight;
  $('opsAsk').disabled=ksAIInFlight||ksDocState==='reading'||ksDocState==='error';
@@ -173,18 +189,18 @@ function collectTask(){
  const content=[ 'PHÂN CÔNG – ĐIỀU PHỐI: '+activity, f('basis')?'Căn cứ: '+f('basis'):'Nguồn: '+f('source'), 'Thời gian: '+f('startAt')+' – '+f('endAt')+' (giờ Việt Nam)', 'Địa điểm: '+f('location'),link?'Liên kết tham dự: '+link:'',people.leader?'Đầu mối: '+f('owner'):'',f('details'), 'Yêu cầu: '+deliverable].filter(Boolean).join('\n');
  return {title,content,deadline,priority:f('priority'),deliverable,sourceUrl:link||'',assignees:[...new Set(people.people)].sort()};
 }
-function confirmTask(task){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='dp-confirm';const h=document.createElement('h3');h.textContent='XÁC NHẬN PHÁT HÀNH';const p=document.createElement('pre');p.textContent=task.title+'\n\n'+task.content+'\n\nSố người nhận: '+task.assignees.length+'\n'+task.assignees.join(', ')+'\n\nChỉ giao nhiệm vụ; chưa tự ghi lịch cá nhân hoặc bố trí dạy thay.';const actions=document.createElement('div');actions.className='actions';let yes=false;for(const [label,ok] of [['Quay lại',false],['Phát hành',true]]){const b=document.createElement('button');b.type='button';b.className='btn'+(ok?' primary':'');b.textContent=label;b.onclick=()=>{yes=ok;d.close()};actions.append(b);}d.append(h,p,actions);document.body.append(d);d.addEventListener('close',()=>{d.remove();resolve(yes)},{once:true});d.showModal();});}
+function confirmTask(task,names){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='dp-confirm';const h=document.createElement('h3');h.textContent='XÁC NHẬN PHÁT HÀNH';const p=document.createElement('pre');p.textContent=task.title+'\n\n'+task.content+'\n\nSố người nhận: '+task.assignees.length+'\n'+task.assignees.map(id=>(names.get(id)||id)+' ('+id+')').join('\n')+'\n\nChỉ giao nhiệm vụ; chưa tự ghi lịch cá nhân hoặc bố trí dạy thay.';const actions=document.createElement('div');actions.className='actions';let yes=false;for(const [label,ok] of [['Quay lại',false],['Phát hành',true]]){const b=document.createElement('button');b.type='button';b.className='btn'+(ok?' primary':'');b.textContent=label;b.onclick=()=>{yes=ok;d.close()};actions.append(b);}d.append(h,p,actions);document.body.append(d);d.addEventListener('close',()=>{d.remove();resolve(yes)},{once:true});d.showModal();});}
 async function publish(){
  if(taskBusy||!manager()||verifiedSession!==token())return;
  taskBusy=true;$('dpPublish').disabled=true;let dispatched=false;
  try{
   const task=collectTask(),t=token(),owner=String(user().username||user().userName||'').trim().toLowerCase();if(!owner)throw Error('Chưa xác minh người phát hành.');
   // Verify actual usernames against live canonical personnel, not a typed display name.
-  const groups=await window.HVAPersonnel.buildGroups(),allowed=new Set(groups.flatMap(g=>(g.members||[]).map(p=>String(p.username||'').trim())).filter(Boolean));
-  if(task.assignees.some(x=>!allowed.has(x)))throw Error('Có người nhận chưa xác minh được tài khoản.');
+  const groups=await window.HVAPersonnel.buildGroups(),names=new Map(groups.flatMap(g=>(g.members||[]).map(p=>[String(p.username||'').trim(),String(p.hoTen||p.hoten||p.name||p.username||'')])).filter(([id])=>id));
+  if(task.assignees.some(x=>!names.has(x)))throw Error('Có người nhận chưa xác minh được tài khoản.');
   const fingerprint=JSON.stringify(task),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner+'|'+fingerprint)),id='DP_'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''),key='HVA_DP_TX_'+id;
   const old=JSON.parse(localStorage.getItem(key)||'null');if(old)throw Error(old.state==='DONE'?'Đã phát hành: '+old.taskId:'Lần gửi trước chưa đối chiếu. Kiểm tra Giao việc – Theo dõi, không gửi lại.');
-  if(!await confirmTask(task))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
+  if(!await confirmTask(task,names))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
   localStorage.setItem(key,JSON.stringify({state:'PENDING',id,at:new Date().toISOString()}));dispatched=true;taskStatus('ĐANG PHÁT HÀNH – không đóng trang.');
   const d=await api('nvsTaskCreate',{task:{...task,clientRequestId:id}},90000);
   if(!d.taskId)throw Error('Chưa có mã nhiệm vụ từ Backend.');
@@ -193,6 +209,6 @@ async function publish(){
  finally{taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
 }
 function init(){ksDocInit();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
-window.HVADPCoordination={clearDocument:()=>{if(!ksAIInFlight)ksDocClear();},parseVN};
+window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
