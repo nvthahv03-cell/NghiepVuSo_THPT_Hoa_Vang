@@ -3,7 +3,9 @@
  * Nguồn duy nhất: nvsTaskSheet_() hiện hành. Không tạo hoặc gửi lại nhiệm vụ.
  * Không lưu câu trả lời khảo sát; thời điểm sự kiện chỉ ghi nếu có nguồn xác thực.
  * Tích hợp sau khi đối chiếu Apps Script đang chạy: dùng hvaKS3TaskRoute_ thay
- * cho nvsTaskRoute_ tại nhánh ba action nvsTaskCreate/List/Update, KHÔNG đổi các action khác.
+ * cho nvsTaskRoute_ tại nhánh ba action nvsTaskCreate/List/Update, thêm ksAdminOverview vào cùng nhánh.
+ * Router doPost: if (['nvsTaskCreate','nvsTaskList','nvsTaskUpdate','ksAdminOverview'].includes(action)) return hvaKS3TaskRoute_(action,payload);
+ * KHÔNG giữ nhánh nvsTaskRoute_ cũ đứng trước nhánh này; KHÔNG đổi các action khác.
  */
 const HVA_KS_DB_ID_='118cTIOk2L8kJDWdQ71JsieTIqHlJsaI6qpDLSlp1IMA';
 const HVA_KS_HEAD_=['Mã đợt khảo sát','Loại KS','Tiêu đề','Nội dung hướng dẫn','Liên kết khảo sát','Hạn thực hiện','Người phát hành','Thời điểm phát hành','Mã nhiệm vụ EDOS','Mã phát hành','Số người nhận','Trạng thái','Mã giao dịch','Cập nhật lúc'];
@@ -71,9 +73,10 @@ function hvaKS3AdminRead_(p){
   if(!lock.tryLock(10000))throw Error('Kho khảo sát đang đồng bộ. Vui lòng tải lại.');
   try{
    const h=hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT'),HVA_KS_HEAD_).filter(r=>r[0]),t=hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT_TIEN_DO'),HVA_KS_PROGRESS_HEAD_).filter(r=>r[0]);
-   const ids=new Set(h.map(r=>r[0])),records=new Set(),warnings=[];
+   const ids=new Set(h.map(r=>r[0])),records=new Set(),members=new Set(),warnings=[];
+   const statusSet=new Set(['Chưa tiếp nhận','Đang thực hiện','Yêu cầu bổ sung','Chờ xác nhận','Đã hoàn thành']);
    if(ids.size!==h.length)warnings.push('Trùng mã đợt khảo sát.');
-   for(const r of t){if(!ids.has(r[0]))warnings.push('Có bản ghi tiến độ chưa liên kết đợt khảo sát.');if(!r[2]||records.has(r[2]))warnings.push('Có bản ghi tiến độ thiếu hoặc trùng mã.');records.add(r[2]);}
+   for(const r of t){if(!ids.has(r[0]))warnings.push('Có bản ghi tiến độ chưa liên kết đợt khảo sát.');if(!r[2]||records.has(r[2]))warnings.push('Có bản ghi tiến độ thiếu hoặc trùng mã.');records.add(r[2]);const key=r[0]+'|'+String(r[3]).trim().toLowerCase();if(!r[3]||members.has(key))warnings.push('Có người nhận thiếu tài khoản hoặc trùng trong cùng đợt.');members.add(key);if(!statusSet.has(r[7]))warnings.push('Có trạng thái tiến độ chưa được nhận diện.');if(r[1]!=='NV-'+r[0])warnings.push('Có mã nhiệm vụ không khớp mã đợt.');}
    const counts=new Map();for(const r of t)counts.set(r[0],(counts.get(r[0])||0)+1);
    for(const r of h)if(Number(r[10])!==(counts.get(r[0])||0))warnings.push('Số người nhận chưa khớp tiến độ: '+r[0]);
    // Verify archived KS3 IDs against live task source without creating sheets or modifying data.
