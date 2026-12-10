@@ -2187,7 +2187,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
    u.searchParams.set('sessionToken',token);
    u.searchParams.set('callback',cb);
    const s=document.createElement('script');let done=false;
-   const timer=setTimeout(()=>finish(ktInboxError('KT01-TIMEOUT')),7000);
+   const timer=setTimeout(()=>finish(ktInboxError('KT01-TIMEOUT')),16000);
    function finish(err,d){if(done)return;done=true;clearTimeout(timer);s.remove();delete window[cb];
     if(err){reject(err);return;}try{resolve(ktInboxValidate(d));}catch(e){reject(e);}}
    window[cb]=d=>finish(null,d);
@@ -2197,7 +2197,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
  async function nvsKt01Inbox(token){
   // Prefer the same authenticated GET/JSON transport as the main inbox.
   // Only transport/format failures fall back to the existing JSONP route.
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),5000);
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
   let data;
   try{
    const url=new URL(DTHT_STANDALONE_BACKEND);
@@ -2324,7 +2324,8 @@ document.addEventListener('DOMContentLoaded', initPortal);
  function noticeRefreshKt(id,force){
   if(!id.username||!id.token||!noticeSameSession(id))return Promise.resolve({success:false});
   if(noticeKtLoading)return noticeKtLoading;
-  if(noticeKtScheduleOnly)return Promise.resolve({success:true,scheduleOnly:true});
+  // A previous schedule-only response is not a permanent capability decision.
+  // Recheck KT01 on later polls, especially after a backend deployment.
   if(!force&&Date.now()-noticeKtLast<30000)return Promise.resolve({success:noticeKtLoaded,skipped:true});
   const pending=(async()=>{try{
    const result=await nvsKt01Inbox(id.token);
@@ -2349,6 +2350,8 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(!id.username||!id.token){ktTeamTask=null;approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();noticePaint();return;}
   const owner=id.username+'|'+id.token;
   if(noticeOwner!==owner){ktTeamTask=null;approvalReset();noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();}
+  // Check pending KT01 approvals independently of the general-notice transport.
+  if(!manual)void noticeRefreshKt(id,false);
   if(loading)return loading;
   if(!manual&&Date.now()<noticeRetryAt)return;
   if(loaded&&!force&&noticeLoadedFor===id.username)return;
@@ -2366,7 +2369,6 @@ document.addEventListener('DOMContentLoaded', initPortal);
     if(!noticeSameSession(id))return;
     noticeMain=data.notifications;loaded=true;noticeLoadedFor=id.username;noticeCheckedAt=new Date().toLocaleTimeString('vi-VN');noticeError='';noticeFailures=0;noticeRetryAt=0;
     noticeMerge();
-    if(!manual)noticeRefreshKt(id,false);
     return {success:true};
    }catch(e){if(!noticeSameSession(id))return;noticeError='Chưa cập nhật được thông báo. Vui lòng thử lại.';noticeFailures++;noticeRetryAt=Date.now()+Math.min(120000,15000*Math.pow(2,noticeFailures-1));setQuickStale('notice');return {success:false};}
    finally{clearTimeout(timer);if(loading===pending){loading=null;if(noticeSameSession(id))noticePaint();}}
