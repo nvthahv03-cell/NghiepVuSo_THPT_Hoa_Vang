@@ -430,7 +430,45 @@ function ks3TaskLink(r){
  const text=String(r.content||''),m=text.match(/(?:^|\n)Liên kết tham gia khảo sát:\s*(https:\/\/[^\s<>]+)\s*(?:\n|$)/u);if(!m)return '';
  try{const u=new URL(m[1]);if(u.protocol!=='https:'||u.username||u.password)return '';return '<p><a class="secondary" style="display:inline-block;padding:10px 14px;font-weight:800" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">MỞ LIÊN KẾT KHẢO SÁT ↗</a></p>';}catch(_){return '';}
 }
-function card(r,mode){let buttons='';if(mode==='mine'){if(r.status==='Chưa tiếp nhận')buttons='<button class="secondary" data-act="accept" data-id="'+esc(r.recordId)+'">Tiếp nhận</button>';else if(r.status!=='Đã hoàn thành')buttons='<button class="secondary" data-act="report" data-id="'+esc(r.recordId)+'">Báo cáo kết quả</button>'}if(mode==='tracking'&&r.status==='Chờ xác nhận')buttons='<button class="primary" data-act="approve" data-id="'+esc(r.recordId)+'">Xác nhận hoàn thành</button><button class="ghost" data-act="revise" data-id="'+esc(r.recordId)+'">Yêu cầu bổ sung</button>';return `<div class="task-item"><span class="tag ${tag(r.status)}">${esc(r.status)}</span><h3>${esc(r.title)}</h3><small>Người nhận: ${esc(r.assigneeName)} · Hạn: ${esc(r.deadline)} · Ưu tiên: ${esc(r.priority)}</small><p style="white-space:pre-wrap">${esc(r.content)}</p>${ks3TaskLink(r)}${r.resultUrl?`<p><a href="${esc(r.resultUrl)}" target="_blank" rel="noopener noreferrer">Minh chứng Google Drive</a></p>`:''}${r.note?`<p class="muted">Ghi chú: ${esc(r.note)}</p>`:''}<div class="task-actions">${buttons}</div></div>`}
+
+function ks3IsTask(r){return /^NV-KS3_[a-f0-9]{64}$/.test(String(r.taskId||''))}
+function ks3RequestId(){return globalThis.crypto?.randomUUID?.()||('ks3-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2))}
+function ks3EventText(r){const e=r.ks3Events;if(!e)return 'Chưa kết nối nhật ký khảo sát; không thể xác nhận trên EDOS.';if(e.confirmAt)return 'Đã tự xác nhận'+(e.confirmedOutside?' (đã khảo sát trước/ngoài EDOS)':'')+' · '+new Date(e.confirmAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});return 'Chưa tự xác nhận · Lượt bấm liên kết: '+Number(e.openCount||0);}
+function ks3MineCard(r){
+ const id=esc(r.recordId),e=r.ks3Events,confirmed=!!e?.confirmAt;
+ const link=ks3TaskLink(r).replace('<a class="secondary"','<a data-ks3="ks3Open" data-id="'+id+'" class="secondary"');
+ return '<div class="task-item"><span class="tag '+(confirmed?'green':'orange')+'">'+esc(confirmed?'Đã tự xác nhận':'Khảo sát bên ngoài')+'</span><h3>'+esc(r.title)+'</h3><small>Hạn: '+esc(r.deadline)+'</small><p data-ks3-summary="'+id+'" role="status">'+esc(ks3EventText(r))+'</p><details data-ks3-view="'+id+'"><summary style="cursor:pointer;color:#1556cb;font-weight:700;padding:8px 0">Xem thông báo khảo sát</summary><p style="white-space:pre-wrap">'+esc(r.content)+'</p>'+link+'</details><div class="task-actions"><button type="button" class="primary" style="background:#FF9B25;color:#172c45" data-ks3="ks3Confirm" data-id="'+id+'" '+(confirmed?'disabled':'')+'>Đã tham gia khảo sát thành công</button></div><small>Đã khảo sát trước đó vẫn có thể xác nhận; không cần khảo sát lại. Đây là tự xác nhận, không phải dữ liệu phản hồi của Sở.</small></div>';
+}
+async function ks3Send(op,id,extra={}){
+ const result=await api('nvsTaskUpdate',{operation:op,recordId:id,clientRequestId:ks3RequestId(),...extra});
+ if(result.ks3Event!==true||!result.summary)throw Error('Chưa triển khai nhật ký khảo sát trên Backend.');
+ const task=rows.find(x=>x.view==='mine'&&String(x.recordId)===id);
+ if(task)task.ks3Events=result.summary;
+ for(const n of document.querySelectorAll('[data-ks3-summary]'))if(n.dataset.ks3Summary===id&&task)n.textContent=ks3EventText(task);
+ return result;
+}
+document.addEventListener('toggle',e=>{
+ const el=e.target;if(!el.matches?.('details[data-ks3-view]')||!el.open)return;
+ ks3Send('ks3View',el.dataset.ks3View).catch(err=>msg('Chưa ghi nhận lượt xem: '+err.message,true));
+},true);
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ks3]');if(!b)return;
+ const id=b.dataset.id,op=b.dataset.ks3;
+ if(op==='ks3Open'){
+  // Keep the original external link navigable even when EDOS logging fails.
+  try{await ks3Send(op,id)}catch(err){msg('Chưa ghi nhận lượt bấm liên kết: '+err.message,true)}return;
+ }
+ if(op!=='ks3Confirm')return;
+ e.preventDefault();
+ const task=rows.find(x=>x.view==='mine'&&String(x.recordId)===id);
+ if(!task)return;
+ if(!window.confirm('Thầy/cô xác nhận đã gửi phiếu khảo sát thành công và chịu trách nhiệm về thông tin này?'))return;
+ const outsidePrior=!task.ks3Events?.openCount;
+ b.disabled=true;
+ try{await ks3Send(op,id,{attested:true,outsidePrior});msg('Đã lưu xác nhận tham gia khảo sát trên EDOS.');}
+ catch(err){b.disabled=false;msg('Chưa lưu được xác nhận: '+err.message,true);}
+});
+function card(r,mode){if(mode==='mine'&&ks3IsTask(r))return ks3MineCard(r);let buttons='';if(mode==='mine'){if(r.status==='Chưa tiếp nhận')buttons='<button class="secondary" data-act="accept" data-id="'+esc(r.recordId)+'">Tiếp nhận</button>';else if(r.status!=='Đã hoàn thành')buttons='<button class="secondary" data-act="report" data-id="'+esc(r.recordId)+'">Báo cáo kết quả</button>'}if(mode==='tracking'&&r.status==='Chờ xác nhận')buttons='<button class="primary" data-act="approve" data-id="'+esc(r.recordId)+'">Xác nhận hoàn thành</button><button class="ghost" data-act="revise" data-id="'+esc(r.recordId)+'">Yêu cầu bổ sung</button>';return `<div class="task-item"><span class="tag ${tag(r.status)}">${esc(r.status)}</span><h3>${esc(r.title)}</h3><small>Người nhận: ${esc(r.assigneeName)} · Hạn: ${esc(r.deadline)} · Ưu tiên: ${esc(r.priority)}</small><p style="white-space:pre-wrap">${esc(r.content)}</p>${ks3TaskLink(r)}${r.resultUrl?`<p><a href="${esc(r.resultUrl)}" target="_blank" rel="noopener noreferrer">Minh chứng Google Drive</a></p>`:''}${r.note?`<p class="muted">Ghi chú: ${esc(r.note)}</p>`:''}<div class="task-actions">${buttons}</div></div>`}
 async function loadTasks(){try{const r=await api('nvsTaskList');rows=r.tasks||[];const assigned=rows.filter(x=>x.view==='assigned');const mine=rows.filter(x=>x.view==='mine');$('assignedList').innerHTML=assigned.map(x=>card(x,'assigned')).join('')||'<p class="muted">Chưa có nhiệm vụ đã giao.</p>';$('mineList').innerHTML=mine.map(x=>card(x,'mine')).join('')||'<p class="muted">Chưa có nhiệm vụ được giao.</p>';$('trackingList').innerHTML=assigned.map(x=>card(x,'tracking')).join('')||'<p class="muted">Chưa có dữ liệu theo dõi.</p>';$('sTotal').textContent=assigned.length;$('sPending').textContent=assigned.filter(x=>!['Đã hoàn thành'].includes(x.status)).length;$('sReview').textContent=assigned.filter(x=>x.status==='Chờ xác nhận').length;$('sDone').textContent=assigned.filter(x=>x.status==='Đã hoàn thành').length;msg('Đã kết nối dữ liệu Giao việc – Theo dõi từ Backend.')}catch(e){msg('Chưa kết nối nghiệp vụ Giao việc trên Backend: '+e.message,true)}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;let payload={recordId:id};if(act==='report'){const url=prompt('Dán liên kết sản phẩm Google Drive (để trống nếu không yêu cầu sản phẩm):','');if(url===null)return;const note=prompt('Báo cáo kết quả thực hiện:','');if(note===null)return;payload.resultUrl=url.trim();payload.note=note.trim()}if(act==='revise'){const note=prompt('Nội dung yêu cầu bổ sung:','');if(!note)return;payload.note=note}try{b.disabled=true;await api('nvsTaskUpdate',{operation:act,...payload});await loadTasks()}catch(err){msg(err.message,true)}finally{b.disabled=false}});
 const requestedView=new URLSearchParams(location.search).get('view');const firstView=manager()&&['create','assigned','tracking','mine'].includes(requestedView)?requestedView:(manager()?'create':'mine');if(!token()){msg('Chưa có phiên đăng nhập NVS. Vui lòng đăng nhập lại.',true);document.querySelectorAll('.task-page').forEach(x=>x.classList.toggle('hidden',x.id!==firstView));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===firstView));}else{if(manager())loadPeople();show(firstView);try{const d=JSON.parse(localStorage.getItem('NVS_TASK_DRAFT_'+(me().username||'BGH'))||'null');if(d){['title','content','deadline','priority','deliverable','sourceUrl'].forEach(k=>{if(d[k]!==undefined)$(k).value=d[k]});}}catch(e){}}
