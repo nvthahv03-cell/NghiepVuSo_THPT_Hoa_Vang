@@ -527,6 +527,32 @@ window.HVA_QT_KS_MOUNT=function(host){
  }
  load();
 };
+</script><script id="qt-dp-admin-r1">
+window.HVA_QT_DP_MOUNT=function(host){
+ const root=document.createElement('section');root.style.cssText='font-size:14px;color:#183454';host.append(root);
+ const el=(t,v)=>{const e=document.createElement(t);if(v!=null)e.textContent=String(v);return e};
+ const status=el('p','Đang tải dữ liệu - Thầy cô vui lòng không thao tác!');status.setAttribute('role','status');status.style.color='#B42332';
+ const toolbar=el('div');toolbar.className='qc-toolbar';const reload=el('button','Làm mới'),search=el('input');search.type='search';search.placeholder='Tìm hoạt động, giáo viên…';search.setAttribute('aria-label','Tìm hoạt động hoặc giáo viên');
+ const link=el('a','Mở Sheet điều phối');link.href='https://docs.google.com/spreadsheets/d/1RU3RgDunFVTw316Bl1sYCk0JwHXH3sbMwzwN9-86VlA/edit#gid=2026121010';link.target='_blank';link.rel='noopener noreferrer';link.className='qc-link';
+ const list=el('div'),summary=el('p');toolbar.append(reload,search,link);root.append(toolbar,status,summary,list);
+ let items=[],ready=false,owner='',seq=0;const auth=()=>{if(!window.HVA_QUANTRI_ACCESS?.viewer())throw Error('Phiên Quản trị không hợp lệ.');const a=window.HVAPersonnel?.ensureAuth?.();if(!a?.getSessionState?.().validLocal)throw Error('Phiên đăng nhập hết hạn.');return a.withAuthBody({}).sessionToken;};
+ const date=v=>{if(!v)return '—';const d=new Date(v);return /^\d{4}-\d{2}-\d{2}T.*Z$/.test(v)&&Number.isFinite(+d)?d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):v;};
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+ function render(){list.replaceChildren();if(!ready||auth()!==owner)return;const rows=items.filter(x=>norm(x.row.join(' ')+' '+x.people.map(p=>p.name).join(' ')).includes(norm(search.value)));
+ summary.textContent='Số hồ sơ: '+rows.length+' · Số lượt được cử: '+rows.reduce((n,x)=>n+x.people.length,0)+' · Hoàn thành: '+rows.reduce((n,x)=>n+Number(x.row[15]),0);
+ if(!rows.length){list.append(el('p','Không có hồ sơ trong phạm vi dữ liệu đã đối chiếu.'));return;}
+ for(const item of rows){const r=item.row,d=el('details');d.style.cssText='padding:12px;border:1px solid #cbdcf5;border-radius:9px;margin:9px 0;background:#fff';const h=el('summary',r[1]+' · '+r[12]+' người · '+r[15]+' hoàn thành');h.style.cssText='cursor:pointer;color:#1556cb;font-weight:750';d.append(h);
+ for(const [label,i] of [['Loại hoạt động',2],['Căn cứ',3],['Thời gian',4],['Địa điểm',5],['Hạn',8],['Người phát hành',10]])d.append(el('p',label+': '+(r[i]||'—')));
+ const tbl=el('table');tbl.style.cssText='width:100%;border-collapse:collapse';const tr=el('tr');for(const label of ['Họ và tên','Trạng thái','Cập nhật']){const th=el('th',label);th.style.cssText='background:#1c6bff;color:white;text-align:left;padding:7px';tr.append(th);}tbl.append(tr);
+ for(const p of item.people){const row=el('tr');for(const v of [p.name,p.status,date(p.updatedAt)]){const td=el('td',v);td.style.cssText='border-bottom:1px solid #dce7f5;padding:7px';row.append(td)}tbl.append(row);}d.append(tbl);list.append(d);}
+ }
+ async function load(){const n=++seq;ready=false;items=[];list.replaceChildren();summary.textContent='';reload.disabled=true;search.disabled=true;status.style.color='#B42332';status.textContent='Đang tải dữ liệu - Thầy cô vui lòng không thao tác!';const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000);
+ try{const token=auth(),r=await fetch('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'dpAdminOverview',sessionToken:token}),signal:ctrl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(n!==seq||!root.isConnected)return;if(d?.success!==true||d.version!=='DH_DP_R1'||d.actor?.bgh!==true||!Array.isArray(d.items)||auth()!==token)throw Error(d?.message||'Chưa xác minh module điều phối.');
+ if(d.items.some(x=>!Array.isArray(x.row)||x.row.length!==17||!Array.isArray(x.people)||Number(x.row[12])!==x.people.length))throw Error('Dữ liệu điều phối không nhất quán.');
+ owner=token;items=d.items;ready=true;status.style.color='#1556cb';status.textContent='Đã đối chiếu kho lúc '+date(d.readAt)+(d.warnings?.length?' · '+d.warnings.join(' · '):'');search.disabled=false;render();
+ }catch(e){if(n===seq)status.textContent='CHƯA TẢI ĐƯỢC DỮ LIỆU: '+e.message+' Không được hiểu là chưa có hồ sơ.';}finally{clearTimeout(timer);if(n===seq)reload.disabled=false;}}
+ reload.onclick=load;search.oninput=()=>{try{render()}catch(e){status.textContent=e.message;list.replaceChildren();}};void load();
+};
 </script><script id="qt-center-r1-script">
 (function(){
 'use strict';
@@ -811,7 +837,7 @@ const groups=[
   ]
 ],
 ['II. QUẢN TRỊ ĐIỀU HÀNH',[
-['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
+['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Phân công – Điều phối','#dpAdmin'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
 ['Điều hành chuyên môn',[['Phân công chuyên môn',''],['Lịch – TKB','']]],
 ['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn',''],['EDOS_CHAT','#qt56Chat']]],
 ['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01','#kt01Admin'],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
@@ -838,6 +864,7 @@ function select(leaf,path,button){
  by('qcTitle').textContent=leaf[0];by('qcPath').textContent=path;
  if(leaf[1]==='#kt01Admin'){window.HVA_QT_KT01_MOUNT(pane);return;}
  if(leaf[1]==='#ksAdmin'){window.HVA_QT_KS_MOUNT(pane);return;}
+ if(leaf[1]==='#dpAdmin'){window.HVA_QT_DP_MOUNT(pane);return;}
  if(leaf[1].startsWith('#')&&native.has(leaf[1].slice(1))){
   mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;return;
  }
