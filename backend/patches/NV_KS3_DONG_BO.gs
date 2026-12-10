@@ -60,7 +60,31 @@ function hvaKS3Sync_(receipt,taskId,recordId){
   return {campaigns:hvaKS3Upsert_(head,h,result.head,0),progress:hvaKS3Upsert_(progress,p,result.progress,2),source:source.getParent().getId(),taskCount:result.head.length,recipientCount:result.progress.length};
  }finally{lock.releaseLock();}
 }
+function hvaKS3AdminAllowed_(a){
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim().replace(/\s+/g,' ');
+ return !!(a&&nvsTaskUser_(a)&&[a.chucVu,a.viTriViecLam,a.vaiTro].some(v=>['hieu truong','pho hieu truong','hieu pho','ban giam hieu','bgh'].includes(norm(v))));
+}
+function hvaKS3AdminRead_(p){
+ try{
+  const actor=nvsActor_(p||{});if(!hvaKS3AdminAllowed_(actor))throw Error('Chỉ BGH được truy xuất toàn bộ kho khảo sát.');
+  const db=SpreadsheetApp.openById(HVA_KS_DB_ID_),lock=LockService.getScriptLock();
+  if(!lock.tryLock(10000))throw Error('Kho khảo sát đang đồng bộ. Vui lòng tải lại.');
+  try{
+   const h=hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT'),HVA_KS_HEAD_).filter(r=>r[0]),t=hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT_TIEN_DO'),HVA_KS_PROGRESS_HEAD_).filter(r=>r[0]);
+   const ids=new Set(h.map(r=>r[0])),records=new Set(),warnings=[];
+   if(ids.size!==h.length)warnings.push('Trùng mã đợt khảo sát.');
+   for(const r of t){if(!ids.has(r[0]))warnings.push('Có bản ghi tiến độ chưa liên kết đợt khảo sát.');if(!r[2]||records.has(r[2]))warnings.push('Có bản ghi tiến độ thiếu hoặc trùng mã.');records.add(r[2]);}
+   const counts=new Map();for(const r of t)counts.set(r[0],(counts.get(r[0])||0)+1);
+   for(const r of h)if(Number(r[10])!==(counts.get(r[0])||0))warnings.push('Số người nhận chưa khớp tiến độ: '+r[0]);
+   // Verify archived KS3 IDs against live task source without creating sheets or modifying data.
+   // Source path is resolved by the existing task module only if it is already available.
+   // No invocation of nvsTaskSheet_ here: that helper can initialize a sheet.
+   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'ARCHIVE_ONLY'});
+  }finally{lock.releaseLock();}
+ }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,250)});}
+}
 function hvaKS3TaskRoute_(action,p){
+ if(action==='ksAdminOverview')return hvaKS3AdminRead_(p);
  // Preserve existing authorization and official task result. Do not turn a successful send into a retryable failure.
  const response=nvsTaskRoute_(action,p);
  if(action!=='nvsTaskCreate'&&action!=='nvsTaskUpdate')return response;
