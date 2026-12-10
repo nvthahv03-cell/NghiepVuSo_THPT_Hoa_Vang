@@ -869,6 +869,8 @@ function select(leaf,path,button){
   mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;return;
  }
  if(!leaf[1]){pane.append(node('p','Chưa kết nối tuyến truy xuất nghiệp vụ này. Dữ liệu sẽ được hiển thị sau khi nghiệp vụ được triển khai và nghiệm thu. Không đồng nghĩa chưa có hồ sơ.'));return}
+ // Approval is a full-page workflow: no nested iframe or clipped signing dialog.
+ if(leaf[0]==='Hồ sơ chờ phê duyệt KT01'&&leaf[1].startsWith('./KT04_ToChucKiemTraVaThi.html?')){const target=new URL(leaf[1],location.href);target.searchParams.set('from','qt');target.searchParams.set('edrev','20261210-sign-mobile-r1');location.assign(target.href);return;}
  const notice=node('p','Giao diện nghiệp vụ hiện hành – giữ nguyên quyền và chức năng.');notice.className='qc-muted';pane.append(notice);
  const link=node('a','Mở giao diện hiện hành trong tab riêng');link.className='qc-link';link.href=leaf[1];link.target='_blank';link.rel='noopener';pane.append(link);
  const frame=node('iframe');frame.className='qc-frame';frame.title=leaf[0];frame.src=leaf[1];pane.append(frame);
