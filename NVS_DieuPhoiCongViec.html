@@ -64,7 +64,7 @@ function preview(){
  function row(label,value,required=false){el('dt',label,dl);el('dd',value||(required?'Chưa xác định':'—'),dl,!value&&required?'dp-preview-warn':'');}
  const vn=s=>String(s||'').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3/$2/$1');
  const names=summary.split('\n').find(s=>s.startsWith('Người được chọn: '))?.slice('Người được chọn: '.length);
- row('Căn cứ',vn(v.basis)||v.source);
+ const basis=vn(v.basis),parts=basis.split(' · ');row('Căn cứ',parts.length>=4&&/^\d{2}\/\d{2}\/\d{4}$/.test(parts[1])?parts.slice(0,2).join(' · '):basis||v.source);
  row('Nhân sự',ops.people?.length?names||ops.people.length+' người đã chọn':'',true);
  row('Thời gian',v.startAt&&v.endAt?v.startAt+' – '+v.endAt:v.startAt||v.endAt?'Chưa đủ: '+[v.startAt,v.endAt].filter(Boolean).join(' – '):'',true);
  row('Địa điểm',[v.location,v.meetingLink].filter(Boolean).join('\n'),true);
