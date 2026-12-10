@@ -244,6 +244,30 @@ html body main.wrap .qt12-panel-heading{grid-column:1/-1;color:#1C6BFF;font-size
 @media(max-width:760px){html body main.wrap .qt12-major{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}html body main.wrap .qt12-major .qt12-toggle{min-height:140px;padding:9px}.qt12-label{font-size:14px}}
 @media(max-width:630px){html body main.wrap .qt12-major .qt12-group>.tiles:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}html body main.wrap .qt12-major .tiles>.tile{font-size:14px!important;min-height:112px!important}}
 </style><style id="dh-menu-r3">.dh-task-merged{min-width:0;border:1px solid #d5dce5;border-radius:10px;background:#fff;overflow:hidden}.dh-task-merged[hidden],.dh-task-merged .tile[hidden]{display:none!important}.dh-task-merged summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:12px;text-align:center;cursor:pointer;font-weight:700;color:#173b5e;list-style:none}.dh-task-merged summary::-webkit-details-marker{display:none}.dh-task-merged summary small{font-size:11px;color:#1C6BFF}.dh-task-links{padding:7px;display:grid;gap:6px}.dh-task-links .tile{min-height:72px!important;min-width:0!important;padding:8px!important}.dh-task-links .tile-ico{width:30px!important;height:30px!important}.dh-task-merged:not(:has(.tile:not([hidden]))){display:none!important}html.qt02-tpcm-restricted .dh-task-links .tile:not([data-qt02-allowed="yes"]){display:none!important}.dh-task-merged summary:focus-visible{outline:2px solid #1C6BFF;outline-offset:-3px}</style><style id="dh-menu-clean-20261210">
+/* Digital blue identity for Điều hành; alternating fixed group colors. */
+html body main.wrap .edos-major:not(.qt12-major)>#edos-major-heading-1{
+ background-color:#1C6BFF!important;
+ background-image:linear-gradient(112deg,#124DC9 0%,#1C6BFF 55%,#087DBE 100%)!important;
+ color:#fff!important;font-weight:850;letter-spacing:.025em;
+ box-shadow:0 3px 10px rgba(28,107,255,.12);
+}
+html body main.wrap .edos-major:not(.qt12-major)>.group>.edos-group-toggle,
+html body main.wrap .edos-major:not(.qt12-major)>.group>h2>.edos-group-toggle{
+ background:#fff!important;color:#1556CB!important;font-weight:800;
+}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle:is([aria-controls="edos-group-11"],[aria-controls="edos-group-13"],[aria-controls="edos-group-15"]){
+ background:#EAF3FF!important;
+}
+html body main.wrap .edos-major:not(.qt12-major)>.group{border-color:#CBDCF0!important}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle .edos-group-chevron{color:#1C6BFF!important;flex-shrink:0}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle:hover{background:#DDEBFF!important}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle[aria-expanded="true"]{
+ background:linear-gradient(105deg,#1556CB,#1C6BFF 72%,#0875BB)!important;color:#fff!important;border-bottom:0!important;
+}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle[aria-expanded="true"] .edos-group-chevron{color:#fff!important}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle:focus-visible{outline:2px solid #1556CB;outline-offset:-3px}
+html body main.wrap .edos-major:not(.qt12-major) .edos-group-toggle[aria-expanded="true"]:focus-visible{outline-color:#fff}
+
 /* Điều hành only: compact, legible rows. Keep Quản trị, routes and access policy intact. */
 html body main.wrap .edos-major:not(.qt12-major)>.group>.tiles{
   grid-template-columns:repeat(3,minmax(0,1fr));align-items:start!important;gap:10px!important;
