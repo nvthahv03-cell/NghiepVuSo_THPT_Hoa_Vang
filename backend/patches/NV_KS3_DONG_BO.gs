@@ -69,6 +69,9 @@ function hvaKS3AdminAllowed_(a){
 function hvaKS3AdminRead_(p){
  try{
   const actor=nvsActor_(p||{});if(!hvaKS3AdminAllowed_(actor))throw Error('Chỉ BGH được truy xuất toàn bộ kho khảo sát.');
+  // Refresh from the authoritative task source before returning the archive.
+  // Authorization above must succeed; failure to refresh is reported, never hidden as zero.
+  hvaKS3Sync_(null,'','');
   const db=SpreadsheetApp.openById(HVA_KS_DB_ID_),lock=LockService.getScriptLock();
   if(!lock.tryLock(10000))throw Error('Kho khảo sát đang đồng bộ. Vui lòng tải lại.');
   try{
@@ -79,10 +82,8 @@ function hvaKS3AdminRead_(p){
    for(const r of t){if(!ids.has(r[0]))warnings.push('Có bản ghi tiến độ chưa liên kết đợt khảo sát.');if(!r[2]||records.has(r[2]))warnings.push('Có bản ghi tiến độ thiếu hoặc trùng mã.');records.add(r[2]);const key=r[0]+'|'+String(r[3]).trim().toLowerCase();if(!r[3]||members.has(key))warnings.push('Có người nhận thiếu tài khoản hoặc trùng trong cùng đợt.');members.add(key);if(!statusSet.has(r[7]))warnings.push('Có trạng thái tiến độ chưa được nhận diện.');if(r[1]!=='NV-'+r[0])warnings.push('Có mã nhiệm vụ không khớp mã đợt.');}
    const counts=new Map();for(const r of t)counts.set(r[0],(counts.get(r[0])||0)+1);
    for(const r of h)if(Number(r[10])!==(counts.get(r[0])||0))warnings.push('Số người nhận chưa khớp tiến độ: '+r[0]);
-   // Verify archived KS3 IDs against live task source without creating sheets or modifying data.
-   // Source path is resolved by the existing task module only if it is already available.
-   // No invocation of nvsTaskSheet_ here: that helper can initialize a sheet.
-   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'ARCHIVE_ONLY'});
+   // Archive was refreshed from task source above; event timestamps still require actual evidence.
+   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'SYNCED_ARCHIVE'});
   }finally{lock.releaseLock();}
  }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,250)});}
 }
@@ -94,8 +95,10 @@ function hvaKS3TaskRoute_(action,p){
  let d;try{d=JSON.parse(response.getContent());}catch(_){return response;}
  if(d.success!==true)return response;
  if(action==='nvsTaskCreate'&&!hvaKS3Id_(d.taskId))return response;
- if(action==='nvsTaskUpdate'&&!d.recordId)return response;
- try{d.ks3Sync=hvaKS3Sync_(action==='nvsTaskCreate'?d:null,action==='nvsTaskCreate'?d.taskId:'',action==='nvsTaskUpdate'?d.recordId:'');}
+ // Some existing update handlers omit recordId in the successful response.
+ const updatedRecordId=String(d.recordId||(p&&p.recordId)||'');
+ if(action==='nvsTaskUpdate'&&!updatedRecordId)return response;
+ try{d.ks3Sync=hvaKS3Sync_(action==='nvsTaskCreate'?d:null,action==='nvsTaskCreate'?d.taskId:'',action==='nvsTaskUpdate'?updatedRecordId:'');}
  catch(e){d.ks3Sync={success:false,message:'Nhiệm vụ đã được xử lý; kho khảo sát chưa đồng bộ: '+String(e.message||e).slice(0,180)};}
  return nvsResp_(d);
 }
