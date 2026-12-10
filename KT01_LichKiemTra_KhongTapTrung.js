@@ -24,7 +24,7 @@ root.innerHTML=`<div style="display:flex;align-items:center;justify-content:spac
  <input id="ktlComplete" type="checkbox"> <b>Đã đối chiếu phân công chuyên môn và xác nhận lịch tổ đầy đủ</b></label>
  <label style="display:block;margin:9px 0">Căn cứ rà soát / trường hợp không phải đăng ký
  <textarea id="ktlCompleteNote" style="display:block;width:100%;min-height:65px;border:1px solid #c1d8e9;border-radius:9px;padding:9px" placeholder="Đã rà soát các lớp/môn theo phân công; các trường hợp không đăng ký..."></textarea></label>
- <button type="button" id="ktlSubmit" style="padding:10px 14px;border-radius:9px">Xác nhận lịch tổ – Gửi BGH</button>
+ <button type="button" id="ktlSubmit" style="padding:10px 14px;border-radius:9px">Xác nhận lịch tổ – Gửi BGH</button><p id="ktlSubmitStatus" role="status" aria-live="polite" style="margin:10px 0;font-weight:700;white-space:pre-wrap"></p>
  </div>
 <div id="ktlBatchArea"><h3 style="color:#13547f">Hồ sơ lịch trình BGH</h3><div id="ktlBatches">Chưa tải danh sách.</div></div>
 <h3 id="ktlRecordsTitle" style="color:#13547f">Lịch kiểm tra của giáo viên</h3>
@@ -49,6 +49,7 @@ if(approvalOnly){$('ktlWorkspaceTitle').textContent='HỒ SƠ XÁC NHẬN VÀ PH
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let records=[],batches=[],actor=null,selected='',ready=false,busy=false;
 let inbox=[],pccm=null,signingVersion='',teamSnapshot='',registrationWindow=null;
+function teamStatus(s,error=false){const e=$('ktlSubmitStatus');e.textContent=s;e.style.color=error?'#B42332':'#176146';status(s,error);}
 const statusText={WAIT_TTCM:'Chờ TTCM',WAIT_BGH:'Chờ BGH',APPROVED:'Đã phê duyệt',RETURNED:'BGH trả lại'};
 function status(s,error=false){const e=$('ktlInfo');e.textContent=s;e.style.background=error?'#fff1eb':'#eef7ff';e.style.color=error?'#a93231':'#0b5686';}
 function auth(){
@@ -89,11 +90,12 @@ async function jsonp(action){
  }
 }
 async function post(action,payload){
- const sessionToken=auth();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-  body:JSON.stringify({action,sessionToken,...payload})});
- if(!r.ok)throw Error('Backend HTTP '+r.status);
- const d=await r.json();if(!d?.success||!d?.ok)throw Error(d?.message||'Backend chưa xác nhận.');
+ const sessionToken=auth(),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),120000);
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,sessionToken,...payload}),signal:ctrl.signal});
+ if(!r.ok)throw Object.assign(Error('Backend HTTP '+r.status),{uncertain:true});
+ const d=await r.json();if(auth()!==sessionToken)throw Object.assign(Error('Phiên đã thay đổi.'),{uncertain:true});if(!d?.success||!d?.ok)throw Object.assign(Error(d?.message||'Backend chưa xác nhận.'),{serverRejected:true});
  return d;
+ }catch(e){if(e.serverRejected)throw e;throw Object.assign(Error(e.name==='AbortError'?'Máy chủ chưa phản hồi sau 120 giây.':e.message),{uncertain:true});}finally{clearTimeout(timer);}
 }
 function signingDialog(snapshot,rows,title,note){
  return new Promise((resolve,reject)=>{
@@ -183,8 +185,10 @@ function render(){
   '</div>').join('');
  const reviewBox=$('ktlPccmReview'),submitBtn=$('ktlSubmit');
  if(actor?.chief){
-  const ok=!!pccm?.ready;
-  submitBtn.disabled=!ok;
+  const sent=batches.find(x=>x.team===actor.team&&['WAIT_BGH','APPROVED'].includes(x.status));
+  const ok=!!pccm?.ready&&!sent&&records.some(x=>x.team===actor.team&&x.status==='WAIT_TTCM');
+  submitBtn.disabled=!ok||busy;
+  if(sent){$('ktlSubmitStatus').textContent='Đã gửi BGH · Mã hồ sơ: '+sent.id+' · '+(sent.status==='APPROVED'?'Đã phê duyệt':'Chờ BGH')+' · '+formatVN(sent.submittedAt);$('ktlSubmitStatus').style.color='#176146';}
   submitBtn.title=ok?'Đã đối chiếu đầy đủ danh mục PCCM':'Cần hoàn tất danh mục PCCM và đủ đăng ký mới được gửi BGH';
   reviewBox.style.background=ok?'#effaf0':'#fff9eb';
   reviewBox.textContent=!pccm?'Chưa tải được kết quả đối chiếu PCCM.':
@@ -226,12 +230,26 @@ $('ktlInboxList').addEventListener('click',async e=>{
  finally{busy=false;}
 });
 $('ktlSubmit').addEventListener('click',async()=>{
- if(!ready||busy)return;busy=true;
+ if(!ready||busy)return;busy=true;const btn=$('ktlSubmit'),original=btn.textContent;btn.disabled=true;let dispatched=false;
  try{
- const note=$('ktlCompleteNote').value.trim();if(!$('ktlComplete').checked||note.length<10)throw Error('Xác nhận đã rà soát và ghi căn cứ ít nhất 10 ký tự.');const signing=await signingDialog(teamSnapshot,records.filter(x=>x.status==='WAIT_TTCM'&&x.team===actor.team),'TTCM – XÁC NHẬN VÀ TRÌNH BGH',note);if(!signing)return;const d=await post('ktScheduleTeamSubmit',{confirmComplete:true,completenessNote:note,signing});if(!d.batch?.chiefProof)throw Error('Backend chưa trả bằng chứng xác nhận; tải lại hồ sơ để đối chiếu trước khi gửi tiếp.');
- status(d.message);await load();
- }catch(e){status('Chưa gửi BGH: '+e.message,true);}
- finally{busy=false;}
+ const note=$('ktlCompleteNote').value.trim();if(!$('ktlComplete').checked||note.length<10)throw Error('Xác nhận đã rà soát và ghi căn cứ ít nhất 10 ký tự.');
+ const team=actor.team,owner=actor.username,session=auth(),snapshot=teamSnapshot,selectedRows=records.filter(x=>x.status==='WAIT_TTCM'&&x.team===team);
+ teamStatus('Chọn hình thức ký, tích xác nhận và bấm Xác nhận và gửi trong hộp thoại.');
+ const signing=await signingDialog(snapshot,selectedRows,'TTCM – XÁC NHẬN VÀ TRÌNH BGH',note);
+ if(!signing){teamStatus('Đã đóng hộp ký. Hồ sơ chưa gửi BGH.',true);return;}
+ if(auth()!==session||actor?.username!==owner||teamSnapshot!==snapshot)throw Error('Phiên hoặc hồ sơ thay đổi. Tải lại trước khi gửi.');
+ dispatched=true;btn.textContent='ĐANG GỬI BGH…';teamStatus('ĐANG GỬI BGH – Thầy cô vui lòng không thao tác hoặc đóng trang.',true);
+ const d=await post('ktScheduleTeamSubmit',{confirmComplete:true,completenessNote:note,signing});
+ if(!d.batch?.id||d.batch.status!=='WAIT_BGH'||!d.batch.chiefProof)throw Object.assign(Error('Backend chưa trả đủ mã hồ sơ và bằng chứng xác nhận.'),{uncertain:true});
+ await load();
+ const hit=batches.find(x=>x.id===d.batch.id&&['WAIT_BGH','APPROVED'].includes(x.status));
+ if(hit)teamStatus('ĐÃ GỬI BGH THÀNH CÔNG · Mã hồ sơ: '+hit.id+' · '+hit.count+' lịch · '+formatVN(hit.submittedAt));
+ else teamStatus('Máy chủ đã trả mã hồ sơ '+d.batch.id+' nhưng chưa đối chiếu được danh sách. Không gửi lại; bấm Làm mới lịch.',true);
+ }catch(e){
+ if(dispatched){await load();const hit=batches.find(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status));if(hit){teamStatus('Đã ghi nhận hồ sơ · '+hit.id+' · '+formatVN(hit.submittedAt));}
+ else teamStatus((e.serverRejected?'Máy chủ từ chối gửi: ':'CHƯA XÁC NHẬN ĐƯỢC KẾT QUẢ: ')+e.message+(e.serverRejected?'':' · Không gửi lại ngay; bấm Làm mới lịch và đối chiếu với BGH.'),true);}
+ else teamStatus('Chưa gửi BGH: '+e.message,true);
+ }finally{busy=false;btn.textContent=original;btn.disabled=!ready||!pccm?.ready||batches.some(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status))||!records.some(x=>x.team===actor?.team&&x.status==='WAIT_TTCM');}
 });
 $('ktlBatches').addEventListener('click',e=>{
  const id=e.target.closest('[data-batch]')?.dataset.batch;if(!id||!actor?.bgh)return;
