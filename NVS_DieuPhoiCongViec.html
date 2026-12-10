@@ -112,4 +112,4 @@ $('copy').onclick=async()=>{try{preview();await navigator.clipboard.writeText(la
 $('export').onclick=()=>{const data=JSON.stringify({module:'DieuPhoiCongViec',createdAt:new Date().toISOString(),drafts:records},null,2);const blob=new Blob([data],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='HVA_DIEU_PHOI_NHAP.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 render();
 })();
-</script><script src="./HVA_Personnel.js"></script><script src="./HVA_Assistant_Shared.js"></script><script src="./HVA_Operations_Draft.js"></script><script src="./HVA_DieuPhoi_V5.js?v=20261210-r4"></script></body></html>
+</script><script src="./HVA_Personnel.js"></script><script src="./HVA_Assistant_Shared.js"></script><script src="./HVA_Operations_Draft.js"></script><script src="./HVA_DieuPhoi_V5.js?v=20261210-r5"></script></body></html>
