@@ -57,13 +57,15 @@ function render(){
 }
 async function loadPeople(){
  const build=root.HVAPersonnel?.buildGroups;if(typeof build!=='function'){message('Không tìm thấy nguồn nhân sự EDOS dùng chung.');return}
- $('opsReload').disabled=true;message('Đang tải nguồn nhân sự EDOS...');
+ if($('opsReload').disabled)return;
+ $('opsReload').disabled=true;$('opsReload').textContent='ĐANG TẢI...';$('opsCount').style.color='#b4232c';$('opsCount').textContent='Đang tải dữ liệu – Thầy cô vui lòng không thao tác!';message('Đang tải nguồn nhân sự EDOS...');
  try{
   groups=await build();people=new Map();
   for(const g of groups)for(const p of g.members||[]){const id=pickId(p);if(id&&!people.has(id))people.set(id,{...p,username:id})}
   const saved=get();set(saved);message('Đã tải '+people.size+' nhân sự; chọn nhóm hoặc cá nhân. Chưa gửi dữ liệu.');
- }catch(e){message('Không tải được nhân sự: '+String(e.message||e))}
- finally{$('opsReload').disabled=false}
+  $('opsCount').style.color='';
+ }catch(e){const reason=String(e.message||e);const msg=/AUTH_REQUIRED|SESSION_EXPIRED|SESSION_CHANGED|SESSION_INVALID/i.test(reason)?'Phiên đăng nhập chưa hợp lệ. Vui lòng đăng nhập lại.':'Chưa tải được nhân sự. Bấm NẠP LẠI NHÂN SỰ để thử lại.';$('opsCount').textContent=msg;message(msg+' ('+reason+')');if(!people.size)$('opsPeople').textContent=msg;}
+ finally{$('opsReload').disabled=false;$('opsReload').textContent='NẠP LẠI NHÂN SỰ'}
 }
 function renderRows(){
  const rootEl=$('opsRows');rootEl.replaceChildren();
