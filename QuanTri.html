@@ -439,13 +439,17 @@ function renderPccm(data){
  progress.replaceChildren();progress.style.cssText='margin:16px 0;border:1px solid #cbdcf5;border-radius:12px;padding:14px;background:#f8fbff';
  const h=node('h3','TIẾN ĐỘ ĐĂNG KÝ THEO TỔ CHUYÊN MÔN');h.style.color='#1556cb';progress.append(h);
  if(!Array.isArray(data.pccmProgress)||!data.pccmProgress.length){const p=node('p',data.pccmError?'Chưa đối chiếu được PCCM: '+data.pccmError:'Backend chưa trả tiến độ PCCM đã xác minh.');p.style.color='#b91c1c';progress.append(p);return;}
- progress.append(node('p','Mẫu số: lớp – môn chính theo PCCM; GDĐP và HĐTN–HN không tính bắt buộc. Chỉ lịch đã gửi đúng GV mới được tính.'));
+ progress.append(node('p','Theo dõi riêng môn kiểm tra chính và HĐTN–HN, GDĐP theo PCCM. Chỉ lịch đã gửi đúng GV mới được tính.'));
  for(const x of data.pccmProgress){
   const card=node('section');card.style.cssText='margin:10px 0;padding:12px;background:white;border:1px solid #dbe7f6;border-radius:9px';
-  const title=node('strong',x.team+' · '+x.submitted+'/'+x.total+' lớp – môn · '+x.teacherDone+'/'+x.teacherTotal+' GV');title.style.color='#1556cb';card.append(title);
+  const title=node('strong',x.team);title.style.color='#1556cb';card.append(title);
+  if(x.total>0)card.append(node('p','Môn chính: '+x.submitted+'/'+x.total+' lớp – môn · '+x.teacherDone+'/'+x.teacherTotal+' GV'));else card.append(node('p','Không có môn kiểm tra chính trong đợt này.'));
   if(x.total>0){const bar=node('progress');bar.max=x.total;bar.value=x.submitted;bar.style.cssText='display:block;width:100%;height:14px;margin:7px 0;accent-color:#1c6bff';card.append(bar);}
   const errors=Array.isArray(x.errors)?x.errors:[],missing=Array.isArray(x.missing)?x.missing:[];
-  const msg=node('p',!x.total?(errors.length?'Chưa xác minh được danh mục':'Không có môn chính bắt buộc'):errors.length?'Cần đối chiếu hoặc xử lý bản nháp':x.ready?'Đủ theo PCCM – kiểm tra trạng thái hồ sơ TTCM/BGH':'Đang thu thập đăng ký');msg.style.color=errors.length?'#b91c1c':x.ready?'#08754f':'#1556cb';card.append(msg);
+  const s=x.supplemental;
+  if(s&&s.total>0){const p=node('p','HĐTN–HN / GDĐP: '+s.submitted+'/'+s.total+' lớp – môn · '+s.teacherDone+'/'+s.teacherTotal+' GV');p.style.cssText='font-weight:700;color:#1556cb;margin:8px 0';card.append(p);const bar=node('progress');bar.max=s.total;bar.value=s.submitted;bar.style.cssText='display:block;width:100%;height:10px;margin:7px 0;accent-color:#ff9b25';card.append(bar);if(s.drafts)card.append(node('p','Bản nháp: '+s.drafts));if(s.missing?.length){const d=node('details');d.append(node('summary','HĐTN–HN / GDĐP chưa gửi ('+s.missing.length+')'));for(const t of s.missing)d.append(node('p',t));card.append(d);}}
+  else if(!s)card.append(node('p','Chưa có số liệu HĐTN–HN / GDĐP từ phiên bản Backend hiện hành.'));
+  const msg=node('p',errors.length?'Cần rà soát cảnh báo bên dưới':x.ready?'Đủ theo PCCM – kiểm tra trạng thái hồ sơ TTCM/BGH':x.total?'Đang thu thập đăng ký':s?.total?'Theo dõi HĐTN–HN / GDĐP riêng; chưa có điều kiện trình BGH cho tổ chỉ có nhóm này.':'Không có môn kiểm tra theo danh mục hiện hành');msg.style.color=errors.length?'#b91c1c':x.ready?'#08754f':'#1556cb';card.append(msg);
   if(missing.length||errors.length){const d=node('details');d.append(node('summary','Xem lớp – môn còn thiếu ('+missing.length+') / cảnh báo ('+errors.length+')'));for(const t of missing)d.append(node('p',t));for(const t of errors){const p=node('p',t);p.style.color='#b91c1c';d.append(p);}card.append(d);}
   progress.append(card);
  }
