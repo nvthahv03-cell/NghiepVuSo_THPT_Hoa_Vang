@@ -327,6 +327,21 @@ async function hvaPersonnelBuildGroups(){
     try{document.head.appendChild(script);}catch(e){finish(transportError('Không mở được kết nối nhân sự'));}
    });
   }
+  if(global.HVA_PERSONNEL_PREFER_POST===true){
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
+   try{
+    const res=await auth.postJson(api,{action:'getNVSMeetingPersonnelPost'},{signal:ctrl.signal,cache:'no-store'});
+    checkSession();
+    if(!res.ok)throw Error('Backend nhân sự HTTP '+res.status);
+    let d;try{d=await res.json();}catch(_){throw Error('Backend nhân sự không trả JSON hợp lệ.');}
+    checkSession();
+    if(d.success===true&&d.version==='PERSONNEL_POST_R1'&&Array.isArray(d.groups)&&d.groups.length){
+      return d.groups.filter(g=>g&&!/^cccd$/i.test(String(g.tenTo||'').trim())&&!/^workgroup:cccd$/i.test(String(g.groupKey||'').trim())).map(g=>hvaPersonnelMakeGroup(g.groupKey,g.tenTo,g.kind,g.members));
+    }
+    // Only an explicit unsupported-action response permits legacy transport.
+    if(!/^Action POST không hợp lệ:\s*getNVSMeetingPersonnelPost$/i.test(String(d.message||'')))throw Error([d.code,d.message||'Backend chưa xác nhận nguồn nhân sự'].filter(Boolean).join(' – '));
+   }finally{clearTimeout(timer);}
+  }
   try{return await once();}catch(e){
    if(e.code!=='PERSONNEL_TRANSPORT')throw e;
    checkSession();await new Promise(resolve=>setTimeout(resolve,700));checkSession();
