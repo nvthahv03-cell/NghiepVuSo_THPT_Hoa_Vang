@@ -236,10 +236,37 @@ function collectTask(){
  const content=[ 'PHÂN CÔNG – ĐIỀU PHỐI: '+activity, f('basis')?'Căn cứ: '+f('basis'):'Nguồn: '+f('source'), 'Thời gian: '+(end?f('startAt')+' – '+f('endAt'):'Bắt đầu '+f('startAt'))+' (giờ Việt Nam)',automatic?'Hạn xác nhận nhiệm vụ: '+displayVN(deadline)+' (mốc theo dõi nội bộ, không phải giờ kết thúc hoạt động).':'', 'Địa điểm: '+f('location'),link?'Liên kết tham dự: '+link:'',people.leader?'Đầu mối: '+f('owner'):'',readingRequirement(f('basis')),vbLink?'Văn bản cần đọc: '+vbLink:'',f('details'), 'Yêu cầu: '+deliverable].filter(Boolean).join('\n');
  return {title,content,deadline,priority:f('priority'),deliverable,sourceUrl:vbLink||link||'',assignees:[...new Set(people.people)].sort()};
 }
-function confirmTask(task,names){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='dp-confirm';const h=document.createElement('h3');h.textContent='XÁC NHẬN PHÁT HÀNH';const p=document.createElement('pre');p.textContent=task.title+'\n\n'+task.content+'\n\nSố người nhận: '+task.assignees.length+'\n'+task.assignees.map(id=>(names.get(id)||id)+' ('+id+')').join('\n')+'\n\nNhiệm vụ chưa tự ghi vào lịch cá nhân; chưa bố trí dạy thay.';const actions=document.createElement('div');actions.className='actions';let yes=false;for(const [label,ok] of [['Quay lại',false],['Phát hành',true]]){const b=document.createElement('button');b.type='button';b.className='btn'+(ok?' primary':'');b.textContent=label;b.onclick=()=>{yes=ok;d.close()};actions.append(b);}d.append(h,p,actions);document.body.append(d);d.addEventListener('close',()=>{d.remove();resolve(yes)},{once:true});d.showModal();});}
+function dpDialog(title,build,buttons,kind='normal'){
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog');d.className='dp-confirm dp-result-dialog';d.dataset.kind=kind;
+  const h=document.createElement('h3');h.textContent=title;const body=document.createElement('div');body.className='dp-dialog-body';build(body);
+  const actions=document.createElement('div');actions.className='actions';let answer=false;
+  for(const [label,value,primary] of buttons){const b=document.createElement('button');b.type='button';b.className='btn'+(primary?' primary':'');b.textContent=label;b.onclick=()=>{answer=value;d.close();};actions.append(b);}
+  d.append(h,body,actions);document.body.append(d);d.addEventListener('close',()=>{d.remove();resolve(answer);},{once:true});d.showModal();
+ });
+}
+function dpLine(body,label,value){if(!value)return;const row=document.createElement('div');row.className='dp-dialog-line';const b=document.createElement('strong');b.textContent=label+': ';const span=document.createElement('span');span.textContent=value;row.append(b,span);body.append(row);}
+function confirmTask(task,names){
+ return dpDialog('XÁC NHẬN PHÁT HÀNH',body=>{
+  const h=document.createElement('strong');h.className='dp-dialog-title';h.textContent=task.title;body.append(h);
+  dpLine(body,'Người tham dự',task.assignees.map(id=>names.get(id)||id).join(', '));
+  for(const line of task.content.split('\n')){if(line.startsWith('PHÂN CÔNG – ĐIỀU PHỐI: '))continue;const i=line.indexOf(': ');if(i>0&&i<35&&!line.startsWith('- '))dpLine(body,line.slice(0,i),line.slice(i+2));else{const p=document.createElement('p');p.textContent=line;if(line.startsWith('Đọc kỹ văn bản'))p.className='dp-dialog-reading';body.append(p);}}
+ },[['Quay lại',false,false],['Phát hành',true,true]]);
+}
+function dpReceipt(task,names,d,complete){
+ return dpDialog(complete?'PHÁT HÀNH THÀNH CÔNG':'ĐÃ GHI NHẬN NHIỆM VỤ',body=>{
+  const h=document.createElement('strong');h.className='dp-dialog-title';h.textContent=task.title;body.append(h);
+  dpLine(body,'Người nhận',task.assignees.map(id=>names.get(id)||id).join(', '));
+  dpLine(body,'Số người nhận',String(task.assignees.length));
+  const p=document.createElement('p');p.textContent=complete?'Nhiệm vụ đã được lưu và đối chiếu thành công. Theo dõi tình trạng tiếp nhận tại Giao việc – Theo dõi. Cảm ơn thầy/cô!':'Đã có mã nhiệm vụ nhưng chưa đối chiếu được kho điều phối. Không phát hành lại; kiểm tra tại Quản trị.';body.append(p);
+ },[['Đóng',true,true]],complete?'success':'warning');
+}
+function dpProgressDialog(){
+ const d=document.createElement('dialog');d.className='dp-confirm dp-result-dialog';d.dataset.kind='working';const h=document.createElement('h3');h.textContent='ĐANG PHÁT HÀNH';const p=document.createElement('p');p.textContent='Hệ thống đang gửi nhiệm vụ và kiểm tra dữ liệu đã lưu. Vui lòng không đóng trang hoặc gửi lại.';d.append(h,p);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal();return ()=>{if(d.open)d.close();d.remove();};
+}
 async function publish(){
- if(taskBusy||!manager()||verifiedSession!==token())return;
- taskBusy=true;$('dpPublish').disabled=true;let dispatched=false;
+ if(taskBusy)return;if(!manager()||verifiedSession!==token()){taskStatus('Chưa sẵn sàng phát hành. Vui lòng kiểm tra kết nối hoặc đăng nhập lại.',true);return;}
+ taskBusy=true;$('dpPublish').disabled=true;let dispatched=false,closeProgress=null;
  try{
   const task=collectTask(),t=token(),owner=String(user().username||user().userName||'').trim().toLowerCase();if(!owner)throw Error('Chưa xác minh người phát hành.');
   // Verify actual usernames against live canonical personnel, not a typed display name.
@@ -248,12 +275,12 @@ async function publish(){
   const fingerprint=JSON.stringify(task),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner+'|'+fingerprint)),id='DP_'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''),key='HVA_DP_TX_'+id;
   const old=JSON.parse(localStorage.getItem(key)||'null');if(old)throw Error(old.state==='DONE'?'Đã phát hành: '+old.taskId:'Lần gửi trước chưa đối chiếu. Kiểm tra Giao việc – Theo dõi, không gửi lại.');
   if(!await confirmTask(task,names))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
-  localStorage.setItem(key,JSON.stringify({state:'PENDING',id,at:new Date().toISOString()}));dispatched=true;taskStatus('ĐANG PHÁT HÀNH – không đóng trang.');
+  localStorage.setItem(key,JSON.stringify({state:'PENDING',id,at:new Date().toISOString()}));dispatched=true;taskStatus('ĐANG PHÁT HÀNH – không đóng trang.');closeProgress=dpProgressDialog();
   const d=await api('dpPublish',{task:{...task,clientRequestId:id}},90000);
   if(!d.taskId)throw Error('Chưa có mã nhiệm vụ từ Backend.');
-  localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));if(d.dpArchive?.success===true&&Number(d.dpArchive.count)===task.assignees.length)taskStatus('Đã phát hành thành công đến '+d.dpArchive.count+' người. Mã nhiệm vụ: '+d.taskId);else taskStatus('Đã có mã nhiệm vụ '+d.taskId+' nhưng chưa xác nhận lưu kho điều phối. Không gửi lại. '+String(d.dpArchive?.message||'Mở Quản trị để đối chiếu.'),true);
- }catch(e){taskStatus('Chưa xác nhận phát hành: '+e.message+(dispatched?' · Không gửi lại; đối chiếu Giao việc – Theo dõi.':''),true);}
- finally{taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
+  localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));const complete=d.dpArchive?.success===true&&Number(d.dpArchive.count)===task.assignees.length;if(complete)taskStatus('Đã phát hành thành công đến '+d.dpArchive.count+' người. Mã nhiệm vụ: '+d.taskId);else taskStatus('Đã có mã nhiệm vụ nhưng chưa xác nhận lưu kho điều phối. Không gửi lại; kiểm tra tại Quản trị.',true);if(closeProgress){closeProgress();closeProgress=null;}await dpReceipt(task,names,d,complete);
+ }catch(e){if(closeProgress){closeProgress();closeProgress=null;}const message=dispatched?'Chưa đối chiếu được kết quả phát hành. Không gửi lại; kiểm tra Giao việc – Theo dõi.':String(e.message||e);taskStatus(message,true);await dpDialog('LƯU Ý PHÁT HÀNH',body=>{const p=document.createElement('p');p.textContent=message;body.append(p);},[['Đóng',true,true]],'warning');}
+ finally{if(closeProgress)closeProgress();taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
 }
 function dpIdentity(){
  const u=token()?user():{},name=String(u.hoTen||u.hoten||u.name||u.fullName||u.ten||'').trim(),role=String(u.chucVu||u.viTriViecLam||u.vaiTro||u.role||'').trim();
