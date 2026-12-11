@@ -2320,7 +2320,45 @@ document.addEventListener('DOMContentLoaded', initPortal);
  let noticeManualBusy=false,noticeManualMessage='',noticeManualFailed=false,noticeManualGeneration=0;
  function noticeSameSession(id){const current=identity();return current.username===id.username&&current.token===id.token;}
  function noticePaint(){if(!detail.hidden&&detail.dataset.current==='notice')renderNotice();if(!detail.hidden&&detail.dataset.current==='work')renderWork();}
- function noticeMerge(){const byId=new Map();for(const n of noticeMain.concat(noticeKt)){if(n&&n.id!=null)byId.set(String(n.id),n);}notices=[...byId.values()];setNoticeCount();noticePaint();}
+ let drPopupOwner='',drPopupDeferred=new Set();
+ function directReceiptPopup(){
+  const id=identity(),owner=id.username+'|'+id.token;
+  const existing=document.getElementById('edosDirectReceiptPopup');
+  if(!id.username||!id.token||drPopupOwner!==owner){existing?.remove();drPopupOwner=owner;drPopupDeferred.clear();}
+  if(!id.username||!id.token||!noticeSameSession(id)||!loaded||noticeLoadedFor!==id.username||document.hidden||!document.getElementById('dthtAuth')?.classList.contains('hidden')||document.querySelector('dialog[open]'))return;
+  const n=noticeMain.filter(x=>x&&x.id!=null&&(x.daDoc===false||x.daDoc==='false')&&String(x.tieuDe||x.title||'').trim()==='XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP'&&!drPopupDeferred.has(String(x.id))).sort((a,b)=>noticeSortTime(a)-noticeSortTime(b))[0];
+  if(!n)return;
+  const make=(tag,t)=>{const el=document.createElement(tag);if(t!=null)el.textContent=t;return el;};
+  const d=make('dialog');d.id='edosDirectReceiptPopup';d.setAttribute('aria-label','Xác nhận tiếp nhận hồ sơ trực tiếp');d.style.cssText='width:min(470px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid #f2c48d;border-radius:15px;padding:0;background:white;color:#173650;font:15px/1.55 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 70px #0004';
+  const css=make('style','#edosDirectReceiptPopup::backdrop{background:#102b5366}@keyframes edosReceiptShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@media(prefers-reduced-motion:no-preference){#edosDirectReceiptPopup .receipt-head{animation:edosReceiptShake .3s 2}}');d.append(css);
+  const head=make('div','HVA–EDOS | THÔNG BÁO TỪ BGH');head.className='receipt-head';head.style.cssText='background:#FF9B25;color:white;font-weight:900;padding:14px;text-align:center';d.append(head);
+  const body=make('section');body.style.padding='16px';d.append(body);
+  const title=make('strong','XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP');title.style.color='#1C6BFF';
+  const text=make('p',String(n.noiDung||n.content||''));text.style.whiteSpace='pre-wrap';
+  const status=make('p','');status.setAttribute('role','status');status.style.color='#b42332';
+  const buttons=make('div');buttons.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  const btn=(label,primary)=>{const b=make('button',label);b.type='button';b.style.cssText='border:1px solid #bdd5f4;border-radius:9px;padding:11px;font-weight:800;background:'+(primary?'#1C6BFF':'white')+';color:'+(primary?'white':'#1556cb');return b;};
+  const later=btn('ĐỂ SAU',false),read=btn('ĐÃ XEM',true);
+  const close=()=>{if(d.open)d.close();d.remove();};
+  const defer=()=>{drPopupDeferred.add(String(n.id));close();};
+  later.onclick=()=>{if(!noticeSameSession(id)){close();return;}if(later.dataset.confirmed==='yes'){defer();return;}status.textContent='Thông báo chưa được xác nhận đã xem. Thầy/cô có thể đọc lại tại Thông báo của tôi.';later.dataset.confirmed='yes';later.textContent='ĐỂ SAU – ĐÃ HIỂU';};
+  d.addEventListener('cancel',e=>{e.preventDefault();if(!read.disabled)later.click();});
+  read.onclick=async()=>{
+   if(!noticeSameSession(id)){close();return;}
+   read.disabled=later.disabled=true;status.textContent='Đang xác nhận…';
+   try{
+    const response=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'markNotificationRead',sessionToken:id.token,id:n.id})});
+    const result=await response.json();if(!response.ok||result.ok!==true||result.success!==true)throw Error('Máy chủ chưa xác nhận.');
+    if(!noticeSameSession(id)){close();return;}await loadNotices(true);
+    if(!noticeSameSession(id)){close();return;}
+    if(!noticeMain.some(x=>String(x.id)===String(n.id)&&(x.daDoc===true||x.daDoc==='true')))throw Error('Chưa đối chiếu được trạng thái đã xem. Kiểm tra lại thông báo.');
+    drPopupDeferred.add(String(n.id));close();
+   }catch(e){status.textContent='Chưa xác nhận: '+e.message;read.disabled=later.disabled=false;}
+  };
+  buttons.append(later,read);body.append(title,text,status,buttons);document.body.append(d);
+  try{d.showModal();}catch(_){d.remove();}
+ }
+ function noticeMerge(){const byId=new Map();for(const n of noticeMain.concat(noticeKt)){if(n&&n.id!=null)byId.set(String(n.id),n);}notices=[...byId.values()];setNoticeCount();noticePaint();directReceiptPopup();}
  function noticeRefreshKt(id,force){
   if(!id.username||!id.token||!noticeSameSession(id))return Promise.resolve({success:false});
   if(noticeKtLoading)return noticeKtLoading;
@@ -2347,9 +2385,9 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  async function loadNotices(force,manual=false){
   const id=identity();
-  if(!id.username||!id.token){ktTeamTask=null;approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();noticePaint();return;}
+  if(!id.username||!id.token){document.getElementById('edosDirectReceiptPopup')?.remove();drPopupDeferred.clear();drPopupOwner='';ktTeamTask=null;approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();noticePaint();return;}
   const owner=id.username+'|'+id.token;
-  if(noticeOwner!==owner){ktTeamTask=null;approvalReset();noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();}
+  if(noticeOwner!==owner){document.getElementById('edosDirectReceiptPopup')?.remove();drPopupDeferred.clear();drPopupOwner='';ktTeamTask=null;approvalReset();noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();}
   // Check pending KT01 approvals independently of the general-notice transport.
   if(!manual)void noticeRefreshKt(id,false);
   if(loading)return loading;
