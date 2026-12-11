@@ -121,7 +121,7 @@ async function ksKhoChoose(){
  const fileId=doc.url.match(/\/d\/([A-Za-z0-9_-]+)\/view$/)[1];if(data.documentId!==doc.id||data.fileId!==fileId||typeof data.pdf?.base64!=='string'||!data.pdf.base64||data.pdf.base64.length>11184812)throw Error('PDF trả về không khớp hồ sơ được chọn.');
  const bytes=Uint8Array.from(atob(data.pdf.base64),x=>x.charCodeAt(0));if(bytes.length>8*1024*1024)throw Error('PDF vượt 8 MB.');
  const file=new File([bytes],String(data.pdf.name||'van-ban.pdf').replace(/\.pdf$/i,'')+'.pdf',{type:'application/pdf'});
- $('ksKhoDialog').close();ksDocChanged(file,{id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending});
+ $('ksKhoDialog').close();ksDocChanged(file,{id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending,url:doc.pending?'':doc.url});
  }catch(e){if(ksKhoActive(n,t))$('ksKhoStatus').textContent=e.message+' Bấm Làm mới nếu trạng thái văn bản đã thay đổi.';}finally{if(ksKhoActive(n,t))ksKhoSetBusy(false);}
 }
 function ksKhoReset(){++ksKhoEpoch;ksKhoRows=[];ksKhoSelected='';ksKhoSession='';ksKhoNotice='';ksKhoSetBusy(false);$('ksKhoResults').replaceChildren();if($('ksKhoDialog').open)$('ksKhoDialog').close();ksKhoMenu(false);}
@@ -191,6 +191,8 @@ async function ask(){
 }
 function apply(){if(!proposal||!proposal.acknowledged||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');$('opsApply').disabled=true;proposal=null;document.dispatchEvent(new Event('dpDraftApplied'));}
 async function probe(){verifiedSession='';$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang chuẩn bị phát hành…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;$('dpRetry').hidden=true;$('dpPublish').disabled=false;taskStatus('Sẵn sàng phát hành nhiệm vụ.');}catch(e){$('dpRetry').hidden=false;console.warn('DP connection',e);taskStatus('Chưa kết nối được hệ thống. Bấm Thử lại.',true);}}
+function readingRequirement(basis){return String(basis||'').trim()?'Đọc kỹ văn bản căn cứ và chuẩn bị đầy đủ các nội dung được yêu cầu trước khi tham dự.':'';}
+function documentLink(basis){const s=ksDocSource;return s&&ksDocState==='ready'&&ksDocSession===token()&&!s.pending&&s.number&&String(basis||'').trim().startsWith(s.number+' · ')&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(s.url||'')?s.url:'';}
 function collectTask(){
  const f=id=>$(id).value.trim(),title=f('title'),activity=f('activityType'),people=window.HVAOperationsExtra?.get();
  if(!title||title.length>200||!activity||!f('details'))throw Error('Nhập tên hoạt động (tối đa 200 ký tự), loại hoạt động và yêu cầu.');
@@ -201,8 +203,9 @@ function collectTask(){
  if(end<start||deadline<end||Date.parse(deadline+'+07:00')<=Date.now())throw Error('Thời gian tham dự hoặc hạn hoàn thành không hợp lệ.');
  const link=checkLink(f('meetingLink'));if(!f('location')&&!link)throw Error('Cần địa điểm hoặc liên kết tham dự.');
  const deliverable=f('deliverable')||($('reportAfter').checked?'Báo cáo kết quả tham gia theo yêu cầu.':'Xác nhận đã tham gia hoạt động.');
- const content=[ 'PHÂN CÔNG – ĐIỀU PHỐI: '+activity, f('basis')?'Căn cứ: '+f('basis'):'Nguồn: '+f('source'), 'Thời gian: '+f('startAt')+' – '+f('endAt')+' (giờ Việt Nam)', 'Địa điểm: '+f('location'),link?'Liên kết tham dự: '+link:'',people.leader?'Đầu mối: '+f('owner'):'',f('details'), 'Yêu cầu: '+deliverable].filter(Boolean).join('\n');
- return {title,content,deadline,priority:f('priority'),deliverable,sourceUrl:link||'',assignees:[...new Set(people.people)].sort()};
+ const vbLink=documentLink(f('basis'));
+ const content=[ 'PHÂN CÔNG – ĐIỀU PHỐI: '+activity, f('basis')?'Căn cứ: '+f('basis'):'Nguồn: '+f('source'), 'Thời gian: '+f('startAt')+' – '+f('endAt')+' (giờ Việt Nam)', 'Địa điểm: '+f('location'),link?'Liên kết tham dự: '+link:'',people.leader?'Đầu mối: '+f('owner'):'',readingRequirement(f('basis')),vbLink?'Văn bản cần đọc: '+vbLink:'',f('details'), 'Yêu cầu: '+deliverable].filter(Boolean).join('\n');
+ return {title,content,deadline,priority:f('priority'),deliverable,sourceUrl:vbLink||link||'',assignees:[...new Set(people.people)].sort()};
 }
 function confirmTask(task,names){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='dp-confirm';const h=document.createElement('h3');h.textContent='XÁC NHẬN PHÁT HÀNH';const p=document.createElement('pre');p.textContent=task.title+'\n\n'+task.content+'\n\nSố người nhận: '+task.assignees.length+'\n'+task.assignees.map(id=>(names.get(id)||id)+' ('+id+')').join('\n')+'\n\nNhiệm vụ chưa tự ghi vào lịch cá nhân; chưa bố trí dạy thay.';const actions=document.createElement('div');actions.className='actions';let yes=false;for(const [label,ok] of [['Quay lại',false],['Phát hành',true]]){const b=document.createElement('button');b.type='button';b.className='btn'+(ok?' primary':'');b.textContent=label;b.onclick=()=>{yes=ok;d.close()};actions.append(b);}d.append(h,p,actions);document.body.append(d);d.addEventListener('close',()=>{d.remove();resolve(yes)},{once:true});d.showModal();});}
 async function publish(){
@@ -224,6 +227,6 @@ async function publish(){
  finally{taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
 }
 function init(){ksDocInit();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
-window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN};
+window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,readingRequirement,documentLink};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
