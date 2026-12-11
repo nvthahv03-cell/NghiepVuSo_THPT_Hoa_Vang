@@ -191,7 +191,7 @@ async function ask(){
    if(id==='basis'&&ksDocSource)continue;
    fields[id]=v;
   }
-  if(cluster){fields.startAt=cluster.startAt;fields.location=cluster.location;}
+  if(cluster){fields.startAt=cluster.startAt;fields.location=cluster.location;delete fields.endAt;}
   if(!Object.keys(fields).length)throw Error('Không có dữ liệu phù hợp để điền.');
   proposal={fields,session:t,seq};
   const box=$('opsAnswer');box.replaceChildren();const add=(tag,txt,parent=box)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e;};
