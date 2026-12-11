@@ -32,11 +32,51 @@ function clearSign(){signEpoch++;signToken='';signImage='';$('hopCCCD').value=''
 function signRole(item){return item?.chairSigner===cap?.actor.username?'chair':item?.secretarySigner===cap?.actor.username?'secretary':'';}
 function signControls(){const role=signRole(lastSaved);$('hopSignSubmit').disabled=busy||!role||!!lastSaved?.proofs?.[role]||!signToken||!signImage||!$('hopSignConfirm').checked||owner!==token();}
 function showSaved(item){clearSign();lastSaved=item;render(item.form,item);$('hopPreviewRecord').hidden=true;$('hopDialogStatus').textContent=item.status;const role=signRole(item);$('hopSignBox').hidden=!(item.method==='ELECTRONIC'&&cap?.canElectronic&&role&&!item.proofs?.[role]);$('hopSignRole').textContent=role==='chair'?'Chủ trì xác nhận':'Thư ký xác nhận';signControls();}
-async function loadSaved(){const t=token();try{const data=await api('a13HopList');if(t!==token()||owner!==t)return;const root=$('hopSavedList');root.replaceChildren();const items=Array.isArray(data.items)?data.items:[];for(const item of items){const row=node('div',undefined,root,'hop-saved-row');node('strong',fmt(item.date)+' · '+item.title,row);node('p',item.team+' · '+item.status,row);const b=node('button','Mở biên bản',row,'secondary');b.type='button';b.onclick=()=>{if(busy||owner!==token())return;showSaved(item);$('hopDialog').showModal();};}if(!items.length)node('p','Chưa có biên bản được giao ký hoặc đã lập.',root);}catch(e){$('hopSavedList').textContent=e.message;}}
+async function loadSaved(){
+ const t=token(),seq=requestEpoch,root=$('hopSavedList');
+ if(!cap||!t||owner!==t)return;
+ $('hopSavedReload').disabled=true;root.textContent='Đang tải dữ liệu – Thầy cô vui lòng không thao tác!';
+ try{
+  const data=await api('a13HopList');if(t!==token()||owner!==t||seq!==requestEpoch)return;
+  if(!Array.isArray(data.items))throw Error('Máy chủ chưa trả danh sách hợp lệ.');
+  root.replaceChildren();for(const item of data.items){const row=node('div',undefined,root,'hop-saved-row');node('strong',fmt(item.date)+' · '+item.title,row);node('p',item.team+' · '+item.status,row);const b=node('button','Mở biên bản',row,'secondary');b.type='button';b.onclick=()=>{if(busy||owner!==token())return;showSaved(item);$('hopDialog').showModal();};}
+  if(!data.items.length)node('p',cap.canReadAll?'Chưa có biên bản của các tổ chuyên môn trong dữ liệu đã tải.':'Chưa có biên bản được giao ký hoặc đã lập.',root);
+ }catch(e){if(seq===requestEpoch&&owner===t)root.textContent='Chưa tải được biên bản: '+e.message;}
+ finally{if(seq===requestEpoch)$('hopSavedReload').disabled=false;}
+}
 async function verifySigner(){const role=signRole(lastSaved),t=token(),epoch=++signEpoch,cccd=$('hopCCCD').value.trim();signToken='';$('hopCCCD').value='';signControls();if(!role||!/^\d{12}$/.test(cccd)){ $('hopSignMsg').textContent='Nhập đúng CCCD 12 chữ số của chính mình.';return;} $('hopVerify').disabled=true;$('hopSignMsg').textContent='Đang xác thực…';try{const d=await api('nvsA11VerifySigner',{username:cap.actor.username,cccd});if(epoch!==signEpoch||t!==token())return;if(!d.verificationToken)throw Error('Chưa xác thực được người ký.');signToken=String(d.verificationToken);$('hopSignMsg').textContent='Xác thực thành công.';}catch(e){if(epoch===signEpoch)$('hopSignMsg').textContent='Chưa xác thực được CCCD.';}finally{$('hopVerify').disabled=false;signControls();}}
 function readSignature(){const f=$('hopSignImage').files?.[0];signImage='';$('hopSignConfirm').checked=false;signControls();if(!f)return;if(f.size>1000000||!['image/png','image/jpeg','image/webp'].includes(f.type)){$('hopSignMsg').textContent='Chọn ảnh chữ ký PNG/JPEG/WebP tối đa 1 MB.';return;}const epoch=signEpoch,r=new FileReader();r.onload=()=>{if(epoch!==signEpoch||$('hopSignImage').files?.[0]!==f)return;signImage=String(r.result);signControls();};r.onerror=()=>{$('hopSignMsg').textContent='Không đọc được ảnh chữ ký.';};r.readAsDataURL(f);}
 async function signSaved(){const item=lastSaved,role=signRole(item),t=token();if(busy||!role||!signToken||!signImage||!$('hopSignConfirm').checked||owner!==t)return;busy=true;signControls();$('hopClose').disabled=true;$('hopPrint').disabled=true;$('hopSignMsg').textContent='Đang xác nhận và đối chiếu…';try{const d=await api('a13HopSign',{id:item.id,signing:{method:'ELECTRONIC',snapshot:item.snapshot,confirmed:true,verificationToken:signToken,signerVerified:true,signed:true,chuKyBase64:signImage}});if(t!==token()||d.item?.id!==item.id||!d.item.proofs?.[role])throw Error('Chưa xác nhận được kết quả ký.');showSaved(d.item);$('hopDialogStatus').textContent=d.item.status+' — Cảm ơn thầy/cô!';void loadSaved();}catch(e){clearSign();$('hopSignMsg').textContent=e.message+' Kiểm tra lại hồ sơ trước khi ký lại.';}finally{busy=false;$('hopClose').disabled=false;$('hopPrint').disabled=false;signControls();}}
-async function probe(){const seq=++requestEpoch,t=token();if(owner&&owner!==t){resetPhotos();photoStatus('Phiên đã thay đổi; chọn lại ảnh.');}cap=null;owner='';controls();status('Đang kiểm tra quyền lập biên bản…');try{const d=await api('a13HopCapabilities');if(seq!==requestEpoch||t!==token())return;if(d.version!=='A13_HOP_R2'||!d.actor?.username)throw Error('Chưa xác nhận được phân hệ.');cap=d;owner=t;$('team').value=d.actor.team;$('hopSaved').hidden=false;void loadSaved();$('hopMethod').querySelector('[value=ELECTRONIC]').disabled=!d.canElectronic;if(!d.canSave){$('hopPhotoCard').hidden=true;$('form').hidden=true;$('teamAssistant').hidden=true;$('hopRoleNote').hidden=false;$('hopRoleNote').textContent=d.canReadAll?'BGH: xem hồ sơ đã lưu.':'Thư ký hoặc chủ trì: mở hồ sơ được giao ký bên dưới.';return;}$('hopPhotoCard').hidden=false;$('form').hidden=false;$('teamAssistant').hidden=false;$('hopRoleNote').hidden=true;if(!$('chair').value)$('chair').value=d.actor.name;if(!$('total').value&&d.members?.length)$('total').value=d.members.length;const list=$('hopMembers');list.replaceChildren();for(const p of d.members||[]){const o=document.createElement('option');o.value=p.name;list.append(o);}status('Sẵn sàng lập biên bản tổ '+d.actor.team+'.');}catch(e){if(seq===requestEpoch)status(e.message,true);}finally{controls();}}
+function gate(message,error=false,retry=false){
+ $('form').hidden=true;$('teamAssistant').hidden=true;$('hopPhotoCard').hidden=true;$('hopSaved').hidden=true;
+ $('hopRoleNote').hidden=true;$('hopSavedList').replaceChildren();$('hopAccess').hidden=false;
+ $('hopAccessText').textContent=message;$('hopAccessText').style.color=error?'#b4232c':'#1556cb';$('hopAccessRetry').hidden=!retry;
+}
+async function probe(){
+ const seq=++requestEpoch,t=token();
+ if(owner&&owner!==t){resetPhotos();clearSign();if($('hopDialog').open)$('hopDialog').close();}
+ cap=null;owner='';gate('Đang xác thực quyền truy cập biên bản – Thầy cô vui lòng không thao tác!');controls();
+ try{
+  const d=await api('a13HopCapabilities');
+  if(seq!==requestEpoch||t!==token())return;
+  if(d.version!=='A13_HOP_R2'||!d.actor?.username||typeof d.canSave!=='boolean'||typeof d.canReadAll!=='boolean')throw Error('Chưa xác nhận được quyền phân hệ.');
+  cap=d;owner=t;$('team').value=d.actor.team||'';
+  $('hopMethod').querySelector('[value=ELECTRONIC]').disabled=!d.canElectronic;
+  $('hopSavedTitle').textContent=d.canReadAll?'BIÊN BẢN CÁC TỔ CHUYÊN MÔN':d.canSave?'BIÊN BẢN ĐÃ LẬP / CẦN KÝ':'BIÊN BẢN ĐƯỢC GIAO KÝ';
+  if(!d.canSave){
+   $('hopRoleNote').textContent=d.canReadAll?'Ban Giám hiệu · Tra cứu biên bản các tổ chuyên môn.':'Mở biên bản được giao ký bên dưới.';
+   $('hopRoleNote').hidden=false;
+  }else{
+   if(!$('chair').value)$('chair').value=d.actor.name;
+   if(!$('total').value&&d.members?.length)$('total').value=d.members.length;
+   const list=$('hopMembers');list.replaceChildren();for(const p of d.members||[]){const o=document.createElement('option');o.value=p.name;list.append(o);}
+   status('Sẵn sàng lập biên bản tổ '+d.actor.team+'.');
+   $('hopPhotoCard').hidden=false;$('form').hidden=false;$('teamAssistant').hidden=false;
+  }
+  $('hopAccess').hidden=true;$('hopSaved').hidden=false;void loadSaved();
+ }catch(e){if(seq===requestEpoch){cap=null;owner='';gate('Chưa xác thực được quyền: '+e.message,true,true);}}
+ finally{if(seq===requestEpoch)controls();}
+}
 
 // Image intake is separate from signature verification and never auto-saves a record.
 let photos=[],photoResult=null,photoBusy=false,photoEpoch=0;
@@ -98,7 +138,6 @@ function applyPhotos(){
  $('form').dispatchEvent(new Event('input',{bubbles:true}));previewSnapshot='';photoStatus('Đã điền nội dung đã chọn. Rà soát các vị trí chưa rõ và thông tin bắt buộc; chưa ghi sổ.');$('form').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function initPhotos(){
- $('hopPhotoCard').hidden=false;
  for(const id of ['hopPhotoCamera','hopPhotoPick'])$(id).onchange=e=>{addPhotos(e.target.files);e.target.value='';};
  $('hopPhotoPaste').addEventListener('paste',e=>{const fs=[...(e.clipboardData?.items||[])].filter(x=>x.kind==='file'&&x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();addPhotos(fs);}});
  $('hopPhotoClear').onclick=()=>{if(!photoBusy){resetPhotos();photoStatus('Đã bỏ ảnh đang chọn.');}};
@@ -106,7 +145,7 @@ function initPhotos(){
  photoControls();
 }
 
-function init(){initPhotos();$('hopSaveDraft').onclick=saveDraft;$('hopRestore').onclick=restore;$('hopPreview').onclick=preview;$('hopRecord').onclick=preview;$('hopPreviewRecord').onclick=record;$('hopClose').onclick=()=>{if(!busy)$('hopDialog').close();};$('hopPrint').onclick=()=>window.print();$('hopDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('hopRetry').onclick=probe;$('hopSavedReload').onclick=loadSaved;$('hopVerify').onclick=verifySigner;$('hopSignImage').onchange=readSignature;$('hopCCCD').oninput=()=>{signEpoch++;signToken='';signControls();};$('hopSignConfirm').onchange=signControls;$('hopSignSubmit').onclick=signSaved;$('hopDialog').addEventListener('close',clearSign);window.addEventListener('storage',()=>{if(owner!==token()){cap=null;resetPhotos();clearSign();$('hopSaved').hidden=true;$('hopSavedList').replaceChildren();if($('hopDialog').open)$('hopDialog').close();controls();status('Phiên đã thay đổi. Đăng nhập lại.',true);}});void probe();}
+function init(){initPhotos();$('hopSaveDraft').onclick=saveDraft;$('hopRestore').onclick=restore;$('hopPreview').onclick=preview;$('hopRecord').onclick=preview;$('hopPreviewRecord').onclick=record;$('hopClose').onclick=()=>{if(!busy)$('hopDialog').close();};$('hopPrint').onclick=()=>window.print();$('hopDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('hopRetry').onclick=probe;$('hopAccessRetry').onclick=probe;$('hopSavedReload').onclick=loadSaved;$('hopVerify').onclick=verifySigner;$('hopSignImage').onchange=readSignature;$('hopCCCD').oninput=()=>{signEpoch++;signToken='';signControls();};$('hopSignConfirm').onchange=signControls;$('hopSignSubmit').onclick=signSaved;$('hopDialog').addEventListener('close',clearSign);window.addEventListener('storage',()=>{if(owner!==token()){requestEpoch++;cap=null;owner='';resetPhotos();clearSign();if($('hopDialog').open)$('hopDialog').close();gate('Phiên đã thay đổi. Kiểm tra lại quyền truy cập.',true,true);controls();}});void probe();}
 window.addEventListener('pagehide',()=>{photoEpoch++;photos.forEach(x=>URL.revokeObjectURL(x.url));photos=[];photoResult=null;});
 window.addEventListener('pageshow',e=>{if(e.persisted){resetPhotos();photoStatus('Chọn lại ảnh để tiếp tục.');void probe();}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
