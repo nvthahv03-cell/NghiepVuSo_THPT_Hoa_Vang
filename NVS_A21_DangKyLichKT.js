@@ -49,10 +49,13 @@ function classSession(cls,subject){
  const g=Number(m[1]),n=Number(m[2]);if(n>(g===12?12:9))return '';
  const main=g===10||g===11&&n<=6?'Sáng':'Chiều';return isExtraSubject(subject)?(main==='Sáng'?'Chiều':'Sáng'):main;
 }
+function isSaturdayHDTN(cls,subject){const k=String(subject||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');return /^12\/(?:[1-9]|1[0-2])$/.test(String(cls||''))&&['hdtn','hoatdongtrainghiemhuongnghiep'].includes(k);}
+function classSessions(cls,subject){const main=classSession(cls,subject);return main?(isSaturdayHDTN(cls,subject)?['Sáng','Chiều']:[main]):[];}
+function allowedClassSession(cls,subject,session,date){const main=classSession(cls,subject);return !main||session===main||(isSaturdayHDTN(cls,subject)&&session==='Sáng'&&(!date||new Date(date+'T00:00:00Z').getUTCDay()===6));}
 function syncClassSession(){
- const s=$('a21Session'),expected=classSession(classSelect.value,subjectSelect.value);
- for(const o of s.options)o.disabled=!!expected&&!!o.value&&o.value!==expected;
- if(expected)s.value=expected;
+ const s=$('a21Session'),cls=classSelect.value,sub=subjectSelect.value,date=viToIso(dateInput.value),main=classSession(cls,sub);
+ for(const o of s.options)o.disabled=!!o.value&&!allowedClassSession(cls,sub,o.value,date);
+ if(main&&(!s.value||!allowedClassSession(cls,sub,s.value,date)))s.value=main;
 }
 function buildSubjects(selected=''){
  const subjects=sortedUnique(slots().filter(s=>s.className===classSelect.value).map(s=>s.subject));
@@ -167,7 +170,7 @@ calToggle?.addEventListener('click',e=>{
  e.stopPropagation();if(calPopup.hidden)calendarOpen();else calendarClose();
 });
 dateInput?.addEventListener('click',()=>{if(calPopup.hidden)calendarOpen();});
-dateInput?.addEventListener('input',()=>{updatePreview();if(!calPopup.hidden)calendarDraw();});
+dateInput?.addEventListener('input',()=>{syncClassSession();updatePreview();if(!calPopup.hidden)calendarDraw();});
 dateInput?.addEventListener('blur',()=>{
  const iso=viToIso(dateInput.value);if(iso)dateInput.value=isoToVi(iso);
  updatePreview();
@@ -178,7 +181,7 @@ calDays?.addEventListener('click',e=>{
  const button=e.target.closest('button[data-date]');
  if(!button||button.disabled)return;
  dateInput.value=isoToVi(button.dataset.date);
- calendarClose();updatePreview();dateInput.focus();
+ calendarClose();syncClassSession();updatePreview();dateInput.focus();
 });
 document.addEventListener('click',e=>{
  if(!calPopup.hidden&&!e.target.closest('.a21-date-wrap'))calendarClose();
@@ -267,7 +270,7 @@ async function post(action,data){
 function localCheck(r){
  const problems=[];
  const requiredSession=classSession(r.className,r.subject);
- if(requiredSession&&r.session&&r.session!==requiredSession)problems.push('Lớp '+r.className+' – '+r.subject+' kiểm tra buổi '+requiredSession.toLowerCase()+' theo TKB.');
+ if(requiredSession&&r.session&&!allowedClassSession(r.className,r.subject,r.session,r.date))problems.push('Lớp '+r.className+' – '+r.subject+' kiểm tra đúng buổi theo TKB. HĐTN–HN khối 12 được đăng ký thêm sáng thứ Bảy nếu có tiết.');
  if(r.className&&r.subject&&r.date&&r.session&&r.start&&r.end){
   if(registration?.version==='A31_TKB_R2'&&!registration.error){
    const day=new Date(r.date+'T00:00:00Z').getUTCDay();
@@ -498,7 +501,7 @@ suggestBtn.onclick=async()=>{
    const b=document.createElement('button');b.type='button';b.className='secondary';b.style.cssText='display:block;margin:6px 0;text-align:left';
    b.textContent=displayDate(r.date)+' · '+r.session+' · Tiết '+r.start+(r.end!==r.start?'–'+r.end:'')+' · '+r.room;
    b.onclick=()=>{if(busy||proposalKey()!==key||turn!==requestId){suggestions.textContent='Thông tin đã thay đổi. Bấm đề xuất lại.';return;}
-    dateInput.value=isoToVi(r.date);$('a21Session').value=r.session;$('a21Start').value=String(r.start);$('a21End').value=String(r.end);
+    dateInput.value=isoToVi(r.date);syncClassSession();$('a21Session').value=r.session;$('a21Start').value=String(r.start);$('a21End').value=String(r.end);
     calendarClose();updatePreview();suggestions.textContent='Đã điền ca đề xuất. Rà soát và lưu nháp nếu phù hợp.';};
    suggestions.appendChild(b);
   });
@@ -537,9 +540,9 @@ function matrixBookingDetails(td,cell){
  }td.append(wrap);
 }
 function selectedClassSessions(classes,allowed){
- const required=[...new Set(classes.map(x=>typeof x==='string'?classSession(x):classSession(x?.className,x?.subject)))];
- if(!required.length||required.some(s=>!s||!allowed.includes(s)))throw Error('Buổi học của lớp đã chọn không khớp dữ liệu TKB. Vui lòng rà soát.');
- return ['Sáng','Chiều'].filter(s=>required.includes(s));
+ const sets=classes.map(x=>typeof x==='string'?classSessions(x):classSessions(x?.className,x?.subject));
+ if(!sets.length||sets.some(ss=>!ss.length||!ss.some(s=>allowed.includes(s))))throw Error('Buổi học của lớp đã chọn không khớp dữ liệu TKB. Vui lòng rà soát.');
+ return ['Sáng','Chiều'].filter(s=>allowed.includes(s)&&sets.some(ss=>ss.includes(s)));
 }
 function matrixDisplaySessions(data,classes){
  if(data?.bookingOverlay!=='A31_BOOKINGS_R1')throw Error('Cần cập nhật module 35 để hiển thị các ca đã đăng ký và giới hạn môn mới.');
@@ -574,7 +577,7 @@ function drawMatrix(data,key,seq,turn){
      b.setAttribute('aria-pressed',String(viToIso(dateInput.value)===cell.date&&$('a21Session').value===cell.session&&Number($('a21Start').value)===cell.start&&Number($('a21End').value)===cell.end));
      b.onclick=()=>{
       if(busy||!ready||matrixSeq!==seq||requestId!==turn||matrixKey()!==key){matrixInvalidate();matrixSetMsg('Dữ liệu đã thay đổi. Vui lòng kiểm tra lại.',true);return;}
-      dateInput.value=isoToVi(cell.date);$('a21Session').value=cell.session;$('a21Start').value=String(cell.start);$('a21End').value=String(cell.end);
+      dateInput.value=isoToVi(cell.date);syncClassSession();$('a21Session').value=cell.session;$('a21Start').value=String(cell.start);$('a21End').value=String(cell.end);
       calendarClose();suggestions.replaceChildren();updatePreview();
       matrixTables.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
       matrixSetMsg('Đã chọn '+displayDate(cell.date)+' · '+cell.session+' · Tiết '+cell.start+(cell.start!==cell.end?'–'+cell.end:'')+'. Rà soát bảng xem trước và lưu nháp.');
@@ -633,7 +636,7 @@ function testValidate(d){if(d?.mode!=='A31_TEST_R1'||d.readOnly!==true)throw Err
 function testPerson(){return testRoster.find(t=>t.username===testTeacher.value);}
 function testClassOptions(){
  testClass.replaceChildren(new Option('Chọn lớp – môn',''));const t=testPerson();
- (t?.classes||[]).forEach((x,i)=>testClass.add(new Option(x.className+' – '+x.subject+' ('+classSession(x.className,x.subject)+')',String(i))));
+ (t?.classes||[]).forEach((x,i)=>testClass.add(new Option(x.className+' – '+x.subject+' ('+classSessions(x.className,x.subject).join(' / ')+')',String(i))));
  testClass.disabled=!t?.classes?.length;
 }
 async function testCatalog(){
@@ -792,7 +795,7 @@ function qRenderConfigs(){
   const label=qEl('label'),ck=qEl('input');ck.type='checkbox';ck.checked=x.checked;
   const locked=qPending.some(r=>qKey(r)===qKey(x)),saved=qSaved(x),isEdit=qEdit&&qKey(qEdit)===qKey(x);ck.disabled=qBusy||locked||saved||!!qEdit;
   ck.onchange=()=>{x.checked=ck.checked;if(ck.checked)qDeferred.delete(qKey(x));qInvalidate();qRenderConfigs();qMsg('Đã đổi lớp; mở ma trận để cập nhật.');};
-  label.append(ck,qEl('strong',x.className+' – '+x.subject+' · '+classSession(x.className,x.subject)+(isExtraSubject(x.subject)?' (trái buổi)':'')));card.append(label);
+  label.append(ck,qEl('strong',x.className+' – '+x.subject+' · '+(isSaturdayHDTN(x.className,x.subject)?'Chiều / Sáng T7':classSession(x.className,x.subject))+(isExtraSubject(x.subject)?' (trái buổi)':'')));card.append(label);
   const fields=qEl('div');fields.className='a31-quick-fields';
   function select(labelText,k,opts){
    const l=qEl('label',labelText),s=qEl('select');opts.forEach(o=>s.add(new Option(o.label,o.value)));
