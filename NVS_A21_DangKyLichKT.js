@@ -349,7 +349,7 @@ function approvalText(x){
  }
  if(x.status==='WAIT_BGH')return '✓ Đã được TTCM '+esc(chief||'của tổ')+' xác nhận'+(rv.confirmedAt?' ('+esc(fmt(rv.confirmedAt))+')':'')+'; đang chờ BGH phê duyệt.';
  if(x.status==='DRAFT')return 'Bản nháp đã lưu trên EDOS; chưa gửi TTCM.';
- if(x.status==='WAIT_TTCM')return 'Đã gửi TTCM; đang chờ TTCM rà soát và xác nhận.';
+ if(x.status==='WAIT_TTCM')return '✓ Đã gửi TTCM – chờ rà soát và xác nhận.';
  return esc(labels[x.status]||x.status||'');
 }
 const ktExportHost=document.createElement('div');table.insertAdjacentElement('afterend',ktExportHost);ktExportHost.hidden=true;
@@ -866,17 +866,44 @@ async function qRequestEdit(row){
  if(!reason||!qAlive(seq)||!canRegister(true))return;qBusy=true;qRenderConfigs();qRenderPending();
  try{const d=await post('ktScheduleSave',{view:'requestEdit',recordId:row.id,reason});await qReloadWorkspace(owner,d.message||'Đã gửi đề nghị sửa.');}catch(e){qMsg(gvNotice(e.message),true);}finally{qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
 }
+function qSentSummary(configs,records,owner,requested){
+ const own=records.filter(x=>x.username===owner);
+ const accepted=new Set(['WAIT_TTCM','WAIT_BGH','APPROVED']);
+ const expected=new Set(configs.map(qKey));
+ const sent=new Set(own.filter(x=>accepted.has(x.status)).map(qKey));
+ const submitted=[...expected].filter(k=>sent.has(k)).length;
+ const confirmed=requested.filter(r=>own.some(x=>x.id===r.id&&accepted.has(x.status))).length;
+ const remainingDraft=own.some(x=>x.status==='DRAFT');
+ return {total:expected.size,submitted,confirmed,complete:expected.size>0&&submitted===expected.size&&!remainingDraft};
+}
 async function qSendAll(drafts){
  if(!ready||qBusy||qConfirming||qEdit||qPending.length||!canRegister()||qMode!=='real'||!drafts.length)return;
  const seq=qSeq,owner=qOwner;
  if(!await qConfirm('XÁC NHẬN GỬI TTCM','Gửi '+drafts.length+' ca đã lưu? Sau khi gửi chỉ sửa khi được phép.','Gửi TTCM'))return;
  if(!qAlive(seq)||qBusy||!canRegister())return;
- qBusy=true;qRenderConfigs();qRenderPending();let done=0,error='';
+ qBusy=true;qRenderConfigs();qRenderPending();let done=0,error='',receipt=null;
  try{for(const row of drafts){if(!qAlive(seq)||!canRegister()||row.username!==owner||row.status!=='DRAFT')throw Error('Phiên hoặc thời hạn đăng ký đã thay đổi.');
-  qMsg('Đang gửi '+(done+1)+'/'+drafts.length+' ca…');const d=await post('ktScheduleSave',{sendId:row.id,expectedUpdatedAt:row.updatedAt||'',requestId:txId('send',[row.id,row.updatedAt])});
-  if(d.item?.id!==row.id||!['WAIT_TTCM','WAIT_BGH','APPROVED'].includes(d.item.status))throw Error('Máy chủ chưa xác nhận lịch '+row.className);done++;
+  qMsg('Đang gửi '+(done+1)+'/'+drafts.length+' ca – thầy/cô vui lòng không thao tác!');const d=await post('ktScheduleSave',{sendId:row.id,expectedUpdatedAt:row.updatedAt||'',requestId:txId('send',[row.id,row.updatedAt])});
+  if(d.item?.id!==row.id||!['WAIT_TTCM','WAIT_BGH','APPROVED'].includes(d.item.status))throw Error('Chưa xác nhận lịch '+row.className);done++;
  }}catch(e){error=gvNotice(e.message);}
- finally{try{await qReloadWorkspace(owner,'Máy chủ xác nhận '+done+'/'+drafts.length+' ca đã gửi. '+(error?'Dừng tại lỗi: '+error+'; kiểm tra lại trạng thái trước khi gửi tiếp.':''));}catch(e){qMsg('Đã nhận xác nhận '+done+' ca; chưa tải lại được lịch. Không gửi lại trước khi làm mới dữ liệu. '+gvNotice(e.message),true);ready=false;}qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
+ finally{
+  try{
+   await qReloadWorkspace(owner,'Đang đối chiếu kết quả gửi…');
+   const summary=qSentSummary(qConfigs,remote,owner,drafts);
+   if(summary.confirmed===drafts.length){
+    const name=String(actor?.name||actor?.hoTen||'').trim();
+    const who=name?'thầy/cô '+name:'thầy/cô';
+    const message=summary.complete?'Thầy/cô đã hoàn tất đăng ký '+summary.submitted+'/'+summary.total+' lớp – môn và gửi TTCM thành công. Vui lòng theo dõi kết quả rà soát trong mục Đăng ký của tôi. Cảm ơn '+who+' đã thực hiện đăng ký!':'Đã gửi TTCM '+summary.confirmed+'/'+drafts.length+' lịch trong lượt này. Tiến độ đã gửi: '+summary.submitted+'/'+summary.total+' lớp – môn. Vui lòng hoàn thành các lịch còn thiếu. Cảm ơn '+who+'!';
+    receipt={title:summary.complete?'HOÀN TẤT ĐĂNG KÝ LỊCH KIỂM TRA':'GỬI TTCM THÀNH CÔNG',message};
+    qMsg(message);$('a31QuickStatus').style.color='#176146';
+   }else qMsg('Đã xác nhận '+summary.confirmed+'/'+drafts.length+' lịch đã gửi. Chưa hoàn tất lượt gửi. '+(error?'Lưu ý: '+error+' ':'')+'Kiểm tra danh sách trước khi gửi các lịch còn lại.',true);
+  }catch(e){qMsg('Đã nhận xác nhận '+done+' lịch; chưa đối chiếu lại được danh sách. Không gửi lại trước khi làm mới dữ liệu. '+gvNotice(e.message),true);ready=false;}
+  qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}
+ }
+ if(receipt&&quickDialog.open&&qOwner===owner&&actor?.username===owner&&typeof window.hvaA21Dialog==='function'){
+  qConfirming=true;
+  try{await window.hvaA21Dialog(receipt.title,receipt.message,'Đóng',true);}finally{qConfirming=false;if(quickDialog.open&&qOwner===owner)qControls();}
+ }
 }
 function qConfigRecords(){
  const rows=qConfigs.filter(x=>x.checked).map(x=>({className:x.className,subject:x.subject,length:x.length,assessment:x.assessment,roomType:x.roomType,room:x.roomChoice==='OTHER'?String(x.other||'').trim():x.roomChoice}));
