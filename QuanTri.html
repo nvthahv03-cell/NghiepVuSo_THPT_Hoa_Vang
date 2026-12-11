@@ -883,7 +883,7 @@ const groups=[
   ]
 ],
 ['II. QUẢN TRỊ ĐIỀU HÀNH',[
-['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Phân công – Điều phối','#dpAdmin'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
+['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Phân công – Điều phối','#dpAdmin'],['Sổ tiếp nhận hồ sơ trực tiếp','#directReceiptAdmin'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
 ['Điều hành chuyên môn',[['Phân công chuyên môn',''],['Lịch – TKB','']]],
 ['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn',''],['EDOS_CHAT','#qt56Chat']]],
 ['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01','#kt01Admin'],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
@@ -910,6 +910,38 @@ function select(leaf,path,button){
  by('qcTitle').textContent=leaf[0];by('qcPath').textContent=path;
  if(leaf[1]==='#kt01Admin'){window.HVA_QT_KT01_MOUNT(pane);return;}
  if(leaf[1]==='#ksAdmin'){window.HVA_QT_KS_MOUNT(pane);return;}
+ if(leaf[1]==='#directReceiptAdmin'){
+  const heading=node('h3','SỔ TIẾP NHẬN HỒ SƠ TRỰC TIẾP');heading.style.color='#1C6BFF';
+  const status=node('p','Chưa tải dữ liệu.');status.setAttribute('role','status');
+  const reload=node('button','Tải sổ tiếp nhận');reload.type='button';reload.className='qc-link';
+  const filter=node('input');filter.type='search';filter.placeholder='Tìm theo họ tên, tổ, hồ sơ, môn, khối…';filter.setAttribute('aria-label','Tìm trong sổ tiếp nhận');filter.style.cssText='width:100%;padding:10px;margin:10px 0;border:1px solid #c6d8ed;border-radius:8px';
+  const list=node('div');list.style.cssText='display:grid;gap:9px';pane.append(heading,reload,filter,status,list);
+  let items=[],owner='',seq=0;
+  const auth=()=>{const a=window.HVAPersonnel?.ensureAuth?.();if(!window.HVA_QUANTRI_ACCESS.viewer()||!a?.getSessionState?.().validLocal)throw Error('Phiên không hợp lệ.');return a};
+  function paint(){
+   try{if(!owner||auth().withAuthBody({}).sessionToken!==owner){list.replaceChildren();items=[];return}}catch(_){list.replaceChildren();items=[];return}
+   if(!pane.contains(list))return;list.replaceChildren();
+   const q=norm(filter.value.trim()),rows=items.filter(x=>norm([x.name,x.team,x.kind,x.subject,x.grade,x.year,x.term,x.receivedAt].join(' ')).includes(q));
+   for(const x of rows){
+    const card=node('article');card.style.cssText='border:1px solid #dbe5ee;border-radius:10px;padding:12px;background:white';
+    const h=node('strong',x.name+' · '+x.kind);h.style.color='#1556cb';card.append(h);
+    const state={READ:'GV đã xem',UNREAD:'GV chưa xem',NOT_CREATED:'Chưa có thông báo',UNKNOWN:'Cần đối soát'}[x.delivery]||'Cần đối soát';
+    for(const t of [[x.team,x.subject,x.grade&&'Khối '+x.grade,x.term,x.year].filter(Boolean).join(' · '),x.receivedAt+' · '+x.timeSource,'Người tiếp nhận: '+x.receivedBy,'Trạng thái sổ: '+x.state,'Thông báo: '+state+(x.readAt?' · '+x.readAt:''),'Mã: '+x.id])if(t)card.append(node('p',t));
+    list.append(card);
+   }
+   if(!rows.length)list.append(node('p','Không có bản ghi phù hợp trong dữ liệu đã tải.'));
+  }
+  filter.oninput=paint;
+  reload.onclick=async()=>{const current=++seq;items=[];owner='';list.replaceChildren();reload.disabled=true;status.style.color='#b42332';status.textContent='Đang tải dữ liệu – Thầy cô vui lòng không thao tác!';
+   try{const a=auth();const token=a.withAuthBody({}).sessionToken;const r=await a.postJson('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{action:'directReceiptList'},{cache:'no-store'});const d=await r.json();
+    if(current!==seq||!pane.contains(list)||auth().withAuthBody({}).sessionToken!==token)return;
+    if(!r.ok||d.success!==true||d.version!=='DIRECT_RECEIPT_R1'||!Array.isArray(d.items))throw Error(d.message||'Backend chưa xác nhận dữ liệu.');
+    if(!d.initialized){status.textContent=d.message||'Sổ chưa khởi tạo.';return;}
+    items=d.items;owner=token;status.style.color='#18794e';status.textContent='Đã tải '+items.length+' hồ sơ · '+items.filter(x=>x.delivery==='READ').length+' đã xem · '+items.filter(x=>x.delivery==='UNREAD').length+' chưa xem · '+items.filter(x=>!['READ','UNREAD'].includes(x.delivery)).length+' cần đối soát';paint();
+   }catch(e){if(current===seq&&pane.contains(list))status.textContent='Chưa truy xuất được: '+e.message;}
+   finally{if(current===seq)reload.disabled=false;}
+  };reload.click();return;
+ }
  if(leaf[1]==='#dpAdmin'){window.HVA_QT_DP_MOUNT(pane);return;}
  if(leaf[1].startsWith('#')&&native.has(leaf[1].slice(1))){
   mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;return;
