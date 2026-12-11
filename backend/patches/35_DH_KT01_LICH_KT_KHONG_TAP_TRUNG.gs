@@ -277,8 +277,8 @@ function hvaKTLCheckClassSession_(className,session,subject,day){
  var expected=hvaKTLSubjectSession_(className,subject);
  if(!hvaKTLSessionAllowed_(className,subject,session,day))throw Error('Lớp '+className+' – '+subject+' chỉ được kiểm tra buổi '+expected.toLowerCase()+' theo TKB '+(hvaKTLExtraSubject_(subject)?'trái buổi.':'chính khóa.'));
 }
-// BGH approved 09/12/2026: only GDQP–AN may take exams through 09/01/2027.
-function hvaKTLExamEnd_(subject){return hvaKTLSubjectKey_(subject)==='giao duc quoc phong va an ninh'?'2027-01-09':'2027-01-05';}
+// BGH approved 11/12/2026: GDTC and GDQP–AN may take exams through 09/01/2027.
+function hvaKTLExamEnd_(subject){return hvaKTLExtraSubject_(subject)?'2027-01-09':'2027-01-05';}
 function hvaKTLTime_(r){
  var d=String(r.date||''),className=String(r.className||'').trim(),
   sub=String(r.subject||'').trim(),ses=String(r.session||'').trim();
