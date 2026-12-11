@@ -230,10 +230,10 @@ $('ktlInboxList').addEventListener('click',async e=>{
  finally{busy=false;}
 });
 $('ktlSubmit').addEventListener('click',async()=>{
- if(!ready||busy)return;busy=true;const btn=$('ktlSubmit'),original=btn.textContent;btn.disabled=true;let dispatched=false;
+ if(!ready||busy)return;busy=true;const btn=$('ktlSubmit'),original=btn.textContent;btn.disabled=true;let dispatched=false,selectedRows=[];
  try{
  const note=$('ktlCompleteNote').value.trim();if(!$('ktlComplete').checked||note.length<10)throw Error('Xác nhận đã rà soát và ghi căn cứ ít nhất 10 ký tự.');
- const team=actor.team,owner=actor.username,session=auth(),snapshot=teamSnapshot,selectedRows=records.filter(x=>x.status==='WAIT_TTCM'&&x.team===team);
+ const team=actor.team,owner=actor.username,session=auth(),snapshot=teamSnapshot;selectedRows=records.filter(x=>x.status==='WAIT_TTCM'&&x.team===team);
  teamStatus('Chọn hình thức ký, tích xác nhận và bấm Xác nhận và gửi trong hộp thoại.');
  const signing=await signingDialog(snapshot,selectedRows,'TTCM – XÁC NHẬN VÀ TRÌNH BGH',note);
  if(!signing){teamStatus('Đã đóng hộp ký. Hồ sơ chưa gửi BGH.',true);return;}
@@ -246,7 +246,7 @@ $('ktlSubmit').addEventListener('click',async()=>{
  if(hit)teamStatus('ĐÃ GỬI BGH THÀNH CÔNG · Mã hồ sơ: '+hit.id+' · '+hit.count+' lịch · '+formatVN(hit.submittedAt));
  else teamStatus('Máy chủ đã trả mã hồ sơ '+d.batch.id+' nhưng chưa đối chiếu được danh sách. Không gửi lại; bấm Làm mới lịch.',true);
  }catch(e){
- if(dispatched){await load();const hit=batches.find(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status)&&selectedRows.every(r=>records.some(y=>y.id===r.id&&y.batchId===x.id)));if(hit){teamStatus('Đã ghi nhận hồ sơ · '+hit.id+' · '+formatVN(hit.submittedAt));}
+ if(dispatched){await load();const hit=batches.find(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status)&&selectedRows.length>0&&selectedRows.every(r=>records.some(y=>y.id===r.id&&y.batchId===x.id)));if(hit){teamStatus('Đã ghi nhận hồ sơ · '+hit.id+' · '+formatVN(hit.submittedAt));}
  else teamStatus((e.serverRejected?'Máy chủ từ chối gửi: ':'CHƯA XÁC NHẬN ĐƯỢC KẾT QUẢ: ')+e.message+(e.serverRejected?'':' · Không gửi lại ngay; bấm Làm mới lịch và đối chiếu với BGH.'),true);}
  else teamStatus('Chưa gửi BGH: '+e.message,true);
  }finally{busy=false;btn.textContent=original;btn.disabled=!ready||!pccm?.ready||!records.some(x=>x.team===actor?.team&&x.status==='WAIT_TTCM');}
