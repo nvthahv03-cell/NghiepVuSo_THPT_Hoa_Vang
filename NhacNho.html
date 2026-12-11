@@ -203,6 +203,15 @@ input,select,textarea{padding:9px 10px;border-radius:8px;min-width:0}.search-wra
 @media(max-width:850px){.hva-remind-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.shell{padding:0 7px 10px}.panel{padding:10px}.cv-title{padding:9px 10px}.cv-title h1{font-size:15px}.cv-user{font-size:11px;width:100%}.hva-remind-modes{gap:6px}.hva-remind-mode{min-height:49px;padding:8px 9px}.hva-remind-mode b{font-size:12px}.step-heading small{margin-left:0;font-size:10px}.field{margin-bottom:9px}#directReceiptDialog .field input,#directReceiptDialog .field select{font-size:16px}}
 @media(max-width:360px){body[data-mod="TheoDoiCongVu"]>.hva-edos-unified-bar{grid-template-columns:72px minmax(0,1fr) 72px;padding:7px 6px}body[data-mod="TheoDoiCongVu"] .edos-ub-left{gap:4px}body[data-mod="TheoDoiCongVu"] .edos-ub-link{min-width:32px;width:32px;height:34px}body[data-mod="TheoDoiCongVu"] .edos-ub-wordmark{font-size:17px}body[data-mod="TheoDoiCongVu"] .edos-ub-online{font-size:10px}}
+#directReceiptDialog .dr-safety{border-left:3px solid #FF9B25;padding:7px 9px;background:#fff8ef;color:#714814;border-radius:5px;font-size:12px}
+#directReceiptDialog .dr-photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#directReceiptDialog .dr-photo-actions .btn{min-width:0;min-height:44px;padding:9px}
+#directReceiptDialog #drStatus{font-size:13px;line-height:1.4;margin:8px 0!important;overflow-wrap:anywhere}
+#directReceiptDialog #drStatus[data-state="success"]{color:#167344!important}
+#directReceiptDialog #drStatus[data-state="busy"]{color:#b42332!important;font-weight:700}
+#directReceiptDialog #drPreview:not([hidden]){display:block;margin:4px auto;max-height:160px!important}
+#directReceiptDialog #drForm[hidden],#directReceiptDialog #drPreview[hidden]{display:none!important}
+@media(max-width:700px){body[data-mod="TheoDoiCongVu"] .edos-ub-online{font-size:11px;gap:4px}.cv-title{gap:4px}.hva-remind-mode{min-height:48px}.hva-remind-mode b{overflow-wrap:anywhere}}
 </style></head>
 <body class="hva-edos-unified" data-mod="TheoDoiCongVu">
 <header class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng HVA–EDOS">
@@ -783,6 +792,6 @@ $('hvaRemindTaskList').addEventListener('click',e=>{const b=e.target.closest('[d
 selectMode(new URLSearchParams(location.search).has('qt55PublishId')?'other':'quick');
 })();
 </script><script defer src="./HVA_VoiceSearch.js"></script>
-<script defer src="./HVA_DirectReceipt.js"></script>
+<script defer src="./HVA_DirectReceipt.js?v=20261212-compact-r2"></script>
 <script defer src="./HVA_EDOS_Header_Connectivity.js?v=20261125-1"></script>
 </body></html>
