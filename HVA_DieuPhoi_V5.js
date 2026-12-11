@@ -226,7 +226,12 @@ async function publish(){
  }catch(e){taskStatus('Chưa xác nhận phát hành: '+e.message+(dispatched?' · Không gửi lại; đối chiếu Giao việc – Theo dõi.':''),true);}
  finally{taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
 }
-function init(){ksDocInit();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
+function dpIdentity(){
+ const u=token()?user():{},name=String(u.hoTen||u.hoten||u.name||u.fullName||u.ten||'').trim(),role=String(u.chucVu||u.viTriViecLam||u.vaiTro||u.role||'').trim();
+ const n=$('dpUserName'),r=$('dpUserRole');if(!n||!r)return;
+ n.textContent=name||'Chưa xác định người dùng';r.textContent=role||(name?'Chưa xác định chức vụ':'Vui lòng đăng nhập lại HVA–EDOS');
+}
+function init(){dpIdentity();for(const event of ['pageshow','storage','focus'])window.addEventListener(event,dpIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dpIdentity();});ksDocInit();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
 window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,readingRequirement,documentLink};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
