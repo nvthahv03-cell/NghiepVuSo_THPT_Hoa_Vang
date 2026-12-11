@@ -638,7 +638,7 @@ let testRoster=[],testSeq=0,testCheckSeq=0,testCap=false;
 function testMsg(s,error=false){if(testStatus){testStatus.textContent=s;testStatus.style.color=error?'#a22732':'#17467b';}}
 function testInvalidate(){testSeq++;testCheckSeq++;if(testTables){testTables.replaceChildren();testTables.hidden=true;}if(testResult)testResult.replaceChildren();}
 function testClose(){testInvalidate();testRoster=[];if(testDialog?.open)testDialog.close();}
-function testSetAllowed(allowed){testCap=allowed===true;if(testEntry)testEntry.hidden=!testCap;if(!testCap)testClose();}
+function testSetAllowed(allowed){testCap=false;if(testEntry)testEntry.hidden=true;testClose();}
 async function testProbe(turn){try{const d=await post('ktScheduleSuggest',{view:'testCapability'});if(turn===requestId&&byCode())testSetAllowed(d.mode==='A31_TEST_R1'&&d.readOnly===true);}catch(_){if(turn===requestId)testSetAllowed(false);}}
 function testValidate(d){if(d?.mode!=='A31_TEST_R1'||d.readOnly!==true)throw Error('Chưa kết nối được chức năng kiểm thử.');return d;}
 function testPerson(){return testRoster.find(t=>t.username===testTeacher.value);}
@@ -807,11 +807,11 @@ function qRenderConfigs(){
   const fields=qEl('div');fields.className='a31-quick-fields';
   function select(labelText,k,opts){
    const l=qEl('label',labelText),s=qEl('select');opts.forEach(o=>s.add(new Option(o.label,o.value)));
-   s.value=String(x[k]||'');s.disabled=qBusy||locked||!x.checked;
+   s.value=String(x[k]||'');s.disabled=qBusy||locked||!x.checked;if(k==='assessment'){s.required=!!x.checked;s.setAttribute('aria-label','Hình thức kiểm tra, đánh giá '+x.className+' – '+x.subject);if(x.checked&&!x.assessment){l.style.color='#b91c1c';s.style.borderColor='#d97706';}}
    s.onchange=()=>{x[k]=k==='length'?Number(s.value):s.value;qInvalidate();qRenderConfigs();qMsg('Đã đổi thông tin; mở ma trận để kiểm tra lại.');};l.append(s);fields.append(l);
   }
+  select('Hình thức kiểm tra, đánh giá (*)','assessment',Array.from($('a21Assessment').options).map(o=>({label:o.textContent,value:o.value})));
   select('Số tiết','length',[1,2,3,4,5].map(n=>({label:n+' tiết',value:String(n)})));
-  select('Hình thức','assessment',Array.from($('a21Assessment').options).filter(o=>o.value).map(o=>({label:o.textContent,value:o.value})));
   select('Địa điểm','roomType',Array.from($('a21RoomType').options).map(o=>({label:o.textContent,value:o.value})));
   select('Phòng / khu vực','roomChoice',Array.from($('a21Room').options).map(o=>({label:o.textContent,value:o.value})));
   if(x.roomChoice==='OTHER'){
@@ -821,7 +821,7 @@ function qRenderConfigs(){
   const savedRow=qSavedRecord(x);
   const action=(title,fn,disabled=false)=>{const b=qEl('button',title);b.type='button';b.className='secondary';b.style.cssText='margin:6px 6px 0 0;color:#1556cb;font-weight:700';b.disabled=disabled||qBusy||qConfirming;b.onclick=fn;card.append(b);};
   if(locked)card.append(qEl('small','Đã chọn ca; bỏ ca trước khi đổi thông tin.'));
-  if(savedRow){card.append(qEl('small',displayDate(savedRow.date)+' · '+savedRow.session+' · Tiết '+savedRow.start+(Number(savedRow.start)===Number(savedRow.end)?'':'–'+savedRow.end)+' · '+savedRow.room+' · '+(labels[savedRow.status]||savedRow.status)));
+  if(savedRow){card.append(qEl('small',displayDate(savedRow.date)+' · '+savedRow.session+' · Tiết '+savedRow.start+(Number(savedRow.start)===Number(savedRow.end)?'':'–'+savedRow.end)+' · '+savedRow.room+' · '+(savedRow.assessment||'Chưa có hình thức')+' · '+(labels[savedRow.status]||savedRow.status)));
    if(isEdit)action('Hủy sửa',()=>qEndEdit());
    else if(!qEdit&&savedRow.status==='DRAFT'&&canRegister(true))action('Sửa lịch',()=>qBeginEdit(savedRow),!!qPending.length);
    else if(!qEdit&&savedRow.status==='WAIT_TTCM'&&canRegister(true)){if(savedRow.editRequest?.status==='PENDING')card.append(qEl('small','Đang chờ TTCM cho phép sửa'));else action('Đề nghị sửa lịch',()=>void qRequestEdit(savedRow),!!qPending.length);}
@@ -854,7 +854,7 @@ async function qReloadWorkspace(owner,message){
  remote=d.items||[];actor=d.actor;registration=d.registration||null;registrationWindow=d.window||null;windowReceivedAt=Date.now();
  ready=registration?.version==='A31_TKB_R2'&&!registration.error;paintWindow();applyRegistration();render();
  if(!ready)throw Error('Chưa xác minh lại TKB.');
- const assessment=Array.from($('a21Assessment').options).find(o=>o.value==='Kiểm tra viết')?.value||'';
+ const assessment=qMode==='test'?'Kiểm tra viết':'';
  const old=new Map(qConfigs.map(x=>[qKey(x),x]));
  qConfigs=ownPairs().sort((a,b)=>Number(qOptional(a))-Number(qOptional(b))||a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi')).map(x=>({...qDefaultFields(x,assessment),...old.get(qKey(x)),...x,checked:!qSaved(x)&&!qOptional(x)&&!qDeferred.has(qKey(x))}));
  qRenderConfigs();qRenderPending();qMsg(message);
@@ -881,7 +881,7 @@ async function qSendAll(drafts){
 function qConfigRecords(){
  const rows=qConfigs.filter(x=>x.checked).map(x=>({className:x.className,subject:x.subject,length:x.length,assessment:x.assessment,roomType:x.roomType,room:x.roomChoice==='OTHER'?String(x.other||'').trim():x.roomChoice}));
  const missing=rows.find(r=>!r.room||!r.assessment||!r.roomType);
- if(missing)throw Error('Chọn đầy đủ hình thức, địa điểm và phòng cho lớp '+missing.className+' – '+missing.subject+'.');
+ if(missing)throw Error('Chọn đầy đủ hình thức kiểm tra, đánh giá, địa điểm và phòng cho lớp '+missing.className+' – '+missing.subject+'.');
  if(!rows.length)throw Error('Chọn ít nhất một lớp.');return rows;
 }
 function qRenderPending(){
@@ -978,7 +978,7 @@ function qReset(){
 function qOpen(mode,person,classes){
  if(qBusy||!quickDialog||typeof quickDialog.showModal!=='function')return;
  qMode=mode;qEdit=null;qTarget=person.username;qOwner=actor?.username||'';qPending=[];qInvalidate();const deferOwner=mode+'|'+qOwner+'|'+qTarget;if(qDeferredOwner!==deferOwner){qDeferred=new Set();qDeferredOwner=deferOwner;}
- const assessment=Array.from($('a21Assessment').options).find(o=>o.value==='Kiểm tra viết')?.value||Array.from($('a21Assessment').options).find(o=>o.value)?.value||'';
+ const assessment=mode==='test'?'Kiểm tra viết':'';
  const seen=new Set();qConfigs=classes.filter(r=>{const k=qKey(r);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>Number(qOptional(a))-Number(qOptional(b))||a.className.localeCompare(b.className,'vi',{numeric:true})||a.subject.localeCompare(b.subject,'vi')).map(r=>({...r,checked:!qOptional(r)&&!qDeferred.has(qKey(r)),...qDefaultFields(r,assessment)}));
  if(mode==='real')qConfigs.forEach(x=>{if(remote.some(r=>r.username===qOwner&&qKey(r)===qKey(x)&&!['CANCELLED','RETURNED'].includes(r.status)))x.checked=false;});
  $('a31QuickTitle').textContent=mode==='test'?'KIỂM THỬ ĐĂNG KÝ NHIỀU LỚP':'ĐĂNG KÝ LỊCH KIỂM TRA KHÔNG TẬP TRUNG';$('a31QuickActor').textContent=person.name+' · '+person.team;$('a31QuickWarning').hidden=mode!=='test';
