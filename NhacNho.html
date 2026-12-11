@@ -178,6 +178,7 @@ body{background:#f0f5fa}.shell{max-width:1220px;margin:10px auto;padding:0 12px 
 <button type="button" class="hva-remind-mode" data-remind-mode="tasks" aria-pressed="false"><b>2. Nhắc việc đã triển khai</b><small>Trợ lý đọc từ Điều hành</small></button>
 <button type="button" class="hva-remind-mode" data-remind-mode="other" aria-pressed="false"><b>3. Nhắc nhở khác</b><small>Trợ lý hỗ trợ diễn đạt</small></button>
 </section>
+<button type="button" id="directReceiptLaunch" class="btn primary" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0;background:#1C6BFF;border-color:#1C6BFF;color:#fff">📷 Tiếp nhận hồ sơ trực tiếp</button>
 <section id="hvaRemindTasks" class="hva-remind-tasks" hidden aria-label="Đầu việc từ Điều hành">
 <div class="hva-remind-taskhead"><div><strong>TRỢ LÝ EDOS · ĐẦU VIỆC ĐIỀU HÀNH</strong><p>Đọc từ Giao việc – Theo dõi, không nhập lại nhiệm vụ.</p></div><button type="button" id="hvaRemindTaskRefresh" class="btn outline">Tải đầu việc</button></div>
 <div id="hvaRemindTaskStatus" class="hint" role="status">Chưa truy xuất nhiệm vụ từ Điều hành.</div>
@@ -740,4 +741,5 @@ $('hvaRemindTaskList').addEventListener('click',e=>{const b=e.target.closest('[d
 selectMode(new URLSearchParams(location.search).has('qt55PublishId')?'other':'quick');
 })();
 </script><script defer src="./HVA_VoiceSearch.js"></script>
+<script defer src="./HVA_DirectReceipt.js"></script>
 </body></html>
