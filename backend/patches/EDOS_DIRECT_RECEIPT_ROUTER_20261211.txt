@@ -1,0 +1,38 @@
+// 01_ROUTER.gs — chỉ thêm đoạn này trong doPost, không thay toàn bộ Router.
+// Đặt ngay trước nhánh if (["vtImageStatus", "vtReadHscvImage"].includes(action)).
+// Đã đối chiếu bản Router A13 ngày 11/12/2026 trong Library; phải kiểm tra lại bản đang chạy.
+// Sau các guard xác thực/bảo trì hiện có.
+if (["directReceiptStatus", "directReceiptRead", "directReceiptCommit", "directReceiptList"].includes(action)) {
+  if (typeof hvaDirectReceiptRoute_ !== "function") {
+    return hvaJSON_({ok:false,success:false,message:"Chưa cài module tiếp nhận hồ sơ trực tiếp."});
+  }
+  return hvaDirectReceiptRoute_(payload);
+}
+
+/*
+Cài EDOS_DIRECT_RECEIPT_R1.gs vào dự án GAS V5 đang phục vụ index.html.
+Không tạo doPost thứ hai. Không thay đổi route khác.
+Kiểm tra nvsActor_ xác thực session, CommonDb.getNotificationSheet/getPublishSheet,
+PublicationLogService.write và NotificationService.createForRecipients trong dự án thật.
+Dùng một thư mục Drive riêng tư, không chia sẻ trực tiếp, không kế thừa quyền chia sẻ;
+chỉ BGH có quyền hợp lệ xem. Không dùng thư mục mở hoặc Shared Drive.
+Script Properties (không tạo khóa Gemini mới, tái sử dụng cấu hình hiện hành):
+EDOS_DIRECT_RECEIPT_FOLDER_ID = ID thư mục riêng tư
+EDOS_DIRECT_RECEIPT_PILOT_USERS = username BGH thử nghiệm, phân cách bằng dấu phẩy
+EDOS_DIRECT_RECEIPT_PILOT_RECIPIENT = username GV thử nghiệm
+EDOS_DIRECT_RECEIPT_ENABLED = NO (mặc định) / YES sau cấu hình kiểm thử
+EDOS_DIRECT_RECEIPT_PRODUCTION = NO (chỉ đặt YES sau nghiệm thu)
+Không gửi ảnh chứa nội dung đề, đáp án, chữ ký/dữ liệu nhạy cảm chưa được phép xử lý.
+Triển khai phiên bản mới của đúng Web App đang dùng; không thay URL trên frontend.
+Kiểm thử bằng ảnh nhãn hồ sơ giả, tài khoản BGH và GV thử nghiệm:
+1. GV không có quyền gọi status/read/commit/list; BGH không thuộc pilot không gửi.
+2. Chụp trực tiếp và tải ảnh có sẵn; thử ảnh mờ, không rõ người giao, thiếu ngày giờ.
+3. Đối chiếu đúng người nhận, không đoán số bộ đề, không tự gắn năm học khi chưa có căn cứ.
+4. Tạo đúng một dòng EDOS_TIEP_NHAN_TRUC_TIEP, một phát hành, một thông báo.
+5. Chụp lại/gửi lại cùng ảnh: không phát sinh bản ghi/thông báo trùng; kiểm tra lỗi giữa các bước.
+6. GV đăng nhập: POPUP đúng người; Để sau không ghi đã xem; Đã xem cập nhật DB_04_ThongBao.
+7. Quản trị > Chỉ đạo – Điều phối > Sổ tiếp nhận hồ sơ trực tiếp: tra cứu đúng thời điểm, trạng thái, người nhận.
+8. Kiểm thử đổi tài khoản, ảnh quá dung lượng, thư mục sai quyền, mạng gián đoạn.
+POPUP trong trang EDOS theo chu kỳ tải tin hiện hành; không đồng nghĩa Web Push ngoài trình duyệt.
+Chưa có bằng chứng chạy thử trên GAS, thiết bị thật hoặc đã gửi cho GV thật.
+*/
