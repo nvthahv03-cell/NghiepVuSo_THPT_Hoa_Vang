@@ -292,33 +292,47 @@ function hvaPersonnelUnitKey(v){
 async function hvaPersonnelBuildGroups(){
   const api=global.PERSONNEL_SEARCH_API ||
     'https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
-  const auth=hvaPersonnelEnsureAuth();
-  const token=auth.withAuthBody({}).sessionToken;
-  return new Promise((resolve,reject)=>{
+  const auth=hvaPersonnelEnsureAuth(),token=auth.withAuthBody({}).sessionToken;
+  const checkSession=()=>{if(auth.withAuthBody({}).sessionToken!==token)throw Error('SESSION_CHANGED');};
+  const transportError=message=>Object.assign(new Error(message),{code:'PERSONNEL_TRANSPORT'});
+  function once(){
+   checkSession();
+   return new Promise((resolve,reject)=>{
     const callback='hvaNvsPersonnel_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
     const url=new URL(api);
     url.searchParams.set('action','getNVSMeetingPersonnel');
     url.searchParams.set('sessionToken',token);
     url.searchParams.set('callback',callback);
     const script=document.createElement('script');
-    let timer;
-    const clean=()=>{clearTimeout(timer);script.remove();delete global[callback];};
-    global[callback]=data=>{
-      clean();
-      if(!data||data.success!==true) return reject(new Error(data&&data.message||'Không tải được nhân sự NVS'));
-      const groups=(data.groups||[])
-         .filter(g=>!/^cccd$/i.test(String(g.tenTo||'').trim()) && !/^workgroup:cccd$/i.test(String(g.groupKey||'').trim()))
-         .map(g=>hvaPersonnelMakeGroup(g.groupKey,g.tenTo,g.kind,g.members));
-      resolve(groups);
+    let timer,settled=false;
+    const finish=(error,data)=>{
+     if(settled)return;settled=true;clearTimeout(timer);script.remove();delete global[callback];
+     if(error)reject(error);else resolve(data);
     };
-    script.onerror=()=>{clean();reject(new Error('Không kết nối được Backend NVS'))};
-    timer=setTimeout(()=>{clean();reject(new Error('Quá thời gian tải nhân sự NVS'))},20000);
+    global[callback]=data=>{
+     try{checkSession();
+      if(!data||data.success!==true)throw Error(String(data?.message||'Backend từ chối tải nhân sự'));
+      if(!Array.isArray(data.groups))throw Error('Phản hồi nhân sự chưa đúng cấu trúc');
+      const groups=data.groups
+       .filter(g=>g&& !/^cccd$/i.test(String(g.tenTo||'').trim())&&!/^workgroup:cccd$/i.test(String(g.groupKey||'').trim()))
+       .map(g=>hvaPersonnelMakeGroup(g.groupKey,g.tenTo,g.kind,g.members));
+      finish(null,groups);
+     }catch(e){finish(e);}
+    };
+    script.onerror=()=>finish(transportError('Không kết nối được Backend NVS'));
+    script.onload=()=>{if(!settled)finish(transportError('Backend không trả phản hồi nhân sự hợp lệ'));};
+    timer=setTimeout(()=>finish(transportError('Quá thời gian tải nhân sự NVS')),20000);
+    script.referrerPolicy='no-referrer';
     script.src=url.toString();
-    document.head.appendChild(script);
-  });
+    try{document.head.appendChild(script);}catch(e){finish(transportError('Không mở được kết nối nhân sự'));}
+   });
+  }
+  try{return await once();}catch(e){
+   if(e.code!=='PERSONNEL_TRANSPORT')throw e;
+   checkSession();await new Promise(resolve=>setTimeout(resolve,700));checkSession();
+   return await once();
+  }
 }
-
-
 
 global.HVAPersonnel = Object.freeze({
   text: hvaPersonnelText,
