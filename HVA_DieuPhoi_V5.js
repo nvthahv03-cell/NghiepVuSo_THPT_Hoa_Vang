@@ -3,7 +3,7 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id);
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
-let ksDocText='',ksDocName='',ksDocSession='',ksDocState='empty',ksDocSeq=0,ksAIInFlight=false,proposal=null,taskBusy=false,verifiedSession='';
+let ksDocText='',ksDocName='',ksDocSession='',ksDocState='empty',ksDocSeq=0,ksAIInFlight=false,proposal=null,taskBusy=false,verifiedSession='',ccReady=false;
 const user=()=>window.HVAPersonnel?.currentUser?.()||{};
 function auth(){const a=window.HVAPersonnel?.ensureAuth?.();if(!a?.getSessionState?.().validLocal)throw Error('Phiên EDOS hết hạn. Đăng nhập lại.');return a;}
 function token(){try{return String(auth().withAuthBody({}).sessionToken||'');}catch(_){return '';}}
@@ -212,7 +212,7 @@ async function ask(){
  finally{ksAIInFlight=false;ksDocUI(ksDocState==='ready'?'Đã đọc '+ksDocText.length.toLocaleString('vi-VN')+' ký tự.':undefined);}
 }
 function apply(){if(!proposal||!proposal.acknowledged||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');$('opsApply').disabled=true;proposal=null;document.dispatchEvent(new Event('dpDraftApplied'));}
-async function probe(){verifiedSession='';$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang chuẩn bị phát hành…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;$('dpRetry').hidden=true;$('dpPublish').disabled=false;taskStatus('Sẵn sàng phát hành nhiệm vụ.');}catch(e){$('dpRetry').hidden=false;console.warn('DP connection',e);taskStatus('Chưa kết nối được hệ thống. Bấm Thử lại.',true);}}
+async function probe(){verifiedSession='';ccReady=false;$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang chuẩn bị phát hành…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;ccReady=cap.ccVersion==='DP_CC_R2';$('dpCCEnabled').disabled=!ccReady;$('dpCCStatus').textContent=ccReady?'TTCM chỉ nhận thông báo, không phát sinh nhiệm vụ.':'Chưa cập nhật Backend CC; chưa thể gửi tự động.';$('dpRetry').hidden=true;$('dpPublish').disabled=false;taskStatus('Sẵn sàng phát hành nhiệm vụ.');}catch(e){$('dpRetry').hidden=false;console.warn('DP connection',e);taskStatus('Chưa kết nối được hệ thống. Bấm Thử lại.',true);}}
 function readingRequirement(basis){return String(basis||'').trim()?'Đọc kỹ văn bản căn cứ và chuẩn bị đầy đủ các nội dung được yêu cầu trước khi tham dự.':'';}
 function documentLink(basis){const s=ksDocSource;return s&&ksDocState==='ready'&&ksDocSession===token()&&!s.pending&&s.number&&String(basis||'').trim().startsWith(s.number+' · ')&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(s.url||'')?s.url:'';}
 function dpAttendanceTimes(startValue,endValue,deadlineValue){
@@ -234,7 +234,7 @@ function collectTask(){
  const deliverable=f('deliverable')||($('reportAfter').checked?'Báo cáo kết quả tham gia theo yêu cầu.':'Xác nhận đã tham gia hoạt động.');
  const vbLink=documentLink(f('basis'));
  const content=[ 'PHÂN CÔNG – ĐIỀU PHỐI: '+activity, f('basis')?'Căn cứ: '+f('basis'):'Nguồn: '+f('source'), 'Thời gian: '+(end?f('startAt')+' – '+f('endAt'):'Bắt đầu '+f('startAt'))+' (giờ Việt Nam)',automatic?'Hạn xác nhận nhiệm vụ: '+displayVN(deadline)+' (mốc theo dõi nội bộ, không phải giờ kết thúc hoạt động).':'', 'Địa điểm: '+f('location'),link?'Liên kết tham dự: '+link:'',people.leader?'Đầu mối: '+f('owner'):'',readingRequirement(f('basis')),vbLink?'Văn bản cần đọc: '+vbLink:'',f('details'), 'Yêu cầu: '+deliverable].filter(Boolean).join('\n');
- return {title,content,deadline,priority:f('priority'),deliverable,sourceUrl:vbLink||link||'',assignees:[...new Set(people.people)].sort()};
+ return {title,content,deadline,priority:f('priority'),deliverable,sourceUrl:vbLink||link||'',assignees:[...new Set(people.people)].sort(),ccEnabled:$('dpCCEnabled').checked};
 }
 function dpDialog(title,build,buttons,kind='normal'){
  return new Promise(resolve=>{
@@ -246,10 +246,11 @@ function dpDialog(title,build,buttons,kind='normal'){
  });
 }
 function dpLine(body,label,value){if(!value)return;const row=document.createElement('div');row.className='dp-dialog-line';const b=document.createElement('strong');b.textContent=label+': ';const span=document.createElement('span');span.textContent=value;row.append(b,span);body.append(row);}
-function confirmTask(task,names){
+function confirmTask(task,names,ccPlan){
  return dpDialog('XÁC NHẬN PHÁT HÀNH',body=>{
   const h=document.createElement('strong');h.className='dp-dialog-title';h.textContent=task.title;body.append(h);
   dpLine(body,'Người tham dự',task.assignees.map(id=>names.get(id)||id).join(', '));
+  dpLine(body,'CC – Để biết và phối hợp',task.ccEnabled?(ccPlan.recipients.map(p=>p.hoTen+' ('+p.to+')').join(', ')||'Không phát sinh CC'):'Không gửi CC');
   for(const line of task.content.split('\n')){if(line.startsWith('PHÂN CÔNG – ĐIỀU PHỐI: '))continue;const i=line.indexOf(': ');if(i>0&&i<35&&!line.startsWith('- '))dpLine(body,line.slice(0,i),line.slice(i+2));else{const p=document.createElement('p');p.textContent=line;if(line.startsWith('Đọc kỹ văn bản'))p.className='dp-dialog-reading';body.append(p);}}
  },[['Quay lại',false,false],['Phát hành',true,true]]);
 }
@@ -257,8 +258,10 @@ function dpReceipt(task,names,d,complete){
  return dpDialog(complete?'PHÁT HÀNH THÀNH CÔNG':'ĐÃ GHI NHẬN NHIỆM VỤ',body=>{
   const h=document.createElement('strong');h.className='dp-dialog-title';h.textContent=task.title;body.append(h);
   dpLine(body,'Người nhận',task.assignees.map(id=>names.get(id)||id).join(', '));
-  dpLine(body,'Số người nhận',String(task.assignees.length));
-  const p=document.createElement('p');p.textContent=complete?'Nhiệm vụ đã được lưu và đối chiếu thành công. Theo dõi tình trạng tiếp nhận tại Giao việc – Theo dõi. Cảm ơn thầy/cô!':'Đã có mã nhiệm vụ nhưng chưa đối chiếu được kho điều phối. Không phát hành lại; kiểm tra tại Quản trị.';body.append(p);
+  dpLine(body,'Số người được phân công',String(task.assignees.length));
+  dpLine(body,'CC – TTCM',(!task.ccEnabled||d.dpCC?.success===true)?((d.dpCC?.recipients||[]).map(p=>p.hoTen+' – Đã gửi CC').join(', ')||'Không phát sinh CC'):(d.dpCC?.recipients||[]).map(p=>p.hoTen+' – Chưa xác nhận CC').join(', ')||'Chưa xác nhận CC');
+  if(task.ccEnabled&&d.dpCC?.success!==true)dpLine(body,'Cảnh báo CC',d.dpCC?.message||'Chưa đối chiếu được CC; không gửi lại nhiệm vụ.');
+  const p=document.createElement('p');p.textContent=complete?'Nhiệm vụ đã được lưu và đối chiếu thành công. Theo dõi tình trạng tiếp nhận tại Giao việc – Theo dõi. Cảm ơn thầy/cô!':'Đã có mã nhiệm vụ nhưng chưa xác nhận đầy đủ nhiệm vụ hoặc CC. Không phát hành lại; kiểm tra tại Quản trị.';body.append(p);
  },[['Đóng',true,true]],complete?'success':'warning');
 }
 function dpProgressDialog(){
@@ -272,13 +275,15 @@ async function publish(){
   // Verify actual usernames against live canonical personnel, not a typed display name.
   const groups=await window.HVAPersonnel.buildGroups(),names=new Map(groups.flatMap(g=>(g.members||[]).map(p=>[String(p.username||'').trim(),String(p.hoTen||p.hoten||p.name||p.username||'')])).filter(([id])=>id));
   if(task.assignees.some(x=>!names.has(x)))throw Error('Có người nhận chưa xác minh được tài khoản.');
+  if(task.ccEnabled&&!ccReady)throw Error('Backend CC chưa sẵn sàng; chưa gửi nhiệm vụ.');
+  const ccPlan=task.ccEnabled?(await api('dpCapabilities',{ccAssignees:task.assignees},30000)).ccPlan:{recipients:[],warnings:[]};if(!ccPlan||!Array.isArray(ccPlan.recipients)||!Array.isArray(ccPlan.warnings)||ccPlan.warnings.length)throw Error(ccPlan?.warnings?.join('; ')||'Chưa xác minh danh sách CC.');
   const fingerprint=JSON.stringify(task),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner+'|'+fingerprint)),id='DP_'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''),key='HVA_DP_TX_'+id;
   const old=JSON.parse(localStorage.getItem(key)||'null');if(old)throw Error(old.state==='DONE'?'Đã phát hành: '+old.taskId:'Lần gửi trước chưa đối chiếu. Kiểm tra Giao việc – Theo dõi, không gửi lại.');
-  if(!await confirmTask(task,names))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
+  if(!await confirmTask(task,names,ccPlan))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
   localStorage.setItem(key,JSON.stringify({state:'PENDING',id,at:new Date().toISOString()}));dispatched=true;taskStatus('ĐANG PHÁT HÀNH – không đóng trang.');closeProgress=dpProgressDialog();
   const d=await api('dpPublish',{task:{...task,clientRequestId:id}},90000);
   if(!d.taskId)throw Error('Chưa có mã nhiệm vụ từ Backend.');
-  localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));const complete=d.dpArchive?.success===true&&Number(d.dpArchive.count)===task.assignees.length;if(complete)taskStatus('Đã phát hành thành công đến '+d.dpArchive.count+' người. Mã nhiệm vụ: '+d.taskId);else taskStatus('Đã có mã nhiệm vụ nhưng chưa xác nhận lưu kho điều phối. Không gửi lại; kiểm tra tại Quản trị.',true);if(closeProgress){closeProgress();closeProgress=null;}await dpReceipt(task,names,d,complete);
+  localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));const complete=d.dpArchive?.success===true&&Number(d.dpArchive.count)===task.assignees.length&&(!task.ccEnabled||(d.dpCC?.success===true&&Number(d.dpCC.count)===ccPlan.recipients.length&&JSON.stringify((d.dpCC.recipients||[]).map(p=>p.username).sort())===JSON.stringify(ccPlan.recipients.map(p=>p.username).sort())));if(complete)taskStatus('Đã phát hành thành công đến '+d.dpArchive.count+' người; CC: '+Number(d.dpCC?.count||0)+' TTCM. Mã nhiệm vụ: '+d.taskId);else taskStatus('Đã có mã nhiệm vụ nhưng chưa xác nhận đầy đủ nhiệm vụ hoặc CC. Không gửi lại; kiểm tra tại Quản trị.',true);if(closeProgress){closeProgress();closeProgress=null;}await dpReceipt(task,names,d,complete);
  }catch(e){if(closeProgress){closeProgress();closeProgress=null;}const message=dispatched?'Chưa đối chiếu được kết quả phát hành. Không gửi lại; kiểm tra Giao việc – Theo dõi.':String(e.message||e);taskStatus(message,true);await dpDialog('LƯU Ý PHÁT HÀNH',body=>{const p=document.createElement('p');p.textContent=message;body.append(p);},[['Đóng',true,true]],'warning');}
  finally{if(closeProgress)closeProgress();taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
 }
