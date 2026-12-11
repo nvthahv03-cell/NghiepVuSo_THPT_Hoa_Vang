@@ -460,12 +460,32 @@ function pollStyleProblem(p){
   return /(?:^|[^\p{L}])(?:em\s+(?:xin|mong|muốn|đề nghị|nhờ|kính|rất|đã\s+soạn)|tôi\s+(?:xin|mong|muốn|đề nghị|nhờ|kính|rất|cần|sẽ)|xin\s+phép\s+(?:khảo sát|hỏi|đề nghị)|rất\s+mong|kính\s+mong|nhờ\s+quý|kính\s+gửi|trân\s+trọng\s+cảm\s+ơn|xin\s+cảm\s+ơn)(?![\p{L}])/iu.test(t);
 }
 function pollNormalizeProposal(raw){
-  const source=raw&&typeof raw.fields==='object'&&raw.fields?raw.fields:{};
+  const source=raw&&typeof raw.fields==='object'&&raw.fields?raw.fields:raw||{};
   const f={tieuDe:pollText(source.tieuDe,400)||pollText(source.title,400)||pollText(raw?.title,400)||pollText(raw?.question,400),noiDung:pollText(source.noiDung,4000)||pollText(source.description,4000)||pollText(raw?.description,4000),luaChon:source.luaChon==='multi'?'multi':'single',anDanh:source.anDanh===true,xemKetQua:source.xemKetQua===true};
   if(typeof source.link==='string'&&/^https:\/\//.test(source.link))f.link=source.link.trim();
   const seen=new Set(),options=[];
-  for(const item of Array.isArray(raw?.options)?raw.options:[]){const v=pollText(item,500),key=pollOptionKey(v);if(v&&!seen.has(key)){seen.add(key);options.push(v)}}
+  for(const item of Array.isArray(raw?.options)?raw.options:Array.isArray(source.options)?source.options:[]){const v=pollText(typeof item==='string'?item:item?.text||item?.label,500),key=pollOptionKey(v);if(v&&!seen.has(key)){seen.add(key);options.push(v)}}
   return {fields:f,options,questions:[],clarification:pollText(raw?.clarification,500)};
+}
+function pollLocalDraft(prompt){
+ const t=String(prompt||'').normalize('NFC');
+ if(!/sổ\s*(?:ghi\s*)?đầu\s*bài/iu.test(t)||!/tuần\s*\d{1,2}/iu.test(t)||!/(?:ghi|hoàn thành|tiến độ|thực hiện)/iu.test(t))return null;
+ const week=t.match(/tuần\s*(\d{1,2})/iu),year=t.match(/(?:năm học\s*)?(20\d{2})\s*[-–]\s*(20\d{2})/iu),term=t.match(/(?:HK\s*(I{1,2}|[12])|học kỳ\s*(I{1,2}|[12]))\b/iu);
+ if(!week||+week[1]<1||+week[1]>53)return null;
+ const suffix='đến hết tuần '+week[1]+(term?', học kỳ '+(term[1]||term[2]).toUpperCase():'')+(year?', năm học '+year[1]+'–'+year[2]:'');
+ const opts=t.split(/\r?\n/).map(x=>x.match(/^\s*(?:\d{1,2}[.)]|[-•])\s*(.+)$/u)?.[1]?.trim()).filter(Boolean);
+ const requested=t.match(/(\d{1,2})\s*(?:phương án|lựa chọn|đáp án)/iu);
+ if(/(?:ẩn danh|chọn nhiều|công khai kết quả|không công khai|không ẩn danh)/iu.test(t))return null;
+ if(opts.length===1||opts.length>20||requested&&opts.length!==+requested[1])return null;
+ if(!opts.length&&/(?:phương án|lựa chọn|đáp án|bình chọn)\s*[:：]/iu.test(t))return null;
+ const options=opts.length?opts:['Đã ghi đầy đủ','Chưa ghi đầy đủ'];
+ return pollNormalizeProposal({fields:{tieuDe:'Tình hình ghi sổ đầu bài '+suffix+'?',noiDung:'Đề nghị thầy cô xác nhận tình hình ghi sổ đầu bài '+suffix+'.',luaChon:'single',anDanh:false,xemKetQua:false},options});
+}
+async function pollReadDraft(auth,task){
+ const res=await auth.postJson(WEB_APP_URL,{action:'askVirtualAssistant',context:'Nghiệp vụ chung',question:task});
+ if(!res.ok)throw Error('Chưa kết nối được Trợ lý.');
+ const data=await res.json();if(data.success!==true||typeof data.answer!=='string')throw Error(data.message||'Trợ lý chưa phản hồi.');
+ return pollNormalizeProposal(cleanJSON(data.answer));
 }
 function pollExplicitDeadline(text){
   let t=String(text||'').normalize('NFC').replace(/(?:ngày\s+)?(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(20\d{2})/giu,'$1/$2/$3');
@@ -514,9 +534,21 @@ async function ai(){
   try{
     if(task.length>4000)throw Error('Yêu cầu và ngữ cảnh quá dài. Hãy tạo mới hoặc rút ngắn nội dung.');
     const auth=window.HVAPersonnel?.ensureAuth?.();if(!auth?.getSessionState?.().validLocal)throw Error('Phiên đã hết hạn. Vui lòng đăng nhập lại EDOS.');
-    const res=await auth.postJson(WEB_APP_URL,{action:'askVirtualAssistant',context:'Nghiệp vụ chung',question:task});if(!res.ok)throw Error('HTTP '+res.status);
-    const data=await res.json();if(data.success!==true||typeof data.answer!=='string')throw Error(data.message||'Backend chưa trả lời');
-    const next=pollNormalizeProposal(cleanJSON(data.answer));
+    let next;
+    try{next=await pollReadDraft(auth,task);if(!next.clarification&&(!next.fields.tieuDe||next.options.length<2))throw Error('Thiếu nội dung bình chọn.');}
+    catch(err){
+      console.warn('Poll draft response',err);
+      const local=!prev&&!pollTurns.length&&!$('aiFile').files.length?pollLocalDraft(pollBrief):null;
+      if(local){next=local;aiStatus('Đã tạo dự thảo theo mẫu nghiệp vụ. Vui lòng rà soát.');}
+      else{
+       const compact='Soạn dự thảo bình chọn, chỉ trả một JSON hợp lệ, không giải thích bên ngoài JSON. Câu hỏi hành chính, ghi chú ngắn, từ 2 đến 20 phương án; giữ nguyên phương án nếu người dùng nêu. Không tự đặt hạn, không chọn người nhận. Cấu trúc {"fields":{"tieuDe":"","noiDung":"","luaChon":"single","anDanh":false,"xemKetQua":false},"options":[],"clarification":""}. '+pollStyleInstruction(issuerRole)+' Yêu cầu: '+pollBrief+' Bổ sung: '+JSON.stringify(pollTurns)+' Dự thảo trước: '+JSON.stringify(prev?{fields:prev.fields,options:prev.options}:null);
+       if(compact.length>4000)throw Error('Yêu cầu dài. Vui lòng rút gọn.');
+       const rr=await auth.postJson(WEB_APP_URL,{action:'askVirtualAssistant',context:'Thông báo',question:compact});
+       if(!rr.ok)throw Error('Chưa kết nối được Trợ lý.');
+       const rd=await rr.json();if(rd.success!==true||typeof rd.answer!=='string')throw Error('Trợ lý chưa phản hồi.');
+       next=pollNormalizeProposal(cleanJSON(rd.answer));
+      }
+    }
     if(pollStyleProblem(next)){
       aiStatus('Trợ lý EDOS đang chỉnh văn phong hành chính…');
       const repairTask='Chỉ biên tập câu hỏi và ghi chú sau đây theo đúng văn phong hành chính, giữ nguyên ý nghĩa, không bổ sung sự kiện hay thẩm quyền. '+pollStyleInstruction(issuerRole)+' Chỉ trả JSON {"fields":{"tieuDe":"","noiDung":""}}. Nội dung: '+JSON.stringify({tieuDe:next.fields.tieuDe,noiDung:next.fields.noiDung});
@@ -541,7 +573,7 @@ async function ai(){
     else if(next.clarification)pollAsk(next.clarification);
     else if(missing)pollAsk(missing);
     else pollReady();
-  }catch(e){pollBrief=previousBrief;pollTurns=previousTurns;proposal=prev;if(prev)pollRenderChat();aiStatus('Trợ lý EDOS chưa xử lý được: '+e.message)}
+  }catch(e){pollBrief=previousBrief;pollTurns=previousTurns;proposal=prev;if(prev)pollRenderChat();console.warn('Poll assistant',e);aiStatus('Chưa tạo được dự thảo. Yêu cầu của thầy/cô vẫn được giữ nguyên; có thể thử lại hoặc nhập trực tiếp vào biểu mẫu.')}
   finally{btn.disabled=false}
 }
 function applyAI(){
