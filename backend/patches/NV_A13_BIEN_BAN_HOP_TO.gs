@@ -1,10 +1,10 @@
 /** A.1.3 (2). Add to existing doPost before hvaEdosExtraPost_:
- * if (['a13HopCapabilities','a13HopSave','a13HopList'].includes(action)) return hvaA13HopRoute_(action,payload);
- * Only TTCM saves its own team's minutes. BGH reads all. No electronic signature.
+ * if (['a13HopCapabilities','a13HopSave','a13HopList','a13HopSign'].includes(action)) return hvaA13HopRoute_(action,payload);
+ * TTCM saves its own team's minutes; BGH reads all; assigned chair and secretary sign separately. Electronic confirmation is internal, not CA.
  */
 const HVA_A13_HOP_DB_='1EfgyLEwFFthxT2VdgolnGOu7-xtTrsw9dA-B4f4vWvk';
 const HVA_A13_HOP_TAB_='NV_A13_HOP_TO';
-const HVA_A13_HOP_HEAD_=['Mã hồ sơ','Tổ chuyên môn','Ngày họp','Giờ bắt đầu','Tên cuộc họp','Người lập','Tài khoản','Thời điểm lưu','Trạng thái','Mã yêu cầu','Nội dung JSON'];
+const HVA_A13_HOP_HEAD_=['Mã hồ sơ','Tổ chuyên môn','Ngày họp','Giờ bắt đầu','Tên cuộc họp','Người lập','Tài khoản','Thời điểm lưu','Trạng thái','Mã yêu cầu','Nội dung JSON','Hình thức ký','Chủ trì ký','Thư ký ký','Bằng chứng xác nhận JSON'];
 function hvaA13HopNorm_(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim().replace(/\s+/g,' ');}
 function hvaA13HopContext_(p){
  const a=nvsActor_(p||{}),username=hvaA13HopNorm_(a&&a.username);
@@ -13,9 +13,9 @@ function hvaA13HopContext_(p){
  const people=raw.map(x=>({username:hvaA13HopNorm_(x.username||x.tenDangNhap),name:String(x.hoTen||x.name||'').trim(),team:String(x.to||x.toBoPhan||x.tenTo||'').trim(),roles:[x.chucVu,x.vaiTro,x.viTriViecLam].map(hvaA13HopNorm_)})).filter(x=>x.username&&x.name&&x.team);
  const hits=people.filter(x=>x.username===username);if(hits.length!==1)throw Error('Không xác định duy nhất người dùng.');
  const actor=hits[0],chief=actor.roles.some(x=>/^(ttcm|to truong chuyen mon|to truong)$/.test(x)),bgh=actor.roles.some(x=>/^(ht|pht|hieu truong|pho hieu truong|ban giam hieu|bgh)$/.test(x));
- if(!chief&&!bgh)throw Error('Chỉ TTCM và BGH được truy cập hồ sơ họp tổ.');
+
  const members=people.filter(x=>hvaA13HopNorm_(x.team)===hvaA13HopNorm_(actor.team)).map(x=>({username:x.username,name:x.name}));
- return {actor,chief,bgh,members};
+ return {actor,chief,bgh,members,authActor:a};
 }
 function hvaA13HopValidate_(f,ctx){
  if(!ctx.chief)throw Error('Chỉ TTCM được ghi sổ của tổ mình.');
@@ -36,6 +36,36 @@ function hvaA13HopValidate_(f,ctx){
  d.team=ctx.actor.team;d.year='2026–2027';if(JSON.stringify(d).length>45000)throw Error('Biên bản vượt dung lượng lưu một hồ sơ. Rút gọn hoặc đính kèm tài liệu.');
  return d;
 }
+function hvaA13HopSigners_(d,ctx,method){
+ if(['PAPER','ELECTRONIC'].indexOf(method)<0)throw Error('Chọn hình thức ký.');
+ if(method==='PAPER')return {chair:'',secretary:''};
+ if(typeof hvaA11VerifyElectronic_!=='function')throw Error('Chưa kết nối xác thực ký điện tử nội bộ.');
+ function find(name){const hits=ctx.members.filter(x=>hvaA13HopNorm_(x.name)===hvaA13HopNorm_(name));if(hits.length!==1)throw Error('Người ký điện tử phải là thành viên được xác định duy nhất trong tổ: '+name);return hits[0].username;}
+ const chair=find(d.chair),secretary=find(d.secretary);if(chair===secretary)throw Error('Hai người ký phải khác nhau.');return {chair,secretary};
+}
+function hvaA13HopHash_(json){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(json)));}
+function hvaA13HopPublic_(r){return {id:r[0],team:r[1],date:r[2],title:r[4],author:r[5],savedAt:r[7],status:r[8],form:JSON.parse(r[10]),method:r[11],chairSigner:r[12],secretarySigner:r[13],proofs:JSON.parse(r[14]||'{}'),snapshot:hvaA13HopHash_(r[10])};}
+function hvaA13HopCanRead_(r,ctx){return ctx.bgh||ctx.chief&&hvaA13HopNorm_(r[1])===hvaA13HopNorm_(ctx.actor.team)||r[11]==='ELECTRONIC'&&[r[12],r[13]].includes(ctx.actor.username);}
+function hvaA13HopSign_(p,ctx){
+ const lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Đang xử lý hồ sơ khác.');
+ try{
+  const sh=hvaA13HopSheet_(false),rows=hvaA13HopRows_(sh),i=rows.findIndex(r=>r[0]===String(p.id||'')),r=rows[i];if(i<0||!r||r[11]!=='ELECTRONIC')throw Error('Không tìm thấy hồ sơ ký điện tử.');
+  const role=r[12]===ctx.actor.username?'chair':r[13]===ctx.actor.username?'secretary':'';if(!role)throw Error('Không được ký thay người khác.');
+  const proof=JSON.parse(r[14]||'{}'),s=p.signing||{},snapshot=hvaA13HopHash_(r[10]);
+  if(s.snapshot!==snapshot||s.confirmed!==true||s.method!=='ELECTRONIC')throw Error('Chưa xác nhận đúng nội dung hồ sơ.');
+  if(proof[role])return nvsResp_({success:true,item:hvaA13HopPublic_(r),replayed:true});
+  if(typeof hvaA11VerifyElectronic_!=='function')throw Error('Chưa kết nối bộ xác thực ký điện tử.');
+  const checked=hvaA11VerifyElectronic_(p,Object.assign({},ctx.authActor,{username:ctx.actor.username,name:ctx.actor.name}),{verificationToken:s.verificationToken,signerVerified:s.signerVerified,signed:s.signed,chuKyBase64:s.chuKyBase64});
+  if(!checked||!checked.hash||!checked.verificationToken)throw Error('Chưa xác nhận bằng chứng ký.');
+  proof[role]={username:ctx.actor.username,name:ctx.actor.name,at:new Date().toISOString(),snapshot,imageHash:checked.hash,method:'ELECTRONIC'};
+  r[8]=proof.chair&&proof.secretary?'Đã xác nhận điện tử nội bộ':'Chờ người ký còn lại';r[14]=JSON.stringify(proof);
+  // Single row write under lock; never persist identity numbers, verification token or signature image.
+  sh.getRange(i+2,1,1,r.length).setNumberFormat('@').setValues([r.map(v=>/^[=+\-@]/.test(v)?"'"+v:v)]);SpreadsheetApp.flush();
+  const verify=sh.getRange(i+2,1,1,r.length).getDisplayValues()[0];if(verify[8]!==r[8]||verify[10]!==r[10]||verify[14]!==r[14])throw Error('Chưa đối chiếu được kết quả ký. Tải lại hồ sơ.');
+  CacheService.getScriptCache().remove('HVA_A11_SIGN_'+checked.verificationToken);
+  return nvsResp_({success:true,item:hvaA13HopPublic_(verify)});
+ }finally{lock.releaseLock();}
+}
 function hvaA13HopSheet_(create){
  const db=SpreadsheetApp.openById(HVA_A13_HOP_DB_);let sh=db.getSheetByName(HVA_A13_HOP_TAB_);
  if(!sh&&create){sh=db.insertSheet(HVA_A13_HOP_TAB_);sh.getRange(1,1,1,HVA_A13_HOP_HEAD_.length).setValues([HVA_A13_HOP_HEAD_]);sh.setFrozenRows(1);}
@@ -46,20 +76,21 @@ function hvaA13HopRows_(sh){return sh&&sh.getLastRow()>1?sh.getRange(2,1,sh.getL
 function hvaA13HopRoute_(action,p){
  try{
   const ctx=hvaA13HopContext_(p);
-  if(action==='a13HopCapabilities'){hvaA13HopSheet_(false);return nvsResp_({success:true,version:'A13_HOP_R1',actor:{username:ctx.actor.username,name:ctx.actor.name,team:ctx.actor.team},canSave:ctx.chief,canReadAll:ctx.bgh,members:ctx.chief?ctx.members:[]});}
-  if(action==='a13HopList'){const rows=hvaA13HopRows_(hvaA13HopSheet_(false)).filter(r=>ctx.bgh||hvaA13HopNorm_(r[1])===hvaA13HopNorm_(ctx.actor.team));return nvsResp_({success:true,items:rows.map(r=>({id:r[0],team:r[1],date:r[2],title:r[4],author:r[5],savedAt:r[7],status:r[8],form:JSON.parse(r[10])}))});}
+  if(action==='a13HopCapabilities'){hvaA13HopSheet_(false);return nvsResp_({success:true,version:'A13_HOP_R2',actor:{username:ctx.actor.username,name:ctx.actor.name,team:ctx.actor.team},canSave:ctx.chief,canReadAll:ctx.bgh,canElectronic:typeof hvaA11VerifyElectronic_==='function',members:ctx.chief?ctx.members:[]});}
+  if(action==='a13HopList'){const rows=hvaA13HopRows_(hvaA13HopSheet_(false)).filter(r=>hvaA13HopCanRead_(r,ctx));return nvsResp_({success:true,items:rows.map(hvaA13HopPublic_)});}
+  if(action==='a13HopSign')return hvaA13HopSign_(p,ctx);
   if(action!=='a13HopSave'||p.confirmed!==true)throw Error('Chưa xác nhận nội dung biên bản.');
   const request=String(p.requestId||'');if(!/^A13_[a-f0-9]{64}$/.test(request))throw Error('Mã yêu cầu không hợp lệ.');
-  const d=hvaA13HopValidate_(p.form,ctx),json=JSON.stringify(d),lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Đang lưu hồ sơ khác. Vui lòng thử lại.');
+  const d=hvaA13HopValidate_(p.form,ctx),method=String(p.method||''),signers=hvaA13HopSigners_(d,ctx,method),json=JSON.stringify(d),lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Đang lưu hồ sơ khác. Vui lòng thử lại.');
   try{
    const sh=hvaA13HopSheet_(true),rows=hvaA13HopRows_(sh),old=rows.find(r=>r[9]===request&&r[6]===ctx.actor.username);
-   if(old){if(old[10]!==json)throw Error('Mã yêu cầu đã dùng cho nội dung khác.');return nvsResp_({success:true,id:old[0],savedAt:old[7],team:old[1],status:old[8],replayed:true});}
+   if(old){if(old[10]!==json||old[11]!==method)throw Error('Mã yêu cầu đã dùng cho nội dung khác.');return nvsResp_({success:true,id:old[0],savedAt:old[7],team:old[1],status:old[8],item:hvaA13HopPublic_(old),replayed:true});}
    if(rows.some(r=>hvaA13HopNorm_(r[1])===hvaA13HopNorm_(d.team)&&r[2]===d.date&&r[3]===d.start))throw Error('Đã có biên bản của tổ tại thời điểm này. Kiểm tra hồ sơ đã lưu, không ghi trùng.');
-   const id='BBHT-'+Utilities.getUuid(),at=new Date().toISOString(),status='Đã lưu – chờ ký';
-   const row=[id,d.team,d.date,d.start,d.activityTitle,ctx.actor.name,ctx.actor.username,at,status,request,json];
+   const id='BBHT-'+Utilities.getUuid(),at=new Date().toISOString(),status=method==='PAPER'?'Đã lưu – chờ ký tay':'Chờ chủ trì và thư ký ký điện tử';
+   const row=[id,d.team,d.date,d.start,d.activityTitle,ctx.actor.name,ctx.actor.username,at,status,request,json,method,signers.chair,signers.secretary,'{}'];
    const n=sh.getLastRow()+1;sh.getRange(n,1,1,row.length).setNumberFormat('@').setValues([row.map(v=>/^[=+\-@]/.test(v)?"'"+v:v)]);SpreadsheetApp.flush();
-   const verify=sh.getRange(n,1,1,row.length).getDisplayValues()[0];if(verify[0]!==id||verify[9]!==request||verify[10]!==json)throw Error('Chưa xác nhận được dữ liệu lưu. Không tạo biên bản mới; kiểm tra lại.');
-   return nvsResp_({success:true,id,savedAt:at,team:d.team,status});
+   const verify=sh.getRange(n,1,1,row.length).getDisplayValues()[0];if(verify[0]!==id||verify[9]!==request||verify[10]!==json||verify[11]!==method||verify[12]!==signers.chair||verify[13]!==signers.secretary)throw Error('Chưa xác nhận được dữ liệu lưu. Không tạo biên bản mới; kiểm tra lại.');
+   return nvsResp_({success:true,id,savedAt:at,team:d.team,status,item:hvaA13HopPublic_(verify)});
   }finally{lock.releaseLock();}
  }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,350)});}
 }
