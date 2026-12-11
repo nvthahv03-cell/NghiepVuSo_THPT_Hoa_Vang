@@ -80,7 +80,7 @@ function photoControls(busy){photoBusy=busy;const retry=$('hvaPhotoRetry'),fill=
 function validPhoto(file){return !!file&&!!file.size&&file.size<=20*1024*1024&&(/^image\//.test(file.type||'')||/\.(?:jpe?g|png|webp|heic|heif)$/i.test(file.name||''));}
 function clipboardPhoto(data){if(!data)return null;for(const item of Array.from(data.items||[])){if(item.kind==='file'&&/^image\//.test(item.type||'')){const f=item.getAsFile();if(f)return f;}}return Array.from(data.files||[]).find(f=>/^image\//.test(f.type||''))||null;}
 function stagePhoto(file){if(!allowed||photoBusy)return false;if(!validPhoto(file)){photoStatus('Ảnh không hợp lệ hoặc vượt 20 MB. Chọn JPG, PNG hoặc WebP rõ nét.',true);return false;}
- const url=URL.createObjectURL(file);if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=url;lastPhoto=file;photoSeq++;const preview=$('hvaPhotoPreview');if(preview){preview.src=url;preview.hidden=false;}const name=$('hvaPhotoName');if(name)name.textContent='Đã nhận ảnh · '+Math.max(1,Math.round(file.size/1024))+' KB';photoControls(false);photoStatus('Đã nhận ảnh. Chọn cách đọc bên dưới. Bản nháp cũ (nếu có) vẫn được giữ.');return true;}
+ const url=URL.createObjectURL(file);if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=url;lastPhoto=file;photoSeq++;const consent=$('hvaPhotoAIConsent');if(consent)consent.checked=false;const preview=$('hvaPhotoPreview');if(preview){preview.src=url;preview.hidden=false;}const name=$('hvaPhotoName');if(name)name.textContent='Đã nhận ảnh · '+Math.max(1,Math.round(file.size/1024))+' KB';photoControls(false);photoStatus('Đã nhận ảnh. Chọn cách đọc bên dưới. Bản nháp cũ (nếu có) vẫn được giữ.');return true;}
 function clearPhoto(){if(!allowed||photoBusy)return;photoSeq++;lastPhoto=null;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';const p=$('hvaPhotoPreview');if(p){p.hidden=true;p.removeAttribute('src');}const n=$('hvaPhotoName');if(n)n.textContent='Chưa có ảnh';const input=$('hvaPhotoInput');if(input)input.value='';photoControls(false);photoStatus('Đã bỏ ảnh. Nội dung bản nháp được giữ nguyên.');}
 function bounded(p,ms,msg){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(msg)),ms))]).finally(()=>clearTimeout(timer));}
 function loadTesseract(){
@@ -111,15 +111,16 @@ async function photo(file,mode='local'){
   const image=await normalizePhoto(file,mode==='ai'?'image/jpeg':'image/png');if(seq!==photoSeq)return;
   if(mode==='ai'){
    if(typeof window.hvaLtApi!=='function')throw Error('Chưa kết nối API lịch tuần.');
-   photoStatus('Đang kiểm tra quyền và kết nối Trợ lý HVA–EDOS…');const available=await window.hvaLtApi('ltPhotoStatus');if(seq!==photoSeq)return;
-   if(available.version!=='LT_PHOTO_AI_R1'||available.enabled!==true)throw Error('Chưa kích hoạt dịch vụ AI của Trợ lý HVA–EDOS. Cần cập nhật backend; có thể dùng nút Đọc cục bộ.');
+   photoStatus('Đang kiểm tra quyền và kết nối Trợ lý HVA–EDOS…');const available=await window.hvaLtApi('vtImageStatus',{imageContext:'LICH_CONG_TAC'});if(seq!==photoSeq)return;
+   if(available.version!=='VT_IMAGE_1'||available.calendarVersion!=='VT_CALENDAR_IMAGE_R1'||available.imageContext!=='LICH_CONG_TAC')throw Error('Cần cập nhật module Văn thư để hỗ trợ đọc ảnh lịch. Có thể dùng nút Đọc cục bộ.');
+   if(available.enabled!==true)throw Error('Dịch vụ đọc ảnh dùng chung chưa được bật. Có thể dùng nút Đọc cục bộ.');
    if(image.size>8*1024*1024)throw Error('Ảnh sau chuẩn hóa vượt 8 MB. Hãy chụp từng phần.');
    const uri=await bounded(new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(String(fr.result||''));fr.onerror=()=>reject(Error('Không mã hóa được ảnh.'));fr.readAsDataURL(image);}),12000,'Không mã hóa được ảnh.');
    if(seq!==photoSeq)return;if(!$('hvaPhotoAIConsent')?.checked)throw Error('Chưa xác nhận quyền gửi ảnh.');
    const m=uri.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);if(!m)throw Error('Ảnh đã chuẩn hóa không hợp lệ.');
    photoStatus('Trợ lý HVA–EDOS đang đọc ảnh – thầy/cô vui lòng không thao tác…');
-   const result=await window.hvaLtApi('ltReadPhoto',{consent:true,mimeType:m[1],imageBase64:m[2]});if(seq!==photoSeq)return;
-   if(result.version!=='LT_PHOTO_AI_R1'||result.requiresReview!==true||typeof result.proposal?.draft!=='string'||!result.proposal.draft.trim())throw Error('Trợ lý HVA–EDOS chưa trả bản nháp hợp lệ.');
+   const result=await window.hvaLtApi('vtReadHscvImage',{imageContext:'LICH_CONG_TAC',consent:true,mimeType:m[1],imageBase64:m[2]});if(seq!==photoSeq)return;
+   if(result.calendarVersion!=='VT_CALENDAR_IMAGE_R1'||result.imageContext!=='LICH_CONG_TAC'||result.requiresReview!==true||typeof result.proposal?.draft!=='string'||!result.proposal.draft.trim())throw Error('Trợ lý HVA–EDOS chưa trả bản nháp hợp lệ.');
    if(text.value!==original){photoStatus('Đã đọc ảnh nhưng bản nháp đã được chỉnh sửa. Không ghi đè bản đang soạn.',true);return;}
    text.value=result.proposal.draft;const parsed=parseText(text.value);photoStatus('Trợ lý HVA–EDOS đã tạo bản nháp: '+parsed.rows.length+' mục lịch'+(parsed.unmapped.length?', '+parsed.unmapped.length+' dòng cần xác định lại':'')+'. Thầy/cô đối chiếu ảnh trước khi điền.',!!parsed.unmapped.length||!parsed.rows.length);return;
   }
