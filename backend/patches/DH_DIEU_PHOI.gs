@@ -105,6 +105,7 @@ function hvaDPRoute_(action,p){
   const t=p.task;if(!t||!String(t.content||'').startsWith(HVA_DP_PREFIX_)||!/^DP_[a-f0-9]{64}$/.test(String(t.clientRequestId||''))||!Array.isArray(t.assignees)||!t.assignees.length)throw Error('Dữ liệu phân công không hợp lệ.');
   const ccPlan=t.ccEnabled===true?hvaDPCCPlan_(nvsGetPeople_(),t.assignees):{recipients:[],warnings:[]};
   if(ccPlan.warnings.length)throw Error(ccPlan.warnings.join('; '));
+  if(t.ccEnabled===true&&(!Array.isArray(t.ccExpected)||JSON.stringify(t.ccExpected.slice().sort())!==JSON.stringify(ccPlan.recipients.map(x=>x.username).sort())))throw Error('Danh sách TTCM đã thay đổi; kiểm tra lại trước khi gửi.');
   // Existing handler is responsible for recipient validation, authorization and create idempotency.
   const response=nvsTaskRoute_('nvsTaskCreate',p);
   let d;try{d=JSON.parse(response.getContent());}catch(_){return response;}
