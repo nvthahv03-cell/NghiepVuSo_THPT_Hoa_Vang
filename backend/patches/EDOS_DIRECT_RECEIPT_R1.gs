@@ -12,7 +12,8 @@ function hvaDirectReceiptRoute_(p){
   const folderId=props.getProperty('EDOS_DIRECT_RECEIPT_FOLDER_ID');
   const key=props.getProperty('GEMINI_API_KEY');
   const model=str(props.getProperty('GEMINI_MEETING_MODEL')||props.getProperty('NVS_GEMINI_FALLBACK_MODEL'),100).replace(/^models\//,'');
-  const enabled=props.getProperty('EDOS_DIRECT_RECEIPT_ENABLED')==='YES'&&!!folderId&&!!key&&/^gemini-[a-z0-9.-]+$/i.test(model);
+  const allow=String(props.getProperty('EDOS_DIRECT_RECEIPT_PILOT_USERS')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const enabled=props.getProperty('EDOS_DIRECT_RECEIPT_ENABLED')==='YES'&&allow.includes(String(a.username).trim().toLowerCase())&&!!folderId&&!!key&&/^gemini-[a-z0-9.-]+$/i.test(model);
   if(p.action==='directReceiptStatus')return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1'});
   if(p.action==='directReceiptList')return reply(hvaDirectReceiptList_());
   if(!enabled)throw Error('Chưa cấu hình hoặc kích hoạt tiếp nhận trực tiếp.');
@@ -48,6 +49,8 @@ function hvaDirectReceiptRoute_(p){
   if(p.reviewed!==true&&!(p.auto===true&&t.exact&&JSON.stringify(d)===JSON.stringify(t.proposal)))throw Error('Cần xác nhận dữ liệu và người nhận.');
   const people=roster.filter(x=>String(x.username)===String(d.username));
   if(people.length!==1)throw Error('Không xác định duy nhất tài khoản người nhận.');
+  const pilotRecipient=String(props.getProperty('EDOS_DIRECT_RECEIPT_PILOT_RECIPIENT')||'').trim().toLowerCase();
+  if(props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')!=='YES'&&(!pilotRecipient||String(people[0].username).trim().toLowerCase()!==pilotRecipient))throw Error('Chỉ được gửi cho tài khoản GV kiểm thử đã cấu hình.');
   const person=people[0],kind=str(d.kind,250),subject=str(d.subject,100),grade=str(d.grade,30),year=str(d.schoolYear,20),term=str(d.term,20);
   if(!kind)throw Error('Thiếu loại hồ sơ.');
   let date=str(d.date,10),time=str(d.time,5),source='Ngày giờ trên nhãn hoặc BGH xác nhận';
