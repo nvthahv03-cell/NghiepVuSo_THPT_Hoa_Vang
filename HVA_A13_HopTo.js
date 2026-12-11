@@ -1,6 +1,7 @@
 /* A.1.3 (2) only. Authenticated server storage, draft on device, print for real signatures. */
 (function(){'use strict';
-if(new URLSearchParams(location.search).get('type')!=='hop')return;
+const params=new URLSearchParams(location.search);if(params.get('type')!=='hop')return;
+const adminView=params.get('view')==='qt';
 const $=id=>document.getElementById(id),URL_API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const fields=['date','type','start','end','activityTitle','place','chair','secretary','total','present','absent','previous','content','discussion','conclusion','evidence'];
 let cap=null,owner='',busy=false,lastSaved=null,previewSnapshot='',requestEpoch=0,signEpoch=0,signToken='',signImage='';
@@ -10,7 +11,7 @@ async function api(action,body={}){const t=token();if(!t)throw Error('Phiên đ�
 function status(s,error=false){const n=$('hopStatus');n.textContent=s;n.dataset.error=String(error);}
 function collect(){const d={};for(const k of fields)d[k]=$(k).value.trim();d.method=$('hopMethod').value;d.tasks=[...$('tasks').querySelectorAll('.task-row')].map(r=>Object.fromEntries([...r.querySelectorAll('[data-field]')].map(x=>[x.dataset.field,x.value.trim()])));return d;}
 function key(){return 'HVA_A13_HOP_DRAFT_'+cap.actor.username;}
-function available(){return !!(cap?.canSave&&owner&&owner===token());}
+function available(){return !!(!adminView&&cap?.canSave&&owner&&owner===token());}
 function controls(){for(const id of ['hopSaveDraft','hopPreview','hopRecord','hopRestore'])$(id).disabled=busy||!available()||(id==='hopRestore'&&!sessionStorage.getItem(key()));photoControls();}
 function appendTasks(rows){$('tasks').replaceChildren();for(const item of rows||[]){$('add').click();const row=$('tasks').lastElementChild;for(const input of row.querySelectorAll('[data-field]'))input.value=String(item[input.dataset.field]||'');}}
 function saveDraft(){if(!available())return;try{sessionStorage.setItem(key(),JSON.stringify(collect()));status('Đã lưu bản nháp trong phiên trình duyệt này. Chưa ghi sổ.');document.dispatchEvent(new Event('hopDraftSaved'));controls();}catch(_){status('Không lưu được bản nháp. Không đóng trang.',true);}}
@@ -31,10 +32,10 @@ async function record(){if(busy||!available()||!check())return;const d=collect()
 function clearSign(){signEpoch++;signToken='';signImage='';$('hopCCCD').value='';$('hopSignImage').value='';$('hopSignConfirm').checked=false;$('hopSignMsg').textContent='';signControls();}
 function signRole(item){return item?.chairSigner===cap?.actor.username?'chair':item?.secretarySigner===cap?.actor.username?'secretary':'';}
 function signControls(){const role=signRole(lastSaved);$('hopSignSubmit').disabled=busy||!role||!!lastSaved?.proofs?.[role]||!signToken||!signImage||!$('hopSignConfirm').checked||owner!==token();}
-function showSaved(item){clearSign();lastSaved=item;render(item.form,item);$('hopPreviewRecord').hidden=true;$('hopDialogStatus').textContent=item.status;const role=signRole(item);$('hopSignBox').hidden=!(item.method==='ELECTRONIC'&&cap?.canElectronic&&role&&!item.proofs?.[role]);$('hopSignRole').textContent=role==='chair'?'Chủ trì xác nhận':'Thư ký xác nhận';signControls();}
+function showSaved(item){clearSign();lastSaved=item;render(item.form,item);$('hopPreviewRecord').hidden=true;$('hopDialogStatus').textContent=item.status;const role=signRole(item);$('hopSignBox').hidden=adminView||!(item.method==='ELECTRONIC'&&cap?.canElectronic&&role&&!item.proofs?.[role]);$('hopSignRole').textContent=role==='chair'?'Chủ trì xác nhận':'Thư ký xác nhận';signControls();}
 async function loadSaved(){
  const t=token(),seq=requestEpoch,root=$('hopSavedList');
- if(!cap||!t||owner!==t)return;
+ if(!cap||!t||owner!==t||adminView&&!cap.canReadAll||!adminView&&cap.canReadAll)return;
  $('hopSavedReload').disabled=true;root.textContent='Đang tải dữ liệu – Thầy cô vui lòng không thao tác!';
  try{
   const data=await api('a13HopList');if(t!==token()||owner!==t||seq!==requestEpoch)return;
@@ -49,7 +50,7 @@ function readSignature(){const f=$('hopSignImage').files?.[0];signImage='';$('ho
 async function signSaved(){const item=lastSaved,role=signRole(item),t=token();if(busy||!role||!signToken||!signImage||!$('hopSignConfirm').checked||owner!==t)return;busy=true;signControls();$('hopClose').disabled=true;$('hopPrint').disabled=true;$('hopSignMsg').textContent='Đang xác nhận và đối chiếu…';try{const d=await api('a13HopSign',{id:item.id,signing:{method:'ELECTRONIC',snapshot:item.snapshot,confirmed:true,verificationToken:signToken,signerVerified:true,signed:true,chuKyBase64:signImage}});if(t!==token()||d.item?.id!==item.id||!d.item.proofs?.[role])throw Error('Chưa xác nhận được kết quả ký.');showSaved(d.item);$('hopDialogStatus').textContent=d.item.status+' — Cảm ơn thầy/cô!';void loadSaved();}catch(e){clearSign();$('hopSignMsg').textContent=e.message+' Kiểm tra lại hồ sơ trước khi ký lại.';}finally{busy=false;$('hopClose').disabled=false;$('hopPrint').disabled=false;signControls();}}
 function gate(message,error=false,retry=false){
  $('form').hidden=true;$('teamAssistant').hidden=true;$('hopPhotoCard').hidden=true;$('hopSaved').hidden=true;
- $('hopRoleNote').hidden=true;$('hopSavedList').replaceChildren();$('hopAccess').hidden=false;
+ $('hopRoleNote').hidden=true;$('hopAdminLink').hidden=true;$('hopSavedList').replaceChildren();$('hopAccess').hidden=false;
  $('hopAccessText').textContent=message;$('hopAccessText').style.color=error?'#b4232c':'#1556cb';$('hopAccessRetry').hidden=!retry;
 }
 async function probe(){
@@ -61,9 +62,11 @@ async function probe(){
   if(seq!==requestEpoch||t!==token())return;
   if(d.version!=='A13_HOP_R2'||!d.actor?.username||typeof d.canSave!=='boolean'||typeof d.canReadAll!=='boolean')throw Error('Chưa xác nhận được quyền phân hệ.');
   cap=d;owner=t;$('team').value=d.actor.team||'';
+  if(adminView&&!d.canReadAll){gate('Chỉ Ban Giám hiệu có quyền tra cứu biên bản tại Quản trị.',true,false);return;}
+  if(!adminView&&d.canReadAll){$('hopAccess').hidden=true;$('hopRoleNote').textContent='Tác vụ lập biên bản dành cho TTCM. Ban Giám hiệu tra cứu hồ sơ tại Quản trị.';$('hopRoleNote').hidden=false;$('hopAdminLink').hidden=false;return;}
   $('hopMethod').querySelector('[value=ELECTRONIC]').disabled=!d.canElectronic;
   $('hopSavedTitle').textContent=d.canReadAll?'BIÊN BẢN CÁC TỔ CHUYÊN MÔN':d.canSave?'BIÊN BẢN ĐÃ LẬP / CẦN KÝ':'BIÊN BẢN ĐƯỢC GIAO KÝ';
-  if(!d.canSave){
+  if(adminView||!d.canSave){
    $('hopRoleNote').textContent=d.canReadAll?'Ban Giám hiệu · Tra cứu biên bản các tổ chuyên môn.':'Mở biên bản được giao ký bên dưới.';
    $('hopRoleNote').hidden=false;
   }else{
