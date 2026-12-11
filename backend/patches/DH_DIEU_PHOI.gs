@@ -58,14 +58,53 @@ function hvaDPSync_(taskId){
   return {items,stored,warnings};
  }finally{lock.releaseLock();}
 }
+
+/* CC R2 – use official roster and separate ThongBao publication, never a task. */
+function hvaDPCCPlan_(roster,assignees){
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim().replace(/\s*[-–—]\s*/g,' ').replace(/\s+/g,' ');
+ const uid=p=>String(p.username||'').trim().toLowerCase(),role=p=>norm(p.chucVu||p.vaiTro),team=p=>norm(p.to||p.tenTo||p.toBoPhan),by=new Map();
+ for(const p of roster){const u=uid(p);if(u){if(by.has(u))throw Error('Trùng tài khoản trong nguồn nhân sự.');by.set(u,p);}}
+ const assigned=new Set(assignees.map(x=>String(x).trim().toLowerCase())),cc=new Map(),warnings=[];
+ const leaders=roster.filter(p=>/^(ttcm|to truong|to truong chuyen mon)$/.test(role(p)));
+ for(const u of assigned){const p=by.get(u);if(!p)throw Error('Không xác minh được người được cử.');
+  if(!/^(gv|giao vien|tpcm|to pho|to pho chuyen mon)$/.test(role(p)))continue;
+  const t=team(p),matches=t?leaders.filter(x=>team(x)===t):[];
+  if(matches.length!==1){warnings.push('Chưa xác định duy nhất TTCM của '+String(p.to||p.tenTo||p.toBoPhan||p.hoTen));continue;}
+  const l=matches[0],id=uid(l);if(!assigned.has(id))cc.set(id,{username:id,hoTen:String(l.hoTen||id),chucVu:String(l.chucVu||l.vaiTro||''),to:String(l.to||l.tenTo||l.toBoPhan||'')});
+ }
+ return {recipients:[...cc.values()].sort((a,b)=>a.username.localeCompare(b.username)),warnings:[...new Set(warnings)]};
+}
+function hvaDPCCVerify_(taskId,actor,recipients,publishId){
+ const norm=v=>String(v||'').trim().toLowerCase(),sender=nvsTaskUser_(actor),expected=new Set(recipients.map(x=>norm(x.username)));
+ const sh=CommonDb.getPublishSheet(),ns=CommonDb.getNotificationSheet(),id='CC-'+taskId;
+ const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,15).getDisplayValues():[];
+ const pubs=rows.filter(r=>r[2]==='ThongBao'&&r[4]===id);
+ if(pubs.length!==1||pubs[0][0]!==publishId||norm(pubs[0][6])!==sender||Number(pubs[0][11])!==expected.size||pubs[0][12]!=='ĐÃ PHÁT HÀNH')throw Error('Chưa đối chiếu được nhật ký CC.');
+ const notices=ns.getLastRow()>1?ns.getRange(2,1,ns.getLastRow()-1,15).getDisplayValues():[];
+ const got=notices.filter(n=>n[1]===publishId);
+ if(got.length!==expected.size||new Set(got.map(n=>norm(n[3]))).size!==expected.size||!got.every(n=>n[0]&&n[2]===id&&expected.has(norm(n[3]))&&norm(n[13])===sender&&n[7]==='THÔNG BÁO'&&String(n[11]).trim()==='ThongBao'))throw Error('Chưa đối chiếu đủ thông báo CC.');
+ return {success:true,publishId,recipients,count:expected.size};
+}
+function hvaDPCCSend_(taskId,actor,t,plan){
+ if(plan.warnings.length)return {success:false,recipients:plan.recipients,warnings:plan.warnings,message:'Chưa xác định đầy đủ TTCM; không gửi CC thiếu.'};
+ if(!plan.recipients.length)return {success:true,count:0,recipients:[]};
+ const assigned=new Set(t.assignees.map(x=>String(x).trim().toLowerCase())),names=nvsGetPeople_().filter(x=>assigned.has(String(x.username).trim().toLowerCase())).map(x=>x.hoTen);
+ const content='CC – ĐỂ BIẾT VÀ PHỐI HỢP (không phải nhiệm vụ được giao cho TTCM)\nNgười được cử: '+names.join(', ')+'\nMã nhiệm vụ: '+taskId+'\n\n'+String(t.content||'');
+ const p=nvsPublishGeneralV19_({moduleSource:'ThongBao',document:{docId:'CC-'+taskId,title:('CC – '+String(t.title||'')).slice(0,250),data:{noiDung:content,ccForTaskId:taskId}},recipients:plan.recipients,destinations:[{id:'ThongBao'}]},actor,'publishDocument');
+ if(!p||!p.success||!p.publishId)return {success:false,recipients:plan.recipients,message:'CC chưa hoàn tất; đối soát nhật ký trước khi gửi lại.'};
+ return hvaDPCCVerify_(taskId,actor,plan.recipients,p.publishId);
+}
+
 function hvaDPRoute_(action,p){
  try{
   const a=nvsActor_(p||{});if(!hvaDPAllowed_(a))throw Error('Chỉ BGH được phát hành và truy xuất điều phối.');
   hvaDPSheets_();
-  if(action==='dpCapabilities')return nvsResp_({success:true,version:'DH_DP_R1',actor:{bgh:true},storageReady:true});
+  if(action==='dpCapabilities'){const base={success:true,version:'DH_DP_R1',actor:{bgh:true},storageReady:true,ccVersion:'DP_CC_R2'};if(Array.isArray(p.ccAssignees))base.ccPlan=hvaDPCCPlan_(nvsGetPeople_(),p.ccAssignees);return nvsResp_(base);}
   if(action==='dpAdminOverview'){const d=hvaDPSync_('');return nvsResp_({success:true,version:'DH_DP_R1',actor:{bgh:true},items:d.items,warnings:d.warnings,readAt:new Date().toISOString()});}
   if(action!=='dpPublish')throw Error('Action điều phối không hợp lệ.');
   const t=p.task;if(!t||!String(t.content||'').startsWith(HVA_DP_PREFIX_)||!/^DP_[a-f0-9]{64}$/.test(String(t.clientRequestId||''))||!Array.isArray(t.assignees)||!t.assignees.length)throw Error('Dữ liệu phân công không hợp lệ.');
+  const ccPlan=t.ccEnabled===true?hvaDPCCPlan_(nvsGetPeople_(),t.assignees):{recipients:[],warnings:[]};
+  if(ccPlan.warnings.length)throw Error(ccPlan.warnings.join('; '));
   // Existing handler is responsible for recipient validation, authorization and create idempotency.
   const response=nvsTaskRoute_('nvsTaskCreate',p);
   let d;try{d=JSON.parse(response.getContent());}catch(_){return response;}
@@ -73,6 +112,7 @@ function hvaDPRoute_(action,p){
   // Never call create again because archive failed. BGH refresh can reconcile from source.
   try{const z=hvaDPSync_(String(d.taskId)),x=z.items[0];const expected=new Set(t.assignees.map(v=>String(v).trim().toLowerCase())),actual=new Set(x.people.map(v=>String(v.username).trim().toLowerCase()));if(expected.size!==actual.size||[...expected].some(v=>!actual.has(v)))throw Error('Số người nhận chưa khớp yêu cầu.');d.dpArchive={success:true,count:x.people.length,taskId:d.taskId};}
   catch(e){d.dpArchive={success:false,message:String(e.message||e).slice(0,200)};}
+  if(d.dpArchive?.success===true){try{if(t.ccEnabled===true){const actual=hvaDPRead_(hvaDPSheets_().source,HVA_DP_TASK_).filter(r=>r[1]===d.taskId);if(!actual.length||!actual.every(r=>String(r[10]).trim().toLowerCase()===nvsTaskUser_(a)&&r[2]===String(t.title).trim()&&r[3]===String(t.content).trim()))throw Error('Nhiệm vụ không khớp người gửi/nội dung.');d.dpCC=hvaDPCCSend_(d.taskId,a,t,ccPlan);}else d.dpCC={success:true,count:0,recipients:[],skipped:true};}catch(e){d.dpCC={success:false,recipients:ccPlan.recipients,message:String(e.message||e).slice(0,200)};}}else d.dpCC={success:false,recipients:ccPlan.recipients,message:'Chưa xác minh nhiệm vụ chính; chưa gửi CC.'};
   return nvsResp_(d);
  }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,250)});}
 }
