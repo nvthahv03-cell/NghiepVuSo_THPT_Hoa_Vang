@@ -113,7 +113,8 @@ function hvaA13HopImageParse_(raw){
  return {fields,tasks,uncertain};
 }
 function hvaA13HopReadImages_(p,ctx){
- if(!ctx.chief)throw Error('Chỉ TTCM được đọc ảnh để lập biên bản tổ mình.');
+ const test=p.testMode===true,props=PropertiesService.getScriptProperties();
+ if(test){if(!ctx.bgh||props.getProperty('EDOS_A13_ADMIN_IMAGE_TEST')!=='YES')throw Error('BGH chưa được bật kiểm thử đọc ảnh.');}else if(!ctx.chief)throw Error('Chỉ TTCM được đọc ảnh để lập biên bản tổ mình.');
  if(p.consent!==true)throw Error('Cần xác nhận ảnh được phép xử lý bằng Trợ lý HVA–EDOS.');
  const cfg=hvaA13HopImageConfig_(PropertiesService.getScriptProperties());if(!cfg.enabled)throw Error('Chức năng đọc ảnh chưa được bật.');
  if(!Array.isArray(p.images)||p.images.length<1||p.images.length>6)throw Error('Chọn từ 1 đến 6 trang ảnh.');
@@ -144,7 +145,7 @@ function hvaA13HopReadImages_(p,ctx){
 function hvaA13HopRoute_(action,p){
  try{
   const ctx=hvaA13HopContext_(p);
-  if(action==='a13HopCapabilities'){hvaA13HopSheet_(false);return nvsResp_({success:true,version:'A13_HOP_R2',actor:{username:ctx.actor.username,name:ctx.actor.name,team:ctx.actor.team},canSave:ctx.chief,canReadAll:ctx.bgh,canElectronic:typeof hvaA11VerifyElectronic_==='function',canReadImages:ctx.chief&&hvaA13HopImageConfig_(PropertiesService.getScriptProperties()).enabled,members:ctx.chief?ctx.members:[]});}
+  if(action==='a13HopCapabilities'){hvaA13HopSheet_(false);return nvsResp_({success:true,version:'A13_HOP_R2',actor:{username:ctx.actor.username,name:ctx.actor.name,team:ctx.actor.team},canSave:ctx.chief,canReadAll:ctx.bgh,canElectronic:typeof hvaA11VerifyElectronic_==='function',canReadImages:ctx.chief&&hvaA13HopImageConfig_(PropertiesService.getScriptProperties()).enabled,canTestReadImages:ctx.bgh&&PropertiesService.getScriptProperties().getProperty('EDOS_A13_ADMIN_IMAGE_TEST')==='YES'&&hvaA13HopImageConfig_(PropertiesService.getScriptProperties()).enabled,members:ctx.chief?ctx.members:[]});}
   if(action==='a13HopList'){const rows=hvaA13HopRows_(hvaA13HopSheet_(false)).filter(r=>hvaA13HopCanRead_(r,ctx));return nvsResp_({success:true,items:rows.map(hvaA13HopPublic_)});}
   if(action==='a13HopSign')return hvaA13HopSign_(p,ctx);
   if(action==='a13HopReadImages')return hvaA13HopReadImages_(p,ctx);
