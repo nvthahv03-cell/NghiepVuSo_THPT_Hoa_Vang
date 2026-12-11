@@ -197,11 +197,15 @@ function hvaKTLPccmReview_(team,items,source,overview){
  var missing=required.filter(function(x){return !got[x.key];});
  required.forEach(function(x){var k=hvaKTLNameKey_(x.username);if(!byUser[k])byUser[k]={name:x.name,total:0,done:0};byUser[k].total++;if(got[x.key])byUser[k].done++;});
  var teachers=Object.keys(byUser).map(function(k){return byUser[k];});
- // Optional HDTN/GDDP are not part of the denominator; if actually saved, resolve before forwarding.
- // No required teachers means no automatic task, even if an optional schedule exists.
+ // Keep the main-subject denominator unchanged; report assigned HĐTN/GDĐP separately.
+ var supplemental=expected.filter(function(x){return !x.required;}),suppMissing=supplemental.filter(function(x){return !got[x.key];}),suppUsers=Object.create(null);
+ supplemental.forEach(function(x){var k=hvaKTLNameKey_(x.username);if(!suppUsers[k])suppUsers[k]={total:0,done:0};suppUsers[k].total++;if(got[x.key])suppUsers[k].done++;});
+ var suppTeachers=Object.keys(suppUsers).map(function(k){return suppUsers[k];});
+ var label=function(x){return x.className+' – '+x.subject+' ('+x.name+')';};
+ // Do not change existing team submission policy in this reporting patch.
  return {ready:required.length>0&&!missing.length&&!errors.length,total:required.length,submitted:required.length-missing.length,
  teacherTotal:teachers.length,teacherDone:teachers.filter(function(x){return x.done===x.total;}).length,teachers:teachers,
- missing:missing.map(function(x){return x.className+' – '+x.subject+' ('+x.name+')';}),errors:errors};
+ missing:missing.map(label),errors:errors,supplemental:{total:supplemental.length,submitted:supplemental.length-suppMissing.length,teacherTotal:suppTeachers.length,teacherDone:suppTeachers.filter(function(x){return x.done===x.total;}).length,missing:suppMissing.map(label),drafts:active.filter(function(x){var p=allowed[hvaKTLPccmKey_(x.className,x.subject)];return p&&!p.required&&x.status==='DRAFT'&&hvaKTLNameKey_(p.username)===hvaKTLNameKey_(x.username);}).length}};
 }
 
 // Under the existing script lock: notify once per exact completed set, never auto-submit.
