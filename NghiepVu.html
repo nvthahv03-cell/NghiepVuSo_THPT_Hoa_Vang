@@ -1187,4 +1187,5 @@ $('hva-space-back').addEventListener('click',returnToSpaces);
 $('hva-portal-back').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(current||location.hash.startsWith('#space=')){returnToSpaces()}else{location.assign('./index.html')}},true);
 window.addEventListener('hashchange',()=>open(location.hash.slice(1).replace(/^space=/,''),true));
 open(location.hash.slice(1).replace(/^space=/,''),false);
-})();</script></body></html>
+})();</script><script defer src="./HVA_Admin_Test.js?v=20261211-r1"></script>
+</body></html>
