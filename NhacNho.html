@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nhắc nhở công vụ | HVA-EDOS</title>
+<title>Theo dõi công vụ | HVA-EDOS</title>
 <style>
 :root{--navy:#10365d;--blue:#1262a3;--cyan:#e8f7fc;--line:#dbe5ee;--text:#19334c;--muted:#60758a;--red:#b42332}
 *{box-sizing:border-box}body{margin:0;background:#f2f6fa;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--text)}
@@ -166,8 +166,8 @@ body{background:#f0f5fa}.shell{max-width:1220px;margin:10px auto;padding:0 12px 
 </style></head>
 <body>
 <div class="shell">
-<header class="head" aria-label="Điều hành nhắc nhở công vụ">
- <div class="head-main"><div class="head-icon" aria-hidden="true">✓</div><div class="head-titles"><div class="eyebrow">TRƯỜNG THPT HÒA VANG</div><h1>NHẮC NHỞ CÔNG VỤ</h1><p>Lập dự thảo và chuyển Trung tâm Phát hành</p></div></div>
+<header class="head" aria-label="Theo dõi công vụ">
+ <div class="head-main"><div class="head-icon" aria-hidden="true">✓</div><div class="head-titles"><div class="eyebrow">TRƯỜNG THPT HÒA VANG</div><h1>THEO DÕI CÔNG VỤ</h1><p>Nhắc nhở công vụ và tiếp nhận hồ sơ trực tiếp</p></div></div>
  <button type="button" class="hva-remind-close" id="hvaRemindClose" aria-label="Đóng cửa sổ nhắc nhở" title="Đóng cửa sổ">×</button><div class="head-user" id="headUser" aria-live="polite"><span class="head-user-dot" aria-hidden="true"></span><span id="headUserText">Đang xác thực người truy cập…</span></div>
 </header>
 <div class="layout">
@@ -310,7 +310,7 @@ function nvsReminderBGHGuard(){
   const role=foldRole(user.vaiTro||user.role);
   if(!token||!validSession){location.replace('./index.html');return false;}
   if(!(/hieu truong|pho hieu truong|ban giam hieu/.test(job)||/^(bgh|hieu_truong|pho_hieu_truong|admin|quantri)$/.test(role))){
-    document.body.innerHTML='<main style="font:16px Arial;max-width:520px;margin:12vh auto;padding:28px;text-align:center"><h2>Không có quyền truy cập</h2><p>Chức năng quản lý Nhắc nhở công vụ chỉ dành cho Ban Giám hiệu.</p><a href="./index.html">Quay về NVS</a></main>';
+    document.body.innerHTML='<main style="font:16px Arial;max-width:520px;margin:12vh auto;padding:28px;text-align:center"><h2>Không có quyền truy cập</h2><p>Chức năng Theo dõi công vụ chỉ dành cho Ban Giám hiệu.</p><a href="./index.html">Quay về NVS</a></main>';
     return false;
   }
   return true;
