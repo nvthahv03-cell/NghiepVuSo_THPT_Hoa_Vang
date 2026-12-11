@@ -95,7 +95,7 @@ function applyRegistration(){
  buildGrades(grade);if(!gradeSelect.value&&gradeSelect.options.length===2)gradeSelect.selectedIndex=1;
  buildClassSelect(gradeSelect.value,cls,sub);if(!classSelect.value&&classSelect.options.length===2){classSelect.selectedIndex=1;buildSubjects(sub);}if(!subjectSelect.value&&subjectSelect.options.length===2)subjectSelect.selectedIndex=1;
  syncClassSession();
- const note=$('a31TkbSource');if(note)note.textContent=registration?.error?'Chưa xác minh được TKB: '+registration.error:registration?.version==='A31_TKB_R2'?(registration.source+' · '+(slots().length?sortedUnique(slots().map(s=>s.className)).length+' lớp có tiết kiểm tra không tập trung':'Không có tiết thuộc đợt kiểm tra trong nguồn TKB. Liên hệ TTCM nếu thiếu dữ liệu.')):'Chưa kết nối nguồn TKB; chưa thể đăng ký.';
+ const note=$('a31TkbSource');if(note)note.textContent=registration?.error?'Chưa xác minh được TKB: '+gvNotice(registration.error):registration?.version==='A31_TKB_R2'?('Thời khóa biểu · '+(slots().length?sortedUnique(slots().map(s=>s.className)).length+' lớp có tiết kiểm tra không tập trung':'Không có tiết thuộc đợt kiểm tra trong nguồn TKB. Liên hệ TTCM nếu thiếu dữ liệu.')):'Chưa kết nối nguồn TKB; chưa thể đăng ký.';
  paintEligibility();updatePreview();
 }
 function isoToVi(s){
@@ -194,7 +194,7 @@ const sourceNote=document.createElement('p');sourceNote.id='a31TkbSource';source
 $('a21ActorName')?.parentElement?.insertAdjacentElement('afterend',sourceNote);sourceNote.after(info);
 const relogin=$('a21LoginAgain');
 let requestId=0;
-function status(s,err=false){info.textContent=s;info.style.color=err?'#a22732':'#086e57';}
+function status(s,err=false){info.textContent=gvNotice(s);info.style.color=err?'#a22732':'#086e57';}
 function auth(){
  const a=window.HVAPersonnel?.ensureAuth?.();
  if(!a||!a.getSessionState().validLocal)throw Error('Phiên EDOS hết hạn, đăng nhập lại tại trang chủ.');
@@ -222,6 +222,16 @@ function sync(){
   submissionPanel?.classList.add('hidden');
  }
 }
+function gvNotice(message){
+ const s=String(message||'').trim();
+ if(!s)return '';
+ if(/\b(?:AUTH_REQUIRED|SESSION_INVALID)\b/i.test(s))return 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại EDOS.';
+ if(/\b(?:backend|frontend|router|JSONP?|HTTP|API|payload|callback|endpoint|deploy|Web App|Apps Script|Script Properties|sessionToken|requestId|TypeError|ReferenceError|SyntaxError|Failed to fetch|NetworkError|Unexpected token|module\s+\d+|action\s+(?:GET|POST))\b|\bktSchedule\w+\b|\bA31_[A-Z0-9_]+\b/i.test(s)){
+  console.warn('[A.3.1] Chi tiết kỹ thuật:',s);
+  return 'Hệ thống chưa xác nhận thao tác. Vui lòng kiểm tra lại dữ liệu hoặc liên hệ quản trị.';
+ }
+ return s;
+}
 function getJsonp(action,params={}){
  const token=auth();
  return new Promise((resolve,reject)=>{
@@ -231,15 +241,15 @@ function getJsonp(action,params={}){
   for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
   const s=document.createElement('script');let timer,done=false;
   function clean(){clearTimeout(timer);s.remove();try{delete window[cb]}catch(_){}}
-  window[cb]=data=>{if(done)return;done=true;clean();if(!data?.ok||!data?.success)reject(Error(data?.message||'Backend chưa có tuyến '+action));else resolve(data)};
-  s.onerror=()=>{if(done)return;done=true;clean();reject(Object.assign(Error('Không tải được phản hồi JSONP từ Backend V5.'),{transport:true}))};
+  window[cb]=data=>{if(done)return;done=true;clean();if(!data?.ok||!data?.success)reject(Error(gvNotice(data?.message)||'Hệ thống chưa hỗ trợ thao tác này.'));else resolve(data)};
+  s.onerror=()=>{if(done)return;done=true;clean();reject(Object.assign(Error('Chưa kết nối được hệ thống.'),{transport:true}))};
   // Nếu Router trả JSON thông thường thay vì JSONP, script tải xong nhưng
   // không gọi callback. Báo chính xác thay vì treo thông báo "Đang tải".
   s.onload=()=>{if(done)return;setTimeout(()=>{
    if(done)return;done=true;clean();
-   reject(Object.assign(Error('Backend không trả callback JSONP.'),{transport:true}));
+   reject(Object.assign(Error('Chưa nhận được phản hồi từ hệ thống.'),{transport:true}));
   },300)};
-  timer=setTimeout(()=>{if(done)return;done=true;clean();reject(Object.assign(Error('Backend quá thời gian phản hồi JSONP.'),{transport:true}))},20000);
+  timer=setTimeout(()=>{if(done)return;done=true;clean();reject(Object.assign(Error('Hệ thống phản hồi chậm. Vui lòng thử lại.'),{transport:true}))},20000);
   s.src=url.toString();document.head.appendChild(s);
  });
 }
@@ -253,10 +263,10 @@ async function get(action,params={}){
   try{
    let response;
    try{response=await fetch(url.toString(),{method:'GET',cache:'no-store',signal:ac.signal});}
-   catch(e){throw Error(first.message+' Kênh GET dự phòng cũng không kết nối được. Kiểm tra Web App đã Deploy, URL /exec, quyền truy cập và cấp quyền Apps Script.');}
-   if(!response.ok)throw Error('Backend trả HTTP '+response.status+'. Kiểm tra Web App và quyền truy cập.');
-   let d;try{d=await response.json();}catch(e){throw Error('Backend không trả JSON hợp lệ. Kiểm tra phiên bản Deploy và quyền truy cập Web App.');}
-   if(!d?.ok||!d?.success)throw Error(d?.message||'Backend chưa xác nhận tuyến '+action);
+   catch(e){throw Error('Chưa kết nối được hệ thống. Vui lòng tải lại dữ liệu hoặc liên hệ quản trị.');}
+   if(!response.ok)throw Error('Chưa tải được dữ liệu. Vui lòng thử lại hoặc liên hệ quản trị.');
+   let d;try{d=await response.json();}catch(e){throw Error('Chưa nhận được dữ liệu hợp lệ. Vui lòng liên hệ quản trị.');}
+   if(!d?.ok||!d?.success)throw Error(gvNotice(d?.message)||'Hệ thống chưa xác nhận thao tác.');
    return d;
   }finally{clearTimeout(timer);}
  }
@@ -264,8 +274,8 @@ async function get(action,params={}){
 async function post(action,data){
  const sessionToken=auth();
  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,sessionToken,...data})});
- if(!r.ok)throw Error('Máy chủ HTTP '+r.status);
- const d=await r.json();if(!d?.ok||!d?.success)throw Error(d?.message||'Backend chưa xác nhận lưu lịch.');return d;
+ if(!r.ok)throw Error('Chưa nhận được phản hồi xác nhận. Kiểm tra lại danh sách trước khi thực hiện lại.');
+ const d=await r.json();if(!d?.ok||!d?.success)throw Error(gvNotice(d?.message)||'Hệ thống chưa xác nhận lưu lịch.');return d;
 }
 function localCheck(r){
  const problems=[];
@@ -321,7 +331,7 @@ function updatePreview(){
   p.start?(p.start+(p.end&&p.end!==p.start?'–'+p.end:'')):'—',
   p.assessment,(roomTypes[p.roomType]||'Phòng học')+(p.room?' – '+p.room:'')
  ].map(x=>'<td>'+esc(x||'—')+'</td>').join('')+'</tr>';
- flag.textContent=issues.length?'Có lỗi cần sửa':incomplete?'Chưa đủ thông tin':'Sẵn sàng kiểm tra trên Backend';
+ flag.textContent=issues.length?'Có lỗi cần sửa':incomplete?'Chưa đủ thông tin':'Sẵn sàng kiểm tra lịch';
  flag.style.color=issues.length?'#ab3032':incomplete?'#70511d':'#096947';
  warning.textContent=issues.length?issues.join(' • '):
   incomplete?'Điền đầy đủ các trường có dấu * trước khi lưu.':'';
@@ -348,8 +358,8 @@ function render(){
  ktExportHost.hidden=!ready||!actor?.username;
  if(!ready){table.textContent='Chưa kết nối bảng lịch chung toàn trường.';return;}
  const rows=remote.filter(x=>x.username===actor?.username);
- if(!rows.length){table.textContent=registration?.eligibility==='NOT_REQUIRED'?'':'Thầy/cô chưa đăng ký lịch kiểm tra nào trên Backend.';ktExportHost.hidden=!slots().length;return;}
- table.innerHTML='<strong>Đăng ký của tôi (dữ liệu Backend)</strong>'+rows.map(x=>`
+ if(!rows.length){table.textContent=registration?.eligibility==='NOT_REQUIRED'?'':'Thầy/cô chưa đăng ký lịch kiểm tra nào.';ktExportHost.hidden=!slots().length;return;}
+ table.innerHTML='<strong>Đăng ký của tôi</strong>'+rows.map(x=>`
  <div class="a21-schedule-entry"><span><b>${esc(x.className)} – ${esc(x.subject)}</b> · ${esc(displayDate(x.date))} · ${esc(x.session)} · Tiết ${esc(x.start)}–${esc(x.end)} · ${esc(x.room||'Chưa có phòng')}
  <small style="display:block;color:#52738d;line-height:1.6">${approvalText(x)}</small></span>
 </div>`).join('');
@@ -370,21 +380,21 @@ async function refreshData(token){
   auth();
   const d=await get('ktScheduleList',{registrationContext:1});
   if(turn!==requestId||!byCode()||auth()!==token)return;
-  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Backend chưa trả đủ thông tin tài khoản giáo viên.');registration=d.registration||null;registrationWindow=d.window||null;windowReceivedAt=Date.now();updateActorCard(actor);applyRegistration();testSetAllowed(actor.testAllowed===true);
+  remote=d.items||[];actor=d.actor||{};if(!actor.username||!(actor.name||actor.hoTen)||!(actor.team||actor.toBoPhan))throw Error('Chưa xác minh đầy đủ thông tin giáo viên.');registration=d.registration||null;registrationWindow=d.window||null;windowReceivedAt=Date.now();updateActorCard(actor);applyRegistration();testSetAllowed(actor.testAllowed===true);
   ready=registration?.version==='A31_TKB_R2'&&!registration.error;
   loading=false;loadedAt=ready?Date.now():0;loadedSession=ready?token:'';
   if(quickEntry)quickEntry.hidden=!ready||!slots().length||!canRegister();
   paintWindow();paintEligibility();render();
-  status(ready?'':registration?.error||'Backend chưa triển khai đối chiếu TKB A.3.1. Không thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready||!slots().length||!canRegister(!!editingId);
+  status(ready?'':gvNotice(registration?.error)||'Chưa đối chiếu được thời khóa biểu. Chưa thể lưu đăng ký.',!ready);$('a21ConnectionActions').hidden=ready;$('a21SaveDraft').disabled=!ready||!slots().length||!canRegister(!!editingId);
   if(ready)openQuickOnEntry();
  }catch(e){
   if(turn!==requestId)return;
   ready=false;loading=false;loadedAt=0;loadedSession='';registration=null;applyRegistration();render();updateActorCard(null);$('a21ConnectionActions').hidden=false;void testProbe(turn);
-  const msg=String(e.message||e);
+  const msg=gvNotice(e.message||e);
   const expired=/phiên.*(?:hết hạn|không hợp lệ|chưa hợp lệ)|cần đăng nhập|AUTH_REQUIRED|SESSION_INVALID/i.test(msg);
   if(relogin)relogin.hidden=!expired;
   status((expired?'Cần đăng nhập lại EDOS: ':'Chưa kết nối được dữ liệu lịch chung: ')+msg+
-  (expired?'':' Không ghi nhận đăng ký cho đến khi Backend xác nhận.'),true);
+  (expired?'':' Chưa thể ghi nhận đăng ký.'),true);
  }
 }
 $('a21RetryConnection')?.addEventListener('click',refresh);
@@ -460,14 +470,12 @@ form.addEventListener('submit',async e=>{
   // Preserve the form and verify both the POST result and subsequent GET.
   const ack=data.item||{};
   if(!ack.id||String(ack.id)!==String(r.id||ack.id)||String(ack.room||'').trim()!==r.room){
-   throw Error('Backend đang dùng module 35 cũ hoặc không ghi phòng. Phòng '+r.room+
-    ' chưa được xác nhận. Giữ nguyên biểu mẫu; cần cập nhật module 35 trên Apps Script V5 và triển khai New version.');
+   throw Error('Chưa xác nhận được phòng '+r.room+'. Thông tin đang nhập được giữ nguyên. Vui lòng kiểm tra danh sách đã lưu hoặc liên hệ quản trị.');
   }
   await refresh();
   const saved=remote.find(x=>x.id===ack.id&&x.username===actor?.username);
   if(!ready||!saved||String(saved.room||'').trim()!==r.room){
-   throw Error('Backend phản hồi nhưng đọc lại không thấy phòng '+r.room+
-    ' của đúng lịch. Không tự xoá thông tin; kiểm tra module 35 và phiên bản triển khai.');
+   throw Error('Chưa kiểm tra được phòng '+r.room+' trong lịch đã lưu. Không đăng ký lại trước khi kiểm tra danh sách; vui lòng liên hệ quản trị.');
   }
   editingId='';editingVersion='';delete form.dataset.editingLegacy;
   if($('a21SaveDraft'))$('a21SaveDraft').textContent='Lưu nháp trên EDOS';
@@ -487,7 +495,7 @@ form.addEventListener('change',()=>{suggestions.replaceChildren();});
 suggestBtn.onclick=async()=>{
  if(busy)return;
  suggestions.textContent='';
- if(!ready){suggestions.textContent='Chưa xác minh nguồn TKB và Backend.';return;}
+ if(!ready){suggestions.textContent='Chưa đối chiếu được thời khóa biểu và lịch kiểm tra chung.';return;}
  if(form.dataset.editingLegacy==='true'){suggestions.textContent='Lịch đã gửi chỉ được bổ sung phòng, không được thay đổi ca.';return;}
  const record={...currentDraft(),id:editingId,start:Number($('a21Start').value),end:Number($('a21End').value)};
  if(!record.className||!record.subject||!record.room||!record.assessment||!record.start||!record.end||record.start>record.end){suggestions.textContent='Chọn lớp, môn, hình thức, phòng và khoảng tiết để xác định số tiết cần kiểm tra.';return;}
@@ -505,7 +513,7 @@ suggestBtn.onclick=async()=>{
     calendarClose();updatePreview();suggestions.textContent='Đã điền ca đề xuất. Rà soát và lưu nháp nếu phù hợp.';};
    suggestions.appendChild(b);
   });
- }catch(e){suggestions.textContent='Chưa lấy được đề xuất: '+e.message;}finally{busy=false;suggestBtn.disabled=false;}
+ }catch(e){suggestions.textContent='Chưa lấy được đề xuất: '+gvNotice(e.message);}finally{busy=false;suggestBtn.disabled=false;}
 };
 
 /* A.3.1 R3 — weekly matrix. Server evaluates each candidate; no client-only reservation. */
@@ -596,7 +604,7 @@ function drawMatrix(data,key,seq,turn){
 async function matrixLoad(){
  if(!matrixPanel||!matrixTables)return;
  matrixPanel.hidden=false;matrixInvalidate();
- if(!ready){matrixSetMsg('Chưa xác minh được nguồn TKB và Backend.',true);return;}
+ if(!ready){matrixSetMsg('Chưa đối chiếu được thời khóa biểu và lịch kiểm tra chung.',true);return;}
  if(form.dataset.editingLegacy==='true'){matrixSetMsg('Lịch đã gửi chỉ được bổ sung phòng; không được thay đổi ca.',true);return;}
  if(busy){matrixSetMsg('Đang xử lý yêu cầu khác. Bấm Kiểm tra lại sau khi hoàn tất.',true);return;}
  const record={...currentDraft(),id:editingId};
@@ -608,9 +616,9 @@ async function matrixLoad(){
   const d=await post('ktScheduleSuggest',{record,view:'matrix',week:matrixWeek.value,length:Number(matrixLength.value)});
   if(seq!==matrixSeq||turn!==requestId||key!==matrixKey())return;
   const m=d.matrix;
-  if(m?.version!=='A31_MATRIX_R3'||m.week!==matrixWeek.value||m.length!==Number(matrixLength.value)||!Array.isArray(m.dates)||m.dates.length!==7||!Array.isArray(m.cells)||m.cells.length!==70)throw Error('Backend chưa trả đủ dữ liệu ma trận A.3.1.');
+  if(m?.version!=='A31_MATRIX_R3'||m.week!==matrixWeek.value||m.length!==Number(matrixLength.value)||!Array.isArray(m.dates)||m.dates.length!==7||!Array.isArray(m.cells)||m.cells.length!==70)throw Error('Chưa tải đầy đủ bảng chọn lịch kiểm tra.');
   drawMatrix(m,key,seq,turn);
- }catch(e){if(seq===matrixSeq)matrixSetMsg('Chưa tải được ma trận: '+e.message,true);}
+ }catch(e){if(seq===matrixSeq)matrixSetMsg('Chưa tải được ma trận: '+gvNotice(e.message),true);}
  finally{busy=false;}
 }
 if(matrixOpen){
@@ -632,7 +640,7 @@ function testInvalidate(){testSeq++;testCheckSeq++;if(testTables){testTables.rep
 function testClose(){testInvalidate();testRoster=[];if(testDialog?.open)testDialog.close();}
 function testSetAllowed(allowed){testCap=allowed===true;if(testEntry)testEntry.hidden=!testCap;if(!testCap)testClose();}
 async function testProbe(turn){try{const d=await post('ktScheduleSuggest',{view:'testCapability'});if(turn===requestId&&byCode())testSetAllowed(d.mode==='A31_TEST_R1'&&d.readOnly===true);}catch(_){if(turn===requestId)testSetAllowed(false);}}
-function testValidate(d){if(d?.mode!=='A31_TEST_R1'||d.readOnly!==true)throw Error('Backend chưa triển khai tuyến kiểm thử chỉ đọc.');return d;}
+function testValidate(d){if(d?.mode!=='A31_TEST_R1'||d.readOnly!==true)throw Error('Chưa kết nối được chức năng kiểm thử.');return d;}
 function testPerson(){return testRoster.find(t=>t.username===testTeacher.value);}
 function testClassOptions(){
  testClass.replaceChildren(new Option('Chọn lớp – môn',''));const t=testPerson();
@@ -645,7 +653,7 @@ async function testCatalog(){
   testRoster=Array.isArray(d.teachers)?d.teachers:[];testTeacher.replaceChildren(new Option('Chọn giáo viên',''));let group=null,last='';
   testRoster.forEach(t=>{if(!group||last!==t.team){group=document.createElement('optgroup');group.label=t.team;testTeacher.append(group);last=t.team;}group.append(new Option(t.name,t.username));});
   testTeacher.disabled=!testRoster.length;testMsg(testRoster.length?'Đã tải '+testRoster.length+' giáo viên có lớp/môn phù hợp trong nguồn TKB.':'Không có giáo viên phù hợp trong nguồn TKB.',!testRoster.length);
- }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa tải được danh mục: '+e.message,true);}
+ }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa tải được danh mục: '+gvNotice(e.message),true);}
 }
 function testPayload(view,extra={}){
  const t=testPerson(),x=t?.classes?.[Number(testClass.value)];
@@ -683,7 +691,7 @@ async function testRun(view){
   if(view==='testMatrix'){testDrawMatrix(d.matrix,seq);return;}
   const rows=Array.isArray(d.suggestions)?d.suggestions:[];testMsg(rows.length?'Chọn một ca để kiểm tra lại.':p.scenario==='REAL'?'Không tìm được ca phù hợp với dữ liệu hiện có.':'Kịch bản giả lập tạo xung đột ở mọi ca; không có đề xuất.');
   testResult.style.color='#17467b';rows.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=displayDate(x.date)+' · '+x.session+' · Tiết '+x.start+'–'+x.end;b.onclick=()=>{if(seq===testSeq&&testDialog.open)void testCheck(x,seq);};testResult.append(b);});
- }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa thực hiện được kiểm thử: '+e.message,true);}
+ }catch(e){if(seq===testSeq&&testDialog.open)testMsg('Chưa thực hiện được kiểm thử: '+gvNotice(e.message),true);}
 }
 if(testEntry&&testDialog){
  $('a31TestRoom').replaceChildren(...Array.from($('a21Room').options).map(o=>new Option(o.textContent,o.value)));
@@ -856,7 +864,7 @@ async function qRequestEdit(row){
  const owner=qOwner,seq=qSeq;qConfirming=true;let reason='';
  try{reason=await editReasonDialog(row);}finally{qConfirming=false;}
  if(!reason||!qAlive(seq)||!canRegister(true))return;qBusy=true;qRenderConfigs();qRenderPending();
- try{const d=await post('ktScheduleSave',{view:'requestEdit',recordId:row.id,reason});await qReloadWorkspace(owner,d.message||'Đã gửi đề nghị sửa.');}catch(e){qMsg(e.message,true);}finally{qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
+ try{const d=await post('ktScheduleSave',{view:'requestEdit',recordId:row.id,reason});await qReloadWorkspace(owner,d.message||'Đã gửi đề nghị sửa.');}catch(e){qMsg(gvNotice(e.message),true);}finally{qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
 }
 async function qSendAll(drafts){
  if(!ready||qBusy||qConfirming||qEdit||qPending.length||!canRegister()||qMode!=='real'||!drafts.length)return;
@@ -867,8 +875,8 @@ async function qSendAll(drafts){
  try{for(const row of drafts){if(!qAlive(seq)||!canRegister()||row.username!==owner||row.status!=='DRAFT')throw Error('Phiên hoặc thời hạn đăng ký đã thay đổi.');
   qMsg('Đang gửi '+(done+1)+'/'+drafts.length+' ca…');const d=await post('ktScheduleSave',{sendId:row.id,expectedUpdatedAt:row.updatedAt||'',requestId:txId('send',[row.id,row.updatedAt])});
   if(d.item?.id!==row.id||!['WAIT_TTCM','WAIT_BGH','APPROVED'].includes(d.item.status))throw Error('Máy chủ chưa xác nhận lịch '+row.className);done++;
- }}catch(e){error=e.message;}
- finally{try{await qReloadWorkspace(owner,'Máy chủ xác nhận '+done+'/'+drafts.length+' ca đã gửi. '+(error?'Dừng tại lỗi: '+error+'; kiểm tra lại trạng thái trước khi gửi tiếp.':''));}catch(e){qMsg('Đã nhận xác nhận '+done+' ca; chưa tải lại được lịch. Không gửi lại trước khi làm mới dữ liệu. '+e.message,true);ready=false;}qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
+ }}catch(e){error=gvNotice(e.message);}
+ finally{try{await qReloadWorkspace(owner,'Máy chủ xác nhận '+done+'/'+drafts.length+' ca đã gửi. '+(error?'Dừng tại lỗi: '+error+'; kiểm tra lại trạng thái trước khi gửi tiếp.':''));}catch(e){qMsg('Đã nhận xác nhận '+done+' ca; chưa tải lại được lịch. Không gửi lại trước khi làm mới dữ liệu. '+gvNotice(e.message),true);ready=false;}qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();}}
 }
 function qConfigRecords(){
  const rows=qConfigs.filter(x=>x.checked).map(x=>({className:x.className,subject:x.subject,length:x.length,assessment:x.assessment,roomType:x.roomType,room:x.roomChoice==='OTHER'?String(x.other||'').trim():x.roomChoice}));
@@ -926,13 +934,13 @@ async function qLoad(){
   if(!qAlive(seq))return;
   if(qMode==='test')testValidate(d);if(m?.version!=='A31_QUICK_R1'||m.cells?.length!==70||m.dates?.length!==7||!Array.isArray(m.teachingSessions)||!m.teachingSessions.length)throw Error('Cần cập nhật module 35 mới nhất.');
   qMatrix=m;qMsg('Ma trận chung · '+qConfigs.filter(x=>x.checked).length+' lớp – môn · Bấm ô xanh để chọn, ô đỏ xem lý do. Chuyển tuần vẫn giữ các ca đã chọn.');
- }catch(e){if(qAlive(seq))qMsg(e.message,true);}
+ }catch(e){if(qAlive(seq))qMsg(gvNotice(e.message),true);}
  finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 async function qCheck(){
  if(qBusy||!qPending.length)return;const seq=qSeq;qBusy=true;qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);qMsg('Đang kiểm tra tất cả ca đã chọn…');
- try{let d;if(qEdit){const row=qPending[0],pair={...row,length:Number(row.end)-Number(row.start)+1},m=await qEditMatrix(pair,qWeekFor(row.date));if(!m.cells.some(c=>c.date===row.date&&c.session===row.session&&c.start===row.start&&c.end===row.end&&c.state==='AVAILABLE'))throw Error('Ca sửa không còn phù hợp. Mở lại ma trận.');d={checked:1};}else d=await qRequest('quickCheck',{pending:qPending});if(!qAlive(seq))return;if(qMode==='test')testValidate(d);if(d.checked!==qPending.length)throw Error('Backend chưa xác nhận đủ số ca.');qMsg('ĐẠT: '+d.checked+' ca hợp lệ tại thời điểm kiểm tra. Chưa ghi dữ liệu.');}
- catch(e){if(qAlive(seq))qMsg(e.message,true);}finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
+ try{let d;if(qEdit){const row=qPending[0],pair={...row,length:Number(row.end)-Number(row.start)+1},m=await qEditMatrix(pair,qWeekFor(row.date));if(!m.cells.some(c=>c.date===row.date&&c.session===row.session&&c.start===row.start&&c.end===row.end&&c.state==='AVAILABLE'))throw Error('Ca sửa không còn phù hợp. Mở lại ma trận.');d={checked:1};}else d=await qRequest('quickCheck',{pending:qPending});if(!qAlive(seq))return;if(qMode==='test')testValidate(d);if(d.checked!==qPending.length)throw Error('Hệ thống chưa xác nhận đủ số ca.');qMsg('ĐẠT: '+d.checked+' ca hợp lệ tại thời điểm kiểm tra. Chưa ghi dữ liệu.');}
+ catch(e){if(qAlive(seq))qMsg(gvNotice(e.message),true);}finally{qBusy=false;if(qAlive(seq)){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 let qConfirming=false;
 async function qConfirm(title,message,accept){
@@ -950,9 +958,9 @@ async function qSave(){
  try{
   const d=edit?await post('ktScheduleSave',{record:{...records[0],id:edit.id},expectedUpdatedAt:edit.updatedAt||'',requestId:txId('edit',[edit.id,edit.updatedAt,records[0]])}):await post('ktScheduleSave',{view:'quickBatch',records,requestId:txId('quick',records)});if(!qAlive(seq))return;
   if(edit){if(d.item?.id!==edit.id||d.item?.status!=='DRAFT'||d.item?.username!==owner)throw Error('Máy chủ chưa xác nhận sửa đúng lịch.');d.items=[d.item];}
-  if(!Array.isArray(d.items)||d.items.length!==records.length||d.items.some(x=>!x.id||x.status!=='DRAFT'||x.username!==qOwner))throw Error('Backend chưa xác nhận đầy đủ. Kiểm tra danh sách đã lưu trước khi thử lại.');
-  const ids=d.items.map(x=>x.id);try{await qReloadWorkspace(owner,'Máy chủ đã xác nhận lưu '+ids.length+' ca. Rà soát thẻ lịch và bấm GỬI TTCM TẤT CẢ khi hoàn thành.');if(!ready||!ids.every((id,i)=>remote.some(r=>r.id===id&&r.username===owner&&r.status==='DRAFT'&&['className','subject','date','session','start','end','room','assessment','roomType'].every(k=>String(r[k]??'')===String(records[i][k]??'')))))throw Error('Chưa đọc lại đúng nội dung các lịch đã lưu.');}catch(e){ready=false;qMsg('Máy chủ đã xác nhận lưu, nhưng chưa đọc lại đầy đủ. Đóng và làm mới dữ liệu; không đăng ký lại. '+e.message,true);}
- }catch(e){if(qAlive(seq))qMsg('Chưa xác nhận lưu: '+e.message+' Không tự gửi lại; kiểm tra danh sách đã lưu nếu mất kết nối.',true);}
+  if(!Array.isArray(d.items)||d.items.length!==records.length||d.items.some(x=>!x.id||x.status!=='DRAFT'||x.username!==qOwner))throw Error('Hệ thống chưa xác nhận đầy đủ. Kiểm tra danh sách đã lưu trước khi thử lại.');
+  const ids=d.items.map(x=>x.id);try{await qReloadWorkspace(owner,'Máy chủ đã xác nhận lưu '+ids.length+' ca. Rà soát thẻ lịch và bấm GỬI TTCM TẤT CẢ khi hoàn thành.');if(!ready||!ids.every((id,i)=>remote.some(r=>r.id===id&&r.username===owner&&r.status==='DRAFT'&&['className','subject','date','session','start','end','room','assessment','roomType'].every(k=>String(r[k]??'')===String(records[i][k]??'')))))throw Error('Chưa đọc lại đúng nội dung các lịch đã lưu.');}catch(e){ready=false;qMsg('Máy chủ đã xác nhận lưu, nhưng chưa đọc lại đầy đủ. Đóng và làm mới dữ liệu; không đăng ký lại. '+gvNotice(e.message),true);}
+ }catch(e){if(qAlive(seq))qMsg('Chưa xác nhận lưu: '+gvNotice(e.message)+' Không tự gửi lại; kiểm tra danh sách đã lưu nếu mất kết nối.',true);}
  finally{qBusy=false;if(quickDialog.open&&qOwner===owner){qRenderConfigs();qRenderPending();if(qMatrix)qDraw(qMatrix);}}
 }
 function qClose(force=false){
