@@ -904,14 +904,14 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
 <section class="panel" id="a21SchedulePanel" hidden aria-label="Đăng ký lịch kiểm tra các môn không tập trung">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Đăng ký lịch kiểm tra không tập trung</h2><button type="button" id="a21ScheduleClose" class="secondary">Đóng</button></div>
  
- <div id="a31QuickEntry" hidden class="a31-test-entry"><button type="button" id="a31QuickOpen" class="a31-quick-primary">ĐĂNG KÝ NHANH NHIỀU LỚP</button><span>Chọn lớp – môn, điều chỉnh số tiết, phòng và mở ma trận chung.</span></div>
+ <div id="a31QuickEntry" hidden class="a31-test-entry"><button type="button" id="a31QuickOpen" class="a31-quick-primary">ĐĂNG KÝ NHANH NHIỀU LỚP</button><span>Chọn lớp – môn, hình thức kiểm tra, đánh giá, số tiết và phòng trước khi chọn ca.</span></div>
  <dialog id="a31QuickDialog" aria-labelledby="a31QuickTitle">
   <div class="a31-test-head"><div><strong id="a31QuickTitle">ĐĂNG KÝ NHANH NHIỀU LỚP</strong><small id="a31QuickActor"></small></div><button type="button" id="a31QuickClose">Đóng</button></div>
   <div class="a31-test-body">
    <div id="a31QuickWarning" class="a31-test-warning" hidden>KIỂM THỬ – chỉ đọc, không lưu CSDL, không gửi TTCM.</div>
    <div class="a31-quick-heading"><strong>01 · CHỌN LỚP – MÔN</strong><label><input type="checkbox" id="a31QuickAll" checked> Chọn tất cả môn chính</label><span id="a31QuickCount"></span></div>
    <div id="a31QuickPairs"></div>
-   <p class="a31-matrix-note">Môn chính khóa: gợi ý 1 tiết và phòng học của lớp. GDTC, GDQP–AN: chọn địa điểm kiểm tra phù hợp theo TKB trái buổi. GV rà soát số tiết, hình thức và địa điểm trước khi mở ma trận.</p>
+   <p class="a31-matrix-note">Môn chính khóa: gợi ý 1 tiết và phòng học của lớp. GDTC, GDQP–AN: chọn địa điểm kiểm tra phù hợp theo TKB trái buổi. Chọn hình thức kiểm tra, đánh giá riêng cho từng lớp – môn theo kế hoạch của tổ chuyên môn trước khi mở ma trận.</p>
    <div class="a31-quick-heading"><strong>02 · CHỌN CA TRÊN MA TRẬN CHUNG</strong></div>
    <div class="a31-matrix-controls"><label>Tuần<select id="a31QuickWeek"><option value="2026-12-14">14/12 – 20/12/2026</option><option value="2026-12-21">21/12 – 27/12/2026</option><option value="2026-12-28">28/12/2026 – 03/01/2027</option><option value="2027-01-04">04/01 – 09/01/2027 (sau 05/01 chỉ GDTC, GDQP–AN)</option></select></label><button type="button" id="a31QuickMatrix" class="a31-quick-primary">MỞ MA TRẬN / KIỂM TRA LẠI</button></div>
    <p id="a31QuickStatus" role="status" aria-live="polite"></p><div id="a31QuickTables" class="a31-matrix-section" hidden></div>
@@ -920,7 +920,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
    <p class="a31-matrix-note">Ca viền cam chưa ghi CSDL. Lưu nháp, sửa lịch và gửi TTCM ngay trong giao diện này. Sau khi gửi, chỉ sửa khi được phép.</p>
   </div>
  </dialog>
- <div id="a31TestEntry" hidden class="a31-test-entry"><button type="button" id="a31TestOpen">KIỂM THỬ NGHIỆP VỤ</button><span>Dành cho BGH/Admin · Chỉ mô phỏng, không ghi CSDL</span></div>
+ <div id="a31TestEntry" hidden inert style="display:none!important" class="a31-test-entry"><button type="button" id="a31TestOpen">KIỂM THỬ NGHIỆP VỤ</button><span>Dành cho BGH/Admin · Chỉ mô phỏng, không ghi CSDL</span></div>
  <dialog id="a31TestDialog" aria-labelledby="a31TestTitle">
   <div class="a31-test-head"><div><strong id="a31TestTitle">KIỂM THỬ A.3.1</strong><small>Đăng ký lịch kiểm tra không tập trung</small></div><button type="button" id="a31TestClose" aria-label="Đóng kiểm thử">Đóng</button></div>
   <div class="a31-test-body">
@@ -958,7 +958,7 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
   </div>
  </div><small id="a21DateHelp" class="a21-field-help">Định dạng Việt Nam: ngày/tháng/năm</small></div>
  <div><label for="a21Session">Buổi *</label><select id="a21Session" required><option value="">Chọn buổi</option><option>Sáng</option><option>Chiều</option></select></div>
- <div><label for="a21Assessment">Hình thức kiểm tra *</label><select id="a21Assessment" required><option value="">Chọn hình thức</option><option>Kiểm tra viết</option><option>Thực hành</option><option>Dự án / sản phẩm học tập</option><option>Hình thức khác</option></select></div>
+ <div><label for="a21Assessment">Hình thức kiểm tra, đánh giá *</label><select id="a21Assessment" required><option value="">Chọn hình thức</option><option>Kiểm tra viết</option><option>Thực hành</option><option>Dự án / sản phẩm học tập</option><option>Hình thức khác</option></select></div>
  <div><label for="a21Start">Tiết bắt đầu *</label><select id="a21Start" required><option value="">Chọn tiết</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
  <div><label for="a21End">Tiết kết thúc *</label><select id="a21End" required><option value="">Chọn tiết</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
  <div><label for="a21RoomType">Địa điểm kiểm tra *</label><select id="a21RoomType" required><option value="CLASSROOM">Phòng học của lớp</option><option value="COMPUTER">Phòng máy (Tin học)</option><option value="LAB">Phòng thí nghiệm / thực hành</option><option value="FUNCTION">Phòng chức năng khác</option><option value="OUTDOOR">Sân tập / khu vực ngoài trời</option></select></div>
@@ -1074,7 +1074,7 @@ window.hvaA21Dialog=function(title,message,acceptLabel,receipt=false){
 <script defer src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
 <script defer src="./NVS_A22_Controller.js?v=20261209-A43-recipients-r6"></script>
 <script defer src="./HVA_KT_ScheduleExport.js?v=20261211-gdtc-qpan-r1"></script>
-<script defer src="./NVS_A21_DangKyLichKT.js?v=20261211-gv-language-r1"></script>
+<script defer src="./NVS_A21_DangKyLichKT.js?v=20261211-assessment-r1"></script>
 <script defer src="./NVS_A41_HoSo.js?v=20261126-v9"></script>
 <style id="hva-a43-compact-style">
 #a43ConfirmDialog{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 36px);padding:0;border:1px solid #d1dff6;border-radius:16px;background:white;color:#173653;box-shadow:0 16px 60px #0b2e6350;font:15px/1.5 "Segoe UI",Arial,sans-serif;overflow:auto}#a43ConfirmDialog::backdrop{background:#102c5277}#a43ConfirmDialog .a43-confirm-head{position:sticky;top:0;z-index:2;padding:14px 20px;background:#1C6BFF;color:white}#a43ConfirmDialog .a43-confirm-brand{display:block!important;color:white!important;font-weight:800;font-size:18px}#a43ConfirmDialog .a43-confirm-brand b{color:#FF9B25}#a43ConfirmDialog .a43-confirm-title{display:block!important;color:white!important;font-size:16px;font-weight:800;margin:5px 0 0}#a43ConfirmDialog .a43-confirm-body{padding:18px 20px;overflow-wrap:anywhere}#a43ConfirmDialog .a43-confirm-label{font-weight:700;color:#1554c8;margin:12px 0 4px}#a43ConfirmDialog ol{margin:4px 0 12px;padding-left:23px}#a43ConfirmDialog .a43-confirm-links{display:flex;flex-wrap:wrap;gap:8px}#a43ConfirmDialog .a43-confirm-links a{display:inline-block;color:#1554c8;border:1px solid #b9d3fa;border-radius:8px;text-decoration:none;padding:8px 12px;font-weight:700;background:#f0f6ff}#a43ConfirmDialog .a43-confirm-note{background:#fff5e7;border-left:3px solid #FF9B25;padding:10px 12px;margin:14px 0 0}#a43ConfirmDialog .a43-confirm-actions{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;background:#fff;padding:14px 20px;border-top:1px solid #e1eaf7}#a43ConfirmDialog .a43-confirm-actions button{min-height:44px;border:1px solid #1C6BFF;border-radius:8px;padding:10px 18px;font:700 15px "Segoe UI",Arial,sans-serif;cursor:pointer}#a43ConfirmDialog .a43-confirm-yes{background:#1C6BFF;color:#fff}#a43ConfirmDialog .a43-confirm-no{background:#fff;color:#1554c8}@media(max-width:480px){#a43ConfirmDialog .a43-confirm-head,#a43ConfirmDialog .a43-confirm-body,#a43ConfirmDialog .a43-confirm-actions{padding:12px 14px}#a43ConfirmDialog .a43-confirm-actions button{flex:1}}
