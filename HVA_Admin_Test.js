@@ -13,7 +13,7 @@ async function check(){
  const t=token();if(!t){hide();return;}if(verified===t||loading)return;hide();loading=true;const epoch=++seq;
  try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);let r;try{r=await auth().postJson(API,{action:'a13HopCapabilities'},{signal:c.signal});}finally{clearTimeout(timer);}
  const d=await r.json();if(epoch===seq&&t===token()&&r.ok&&d.success===true&&d.version==='A13_HOP_R2'&&d.canReadAll===true){verified=t;button.hidden=false;}}
- catch(_){}finally{loading=false;}
+ catch(_){}finally{loading=false;if(t!==token()&&token())void check();}
 }
 function init(){
  if(document.getElementById('hva-admin-test-entry'))return;
@@ -31,7 +31,7 @@ function init(){
  window.addEventListener('storage',()=>{if(verified!==token()){seq++;hide();void check();}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(verified!==token())hide();void check();}});
  // Detect local login/logout without sending repeated authenticated requests.
- let observed='';setInterval(()=>{const t=token();if(t!==observed){observed=t;if(verified!==t){seq++;hide();void check();}}},1200);
+ let observed=token();setInterval(()=>{const t=token();if(t!==observed){observed=t;if(verified!==t){seq++;hide();void check();}}},1200);
  void check();
 }
 function boot(){if(window.HVAPersonnel?.ensureAuth){init();return;}const existing=[...document.scripts].find(x=>/\/HVA_Personnel\.js(?:\?|$)/.test(x.src));if(existing){existing.addEventListener('load',init,{once:true});if(window.HVAPersonnel?.ensureAuth)init();return;}const script=make('script');script.src='./HVA_Personnel.js?v=20261211-admin';script.onload=init;document.head.append(script);}
