@@ -351,7 +351,7 @@ window.HVA_QT_KT01_MOUNT=function(host){
 const node=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
 const button=(txt,fn)=>{const e=node('button',txt);e.type='button';e.onclick=fn;return e};
 const status=node('p','Đang tải dữ liệu - Thầy cô vui lòng không thao tác!');status.style.color='#b91c1c';status.setAttribute('role','status');host.append(status);
-const summary=node('div'),progress=node('div'),matrix=node('div'),toolbar=node('div'),detail=node('div'),warnings=node('div');toolbar.className='qc-toolbar';detail.hidden=true;warnings.hidden=true;matrix.hidden=true;host.append(summary,progress,toolbar,warnings,matrix,detail);
+const summary=node('div'),followup=node('div'),progress=node('div'),matrix=node('div'),toolbar=node('div'),detail=node('div'),warnings=node('div');toolbar.className='qc-toolbar';detail.hidden=true;warnings.hidden=true;matrix.hidden=true;host.append(summary,followup,progress,toolbar,warnings,matrix,detail);
 const labels={DRAFT:'Bản nháp',WAIT_TTCM:'Chờ TTCM',WAIT_BGH:'Chờ BGH',APPROVED:'Đã phê duyệt',RETURNED:'Trả lại',CANCELLED:'Đã hủy'};
 let rows=[],actor=null,full=false,loaded=false,epoch=0;
 const source=node('a','Mở Sheet nguồn');source.className='qc-link';source.href='https://docs.google.com/spreadsheets/d/1RU3RgDunFVTw316Bl1sYCk0JwHXH3sbMwzwN9-86VlA/edit#gid=2026120901';source.target='_blank';source.rel='noopener noreferrer';
@@ -435,6 +435,47 @@ try{
  function exportPrint(){check();if(exportBtn.disabled)return;if(!window.HVA_QUANTRI_ACCESS.viewer()||!loaded||actor.username!==currentActor||JSON.stringify(report().filter((_,i)=>i!==4))!==JSON.stringify(JSON.parse(captured).filter((_,i)=>i!==4))){hint.textContent='Dữ liệu hoặc phiên truy cập đã thay đổi. Hãy đóng và xem trước lại.';return}const w=window.open('','_blank');if(!w){hint.textContent='Trình duyệt chặn cửa sổ xuất.';return}const d=w.document;d.title=mode.value==='electronic'?'HVA_EDOS_KT01_Xac_nhan_noi_bo':'HVA_EDOS_KT01_Bao_cao_chua_ky';const st=d.createElement('style');st.textContent=printCSS;d.head.append(st);const b=d.createElement('button');b.className='kt-no-print';b.textContent='In / Lưu PDF (chọn Save as PDF, bỏ Headers and footers)';b.onclick=()=>w.print();d.body.append(b);try{paginate(d,d.body)}catch(e){w.close();hint.textContent=e.message;return}w.focus()}
  dialog.addEventListener('close',()=>{closed=true;verified=false;verifiedToken='';signedImage='';cccd.value='';file.value='';dialog.remove();});document.body.append(dialog);dialog.showModal();refresh();
 }catch(e){status.textContent=e.message}});
+// Read-only follow-up from verified PCCM gaps and saved records. Never treat a draft as unregistered.
+function followupData(data,all){
+ const teamRows=Array.isArray(data.pccmProgress)?data.pccmProgress:[];
+ const complete=data.mode==='KT01_ADMIN_R1'&&!data.pccmError&&teamRows.length>0&&teamRows.every(t=>Array.isArray(t.missing)&&t.supplemental&&Array.isArray(t.supplemental.missing));
+ const active=all.filter(x=>['DRAFT','WAIT_TTCM','WAIT_BGH','APPROVED'].includes(x.status));
+ const key=(team,cls,sub,name)=>norm([team,cls,sub,name].join('|')).replace(/\s+/g,' ').trim();
+ const saved=new Map(),drafts=[],missing=[],other=[];
+ for(const x of all){const k=key(x.team,x.className,x.subject,x.teacher||x.teacherName||x.name||x.hoTen||x.username);if(!saved.has(k))saved.set(k,[]);saved.get(k).push(x);if(x.status==='DRAFT')drafts.push({team:x.team,name:x.teacher||x.username,username:x.username,cls:x.className,sub:x.subject});}
+ if(complete)for(const t of teamRows){for(const line of [...t.missing,...t.supplemental.missing]){
+  const m=String(line).match(/^(.+?) – (.+) \(([^()]*)\)$/);
+  if(!m){other.push(String(line));continue;}
+  const [,cls,sub,name]=m;const found=saved.get(key(t.team,cls,sub,name))||[];
+  if(!found.length)missing.push({team:t.team,name,cls,sub});
+  else if(!found.some(x=>x.status==='DRAFT'))other.push(t.team+' · '+line+' — cần rà soát lịch đã lưu hoặc lịch trả lại.');
+ }}
+ const teams=teamRows.filter(t=>norm(t.team)!=='ban giam hieu').map(t=>{
+  const a=active.filter(x=>norm(x.team)===norm(t.team)),wait=a.filter(x=>x.status==='WAIT_TTCM').length,submitted=a.filter(x=>['WAIT_BGH','APPROVED'].includes(x.status)).length;
+  const pending=complete?[...missing,...drafts].filter(x=>norm(x.team)===norm(t.team)).length:null;
+  return {team:t.team,wait,submitted,pending,total:Number(t.total||0)+Number(t.supplemental?.total||0)};
+ }).filter(t=>t.total>0&&(t.wait>0||t.submitted===0||(t.pending||0)>0));
+ return {complete,missing,drafts,other,teams};
+}
+function renderFollowup(data){
+ followup.replaceChildren();const f=followupData(data,rows);
+ followup.style.cssText='margin:14px 0;border:1px solid #cbdcf5;border-radius:12px;padding:12px;background:#fff';
+ const h=node('h3','DANH SÁCH CẦN ĐÔN ĐỐC');h.style.cssText='color:#1556cb;margin:0 0 10px';followup.append(h);
+ const cards=node('div');cards.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px';followup.append(cards);
+ const panel=node('div');panel.hidden=true;panel.style.cssText='margin-top:12px;border-top:1px solid #dbe7f6;padding-top:10px';followup.append(panel);
+ const byTeacher=list=>{const groups=new Map();for(const x of list){const k=norm(x.team)+'|'+norm(x.username||x.name);if(!groups.has(k))groups.set(k,{team:x.team,name:x.name,items:[]});groups.get(k).items.push(x.cls+' – '+x.sub);}return [...groups.values()].sort((a,b)=>a.team.localeCompare(b.team,'vi')||a.name.localeCompare(b.name,'vi'));};
+ const drafts=byTeacher(f.drafts),missing=byTeacher(f.missing);
+ function show(title,heads,items,note){panel.hidden=false;panel.replaceChildren();const top=node('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px';top.append(node('strong',title),button('Thu gọn',()=>{panel.hidden=true;}));panel.append(top,node('p',note));if(!items.length){panel.append(node('p','Không có trường hợp trong phạm vi đã đối chiếu.'));return;}
+ const wrap=node('div');wrap.style.overflowX='auto';const t=node('table');t.style.cssText='width:100%;border-collapse:collapse;font-size:14px;min-width:520px';const head=node('thead'),tr=node('tr');for(const label of heads){const th=node('th',label);th.style.cssText='background:#1c6bff;color:white;padding:8px;text-align:left';tr.append(th);}head.append(tr);t.append(head);const tb=node('tbody');for(const item of items){const tr=node('tr');for(const value of item){const td=node('td',String(value));td.style.cssText='padding:8px;border-bottom:1px solid #dce7f5;white-space:pre-line;vertical-align:top';tr.append(td);}tb.append(tr);}t.append(tb);wrap.append(t);panel.append(wrap);}
+ function card(label,count,desc,color,fn,disabled=false){const b=button('',fn);b.disabled=disabled;b.style.cssText='padding:12px;text-align:left;border:1px solid #cbdcf5;border-radius:9px;background:#f8fbff;color:#173956;min-height:95px;white-space:normal';const n=node('strong',count);n.style.cssText='display:block;font-size:25px;color:'+color;b.append(node('span',label),n,node('small',desc));cards.append(b);}
+ card('GV lưu bản nháp',full?String(drafts.length):'—',full?f.drafts.length+' lớp – môn chưa gửi':'Chưa tải đủ bản nháp','#a45800',()=>show('GV ĐÃ LƯU NHÁP – CHƯA GỬI TTCM',['Giáo viên','Tổ / bộ phận','Số lớp – môn','Chi tiết'],drafts.map(x=>[x.name,x.team,x.items.length,x.items.join('\n')]),'Chỉ tính lịch ở trạng thái Bản nháp.'),!full);
+ card('GV còn lớp – môn chưa đăng ký',f.complete?String(missing.length):'—',f.complete?f.missing.length+' lớp – môn chưa có lịch':'Chưa đủ dữ liệu PCCM','#b91c1c',()=>show('GV CÒN LỚP – MÔN CHƯA ĐĂNG KÝ',['Giáo viên','Tổ / bộ phận','Số lớp – môn','Chi tiết'],missing.map(x=>[x.name,x.team,x.items.length,x.items.join('\n')]),'Đối chiếu PCCM, gồm cả HĐTN–HN và GDĐP; không tính bản nháp là chưa đăng ký.'),!f.complete);
+ const waiting=f.teams.filter(t=>t.wait>0||t.submitted===0),partial=f.teams.filter(t=>t.submitted>0&&t.wait===0&&(t.pending||0)>0);
+ card('Tổ chưa trình BGH',f.complete?String(waiting.length):'—',f.complete?'Có lịch chờ TTCM hoặc chưa trình lần nào':'Chưa đủ dữ liệu PCCM','#1556cb',()=>show('TỔ CHƯA TRÌNH / CÒN LỊCH CHỜ TTCM',['Tổ chuyên môn','Lịch chờ TTCM','Lớp – môn chưa gửi','Đã trình / phê duyệt','Tình trạng'],waiting.map(t=>[t.team,t.wait,t.pending??'—',t.submitted,t.wait>0?(t.submitted?'Còn lịch chưa trình':'Chưa trình BGH'):'Chưa đủ dữ liệu để trình']), 'Theo trạng thái lịch hiện có; tổ có lịch chờ TTCM không đồng nghĩa TTCM đã đủ điều kiện trình.'),!f.complete);
+ if(partial.length){const d=node('details');d.append(node('summary','Tổ đã trình nhưng còn lớp – môn chưa đăng ký / chưa gửi ('+partial.length+')'));for(const t of partial)d.append(node('p',t.team+' · '+t.pending+' lớp – môn còn thiếu'));followup.append(d);}
+ if(f.other.length){const d=node('details');d.append(node('summary','Trường hợp cần rà soát riêng ('+f.other.length+')'));for(const x of f.other)d.append(node('p',x));followup.append(d);}
+ followup.append(node('p','Bấm từng ô để xem danh sách. Một GV có thể thuộc nhiều nhóm nếu còn các lớp khác nhau.'));
+}
 function renderPccm(data){
  progress.replaceChildren();progress.style.cssText='margin:16px 0;border:1px solid #cbdcf5;border-radius:12px;padding:14px;background:#f8fbff';
  const h=node('h3','TIẾN ĐỘ ĐĂNG KÝ THEO TỔ CHUYÊN MÔN');h.style.color='#1556cb';progress.append(h);
@@ -468,10 +509,10 @@ function renderMatrix(){
 }
 const matrixBtn=button('Ma trận chung',()=>{matrix.hidden=!matrix.hidden;if(!matrix.hidden)renderMatrix();matrixBtn.textContent=matrix.hidden?'Ma trận chung':'Thu gọn ma trận';});
 const reload=button('Tải lại',load);toolbar.append(reload,matrixBtn,expand,warn,source,excel,pdf);
-async function load(){const n=++epoch;loaded=false;rows=[];summary.replaceChildren();progress.replaceChildren();matrix.replaceChildren();warnings.replaceChildren();table.replaceChildren();[matrixBtn,expand,warn,excel,pdf,reload].forEach(b=>b.disabled=true);status.style.color='#b91c1c';status.textContent='Đang tải dữ liệu - Thầy cô vui lòng không thao tác!';
+async function load(){const n=++epoch;loaded=false;rows=[];summary.replaceChildren();followup.replaceChildren();progress.replaceChildren();matrix.replaceChildren();warnings.replaceChildren();table.replaceChildren();[matrixBtn,expand,warn,excel,pdf,reload].forEach(b=>b.disabled=true);status.style.color='#b91c1c';status.textContent='Đang tải dữ liệu - Thầy cô vui lòng không thao tác!';
 try{const a=window.HVAPersonnel?.ensureAuth?.();if(!a?.getSessionState?.().validLocal||!window.HVA_QUANTRI_ACCESS.viewer())throw Error('Phiên không hợp lệ');const token=a.withAuthBody({}).sessionToken;const d=await new Promise((resolve,reject)=>{const u=new URL('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec'),cb='qcKT'+Date.now()+Math.floor(Math.random()*1e6),s=node('script');let timer;const end=()=>{clearTimeout(timer);s.remove();delete window[cb]};window[cb]=v=>{end();resolve(v)};s.onerror=()=>{end();reject(Error('Không kết nối Backend KT01'))};timer=setTimeout(()=>{end();reject(Error('Backend KT01 không phản hồi'))},20000);Object.entries({action:'ktScheduleList',view:'adminOverview',sessionToken:token,callback:cb}).forEach(([k,v])=>u.searchParams.set(k,v));s.src=u.toString();document.head.append(s)});if(n!==epoch||!host.isConnected)return;if(!d?.success||d.actor?.bgh!==true||!Array.isArray(d.items)||a.withAuthBody({}).sessionToken!==token)throw Error(d?.message||'Máy chủ chưa xác nhận quyền BGH hoặc nguồn lịch');actor=d.actor;full=d.mode==='KT01_ADMIN_R1';rows=d.items.filter(x=>x.status!=='CANCELLED');loaded=true;status.style.color=full?'#18794e':'#a45800';status.textContent=full?'Đã tải dữ liệu từ KT01.':'Backend hiện hành chỉ trả lịch được phép xem; chưa bao gồm bản nháp của GV khác. Cần cập nhật module 35.';
 summary.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px';for(const [label,v] of [['GV có lịch',new Set(rows.map(x=>x.username)).size],['Số lịch',rows.length],['Bản nháp',full?rows.filter(x=>x.status==='DRAFT').length:'—'],...['WAIT_TTCM','WAIT_BGH','APPROVED'].map(s=>[labels[s],rows.filter(x=>x.status===s).length])]){const card=node('div');card.style.cssText='border:1px solid #cbdcf5;border-radius:10px;padding:12px;text-align:center';const strong=node('strong',v);strong.style.cssText='display:block;color:#1C6BFF;font-size:26px';card.append(node('span',label),strong);summary.append(card)}
-const bad=rows.filter(x=>!x.room||!x.roomType);warn.textContent='Cảnh báo ('+bad.length+')';warnings.append(node('h3','Lịch thiếu phòng hoặc loại phòng'));bad.forEach(x=>warnings.append(node('p',row(x).slice(0,9).join(' · '))));if(!bad.length)warnings.append(node('p','Không phát hiện thiếu phòng trong phạm vi đã tải.'));if(!Array.isArray(d.pccmProgress)||!d.pccmProgress.length)warnings.append(node('p','Chưa có mẫu số PCCM toàn trường được xác nhận; không tính tỷ lệ hoàn thành toàn trường.'));renderPccm(d);if(!matrix.hidden)renderMatrix();renderTable();[matrixBtn,expand,warn,excel,pdf].forEach(b=>b.disabled=false)
+const bad=rows.filter(x=>!x.room||!x.roomType);warn.textContent='Cảnh báo ('+bad.length+')';warnings.append(node('h3','Lịch thiếu phòng hoặc loại phòng'));bad.forEach(x=>warnings.append(node('p',row(x).slice(0,9).join(' · '))));if(!bad.length)warnings.append(node('p','Không phát hiện thiếu phòng trong phạm vi đã tải.'));if(!Array.isArray(d.pccmProgress)||!d.pccmProgress.length)warnings.append(node('p','Chưa có mẫu số PCCM toàn trường được xác nhận; không tính tỷ lệ hoàn thành toàn trường.'));renderFollowup(d);renderPccm(d);if(!matrix.hidden)renderMatrix();renderTable();[matrixBtn,expand,warn,excel,pdf].forEach(b=>b.disabled=false)
 }catch(e){if(n===epoch)status.textContent=String(e.message||e)}finally{if(n===epoch)reload.disabled=false}}
 load();
 };
