@@ -35,7 +35,7 @@ function hvaDirectReceiptRoute_(p){
    if(d.confidential!==false)throw Error('Chỉ sử dụng ảnh mặt ngoài hồ sơ, không sử dụng nội dung đề/đáp án.');
    const matches=roster.filter(x=>fold(x.hoTen)===fold(d.name));
    const proposal={username:matches.length===1?matches[0].username:'',name:str(d.name,150),kind:str(d.kind,250),subject:str(d.subject,100),grade:str(d.grade,30),date:str(d.date,10),time:str(d.time,5),schoolYear:str(d.schoolYear,20),term:str(d.term,20)};
-   const exact=matches.length===1&&d.uncertain===false&&!!proposal.kind&&!!proposal.date&&!!proposal.time&&(!/đề kiểm tra|đáp án/i.test(proposal.kind)||!!proposal.subject&&!!proposal.grade&&!!proposal.schoolYear&&!!proposal.term);
+   const exact=matches.length===1&&d.uncertain===false&&!!proposal.kind&&(!/đề kiểm tra|đáp án/i.test(proposal.kind)||!!proposal.subject&&!!proposal.grade&&!!proposal.schoolYear&&!!proposal.term);
    const ticket=Utilities.getUuid();cache.put('DR_TICKET_'+ticket,JSON.stringify({actor:a.username,hash,proposal,exact}),600);
    return reply({success:true,proposal,exact,ticket,people:roster.map(x=>({username:x.username,hoTen:x.hoTen,to:x.tenTo||x.to||''}))});
   }
