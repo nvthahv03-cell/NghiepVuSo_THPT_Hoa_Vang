@@ -186,9 +186,9 @@ function render(){
  const reviewBox=$('ktlPccmReview'),submitBtn=$('ktlSubmit');
  if(actor?.chief){
   const sent=batches.find(x=>x.team===actor.team&&['WAIT_BGH','APPROVED'].includes(x.status));
-  const ok=!!pccm?.ready&&!sent&&records.some(x=>x.team===actor.team&&x.status==='WAIT_TTCM');
+  const ok=!!pccm?.ready&&records.some(x=>x.team===actor.team&&x.status==='WAIT_TTCM');
   submitBtn.disabled=!ok||busy;
-  if(sent){$('ktlSubmitStatus').textContent='Đã gửi BGH · Mã hồ sơ: '+sent.id+' · '+(sent.status==='APPROVED'?'Đã phê duyệt':'Chờ BGH')+' · '+formatVN(sent.submittedAt);$('ktlSubmitStatus').style.color='#176146';}
+  if(ok&&sent){$('ktlSubmitStatus').textContent='Có hồ sơ bổ sung đủ điều kiện trình BGH; giữ nguyên hồ sơ trước.';$('ktlSubmitStatus').style.color='#176146';}else if(sent){$('ktlSubmitStatus').textContent='Đã gửi BGH · Mã hồ sơ: '+sent.id+' · '+(sent.status==='APPROVED'?'Đã phê duyệt':'Chờ BGH')+' · '+formatVN(sent.submittedAt);$('ktlSubmitStatus').style.color='#176146';}
   submitBtn.title=ok?'Đã đối chiếu đầy đủ danh mục PCCM':'Cần hoàn tất danh mục PCCM và đủ đăng ký mới được gửi BGH';
   reviewBox.style.background=ok?'#effaf0':'#fff9eb';
   reviewBox.textContent=!pccm?'Chưa tải được kết quả đối chiếu PCCM.':
@@ -246,10 +246,10 @@ $('ktlSubmit').addEventListener('click',async()=>{
  if(hit)teamStatus('ĐÃ GỬI BGH THÀNH CÔNG · Mã hồ sơ: '+hit.id+' · '+hit.count+' lịch · '+formatVN(hit.submittedAt));
  else teamStatus('Máy chủ đã trả mã hồ sơ '+d.batch.id+' nhưng chưa đối chiếu được danh sách. Không gửi lại; bấm Làm mới lịch.',true);
  }catch(e){
- if(dispatched){await load();const hit=batches.find(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status));if(hit){teamStatus('Đã ghi nhận hồ sơ · '+hit.id+' · '+formatVN(hit.submittedAt));}
+ if(dispatched){await load();const hit=batches.find(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status)&&selectedRows.every(r=>records.some(y=>y.id===r.id&&y.batchId===x.id)));if(hit){teamStatus('Đã ghi nhận hồ sơ · '+hit.id+' · '+formatVN(hit.submittedAt));}
  else teamStatus((e.serverRejected?'Máy chủ từ chối gửi: ':'CHƯA XÁC NHẬN ĐƯỢC KẾT QUẢ: ')+e.message+(e.serverRejected?'':' · Không gửi lại ngay; bấm Làm mới lịch và đối chiếu với BGH.'),true);}
  else teamStatus('Chưa gửi BGH: '+e.message,true);
- }finally{busy=false;btn.textContent=original;btn.disabled=!ready||!pccm?.ready||batches.some(x=>x.team===actor?.team&&['WAIT_BGH','APPROVED'].includes(x.status))||!records.some(x=>x.team===actor?.team&&x.status==='WAIT_TTCM');}
+ }finally{busy=false;btn.textContent=original;btn.disabled=!ready||!pccm?.ready||!records.some(x=>x.team===actor?.team&&x.status==='WAIT_TTCM');}
 });
 $('ktlBatches').addEventListener('click',e=>{
  const id=e.target.closest('[data-batch]')?.dataset.batch;if(!id||!actor?.bgh)return;
