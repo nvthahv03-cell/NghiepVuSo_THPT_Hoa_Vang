@@ -117,7 +117,12 @@ async function pdfBlob(r){
    const center=(text,x,yy,bold=false,size=24)=>{ctx.font=(bold?'bold ':'')+size+'px "Times New Roman", serif';ctx.textAlign='center';ctx.fillText(text,x,yy);ctx.textAlign='left';};
    center('SỞ GIÁO DỤC VÀ ĐÀO TẠO',leftX,y);center('THÀNH PHỐ ĐÀ NẴNG',leftX,y+27);center('TRƯỜNG THPT HÒA VANG',leftX,y+54,true);
    center('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',rightX,y,true);center('Độc lập - Tự do - Hạnh phúc',rightX,y+29,true);
-   ctx.strokeStyle='#111';for(const [x,yy] of [[leftX,y+83],[rightX,y+58]]){ctx.beginPath();ctx.moveTo(x-100,yy);ctx.lineTo(x+100,yy);ctx.stroke();}
+   // NĐ 30/2020: tên cơ quan 1/3–1/2 dòng chữ; tiêu ngữ bằng đúng dòng chữ.
+   ctx.font='bold 24px "Times New Roman", serif';ctx.strokeStyle='#111';ctx.lineWidth=1.5;
+   const schoolWidth=ctx.measureText('TRƯỜNG THPT HÒA VANG').width;
+   const mottoWidth=ctx.measureText('Độc lập - Tự do - Hạnh phúc').width;
+   for(const [x,yy,width] of [[leftX,y+83,schoolWidth*0.5],[rightX,y+58,mottoWidth]]){ctx.beginPath();ctx.moveTo(x-width/2,yy);ctx.lineTo(x+width/2,yy);ctx.stroke();}
+   ctx.lineWidth=1;
    y+=102;center(r.meta[1],margin+w/2,y,true,28);y+=38;
    for(const line of r.meta.slice(2)){ctx.font='24px "Times New Roman", serif';for(const l of wrap(line,w)){ctx.fillText(l,margin,y);y+=29;}}
    y+=12;
