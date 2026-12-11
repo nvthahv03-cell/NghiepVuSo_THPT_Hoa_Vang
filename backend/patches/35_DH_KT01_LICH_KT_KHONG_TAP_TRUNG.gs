@@ -268,9 +268,14 @@ function hvaKTLClassSession_(className){
 }
 function hvaKTLExtraSubject_(subject){return ['giao duc the chat','giao duc quoc phong va an ninh'].indexOf(hvaKTLSubjectKey_(subject))>=0;}
 function hvaKTLSubjectSession_(className,subject){var s=hvaKTLClassSession_(className);return hvaKTLExtraSubject_(subject)?(s==='Sáng'?'Chiều':'Sáng'):s;}
-function hvaKTLCheckClassSession_(className,session,subject){
+// BGH 11/12/2026: HĐTN–HN khối 12 sáng thứ Bảy, chỉ tiết thực có trong TKB.
+function hvaKTLSessionAllowed_(className,subject,session,day){
  var expected=hvaKTLSubjectSession_(className,subject);
- if(session!==expected)throw Error('Lớp '+className+' – '+subject+' chỉ được kiểm tra buổi '+expected.toLowerCase()+' theo TKB '+(hvaKTLExtraSubject_(subject)?'trái buổi.':'chính khóa.'));
+ return session===expected||(/^12\//.test(String(className))&&hvaKTLSubjectKey_(subject)==='hoat dong trai nghiem, huong nghiep'&&session==='Sáng'&&Number(day)===6);
+}
+function hvaKTLCheckClassSession_(className,session,subject,day){
+ var expected=hvaKTLSubjectSession_(className,subject);
+ if(!hvaKTLSessionAllowed_(className,subject,session,day))throw Error('Lớp '+className+' – '+subject+' chỉ được kiểm tra buổi '+expected.toLowerCase()+' theo TKB '+(hvaKTLExtraSubject_(subject)?'trái buổi.':'chính khóa.'));
 }
 // BGH approved 09/12/2026: only GDQP–AN may take exams through 09/01/2027.
 function hvaKTLExamEnd_(subject){return hvaKTLSubjectKey_(subject)==='giao duc quoc phong va an ninh'?'2027-01-09':'2027-01-05';}
@@ -283,7 +288,7 @@ function hvaKTLTime_(r){
  if(['2026-12-24','2026-12-25'].indexOf(d)>=0)throw Error('Không tổ chức kiểm tra ngày 24–25/12/2026.');
  if(!/^(10|11|12)\/(?:[1-9]|[1-9][0-9])$/.test(className))throw Error('Lớp phải đúng dạng 10/3, 11/5 hoặc 12/9.');
  if(['Sáng','Chiều'].indexOf(ses)<0||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>5||a>b)throw Error('Buổi/tiết không hợp lệ.');
- hvaKTLCheckClassSession_(className,ses,sub);
+ hvaKTLCheckClassSession_(className,ses,sub,dt.getUTCDay());
  if(!sub||sub.length>120||!r.assessment||String(r.assessment).length>120)throw Error('Thiếu môn hoặc hình thức kiểm tra.');
  var roomType=String(r.roomType||'CLASSROOM').trim();
  var room=hvaKTLRoomDisplay_(String(r.room||'').trim().replace(/\s+/g,' '));
@@ -343,9 +348,9 @@ function hvaKTLTkbGrid_(){
  return sh.getRange(1,1,sh.getLastRow(),16).getDisplayValues();
 }
 // Class groups determine teaching shifts, including subjects assessed centrally.
-// A Saturday cell labelled morning for an afternoon class must not create a second shift.
+// Retain ordinary shifts; add the approved Saturday HĐTN–HN exception only if a matching real TKB slot exists.
 function hvaKTLTeachingSessions_(slots){
- return ['Sáng','Chiều'].filter(function(session){return slots.some(function(s){return hvaKTLSubjectSession_(s.className,s.subject)===session;});});
+ return ['Sáng','Chiều'].filter(function(session){return slots.some(function(s){return hvaKTLSubjectSession_(s.className,s.subject)===session||(s.session===session&&hvaKTLSessionAllowed_(s.className,s.subject,session,s.day));});});
 }
 // TKB GDTC/QPAN: source PDF HKI 2026–2027, pages 1–3; 62 double-period blocks.
  // Source snapshot: TKB_TraCuu.html, corrected omitted QPAN 10/3 odd and 10/4 even.
@@ -400,8 +405,8 @@ function hvaKTLCheckRecordTkb_(r,grid,cache){
  hvaKTLCheckTkb_(r,cache[key]);
 }
 function hvaKTLCheckTkb_(r,ctx){
- hvaKTLCheckClassSession_(r.className,r.session,r.subject);
  var day=new Date(r.date+'T00:00:00Z').getUTCDay();
+ hvaKTLCheckClassSession_(r.className,r.session,r.subject,day);
  var mine=ctx.slots.filter(function(s){return s.className===r.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(r.subject);});
  if(!mine.length)throw Error('Lớp/môn không có trong TKB của tài khoản. Nếu dữ liệu thiếu, báo TTCM/BGH xác minh.');
  for(var p=r.start;p<=r.end;p++){
@@ -452,7 +457,7 @@ function hvaKTLMatrix_(raw,ctx,items,user,except,week,length){
     cell.subjectCount=count;cell.subjectLimit=limit;
     if(date<'2026-12-14'||date>hvaKTLExamEnd_(raw.subject)||['2026-12-24','2026-12-25'].indexOf(date)>=0){
      cell.state='EXCLUDED';cell.reason=date>hvaKTLExamEnd_(raw.subject)?'Ngoài đợt kiểm tra.':'Ngày không tổ chức kiểm tra.';
-    }else if(session!==classSession){
+    }else if(!hvaKTLSessionAllowed_(raw.className,raw.subject,session,day)){
      cell.state=mine.length?'BLOCKED':'EXCLUDED';cell.label=mine.length?raw.className:'—';cell.reason='Lớp '+raw.className+' – '+raw.subject+' kiểm tra buổi '+classSession.toLowerCase()+' theo TKB.';
     }else if(!mine.length&&own.length){
      cell.state='OTHER';cell.label=own.map(function(s){return s.className;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ');
@@ -914,7 +919,7 @@ function HVA_KT01_FULL_AUDIT(){
  test('11. Tính tuần GDQP–AN',function(){var w=['2026-12-14','2026-12-21','2026-12-28','2027-01-04'].map(function(d){return {date:d,week:hvaKTLWeekNumber_(d)};});report.stats.qpanWeeks=w;if(!w.every(function(x,i){return i===0||x.week===w[i-1].week+1;}))throw Error('Mốc tuần không liên tục.');return w.map(function(x){return x.date+': tuần '+x.week;}).join('; ');});
  add('12. Xác nhận mốc tuần GDQP–AN','MANUAL','BGH đối chiếu mốc tuần 1 thực tế với HVA_KTL_QPAN_WEEK1 (mặc định 07/09/2026).');
  if(src&&grid){
-  src.pairs.forEach(function(p){try{var k=hvaKTLNameKey_(p.username);if(!cache[k])cache[k]=hvaKTLRegistration_({name:p.name,username:p.username},grid);var c=cache[k],slots=c.slots.filter(function(s){return s.className===p.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(p.subject)&&s.session===hvaKTLSubjectSession_(p.className,p.subject);});if(!slots.length)throw Error('Không có lớp–môn đúng buổi trong TKB.');var eligible=false;for(var d=new Date('2026-12-14T00:00:00Z');d.toISOString().slice(0,10)<=hvaKTLExamEnd_(p.subject)&&!eligible;d.setUTCDate(d.getUTCDate()+1)){var date=d.toISOString().slice(0,10),day=d.getUTCDay();slots.some(function(s){if(s.day!==day||!hvaKTLSlotOnDate_(s,date))return false;try{hvaKTLTime_({date:date,className:p.className,subject:p.subject,session:s.session,start:s.period,end:s.period,assessment:'Kiểm tra viết',roomType:'CLASSROOM',room:'AUDIT_ONLY'});eligible=true;return true;}catch(_){return false;}});}if(!eligible)throw Error('Không có tiết hợp lệ trong đợt KH400.');}catch(e){badPairs++;issue('PCCM ↔ TKB'+(p.required?' (bắt buộc)':' (bổ sung)'),p.name+' – '+p.className+' – '+p.subject+': '+String(e.message||e));}});
+  src.pairs.forEach(function(p){try{var k=hvaKTLNameKey_(p.username);if(!cache[k])cache[k]=hvaKTLRegistration_({name:p.name,username:p.username},grid);var c=cache[k],slots=c.slots.filter(function(s){return s.className===p.className&&hvaKTLSubjectKey_(s.subject)===hvaKTLSubjectKey_(p.subject)&&hvaKTLSessionAllowed_(p.className,p.subject,s.session,s.day);});if(!slots.length)throw Error('Không có lớp–môn đúng buổi trong TKB.');var eligible=false;for(var d=new Date('2026-12-14T00:00:00Z');d.toISOString().slice(0,10)<=hvaKTLExamEnd_(p.subject)&&!eligible;d.setUTCDate(d.getUTCDate()+1)){var date=d.toISOString().slice(0,10),day=d.getUTCDay();slots.some(function(s){if(s.day!==day||!hvaKTLSlotOnDate_(s,date))return false;try{hvaKTLTime_({date:date,className:p.className,subject:p.subject,session:s.session,start:s.period,end:s.period,assessment:'Kiểm tra viết',roomType:'CLASSROOM',room:'AUDIT_ONLY'});eligible=true;return true;}catch(_){return false;}});}if(!eligible)throw Error('Không có tiết hợp lệ trong đợt KH400.');}catch(e){badPairs++;issue('PCCM ↔ TKB'+(p.required?' (bắt buộc)':' (bổ sung)'),p.name+' – '+p.className+' – '+p.subject+': '+String(e.message||e));}});
   report.stats.pccmTkb={total:src.pairs.length,matched:src.pairs.length-badPairs,needsReview:badPairs};
   add('13. Đối chiếu toàn bộ PCCM–TKB',badPairs?'FAIL':'PASS',report.stats.pccmTkb.matched+'/'+src.pairs.length+' cặp khớp');
  }else add('13. Đối chiếu toàn bộ PCCM–TKB','BLOCKED','Thiếu nguồn PCCM/TKB.');
