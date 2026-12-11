@@ -23,7 +23,7 @@ function init(){
  if(host.id==='hva-spaces'||host.tagName==='MAIN'||host===document.body){button.style.cssText='position:fixed;right:14px;bottom:18px;z-index:950';document.body.append(button);}else host.append(button);
  dialog=make('dialog');dialog.id='hva-admin-test-dialog';dialog.setAttribute('aria-label','Admin – Kiểm thử');const title=make('h2','ADMIN – KIỂM THỬ');title.style.cssText='font-size:18px;color:#1c6bff;margin:0 0 8px';
  const desc=make('p','Chỉ BGH được xác thực. Không thay đổi vai trò hoặc quyền tài khoản; không ghi dữ liệu chính thức.');
- const link=make('a','Kiểm thử TTCM · A.1.3 Biên bản họp tổ chuyên môn');link.href='./NVS_A13_SoHoatDongTo.html?type=hop&test=1&rev=20261211-admin-r4';link.addEventListener('click',e=>{if(!verified||verified!==token()){e.preventDefault();hide();}});
+ const link=make('a','Kiểm thử TTCM · A.1.3 Biên bản họp tổ chuyên môn');link.href='./NVS_A13_SoHoatDongTo.html?type=hop&test=1&rev=20261211-meeting-r5';link.addEventListener('click',e=>{if(!verified||verified!==token()){e.preventDefault();hide();}});
  const note=make('p','Các tác vụ khác: chưa có bộ kiểm thử riêng. Không mở quyền ghi thật từ Admin.');note.style.color='#526a80';
  const exit=make('button','Đóng');exit.type='button';exit.onclick=close;dialog.append(title,desc,link,note,exit);document.body.append(dialog);
  button.onclick=()=>{if(!verified||verified!==token()){hide();void check();return;}dialog.showModal();};
