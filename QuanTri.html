@@ -476,15 +476,16 @@ function renderFollowup(data){
  if(f.other.length){const d=node('details');d.append(node('summary','Trường hợp cần rà soát riêng ('+f.other.length+')'));for(const x of f.other)d.append(node('p',x));followup.append(d);}
  followup.append(node('p','Bấm từng ô để xem danh sách. Một GV có thể thuộc nhiều nhóm nếu còn các lớp khác nhau.'));
 }
+function safeguardRequired(x){return x.supplemental?.total===0;}
 function renderPccm(data){
  progress.replaceChildren();progress.style.cssText='margin:16px 0;border:1px solid #cbdcf5;border-radius:12px;padding:14px;background:#f8fbff';
  const h=node('h3','TIẾN ĐỘ ĐĂNG KÝ THEO TỔ CHUYÊN MÔN');h.style.color='#1556cb';progress.append(h);
  if(!Array.isArray(data.pccmProgress)||!data.pccmProgress.length){const p=node('p',data.pccmError?'Chưa đối chiếu được PCCM: '+data.pccmError:'Backend chưa trả tiến độ PCCM đã xác minh.');p.style.color='#b91c1c';progress.append(p);return;}
- progress.append(node('p','Theo dõi riêng môn kiểm tra chính và HĐTN–HN, GDĐP theo PCCM. Chỉ lịch đã gửi đúng GV mới được tính.'));
+ progress.append(node('p','Theo dõi tất cả môn học và hoạt động giáo dục theo PCCM. Chỉ lịch đã gửi đúng GV mới được tính.'));
  for(const x of data.pccmProgress){
   const card=node('section');card.style.cssText='margin:10px 0;padding:12px;background:white;border:1px solid #dbe7f6;border-radius:9px';
   const title=node('strong',x.team);title.style.color='#1556cb';card.append(title);
-  if(x.total>0)card.append(node('p','Môn chính: '+x.submitted+'/'+x.total+' lớp – môn · '+x.teacherDone+'/'+x.teacherTotal+' GV'));else card.append(node('p','Không có môn kiểm tra chính trong đợt này.'));
+  if(x.total>0)card.append(node('p',(safeguardRequired(x)?'Tất cả lớp – môn: ':'Môn chính: ')+x.submitted+'/'+x.total+' lớp – môn · '+x.teacherDone+'/'+x.teacherTotal+' GV'));else card.append(node('p','Không có môn kiểm tra chính trong đợt này.'));
   if(x.total>0){const bar=node('progress');bar.max=x.total;bar.value=x.submitted;bar.style.cssText='display:block;width:100%;height:14px;margin:7px 0;accent-color:#1c6bff';card.append(bar);}
   const errors=Array.isArray(x.errors)?x.errors:[],missing=Array.isArray(x.missing)?x.missing:[];
   const s=x.supplemental;
