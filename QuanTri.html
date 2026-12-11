@@ -643,7 +643,8 @@ const groups=[
             ],
             [
               "Sổ hoạt động tổ chuyên môn",
-              ""
+              "",
+              [["Biên bản họp tổ chuyên môn","./NVS_A13_SoHoatDongTo.html?type=hop&view=qt&rev=20261211-hop-split-r3"],["Biên bản sinh hoạt chuyên môn",""],["Hoạt động chuyên môn khác",""]]
             ],
             [
               "Kết quả thực hiện kế hoạch giáo dục của tổ",
@@ -962,7 +963,7 @@ function render(){
  if(Array.isArray(leaf[2])&&leaf[2].length){const branch=node('details'),heading=node('summary',leaf[0]);branch.className='qc-subbranch';branch.append(heading);let childCount=0;leaf[2].forEach(item=>{childCount+=appendLeaf(branch,item,path);});if(!childCount)return 0;branch.open=!!search;parent.append(branch);return childCount;}
  if(search&&!norm(path).includes(search))return 0;
  const b=node('button',leaf[0]);b.type='button';b.className='qc-leaf';if(!leaf[1]){b.classList.add('qc-pending');b.title='Chưa kết nối tuyến truy xuất';}
- if(leaf[1]==='#ksAdmin')b.dataset.qcRoute='ks-admin';if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);parent.append(b);count++;return 1;
+ if(leaf[1]==='#ksAdmin')b.dataset.qcRoute='ks-admin';if(leaf[0]==='Biên bản họp tổ chuyên môn')b.dataset.qcRoute='a13-hop';if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);parent.append(b);count++;return 1;
  }
  leaves.forEach(leaf=>{n+=appendLeaf(sd,leaf,title+' / '+sub);});
  if(n){sd.open=!!search;d.append(sd)}});
@@ -972,6 +973,6 @@ function render(){
 q.addEventListener('input',render);by('qcFind').onclick=render;
 by('qcMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){msg.textContent='Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Vui lòng nhập từ khóa.';return}try{const rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.onresult=e=>{q.value=e.results[0][0].transcript;render()};rec.onerror=()=>{msg.textContent='Không nhận được giọng nói hoặc chưa cấp quyền microphone.'};msg.textContent='Đang nghe...';rec.start()}catch(e){msg.textContent='Không thể mở microphone.'}};
 render();
-const requested=new URLSearchParams(location.search).get('view');if(['kt01-approval','ks-admin'].includes(requested)){const b=tree.querySelector('[data-qc-route="'+requested+'"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
+const requested=new URLSearchParams(location.search).get('view');if(['kt01-approval','ks-admin','a13-hop'].includes(requested)){const b=tree.querySelector('[data-qc-route="'+requested+'"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
 })();
 </script></body></html>
