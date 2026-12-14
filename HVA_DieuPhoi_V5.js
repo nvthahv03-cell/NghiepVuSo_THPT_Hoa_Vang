@@ -101,25 +101,26 @@ function ksKhoRender(){
  if(!list.some(d=>d.id===ksKhoSelected))ksKhoSelected='';
  $('ksKhoStatus').textContent=(list.length?list.length+' văn bản phù hợp · Chọn 01 văn bản.':'Không có văn bản phù hợp.')+(ksKhoNotice?' '+ksKhoNotice:'');
  for(const d of list){const row=document.createElement('label'),info=document.createElement('span'),tick=document.createElement('input');row.className='ks-kho-row';
- const title=document.createElement('strong'),subject=document.createElement('span'),meta=document.createElement('small'),state=document.createElement('em');title.textContent=d.soHieu||d.name||'Văn bản';subject.textContent=d.trichYeu||'';meta.textContent=[String(d.ngayBanHanh||'').split('-').reverse().join('/'),d.coQuan].filter(Boolean).join(' · ');state.textContent=d.autoCatalog?'Kho đồng bộ':d.pending?'Chờ triển khai · BGH':'Đã triển khai';info.append(title,subject,meta,state);tick.type='checkbox';tick.value=d.id;tick.checked=d.id===ksKhoSelected;tick.setAttribute('aria-label','Chọn '+d.soHieu);tick.onchange=()=>{if(ksKhoBusy)return;ksKhoSelected=tick.checked?d.id:'';root.querySelectorAll('input').forEach(x=>x.checked=x.value===ksKhoSelected);$('ksKhoConfirm').disabled=!ksKhoSelected;};row.append(info,tick);root.append(row);}
+ const title=document.createElement('strong'),subject=document.createElement('span'),meta=document.createElement('small'),state=document.createElement('em');title.textContent=d.soHieu||d.name||'Văn bản';subject.textContent=d.trichYeu||'';meta.textContent=[String(d.ngayBanHanh||'').split('-').reverse().join('/'),d.coQuan].filter(Boolean).join(' · ');state.textContent=d.group==='NOIBO'?'Nội bộ CBQL':d.autoCatalog?'Kho đồng bộ':d.pending?'Chờ triển khai · BGH':'Đã triển khai';info.append(title,subject,meta,state);tick.type='checkbox';tick.value=d.id;tick.checked=d.id===ksKhoSelected;tick.setAttribute('aria-label','Chọn '+d.soHieu);tick.onchange=()=>{if(ksKhoBusy)return;ksKhoSelected=tick.checked?d.id:'';root.querySelectorAll('input').forEach(x=>x.checked=x.value===ksKhoSelected);$('ksKhoConfirm').disabled=!ksKhoSelected;};row.append(info,tick);root.append(row);}
  $('ksKhoConfirm').disabled=!ksKhoSelected;
 }
 function ksKhoActive(n,t){return n===ksKhoEpoch&&t===token()&&$('ksKhoDialog').open;}
 async function dpAutoCatalog(t){
  if(!t||t!==token())throw Error('Phiên đăng nhập không hợp lệ.');
- const results=await Promise.all(['DEN','DI'].map(async group=>{
+ const results=await Promise.all(['NOIBO','DEN','DI'].map(async group=>{
   const u=new URL(WEB_APP_URL);u.searchParams.set('action','listKhoVanBan');u.searchParams.set('group',group);u.searchParams.set('sessionToken',t);
   const r=await fetch(u.toString(),{cache:'no-store'}),d=await r.json();
+  if(group==='NOIBO'&&(!r.ok||d.success!==true||d.isAdmin!==true||!Array.isArray(d.documents)))return [];
   if(!r.ok||d.success!==true||!Array.isArray(d.documents))throw Error(d.message||'Chưa tải được kho đồng bộ.');
   return d.documents.filter(x=>x&&x.id&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(x.url)).map(x=>({...x,id:String(x.id),group,autoCatalog:true}));
  }));
  if(t!==token())throw Error('Phiên đăng nhập đã thay đổi.');
- return [...new Map(results.flat().map(x=>[x.id,x])).values()].sort((a,b)=>String(b.ngayBanHanh||'').localeCompare(String(a.ngayBanHanh||'')));
+ return [...new Map(results.flat().map(x=>[x.id,x])).values()].sort((a,b)=>Number(b.group==='NOIBO')-Number(a.group==='NOIBO')||String(b.ngayBanHanh||'').localeCompare(String(a.ngayBanHanh||'')));
 }
 
 async function ksKhoLoad(){
  const t=token(),n=++ksKhoEpoch;ksKhoSession=t;ksKhoRows=[];ksKhoSelected='';ksKhoNotice='';$('ksKhoResults').replaceChildren();$('ksKhoStatus').textContent='Đang tải văn bản…';ksKhoSetBusy(true);
- try{if(dpIsDirect()){const rows=await dpAutoCatalog(t);if(!ksKhoActive(n,t))return;ksKhoRows=rows;ksKhoSetBusy(false);ksKhoRender();return;}const data=await ksKhoPost({group:'ALL'},t);if(!ksKhoActive(n,t))return;const done=ksKhoList(data);let pending=[];
+ try{if(dpIsDirect()){const rows=await dpAutoCatalog(t);if(!ksKhoActive(n,t))return;ksKhoRows=rows;const opt=$('ksKhoGroup').querySelector('option[value="NOIBO"]'),hasPrivate=rows.some(x=>x.group==='NOIBO');opt.hidden=!hasPrivate;opt.disabled=!hasPrivate;$('ksKhoGroup').value=hasPrivate?'NOIBO':'ALL';ksKhoSetBusy(false);ksKhoRender();return;}const data=await ksKhoPost({group:'ALL'},t);if(!ksKhoActive(n,t))return;const done=ksKhoList(data);let pending=[];
  if(data.reviewPolicy==='VT_REVIEW_1'){try{const p=await ksKhoPost({purpose:'NOTICE_PICK',group:'ALL',pendingOnly:true},t);if(!ksKhoActive(n,t))return;pending=ksKhoList(p,true);}catch(e){if(!ksKhoActive(n,t))return;ksKhoNotice='Chưa tải được văn bản chờ triển khai: '+e.message;}}
  if(!ksKhoActive(n,t))return;ksKhoRows=ksKhoMerge(done,pending);ksKhoSetBusy(false);ksKhoRender();
  }catch(e){if(ksKhoActive(n,t))$('ksKhoStatus').textContent=e.message;}finally{if(ksKhoActive(n,t))ksKhoSetBusy(false);}
@@ -130,7 +131,7 @@ async function ksKhoChoose(){
  if(!dpIsDirect()&&ksDocState!=='empty'&&!confirm('Thay văn bản đang chọn bằng văn bản từ Kho?'))return;
  const t=ksKhoSession,n=++ksKhoEpoch;ksKhoSetBusy(true,'ĐANG LẤY PDF…');$('ksKhoStatus').textContent='Đang kiểm tra quyền và lấy PDF từ Kho…';
  try{if(dpIsDirect()){
- if(doc.autoCatalog){const fresh=(await dpAutoCatalog(t)).find(x=>x.id===doc.id&&x.url===doc.url);if(!ksKhoActive(n,t))return;if(!fresh)throw Error('Văn bản không còn trong kho.');dpAttachmentAdd({name:fresh.name||fresh.soHieu||'Văn bản',url:fresh.url,local:false});$('ksKhoDialog').close();ksDocUI('Đã thêm văn bản từ kho đồng bộ. Người nhận cần có quyền đọc tệp Drive.');return;}
+ if(doc.autoCatalog){const fresh=(await dpAutoCatalog(t)).find(x=>x.id===doc.id&&x.url===doc.url);if(!ksKhoActive(n,t))return;if(!fresh)throw Error('Văn bản không còn trong kho.');if(fresh.group==='NOIBO'&&!confirm('Văn bản thuộc kho nội bộ CBQL. Chỉ đính kèm nếu nội dung được phép gửi cho người nhận. EDOS không thay đổi quyền đọc Drive. Tiếp tục?'))return;dpAttachmentAdd({name:fresh.name||fresh.soHieu||'Văn bản',url:fresh.url,local:false});$('ksKhoDialog').close();ksDocUI('Đã thêm văn bản từ kho đồng bộ. Người nhận cần có quyền đọc tệp Drive.');return;}
  if(t!==token()||!ksKhoValid(doc))throw Error('Chưa xác minh văn bản.');
  const link=dpCatalogLink(doc.id);if(!link)throw Error('Mã văn bản không hợp lệ.');
  ++ksDocSeq;ksDocSource={id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending};ksDocText='';ksDocName='Kho · '+doc.soHieu;ksDocSession=t;ksDocState='linked';dpAttachmentAdd({name:[doc.soHieu,doc.trichYeu].filter(Boolean).join(' · '),url:link,local:false});$('basis').value=[doc.soHieu,dpDateOnly(doc.ngayBanHanh),doc.coQuan,doc.trichYeu].filter(Boolean).join(' · ');$('ksKhoDialog').close();ksDocInvalidate();ksDocUI(doc.pending?'Đã thêm văn bản chờ triển khai; cần bảo đảm người nhận có quyền xem.':'Đã thêm văn bản từ Kho. Có thể thêm văn bản khác.');return;
