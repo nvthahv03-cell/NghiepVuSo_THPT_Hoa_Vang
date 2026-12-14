@@ -1,5 +1,5 @@
 /** EDOS: tiếp nhận trực tiếp. Router: if (['directReceiptStatus','directReceiptRead','directReceiptCommit','directReceiptList','directReceiptImage'].includes(action)) return hvaDirectReceiptRoute_(payload);
- * Pilot: EDOS_DIRECT_RECEIPT_ENABLED=YES, EDOS_DIRECT_RECEIPT_FOLDER_ID=private folder.
+ * Pilot: EDOS_DIRECT_RECEIPT_ENABLED=YES. New intake does not store images in Drive.
  * Reuse nvsActor_, nvsGetPeople_, CommonDb and publication services; deploy/test before enabling.
  * Only photograph the outside of sealed envelopes or non-confidential handover labels. */
 function hvaDirectReceiptRoute_(p){
@@ -14,8 +14,8 @@ function hvaDirectReceiptRoute_(p){
   const model=str(props.getProperty('GEMINI_MEETING_MODEL')||props.getProperty('NVS_GEMINI_FALLBACK_MODEL'),100).replace(/^models\//,'');
   const allow=String(props.getProperty('EDOS_DIRECT_RECEIPT_PILOT_USERS')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const allowed=props.getProperty('EDOS_DIRECT_RECEIPT_ENABLED')==='YES'&&allow.includes(String(a.username).trim().toLowerCase());
-  const aiReady=!!key&&/^gemini-[a-z0-9.-]+$/i.test(model), enabled=allowed&&!!folderId&&aiReady;
-  if(p.action==='directReceiptStatus'){const ss=CommonDb.getNotificationSheet().getParent(),sh=ss.getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1',revision:'20261214-R3',textEnabled:allowed,textAiEnabled:allowed&&aiReady,initialized:!!sh,production:props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')==='YES',folderConfigured:!!folderId,modelConfigured:!!key&&!!model});}
+  const aiReady=!!key&&/^gemini-[a-z0-9.-]+$/i.test(model), enabled=allowed&&aiReady;
+  if(p.action==='directReceiptStatus'){const ss=CommonDb.getNotificationSheet().getParent(),sh=ss.getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1',revision:'20261214-R3',textEnabled:allowed,textAiEnabled:allowed&&aiReady,initialized:!!sh,production:props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')==='YES',imageRetention:false,folderConfigured:!!folderId,modelConfigured:!!key&&!!model});}
   if(p.action==='directReceiptList')return reply(hvaDirectReceiptList_());
   if(p.action==='directReceiptImage')return reply(hvaDirectReceiptImage_(p.receiptId));
   const textMode=p.inputMode==='TEXT';
@@ -91,11 +91,10 @@ function hvaDirectReceiptRoute_(p){
     const duplicate=rows.some(r=>String(r[2])===String(person.username)&&fold(r[5])===fold(kind)&&fold(r[6])===fold(subject)&&fold(r[7])===fold(grade)&&fold(r[8])===fold(year)&&fold(r[9])===fold(term)&&r[10] instanceof Date&&Utilities.formatDate(r[10],tz,'yyyy-MM-dd')===date);
     if(duplicate)throw Error('Đã có hồ sơ cùng người, loại, môn, khối và ngày; cần đối soát để tránh gửi trùng.');
     id='TN-'+Utilities.getUuid();pub='PH-'+id;
-    let file=null;
-    if(!textMode){const folder=DriveApp.getFolderById(folderId);if(folder.getSharingAccess()!==DriveApp.Access.PRIVATE)throw Error('Thư mục ảnh chưa được đặt quyền riêng tư.');file=folder.createFile(Utilities.newBlob(bytes,mime,id+(mime==='image/png'?'.png':mime==='image/webp'?'.webp':'.jpg')));}
+    // Do not retain original images. Keep only the hash for duplicate detection.
     const details=[kind,subject&&('Môn '+subject),grade&&('khối '+grade),term,year,note].filter(Boolean).join(' – ');
     content='Kính gửi thầy/cô '+person.hoTen+'.\nBan Giám hiệu xác nhận đã tiếp nhận trực tiếp: '+details+'.\n'+source+': '+Utilities.formatDate(parsed,tz,'HH:mm dd/MM/yyyy')+'.\nCảm ơn thầy/cô đã giao nộp hồ sơ.\n'+(a.chucVu||'Ban Giám hiệu')+'\n'+String(a.hoTen||a.username).replace(/^TS\.?\s+/i,'');
-    try{sh.appendRow([id,hash,person.username,safe(person.hoTen),safe(person.tenTo||person.to||''),safe(kind),safe(subject),safe(grade),safe(year),safe(term),parsed,source,a.username,file?file.getId():'',content,'CHỜ GỬI',pub,now]);rowNo=sh.getLastRow();SpreadsheetApp.flush();}catch(e){/* Do not trash an image if append may already have succeeded. */throw e;}
+    try{sh.appendRow([id,hash,person.username,safe(person.hoTen),safe(person.tenTo||person.to||''),safe(kind),safe(subject),safe(grade),safe(year),safe(term),parsed,source,a.username,'',content,'CHỜ GỬI',pub,now]);rowNo=sh.getLastRow();SpreadsheetApp.flush();}catch(e){throw e;}
    }
    const recipients=[{username:person.username,hoTen:person.hoTen,to:person.tenTo||person.to||'',deliveryRole:'TO'}];
    const payload={publishId:pub,moduleSource:'NhacNhoCongVu',documentType:'XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP',document:{docId:id,title,type:'XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP',data:{noiDung:content,receiptId:id}},sender:{username:a.username,fullName:a.hoTen,workPosition:a.chucVu},destinations:[{id:'ThongBao'}],recipients,workflow:[{id:'CONFIRM_READ'}]};
