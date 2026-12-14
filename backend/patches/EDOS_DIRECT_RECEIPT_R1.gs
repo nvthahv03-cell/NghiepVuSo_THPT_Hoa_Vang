@@ -93,7 +93,8 @@ function hvaDirectReceiptRoute_(p){
     id='TN-'+Utilities.getUuid();pub='PH-'+id;
     // Do not retain original images. Keep only the hash for duplicate detection.
     const details=[kind,subject&&('Môn '+subject),grade&&('khối '+grade),term,year,note].filter(Boolean).join(' – ');
-    content='Kính gửi thầy/cô '+person.hoTen+'.\nBan Giám hiệu xác nhận đã tiếp nhận trực tiếp: '+details+'.\n'+source+': '+Utilities.formatDate(parsed,tz,'HH:mm dd/MM/yyyy')+'.\nCảm ơn thầy/cô đã giao nộp hồ sơ.\n'+(a.chucVu||'Ban Giám hiệu')+'\n'+String(a.hoTen||a.username).replace(/^TS\.?\s+/i,'');
+    const address=hvaDirectReceiptAddress_(person);
+    content='Kính gửi '+address+',\nBan Giám hiệu xác nhận đã tiếp nhận trực tiếp: '+details+'.\n'+source+': '+Utilities.formatDate(parsed,tz,'HH:mm dd/MM/yyyy')+'.\nCảm ơn '+address+' đã giao nộp hồ sơ.\n'+(a.chucVu||'Ban Giám hiệu')+'\n'+String(a.hoTen||a.username).replace(/^TS\.?\s+/i,'');
     try{sh.appendRow([id,hash,person.username,safe(person.hoTen),safe(hvaDirectReceiptTeam_(person)),safe(kind),safe(subject),safe(grade),safe(year),safe(term),parsed,source,a.username,'',content,'CHỜ GỬI',pub,now]);rowNo=sh.getLastRow();SpreadsheetApp.flush();}catch(e){throw e;}
    }
    // Gửi riêng GV nộp và CC đúng TTCM; không gửi đại trà.
@@ -139,6 +140,24 @@ function hvaDirectReceiptNotifyOne_(ns,pub,id,title,content,a,recipient){
  if(!verify())throw Error('Chưa xác nhận thông báo đến đúng người nhận.');
 }
 
+function hvaDirectReceiptAddress_(person){
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const name=String(person.hoTen||'').trim();
+ const prefix=p=>{const x=norm(p.xungHo||p.salutation),g=norm(p.gioiTinh||p.gender||p.gioitinh);return x==='co'?'cô':x==='thay'?'thầy':/^(nu|female|f)$/.test(g)?'cô':/^(nam|male|m)$/.test(g)?'thầy':'';};
+ let title=prefix(person);
+ if(!title&&typeof hvaTraCuuNhanSuTheoUser_==='function'){try{const p=hvaTraCuuNhanSuTheoUser_(person.username);if(p&&norm(p.username||p.tenDangNhap)===norm(person.username))title=prefix(p);}catch(_){}}
+ // Never guess salutation from a person's name. Fallback to name only.
+ return (title?title+' ':'')+name;
+}
+function hvaDirectReceiptChronology_(rows){
+ const time=r=>r[17] instanceof Date?r[17].getTime():NaN;
+ // CreatedAt is server time at intake confirmation; invalid historical rows retain relative order at end.
+ return rows.map((r,index)=>({r,index})).sort((a,b)=>{
+ const x=time(a.r),y=time(b.r);
+ return (Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||a.index-b.index;
+ }).map(({r},index)=>({r,stt:index+1}));
+}
+
 /** Read-only list; called only after server authentication and BGH role check. */
 function hvaDirectReceiptList_(){
  const ns=CommonDb.getNotificationSheet(),ss=ns.getParent(),sh=ss.getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');
@@ -152,7 +171,7 @@ function hvaDirectReceiptList_(){
  const key=(pub,u)=>String(pub)+'|'+String(u).trim().toLowerCase();
  const map=new Map();notices.forEach(r=>{const k=key(r[1],r[3]);if(!map.has(k))map.set(k,[]);map.get(k).push(r);});
  const fmt=x=>x instanceof Date&&!isNaN(x.getTime())?Utilities.formatDate(x,'Asia/Ho_Chi_Minh','HH:mm dd/MM/yyyy'):'';
- const items=rows.map((r,index)=>({r,stt:index+1})).reverse().map(({r,stt})=>{
+ const items=hvaDirectReceiptChronology_(rows).map(({r,stt})=>{
   const found=map.get(key(r[16],r[2]))||[],a=found[0],flag=a?String(a[9]).trim().toLowerCase():'',status=a?String(a[12]).trim().toLowerCase():'';
   const delivery=found.length===1&&a[0]&&String(a[2])===String(r[0])?(flag==='true'&&fmt(a[10])&&status==='đã đọc'?'READ':flag==='false'&&!a[10]&&status==='mới'?'UNREAD':'UNKNOWN'):found.length===0?'NOT_CREATED':'UNKNOWN';
   return {stt,id:String(r[0]),hasImage:!!r[13],inputMode:String(r[1]).startsWith('TEXT:')?'TEXT':'IMAGE',content:String(r[14]),name:String(r[3]),team:String(r[4]),kind:String(r[5]),subject:String(r[6]),grade:String(r[7]),year:String(r[8]),term:String(r[9]),receivedAt:fmt(r[10]),timeSource:String(r[11]),receivedBy:String(r[12]),state:String(r[15]),delivery,readAt:delivery==='READ'?fmt(a[10]):'',publishId:String(r[16])};
