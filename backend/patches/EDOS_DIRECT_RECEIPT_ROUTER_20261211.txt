@@ -37,3 +37,5 @@ POPUP trong trang EDOS theo chu kỳ tải tin hiện hành; không đồng ngh�
 Chưa có bằng chứng chạy thử trên GAS, thiết bị thật hoặc đã gửi cho GV thật.
 */
 R2 14/12: directReceiptStatus trả revision 20261214-R2, initialized, production, folderConfigured, modelConfigured; không trả khóa/ID thư mục. directReceiptImage chỉ nhận receiptId, kiểm tra BGH và ảnh thuộc kho riêng tư. Không bật production trước khi kiểm thử. Không nhập tay hai hồ sơ bỏ qua pipeline; đối chiếu ảnh, tài khoản, giờ nhận và chống trùng.
+
+R3 14/12: giữ nguyên danh sách action Router; directReceiptRead/directReceiptCommit hỗ trợ inputMode=TEXT. directReceiptStatus trả revision 20261214-R3, textEnabled, textAiEnabled. Nhập biểu mẫu không cần ảnh hoặc AI; vẫn xác thực BGH, pilot và xác nhận trước commit. Không sửa cấu trúc bảng hiện hữu. Kiểm thử cả ba cách nhập.
