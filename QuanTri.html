@@ -222,6 +222,21 @@ load.addEventListener('click',list);
 <section class="notice" id="nvReopenHub" aria-label="Quản lý đề nghị mở lại nghiệp vụ" style="margin:18px 0 4px;background:white;border-color:#b9dbe9">
 <h3>QUẢN LÝ ĐỀ NGHỊ MỞ LẠI NGHIỆP VỤ</h3><p>Bình chọn · Tiếp nhận, xét duyệt và phản hồi. Quyền quyết định và thời hạn bổ sung do máy chủ xác thực.</p><button type="button" id="nvReopenLoad" class="nv-reopen-btn">Xem đề nghị</button><p id="nvReopenStatus" role="status" aria-live="polite"></p><div id="nvReopenItems"></div></section>
 <style>#nvReopenHub .nv-reopen-btn{border:0;border-radius:8px;background:#1d65ed;color:white;padding:10px 15px;min-height:42px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}#nvReopenHub .nv-reopen-btn:disabled{opacity:.55;cursor:not-allowed}#nvReopenHub article{border:1px solid #bdd5f4;padding:14px;border-radius:10px;margin:12px 0}#nvReopenHub label{display:block;font-weight:650;margin:10px 0 4px}#nvReopenHub textarea,#nvReopenHub input{display:block;box-sizing:border-box;width:100%;padding:9px;border:1px solid #b9cde9;border-radius:8px;font:inherit}#nvReopenHub .nv-reopen-reject{background:#b91c1c}</style>
+<style id="nv-expiry-picker-css">
+#nvReopenHub .nv-expiry-wrap{width:min(100%,330px)}
+#nvReopenHub .nv-expiry-line{display:flex;align-items:stretch;gap:6px}
+#nvReopenHub .nv-expiry-line input{flex:1;min-width:0;max-width:none!important}
+#nvReopenHub .nv-expiry-trigger{display:grid;place-items:center;flex:0 0 44px;border:1px solid #b9cde9;border-radius:8px;background:#fff;color:#1c6bff;cursor:pointer}
+#nvReopenHub .nv-expiry-panel{margin-top:6px;padding:10px;border:1px solid #bdd5f4;border-radius:10px;background:white;box-shadow:0 3px 12px #163b6514}
+#nvReopenHub .nv-expiry-panel[hidden]{display:none!important}
+#nvReopenHub .nv-expiry-nav,#nvReopenHub .nv-expiry-time{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}
+#nvReopenHub .nv-expiry-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:8px 0}
+#nvReopenHub .nv-expiry-grid span{font-size:12px;color:#617287;padding:4px 0}
+#nvReopenHub .nv-expiry-panel button{border:1px solid #dbe5f1;background:white;border-radius:6px;padding:6px;color:#19334c;cursor:pointer;min-height:32px;font:inherit}
+#nvReopenHub .nv-expiry-grid button{padding:4px 0}
+#nvReopenHub .nv-expiry-grid button.selected,#nvReopenHub .nv-expiry-panel button.nv-expiry-apply{background:#1c6bff;color:white;border-color:#1c6bff}
+#nvReopenHub .nv-expiry-time select{width:auto;min-width:60px;border:1px solid #b9cde9;border-radius:6px;background:white;color:#19334c;padding:5px;font:inherit}
+</style>
 <script id="nv-reopen-admin">(()=>{'use strict';
 const by=id=>document.getElementById(id),load=by('nvReopenLoad'),root=by('nvReopenItems'),msg=by('nvReopenStatus');
 let busy=false;
@@ -245,7 +260,53 @@ function vnReopenDate(value){
  const s=new Date(t+7*3600000).toISOString();
  return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16);
 }
-function render(items){root.replaceChildren();const labels={PENDING:'Chờ phê duyệt',APPROVED:'Đã chấp thuận',REJECTED:'Không chấp thuận',COMPLETED:'Đã hoàn thành',EXPIRED:'Hết hạn bổ sung'};for(const r of items){const a=node('article');a.append(node('strong',String(r.title||'Bình chọn')),node('p',String(r.name||'')+' · '+String(r.team||'')),node('p','Mã đề nghị: '+String(r.requestId||'')),node('p',labels[r.status]||'Chưa xác định trạng thái'),node('p','Lý do: '+String(r.reason||'')));if(vnReopenDate(r.createdAt))a.append(node('p','Thời điểm gửi: '+vnReopenDate(r.createdAt)));if(vnReopenDate(r.expiresAt))a.append(node('p','Hạn bổ sung: '+vnReopenDate(r.expiresAt)));if(r.reviewNote)a.append(node('p','Phản hồi: '+r.reviewNote));if(r.status==='PENDING'&&r.canReview===true){const expiry=node('input');expiry.type='text';expiry.placeholder='dd/mm/yyyy HH:mm';expiry.maxLength=16;expiry.autocomplete='off';expiry.style.maxWidth='290px';expiry.setAttribute('aria-label','Thời hạn bổ sung theo giờ Việt Nam, ngày tháng năm giờ phút 24 giờ');const note=node('textarea');note.rows=3;note.maxLength=1500;note.setAttribute('aria-label','Ý kiến phản hồi');a.append(node('label','Thời hạn bổ sung (dd/mm/yyyy HH:mm – giờ Việt Nam)'),expiry,node('label','Ý kiến phản hồi'),note);const preset=node('button','Quá thời hạn cho phép – điền phản hồi');preset.type='button';preset.className='nv-reopen-btn';preset.onclick=()=>{note.value='Đề nghị của thầy/cô không được chấp thuận do đã quá thời hạn cho phép mở lại nghiệp vụ. Đề nghị thầy/cô lưu ý thời hạn thực hiện các nhiệm vụ được giao trên hệ thống HVA–EDOS. Trân trọng.';note.focus();};a.append(preset);for(const [decision,label] of [['APPROVE','Đồng ý'],['REJECT','Không đồng ý']]){const b=node('button',label,'nv-reopen-btn'+(decision==='REJECT'?' nv-reopen-reject':''));b.type='button';b.onclick=async()=>{if(busy)return;const until=vnExpiryParse(expiry.value);if(decision==='APPROVE'&&(!Number.isFinite(until)||until<=Date.now())){msg.textContent='Nhập thời hạn hợp lệ trong tương lai theo dd/mm/yyyy HH:mm (ví dụ 14/12/2026 17:00).';expiry.focus();return}if(!note.value.trim()){msg.textContent='Nhập ý kiến phản hồi trước khi xử lý.';return}if(!confirm('Xác nhận '+label.toLowerCase()+' đề nghị này?'))return;busy=true;load.disabled=true;a.querySelectorAll('button,input,textarea').forEach(el=>el.disabled=true);msg.textContent='Đang xử lý…';try{const d=await api('nvReopenReview',{requestId:r.requestId,decision,reviewNote:note.value.trim(),...(decision==='APPROVE'?{expiresAt:new Date(until).toISOString()}:{})});if(!d.requestId||!['APPROVED','REJECTED'].includes(d.status))throw Error('Chưa xác nhận kết quả xử lý.');msg.textContent='Đã xử lý · '+d.requestId+(d.notificationStatus==='SENT'?' · Đã gửi thông báo':' · Chưa xác nhận thông báo');}catch(e){msg.textContent='Chưa xác nhận: '+e.message;}finally{busy=false;load.disabled=false;root.replaceChildren();}};a.append(b)}}root.append(a)}}
+
+function vnPickerParts(value,now=Date.now()){
+ const parsed=vnExpiryParse(value), t=Number.isFinite(parsed)?parsed:now+3600000;
+ const d=new Date(t+7*3600000);
+ return {year:d.getUTCFullYear(),month:d.getUTCMonth(),day:d.getUTCDate(),hour:d.getUTCHours(),minute:d.getUTCMinutes()};
+}
+function vnPickerValue(p){
+ const pad=n=>String(n).padStart(2,'0');
+ return pad(p.day)+'/'+pad(p.month+1)+'/'+p.year+' '+pad(p.hour)+':'+pad(p.minute);
+}
+function vnMonthDays(y,m){return new Date(Date.UTC(y,m+1,0)).getUTCDate();}
+function vnExpiryPicker(input){
+ const wrap=node('div',null,'nv-expiry-wrap'), line=node('div',null,'nv-expiry-line');
+ const trigger=node('button',null,'nv-expiry-trigger');
+ trigger.type='button';trigger.title='Chọn ngày và giờ';trigger.setAttribute('aria-label','Chọn ngày và giờ');trigger.setAttribute('aria-expanded','false');
+ trigger.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="17" height="17" rx="2"/><path d="M6 2v4M15 2v4M2 9h17"/><circle cx="17.5" cy="17.5" r="5.5" fill="white"/><path d="M17.5 14.5v3.5l2 1.3"/></svg>';
+ line.append(input,trigger);wrap.append(line);
+ const panel=node('div',null,'nv-expiry-panel');panel.hidden=true;wrap.append(panel);
+ let selected=null,year=0,month=0;
+ const close=()=>{panel.hidden=true;trigger.setAttribute('aria-expanded','false');};
+ function draw(){
+  panel.replaceChildren();
+  const nav=node('div',null,'nv-expiry-nav'),prev=node('button','‹'),next=node('button','›');
+  prev.type=next.type='button';prev.setAttribute('aria-label','Tháng trước');next.setAttribute('aria-label','Tháng sau');
+  const move=delta=>{const d=new Date(Date.UTC(year,month+delta,1));year=d.getUTCFullYear();month=d.getUTCMonth();draw();};
+  prev.onclick=()=>move(-1);next.onclick=()=>move(1);
+  nav.append(prev,node('strong','Tháng '+(month+1)+'/'+year),next);panel.append(nav);
+  const grid=node('div',null,'nv-expiry-grid');for(const day of ['T2','T3','T4','T5','T6','T7','CN'])grid.append(node('span',day));
+  const offset=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
+  for(let i=0;i<offset;i++)grid.append(node('span',''));
+  for(let d=1;d<=vnMonthDays(year,month);d++){
+   const b=node('button',String(d));b.type='button';b.setAttribute('aria-label',vnPickerValue({year,month,day:d,hour:0,minute:0}).slice(0,10));
+   const active=selected.year===year&&selected.month===month&&selected.day===d;
+   b.setAttribute('aria-pressed',String(active));if(active)b.classList.add('selected');
+   b.onclick=()=>{selected.year=year;selected.month=month;selected.day=d;draw();};grid.append(b);
+  }panel.append(grid);
+  const time=node('div',null,'nv-expiry-time');
+  const select=(max,value,label,key)=>{const s=node('select');s.setAttribute('aria-label',label);for(let i=0;i<=max;i++){const o=node('option',String(i).padStart(2,'0'));o.value=String(i);s.append(o);}s.value=String(value);s.onchange=()=>{selected[key]=Number(s.value);};return s;};
+  time.append(node('span','Giờ'),select(23,selected.hour,'Giờ (24 giờ)','hour'),node('span',':'),select(59,selected.minute,'Phút','minute'));panel.append(time);
+  const foot=node('div',null,'nv-expiry-nav'),cancel=node('button','Hủy'),apply=node('button','Chọn');cancel.type=apply.type='button';apply.className='nv-expiry-apply';
+  cancel.onclick=()=>{close();trigger.focus();};apply.onclick=()=>{input.value=vnPickerValue(selected);close();input.focus();};foot.append(cancel,apply);panel.append(foot);
+ }
+ trigger.onclick=()=>{if(busy)return;if(!panel.hidden){close();return;}selected=vnPickerParts(input.value);year=selected.year;month=selected.month;draw();panel.hidden=false;trigger.setAttribute('aria-expanded','true');};
+ wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();close();trigger.focus();}});
+ return wrap;
+}
+function render(items){root.replaceChildren();const labels={PENDING:'Chờ phê duyệt',APPROVED:'Đã chấp thuận',REJECTED:'Không chấp thuận',COMPLETED:'Đã hoàn thành',EXPIRED:'Hết hạn bổ sung'};for(const r of items){const a=node('article');a.append(node('strong',String(r.title||'Bình chọn')),node('p',String(r.name||'')+' · '+String(r.team||'')),node('p','Mã đề nghị: '+String(r.requestId||'')),node('p',labels[r.status]||'Chưa xác định trạng thái'),node('p','Lý do: '+String(r.reason||'')));if(vnReopenDate(r.createdAt))a.append(node('p','Thời điểm gửi: '+vnReopenDate(r.createdAt)));if(vnReopenDate(r.expiresAt))a.append(node('p','Hạn bổ sung: '+vnReopenDate(r.expiresAt)));if(r.reviewNote)a.append(node('p','Phản hồi: '+r.reviewNote));if(r.status==='PENDING'&&r.canReview===true){const expiry=node('input');expiry.type='text';expiry.placeholder='dd/mm/yyyy HH:mm';expiry.maxLength=16;expiry.autocomplete='off';expiry.style.maxWidth='290px';expiry.setAttribute('aria-label','Thời hạn bổ sung theo giờ Việt Nam, ngày tháng năm giờ phút 24 giờ');const note=node('textarea');note.rows=3;note.maxLength=1500;note.setAttribute('aria-label','Ý kiến phản hồi');a.append(node('label','Thời hạn bổ sung (dd/mm/yyyy HH:mm – giờ Việt Nam)'),vnExpiryPicker(expiry),node('label','Ý kiến phản hồi'),note);const preset=node('button','Quá thời hạn cho phép – điền phản hồi');preset.type='button';preset.className='nv-reopen-btn';preset.onclick=()=>{note.value='Đề nghị của thầy/cô không được chấp thuận do đã quá thời hạn cho phép mở lại nghiệp vụ. Đề nghị thầy/cô lưu ý thời hạn thực hiện các nhiệm vụ được giao trên hệ thống HVA–EDOS. Trân trọng.';note.focus();};a.append(preset);for(const [decision,label] of [['APPROVE','Đồng ý'],['REJECT','Không đồng ý']]){const b=node('button',label,'nv-reopen-btn'+(decision==='REJECT'?' nv-reopen-reject':''));b.type='button';b.onclick=async()=>{if(busy)return;const until=vnExpiryParse(expiry.value);if(decision==='APPROVE'&&(!Number.isFinite(until)||until<=Date.now())){msg.textContent='Nhập thời hạn hợp lệ trong tương lai theo dd/mm/yyyy HH:mm (ví dụ 14/12/2026 17:00).';expiry.focus();return}if(!note.value.trim()){msg.textContent='Nhập ý kiến phản hồi trước khi xử lý.';return}if(!confirm('Xác nhận '+label.toLowerCase()+' đề nghị này?'))return;busy=true;load.disabled=true;a.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);msg.textContent='Đang xử lý…';try{const d=await api('nvReopenReview',{requestId:r.requestId,decision,reviewNote:note.value.trim(),...(decision==='APPROVE'?{expiresAt:new Date(until).toISOString()}:{})});if(!d.requestId||!['APPROVED','REJECTED'].includes(d.status))throw Error('Chưa xác nhận kết quả xử lý.');msg.textContent='Đã xử lý · '+d.requestId+(d.notificationStatus==='SENT'?' · Đã gửi thông báo':' · Chưa xác nhận thông báo');}catch(e){msg.textContent='Chưa xác nhận: '+e.message;}finally{busy=false;load.disabled=false;root.replaceChildren();}};a.append(b)}}root.append(a)}}
 load.onclick=async()=>{if(busy)return;busy=true;load.disabled=true;root.replaceChildren();msg.textContent='Đang kiểm tra quyền và tải đề nghị…';try{const d=await api('nvReopenList',{kind:'POLL'});if(!Array.isArray(d.items))throw Error('Dữ liệu không hợp lệ.');msg.textContent=d.items.length+' đề nghị';render(d.items)}catch(e){msg.textContent='Chưa kết nối phân hệ: '+e.message;}finally{busy=false;load.disabled=false}};
 })();</script>
 <style id="qt56-chat-css">
