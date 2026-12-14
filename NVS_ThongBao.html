@@ -706,10 +706,20 @@ async function noticeAutoCatalog(){
  if(session!==token())throw Error('Phiên đăng nhập đã thay đổi.');
  return [...new Map(groups.flat().map(x=>[x.id,x])).values()].sort((a,b)=>Number(b.group==='NOIBO')-Number(a.group==='NOIBO')||String(b.ngayBanHanh||'').localeCompare(String(a.ngayBanHanh||'')));
 }
+function kvbReleaseLink(url){
+ const id=String(url||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,150})\/view$/)?.[1];
+ if(!id)throw Error('Liên kết PDF trong kho không hợp lệ.');
+ return 'https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId=AUTO-'+id;
+}
+function kvbReleaseIds(body){
+ const prefix='https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId=AUTO-';
+ return [...new Set(String(body||'').split(/\r?\n/).map(s=>s.trim()).filter(s=>s.startsWith(prefix)).map(s=>s.slice(prefix.length)).filter(x=>/^[A-Za-z0-9_-]{10,150}$/.test(x)))];
+}
+
 function noticeAttachAuto(doc){
  ++hvaKhoReadSeq;hvaAttachReading=false;noticeLocalPending=false;hvaKhoSource=null;hvaVipDocumentText='';hvaVipDocumentError='';hvaVipDocumentName=doc.name||doc.soHieu||'Văn bản từ Kho';
- hvaAttachInvalidateDraft();noticeAutoBoundLink=doc.url;$('link').value=doc.url;$('hvaAttachFile').value='';$('hvaAttachCaption').textContent='Đã chọn: '+hvaVipDocumentName;$('hvaAttachRemove').hidden=false;
- hvaVipStatus(doc.group==='NOIBO'?'Đã chọn từ kho CBQL. Chỉ người có quyền Drive mới mở được.':'Đã lấy liên kết từ kho đồng bộ. Người nhận cần có quyền đọc tệp Drive.');
+ hvaAttachInvalidateDraft();noticeAutoBoundLink=kvbReleaseLink(doc.url);$('link').value=noticeAutoBoundLink;$('hvaAttachFile').value='';$('hvaAttachCaption').textContent='Đã chọn: '+hvaVipDocumentName;$('hvaAttachRemove').hidden=false;
+ hvaVipStatus('Đã chọn văn bản từ Kho. Quyền đọc trong EDOS chỉ có sau khi phát hành cho người nhận.');
  status('Đã gắn văn bản từ kho đồng bộ; nội dung đã nhập được giữ nguyên.');
 }
 
@@ -774,7 +784,7 @@ function hvaKhoRender(){
 async function hvaKhoChoose(doc){
  if(hvaKhoPicking||noticeSending||!$('hvaKhoDialog').open||hvaKhoSelectedId!==doc.id)return;
  const dialog=$('hvaKhoDialog'),seq=++hvaKhoPickSeq,session=token(),prior=$('link').value.trim();
- if(prior&&prior!==(doc.autoCatalog?doc.url:noticeEdosLink(doc.id))&&!confirm('Thay liên kết văn bản chính bằng văn bản vừa chọn?'))return;
+ if(prior&&prior!==(doc.autoCatalog?kvbReleaseLink(doc.url):noticeEdosLink(doc.id))&&!confirm('Thay liên kết văn bản chính bằng văn bản vừa chọn?'))return;
  if($('aiBtn').disabled){$('hvaKhoStatus').textContent='Trợ lý đang xử lý dự thảo. Chọn văn bản sau khi hoàn tất.';return;}
  $('hvaKhoStatus').textContent='Đang lấy PDF từ Kho…';hvaKhoSetBusy(true);
  try{const pending=await (doc.autoCatalog?noticeAutoCatalog():hvaKhoReadPending());if(seq!==hvaKhoPickSeq||!dialog.open||session!==token())return;
@@ -1069,6 +1079,7 @@ async function publish(){
      noticeKhoMetadataCheck(d,doc);
      if(sessionToken!==token())throw Error('Phiên đăng nhập đã thay đổi.');
     }
+    const releaseIds=kvbReleaseIds(noticeBodyWithLinks(d));if(releaseIds.length){const check=await noticeAuth().postJson(WEB_APP_URL,{action:'kvbReleasePrepare',fileIds:releaseIds});const ready=await check.json();if(!check.ok||ready.success!==true||ready.policy!=='KVR1'||JSON.stringify(ready.fileIds)!==JSON.stringify(releaseIds))throw Error('Backend quyền xem PDF chưa sẵn sàng. Chưa gửi thông báo.');if(sessionToken!==token())throw Error('Phiên đăng nhập đã thay đổi.');}
     if(!await noticeConfirmSend(recipients.length))return;
     button.innerHTML='<span class="notice-send-spinner" aria-hidden="true"></span> '+(noticeIsMessage()?'ĐANG GỬI THÔNG BÁO…':'ĐANG TRIỂN KHAI…');button.setAttribute('aria-busy','true');
     status((noticeIsMessage()?'Đang gửi thông báo đến ':'Đang triển khai đến ')+recipients.length+' người nhận. Vui lòng chờ xác nhận, không đóng trang.');
