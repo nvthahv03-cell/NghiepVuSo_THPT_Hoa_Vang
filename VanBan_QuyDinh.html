@@ -457,7 +457,7 @@ el('vtReviewSubmit').onclick=async()=>{
  finally{reviewBusy=false;el('vtReviewSubmit').disabled=false;el('vtReviewCancel').disabled=false;el('vtReviewReason').disabled=false;reviewDialog.close();if(t===session()&&!root.hidden){await load();const toggle=el('vtReviewToggle');if(toggle){toggle.checked=true;await reviewLoad();}if(reviewOpen&&reviewSession===t)reviewText(reviewPanel,'p',message);}}
 };
 let group='ALL',docs=[],loaded=false,seq=0,linkPolicy='',pdfSeq=0,pdfUrl='';
-let requestedId=new URLSearchParams(location.search).get('documentId')||'';if(!/^VT-[A-Za-z0-9-]{1,100}$/.test(requestedId))requestedId='';
+let requestedId=new URLSearchParams(location.search).get('documentId')||'';if(!/^(?:VT-[A-Za-z0-9-]{1,100}|AUTO-[A-Za-z0-9_-]{10,150})$/.test(requestedId))requestedId='';
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().trim();
 const safeUrl=u=>/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(String(u||''));
 const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):s;
@@ -475,14 +475,15 @@ async function viewPdf(doc,url,name,purpose='VIEW_PDF'){
  el('vtPdfTitle').textContent=doc.soHieu+' – '+name;el('vtPdfStatus').textContent='Đang kiểm tra quyền xem và tải PDF…';
  try{
   if(!token||!fileId||!doc.id)throw Error('Chưa xác minh hồ sơ hoặc phiên đăng nhập.');
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'vtKhoDevList',purpose,sessionToken:token,documentId:doc.id,fileId})}),d=await r.json();
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:doc.autoReleased?'kvbReleasePdf':'vtKhoDevList',purpose,sessionToken:token,documentId:doc.id,fileId})}),d=await r.json();
   if(n!==pdfSeq||!dialog.open||token!==session())return;
-  if(!r.ok||d.success!==true||d.documentId!==doc.id||d.fileId!==fileId||typeof d.pdf?.base64!=='string')throw Error(d.message||'Chưa xác nhận quyền xem PDF.');
+  if(!r.ok||d.success!==true||(doc.autoReleased&&d.policy!=='KVR1')||d.documentId!==doc.id||d.fileId!==fileId||typeof d.pdf?.base64!=='string')throw Error(d.message||'Chưa xác nhận quyền xem PDF.');
   const raw=atob(d.pdf.base64);if(!raw.startsWith('%PDF-'))throw Error('Tệp PDF không hợp lệ.');
   const bytes=Uint8Array.from(raw,x=>x.charCodeAt(0));pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   el('vtPdfOpen').href=pdfUrl;el('vtPdfOpen').hidden=false;el('vtPdfDownload').href=pdfUrl;el('vtPdfDownload').download=String(d.pdf.name||'van-ban.pdf');el('vtPdfDownload').hidden=false;el('vtPdfStatus').textContent='Đã xác nhận quyền xem văn bản.';
  }catch(e){if(n===pdfSeq&&dialog.open)el('vtPdfStatus').textContent=String(e.message||e);}
 }
+function docRelease(d){return d.autoReleased===true||linkPolicy==='VT_EDOS_LINK_1';}
 function render(){
  if(!loaded)return;
  const y=chosenYear();if(year.value==='__OTHER__'&&!/^\d{4}$/.test(y)){out.replaceChildren();status.textContent='Nhập năm ban hành gồm 4 chữ số.';return;}
@@ -493,7 +494,7 @@ function render(){
   const add=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;row.append(x);};
   add('strong',d.soHieu);add('span','Ngày ban hành: '+date(d.ngayBanHanh),'vt-dev-date');add('div',d.trichYeu,'vt-dev-subject');add('div',[d.loai,d.coQuan].filter(Boolean).join(' · '),'vt-dev-meta');
   const links=document.createElement('div');links.className='vt-dev-links';
-  for(const a of [{name:'Xem văn bản',url:d.url},...(Array.isArray(d.attachments)?d.attachments:[])]){if(!safeUrl(a.url))continue;const x=document.createElement(linkPolicy==='VT_EDOS_LINK_1'?'button':'a');if(linkPolicy==='VT_EDOS_LINK_1'){x.type='button';x.onclick=()=>viewPdf(d,a.url,a.name);}else{x.href=a.url;x.target='_blank';x.rel='noopener noreferrer';}x.textContent=a.name;links.append(x);}
+  for(const a of [{name:'Xem văn bản',url:d.url},...(Array.isArray(d.attachments)?d.attachments:[])]){if(!safeUrl(a.url))continue;const x=document.createElement(docRelease(d)?'button':'a');if(docRelease(d)){x.type='button';x.onclick=()=>viewPdf(d,a.url,a.name);}else{x.href=a.url;x.target='_blank';x.rel='noopener noreferrer';}x.textContent=a.name;links.append(x);}
   row.append(links);out.append(row);
  }
  status.textContent=requestedId?(items.length?'Văn bản được triển khai đến tài khoản này.':'Văn bản chưa được triển khai hoặc bạn không có quyền xem.'):items.length?'Hiển thị '+items.length+' / '+docs.length+' văn bản.':'Không có văn bản phù hợp.';el('vtDevAllDocs').hidden=!requestedId;
@@ -516,6 +517,7 @@ async function load(){
  if(sessionToken!==(localStorage.getItem('hvaSessionToken')||sessionStorage.getItem('hvaSessionToken')))throw Error('Phiên đăng nhập đã thay đổi.');
  linkPolicy=d.linkPolicy||'';docs=d.documents.filter(x=>x&&['DEN','DI'].includes(x.group)&&typeof x.soHieu==='string'&&typeof x.ngayBanHanh==='string'&&typeof x.loai==='string'&&typeof x.trichYeu==='string'&&safeUrl(x.url));loaded=true;
  showPending(d.pendingCount,d.reviewPolicy);refreshFilters();render();
+ try{const rr=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'kvbReleaseList',sessionToken})}),release=await rr.json();if(n!==seq||sessionToken!==session())return;if(!rr.ok||release.success!==true||release.policy!=='KVR1'||!Array.isArray(release.documents))throw Error('Chưa kết nối kho phát hành tự động.');const extra=release.documents.filter(x=>x&&x.autoReleased===true&&/^AUTO-[A-Za-z0-9_-]{10,150}$/.test(x.id)&&x.id==='AUTO-'+x.fileId&&['DEN','DI','NOIBO'].includes(x.group)&&safeUrl(x.url)&&x.url==='https://drive.google.com/file/d/'+x.fileId+'/view'&&typeof x.ngayBanHanh==='string'&&typeof x.loai==='string'&&typeof x.soHieu==='string'&&typeof x.trichYeu==='string');docs=[...new Map([...docs,...extra].map(x=>[x.id,x])).values()];refreshFilters();render();}catch(e){if(n===seq&&requestedId.startsWith('AUTO-'))status.textContent='Chưa xác nhận quyền xem văn bản tự động. Liên hệ quản trị viên.';}
  }catch(e){if(n===seq){clearPending();status.textContent=/^VT0[1-8] · /.test(e.message)||['Bạn chưa đăng nhập.','Phiên đăng nhập đã thay đổi.'].includes(e.message)?e.message:'VT09 · Chưa kết nối được danh mục văn bản đã phát hành. Bấm Làm mới để thử lại.';}}
 }
 root.querySelectorAll('[data-dev-group]').forEach(b=>b.addEventListener('click',()=>{group=b.dataset.devGroup;root.querySelectorAll('[data-dev-group]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));render();}));
