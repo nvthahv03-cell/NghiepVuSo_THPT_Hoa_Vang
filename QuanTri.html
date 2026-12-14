@@ -1028,7 +1028,7 @@ function select(leaf,path,button){
     if(current!==seq||!pane.contains(list)||auth().withAuthBody({}).sessionToken!==token)return;
     if(!r.ok||d.success!==true||d.version!=='DIRECT_RECEIPT_R1'||!Array.isArray(d.items))throw Error(d.message||'Backend chưa xác nhận dữ liệu.');
     if(!d.initialized){status.textContent=d.message||'Sổ chưa khởi tạo.';return;}
-    items=d.items;owner=token;status.style.color='#18794e';status.textContent='Đã tải '+items.length+' hồ sơ'+(d.revision==='20261214-R3'?' · Backend R3':d.revision==='20261214-R2'?' · Backend R2':' · Backend chưa xác nhận R2/R3 (ảnh/STT/nội dung có thể thiếu)');paint();
+    items=d.items.slice().sort((a,b)=>(Number(a.stt)||0)-(Number(b.stt)||0));owner=token;status.style.color='#18794e';status.textContent='Đã tải '+items.length+' hồ sơ'+(d.revision==='20261214-R3'?' · Backend R3':d.revision==='20261214-R2'?' · Backend R2':' · Backend chưa xác nhận R2/R3 (ảnh/STT/nội dung có thể thiếu)');paint();
    }catch(e){if(current===seq&&pane.contains(list))status.textContent='Chưa truy xuất được: '+e.message;}
    finally{if(current===seq)reload.disabled=false;}
   };reload.click();return;
