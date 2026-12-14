@@ -68,7 +68,7 @@ function ksDocUI(message){
  $('ksDocName').textContent=ksDocName||'Thêm văn bản cho Trợ lý đọc';
  $('ksDocStatus').textContent=message||'PDF, Word, TXT, ảnh JPG/PNG/WebP · tối đa 8 MB';
  $('ksDocRemove').hidden=ksDocState==='empty';
- $('ksDocAdd').disabled=ksAIInFlight;$('ksDocRemove').disabled=ksAIInFlight;
+ $('ksDocAdd').disabled=ksAIInFlight;$('ksDocRemove').disabled=ksAIInFlight;if($('ksDocPaste'))$('ksDocPaste').disabled=ksAIInFlight;
  $('opsAsk').disabled=dpIsDirect()||ksAIInFlight||['reading','error','linked'].includes(ksDocState);
 }
 function ksDocInvalidate(){proposal=null;$('opsApply').disabled=true;$('opsAnswer').textContent='Căn cứ đã thay đổi. Tạo lại dự thảo AI.';}
@@ -132,15 +132,24 @@ async function ksKhoChoose(){
 function ksKhoReset(){++ksKhoEpoch;ksKhoRows=[];ksKhoSelected='';ksKhoSession='';ksKhoNotice='';ksKhoSetBusy(false);$('ksKhoResults').replaceChildren();if($('ksKhoDialog').open)$('ksKhoDialog').close();ksKhoMenu(false);}
 function ksKhoInit(){
  $('ksDocAdd').onclick=()=>{if(!ksAIInFlight)ksKhoMenu($('ksDocMenu').hidden);};
- $('ksDocDevice').onclick=()=>{ksKhoMenu(false);$('ksDocInput').value='';$('ksDocInput').click();};$('ksDocKho').onclick=ksKhoOpen;
+ $('ksDocDevice').onclick=()=>{if(ksAIInFlight)return;ksKhoMenu(false);$('ksDocInput').value='';$('ksDocInput').click();};$('ksDocKho').onclick=ksKhoOpen;
+ const paste=$('ksDocPaste')||document.createElement('button');if(!paste.id){paste.type='button';paste.id='ksDocPaste';paste.textContent='Dán ảnh (Ctrl+V)';$('ksDocMenu').append(paste);}
+ paste.onclick=async()=>{if(ksAIInFlight)return;paste.focus();$('ksDocStatus').textContent='Dán ảnh chụp màn hình bằng Ctrl+V. Trên điện thoại có thể chọn ảnh từ thiết bị.';if(!navigator.clipboard?.read)return;try{const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>/^image\/(png|jpeg|webp)$/.test(t));if(type){const blob=await item.getType(type);ksDocLocalFile(new File([blob],'anh-hscv.'+(type==='image/jpeg'?'jpg':type.split('/')[1]),{type}));return;}}}catch(_){/* Ctrl+V remains available when clipboard permission is denied. */}};
  $('ksKhoClose').onclick=()=>$('ksKhoDialog').close();$('ksKhoDialog').addEventListener('close',()=>{if(!$('ksKhoDialog').open)ksKhoReset();});
  $('ksKhoSearch').oninput=$('ksKhoGroup').onchange=ksKhoRender;$('ksKhoRefresh').onclick=ksKhoLoad;$('ksKhoConfirm').onclick=ksKhoChoose;
  for(const e of ['storage','pageshow'])window.addEventListener(e,()=>{if(ksKhoSession&&ksKhoSession!==token())ksKhoReset();});
 }
 
+function ksDocLocalFile(file){
+ if(!file||ksAIInFlight)return;
+ if(ksDocState!=='empty'&&!confirm('Thay tài liệu đang đọc bằng tệp hoặc ảnh mới?'))return;
+ if(dpIsDirect()){$('dpMode').value='AI';dpDirectUI();}
+ ksKhoMenu(false);void ksDocChanged(file);
+}
 function ksDocInit(){
  ksKhoInit();
- $('ksDocInput').onchange=()=>ksDocChanged($('ksDocInput').files[0]);$('ksDocRemove').onclick=()=>{if(!ksAIInFlight)ksDocClear();};
+ document.addEventListener('paste',e=>{if(ksAIInFlight||document.querySelector('dialog[open]')||!$('dpAssistant').open)return;const item=Array.from(e.clipboardData?.items||[]).find(x=>x.kind==='file'&&/^image\/(png|jpeg|webp)$/.test(x.type));if(!item)return;const blob=item.getAsFile();if(!blob)return;e.preventDefault();const type=item.type;ksDocLocalFile(new File([blob],'anh-hscv.'+(type==='image/jpeg'?'jpg':type.split('/')[1]),{type}));});
+ $('ksDocInput').onchange=()=>ksDocLocalFile($('ksDocInput').files[0]);$('ksDocRemove').onclick=()=>{if(!ksAIInFlight)ksDocClear();};
  for(const e of ['storage','pageshow'])window.addEventListener(e,()=>{if(ksDocState!=='empty'&&ksDocSession!==token())ksDocClear();});
  ksDocUI();
 }
@@ -257,7 +266,7 @@ function dpDirectUI(){
   if(!$('dpDirectBody').value)$('dpDirectBody').value=$('details').value;
   if(!$('dpDirectLink').value)$('dpDirectLink').value=documentLink($('basis').value);
  }
- ksDocUI(direct?'Chọn văn bản từ Kho hoặc dán liên kết; không cần đọc PDF.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);
+ ksDocUI(direct?'Chọn từ Kho, thiết bị hoặc dán ảnh (Ctrl+V). Tệp/ảnh sẽ mở chế độ Trợ lý đọc.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);
 }
 
 function collectTask(){
