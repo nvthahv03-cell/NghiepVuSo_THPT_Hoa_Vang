@@ -65,9 +65,9 @@ async function ksDocRead(file){
 }
 function ksDocUI(message){
  $('ksDocAdd').closest('.ks-doc-row').dataset.state=ksDocState;
- $('ksDocName').textContent=ksDocName||(dpIsDirect()?'Chọn văn bản từ Kho':'Thêm văn bản cho Trợ lý đọc');
+ $('ksDocName').textContent=dpIsDirect()?'Văn bản đính kèm':ksDocName||'Thêm văn bản cho Trợ lý đọc';
  $('ksDocStatus').textContent=message||'PDF, Word, TXT, ảnh JPG/PNG/WebP · tối đa 8 MB';
- $('ksDocRemove').hidden=ksDocState==='empty';
+ $('ksDocRemove').hidden=dpIsDirect()||ksDocState==='empty';
  $('ksDocAdd').disabled=ksAIInFlight;$('ksDocRemove').disabled=ksAIInFlight;if($('ksDocPaste'))$('ksDocPaste').disabled=ksAIInFlight;
  $('opsAsk').disabled=dpIsDirect()||ksAIInFlight||['reading','error','linked'].includes(ksDocState);
 }
@@ -115,12 +115,12 @@ async function ksKhoLoad(){
 function ksKhoOpen(){if(ksAIInFlight||$('ksKhoDialog').open)return;ksKhoMenu(false);$('ksKhoSearch').value='';$('ksKhoGroup').value='ALL';$('ksKhoDialog').showModal();ksKhoLoad();}
 async function ksKhoChoose(){
  if(ksKhoBusy||ksAIInFlight||!$('ksKhoDialog').open)return;const doc=ksKhoRows.find(d=>d.id===ksKhoSelected);if(!doc)return;
- if(ksDocState!=='empty'&&!confirm('Thay văn bản đang chọn bằng văn bản từ Kho?'))return;
+ if(!dpIsDirect()&&ksDocState!=='empty'&&!confirm('Thay văn bản đang chọn bằng văn bản từ Kho?'))return;
  const t=ksKhoSession,n=++ksKhoEpoch;ksKhoSetBusy(true,'ĐANG LẤY PDF…');$('ksKhoStatus').textContent='Đang kiểm tra quyền và lấy PDF từ Kho…';
  try{if(dpIsDirect()){
  if(t!==token()||!ksKhoValid(doc))throw Error('Chưa xác minh văn bản.');
  const link=dpCatalogLink(doc.id);if(!link)throw Error('Mã văn bản không hợp lệ.');
- ++ksDocSeq;ksDocSource={id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending};ksDocText='';ksDocName='Kho · '+doc.soHieu;ksDocSession=t;ksDocState='linked';$('dpDirectLink').value=link;$('basis').value=[doc.soHieu,dpDateOnly(doc.ngayBanHanh),doc.coQuan,doc.trichYeu].filter(Boolean).join(' · ');$('ksKhoDialog').close();ksDocInvalidate();ksDocUI(doc.pending?'Đã gắn liên kết; văn bản chờ triển khai, cần bảo đảm người nhận có quyền xem.':'Đã gắn liên kết văn bản; không đọc PDF.');return;
+ ++ksDocSeq;ksDocSource={id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending};ksDocText='';ksDocName='Kho · '+doc.soHieu;ksDocSession=t;ksDocState='linked';dpAttachmentAdd({name:[doc.soHieu,doc.trichYeu].filter(Boolean).join(' · '),url:link,local:false});$('basis').value=[doc.soHieu,dpDateOnly(doc.ngayBanHanh),doc.coQuan,doc.trichYeu].filter(Boolean).join(' · ');$('ksKhoDialog').close();ksDocInvalidate();ksDocUI(doc.pending?'Đã thêm văn bản chờ triển khai; cần bảo đảm người nhận có quyền xem.':'Đã thêm văn bản từ Kho. Có thể thêm văn bản khác.');return;
  }
  const data=await ksKhoPost({purpose:doc.pending?'REVIEW_PDF':'VIEW_PDF',documentId:doc.id},t,60000);if(!ksKhoActive(n,t))return;
  const fileId=doc.url.match(/\/d\/([A-Za-z0-9_-]+)\/view$/)[1];if(data.documentId!==doc.id||data.fileId!==fileId||typeof data.pdf?.base64!=='string'||!data.pdf.base64||data.pdf.base64.length>11184812)throw Error('PDF trả về không khớp hồ sơ được chọn.');
@@ -132,7 +132,7 @@ async function ksKhoChoose(){
 function ksKhoReset(){++ksKhoEpoch;ksKhoRows=[];ksKhoSelected='';ksKhoSession='';ksKhoNotice='';ksKhoSetBusy(false);$('ksKhoResults').replaceChildren();if($('ksKhoDialog').open)$('ksKhoDialog').close();ksKhoMenu(false);}
 function ksKhoInit(){
  $('ksDocAdd').onclick=()=>{if(!ksAIInFlight)ksKhoMenu($('ksDocMenu').hidden);};
- $('ksDocDevice').onclick=()=>{if(ksAIInFlight)return;ksKhoMenu(false);$('ksDocInput').value='';$('ksDocInput').click();};$('ksDocKho').onclick=ksKhoOpen;
+ $('ksDocDevice').onclick=()=>{if(ksAIInFlight)return;ksKhoMenu(false);$('ksDocInput').multiple=dpIsDirect();$('ksDocInput').value='';$('ksDocInput').click();};$('ksDocKho').onclick=ksKhoOpen;
  const paste=$('ksDocPaste')||document.createElement('button');if(!paste.id){paste.type='button';paste.id='ksDocPaste';paste.textContent='Dán ảnh (Ctrl+V)';$('ksDocMenu').append(paste);}
  paste.onclick=async()=>{if(ksAIInFlight)return;paste.focus();$('ksDocStatus').textContent='Dán ảnh chụp màn hình bằng Ctrl+V. Trên điện thoại có thể chọn ảnh từ thiết bị.';if(!navigator.clipboard?.read)return;try{const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>/^image\/(png|jpeg|webp)$/.test(t));if(type){const blob=await item.getType(type);ksDocLocalFile(new File([blob],'anh-hscv.'+(type==='image/jpeg'?'jpg':type.split('/')[1]),{type}));return;}}}catch(_){/* Ctrl+V remains available when clipboard permission is denied. */}};
  $('ksKhoClose').onclick=()=>$('ksKhoDialog').close();$('ksKhoDialog').addEventListener('close',()=>{if(!$('ksKhoDialog').open)ksKhoReset();});
@@ -142,14 +142,14 @@ function ksKhoInit(){
 
 function ksDocLocalFile(file){
  if(!file||ksAIInFlight)return;
- if(ksDocState!=='empty'&&!confirm('Thay tài liệu đang đọc bằng tệp hoặc ảnh mới?'))return;
- if(dpIsDirect()){ksDocUI('Muốn đọc tệp hoặc ảnh bằng Trợ lý, chọn hình thức Trợ lý HVA–EDOS. Để gửi trực tiếp, chọn văn bản từ Kho hoặc dán liên kết.');return;}
+ if(!dpIsDirect()&&ksDocState!=='empty'&&!confirm('Thay tài liệu đang đọc bằng tệp hoặc ảnh mới?'))return;
+ if(dpIsDirect()){dpAttachmentAdd({name:file.name,local:true,url:''});ksKhoMenu(false);ksDocUI('Đã chọn tệp. Chưa tải lên: Backend chưa hỗ trợ gửi tệp từ thiết bị.');return;}
  ksKhoMenu(false);void ksDocChanged(file);
 }
 function ksDocInit(){
  ksKhoInit();
  document.addEventListener('paste',e=>{if(dpIsDirect()||ksAIInFlight||document.querySelector('dialog[open]')||!$('dpAssistant').open)return;const item=Array.from(e.clipboardData?.items||[]).find(x=>x.kind==='file'&&/^image\/(png|jpeg|webp)$/.test(x.type));if(!item)return;const blob=item.getAsFile();if(!blob)return;e.preventDefault();const type=item.type;ksDocLocalFile(new File([blob],'anh-hscv.'+(type==='image/jpeg'?'jpg':type.split('/')[1]),{type}));});
- $('ksDocInput').onchange=()=>ksDocLocalFile($('ksDocInput').files[0]);$('ksDocRemove').onclick=()=>{if(!ksAIInFlight)ksDocClear();};
+ $('ksDocInput').onchange=()=>{const files=Array.from($('ksDocInput').files||[]);if(dpIsDirect()){for(const file of files)ksDocLocalFile(file);}else ksDocLocalFile(files[0]);};$('ksDocRemove').onclick=()=>{if(!ksAIInFlight)ksDocClear();};
  for(const e of ['storage','pageshow'])window.addEventListener(e,()=>{if(ksDocState!=='empty'&&ksDocSession!==token())ksDocClear();});
  ksDocUI();
 }
@@ -244,16 +244,48 @@ function dpAttendanceTimes(startValue,endValue,deadlineValue,now=Date.now()){
 }
 function dpIsDirect(){return $('dpMode')?.value==='DIRECT';}
 function dpDefaultDue(now=Date.now()){const d=new Date(now+7*3600000+86400000).toISOString().slice(0,10);return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)+' 23:59';}
+// Unified attachment list. Saved drafts contain only links and names, never local file bytes.
+function dpAttachmentList(raw){
+ const s=String(raw||'').trim();if(!s)return [];
+ let rows;try{rows=JSON.parse(s);}catch(_){rows=[{name:'Văn bản đính kèm',url:s}];}
+ if(!Array.isArray(rows))throw Error('Danh sách văn bản không hợp lệ.');
+ return rows.map(x=>({name:String(x.name||'Văn bản').trim().slice(0,240),url:String(x.url||'').trim(),local:x.local===true})).filter(x=>x.url||x.local);
+}
+function dpAttachmentSave(rows){
+ $('dpDirectLink').value=JSON.stringify(rows);dpAttachmentRender();document.dispatchEvent(new Event('dpFormChanged'));
+}
+function dpAttachmentAdd(row){
+ const rows=dpAttachmentList($('dpDirectLink').value);
+ if(rows.some(x=>row.url?x.url===row.url:x.local&&x.name===row.name))return;
+ if(rows.length>=10){$('ksDocStatus').textContent='Tối đa 10 văn bản trong một lần phân công.';return;}
+ rows.push(row);dpAttachmentSave(rows);
+}
+function dpAttachmentRender(){
+ const root=$('dpAttachmentList');if(!root)return;root.replaceChildren();
+ if(!dpIsDirect())return;
+ const rows=dpAttachmentList($('dpDirectLink').value);
+ rows.forEach((x,i)=>{
+  const row=document.createElement('div');row.className='dp-attachment-item';
+  const name=document.createElement('span');name.textContent=x.name+(x.local?' · Chưa tải lên':'');
+  const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Bỏ';remove.setAttribute('aria-label','Bỏ '+x.name);remove.onclick=()=>dpAttachmentSave(dpAttachmentList($('dpDirectLink').value).filter((_,j)=>j!==i));
+  row.append(name,remove);root.append(row);
+ });
+}
+function dpAttachmentLinks(raw,check=checkLink){
+ const rows=dpAttachmentList(raw);if(rows.some(x=>x.local))throw Error('Tệp từ thiết bị chưa được tải lên. Backend chưa hỗ trợ gửi tệp; chọn văn bản từ Kho hoặc bỏ tệp chưa tải.');
+ return rows.map(x=>({...x,url:check(x.url)}));
+}
+
 function dpDirectTask(v,people,cc,now=Date.now(),check=checkLink){
  const title=String(v.title||'').trim(),body=String(v.body||'').trim();
  if(!title||title.length>200)throw Error('Nhập tiêu đề phân công (tối đa 200 ký tự).');
  if(!body)throw Error('Dán hoặc nhập nội dung phân công.');
  if(!people?.people?.length)throw Error('Chọn người nhận từ nguồn nhân sự EDOS.');
  if(people.rows?.length)throw Error('Đầu việc riêng cần giao bằng Giao nhiệm vụ.');
- const url=check(String(v.url||'').trim());
+ const attachments=dpAttachmentLinks(v.url,check),url=attachments[0]?.url||'';
  let deadline;try{deadline=parseVN(v.due);}catch(e){throw Error('Hạn theo dõi: '+e.message);}
  if(Date.parse(deadline+'+07:00')<=now)throw Error('Hạn theo dõi đã qua. Chọn mốc mới.');
- const content=['PHÂN CÔNG – ĐIỀU PHỐI: Hoạt động khác',v.basis?'Căn cứ: '+v.basis:'',body,url?'Văn bản cần đọc: '+url:''].filter(Boolean).join('\n');
+ const content=['PHÂN CÔNG – ĐIỀU PHỐI: Hoạt động khác',v.basis?'Căn cứ: '+v.basis:'',body,...attachments.map(x=>'Văn bản cần đọc: '+x.name+'\n'+x.url)].filter(Boolean).join('\n');
  return {title,content,deadline,priority:'Thông thường',deliverable:'',sourceUrl:url,assignees:[...new Set(people.people)].sort(),ccEnabled:cc===true};
 }
 function dpDirectUI(){
@@ -266,7 +298,7 @@ function dpDirectUI(){
   if(!$('dpDirectBody').value)$('dpDirectBody').value=$('details').value;
   if(!$('dpDirectLink').value)$('dpDirectLink').value=documentLink($('basis').value);
  }
- ksDocUI(direct?'Chọn văn bản từ Kho hoặc dán liên kết bên dưới. Không cần Trợ lý.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);document.dispatchEvent(new Event('dpFormChanged'));
+ dpAttachmentRender();ksDocUI(direct?'Thêm văn bản từ Kho hoặc thiết bị. Không cần Trợ lý.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);document.dispatchEvent(new Event('dpFormChanged'));
 }
 
 function dpPublishGate(){
@@ -280,7 +312,7 @@ function dpPublishGate(){
 }
 
 function collectTask(){
- if(dpIsDirect())return dpDirectTask({title:$('dpDirectTitle').value,body:$('dpDirectBody').value,url:$('dpDirectLink').value,due:$('dpDirectDue').value,basis:ksDocSource&&ksDocSession===token()&&$('dpDirectLink').value===dpCatalogLink(ksDocSource.id)?$('basis').value:''},window.HVAOperationsExtra?.get(),$('dpCCEnabled').checked);
+ if(dpIsDirect())return dpDirectTask({title:$('dpDirectTitle').value,body:$('dpDirectBody').value,url:$('dpDirectLink').value,due:$('dpDirectDue').value,basis:''},window.HVAOperationsExtra?.get(),$('dpCCEnabled').checked);
  const f=id=>$(id).value.trim(),title=f('title'),activity=f('activityType'),people=window.HVAOperationsExtra?.get();
  if(!title||title.length>200||!activity||!f('details'))throw Error('Nhập tên hoạt động (tối đa 200 ký tự), loại hoạt động và yêu cầu.');
  if(f('source')==='Theo văn bản'&&!f('basis'))throw Error('Nhập căn cứ văn bản hoặc chọn văn bản từ Kho.');
@@ -350,6 +382,6 @@ function dpIdentity(){
  n.textContent=name||'Chưa xác định người dùng';r.textContent=role||(name?'Chưa xác định chức vụ':'Vui lòng đăng nhập lại HVA–EDOS');
 }
 function init(){dpIdentity();for(const event of ['pageshow','storage','focus'])window.addEventListener(event,dpIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dpIdentity();});ksDocInit();$('dpMode').addEventListener('change',dpDirectUI);dpDirectUI();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;document.addEventListener('dpFormChanged',dpPublishGate);document.addEventListener('input',dpPublishGate);document.addEventListener('change',dpPublishGate);dpPublishGate();void probe();}
-window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,dpAttendanceTimes,readingRequirement,documentLink,dpDirectUI,dpDefaultDue,dpPublishGate,collectTask};
+window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,dpAttendanceTimes,readingRequirement,documentLink,dpDirectUI,dpDefaultDue,dpPublishGate,collectTask,dpAttachmentList,dpAttachmentRender};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
