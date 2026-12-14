@@ -99,16 +99,48 @@ function fill(r,receivedAt=Date.now()){ ticket=r.ticket;proposal=r.proposal;if(!
 async function readText(manual){if(busy||!textEnabled||!$('drConsent').checked||mode!=='TEXT')return;const inputText=$('drInputText').value.trim();if(!manual&&!inputText){status('Nhập nội dung bàn giao trước khi xử lý.');return;}stopMic();busy=true;ticket='';proposal=null;$('drForm').hidden=true;controls();status(manual?'Đang tải danh mục nhân sự…':'Trợ lý đang trích xuất nội dung…');try{const r=await call('directReceiptRead',{inputMode:'TEXT',inputText:manual?'':inputText,manual,consent:true});fill(r);$('drForm').hidden=false;status('Kiểm tra thông tin và xác nhận.');}catch(e){status('Chưa hoàn thành: '+e.message);}finally{busy=false;controls();}}
 $('drParseText').onclick=()=>readText(false);$('drManual').onclick=()=>readText(true);
 function toData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('Không đọc được ảnh.'));reader.readAsDataURL(file);});}
+
+const drImageTypes=['image/jpeg','image/png','image/webp'];
+const drMaxBytes=3*1024*1024;
+async function prepareReceiptImage(file){
+ const type=String(file.type||'').toLowerCase();
+ if(!file.size)throw Error('Ảnh rỗng. Vui lòng chụp lại.');
+ if(file.size>40*1024*1024)throw Error('Ảnh gốc vượt 40 MB. Vui lòng chụp lại.');
+ if(drImageTypes.includes(type)&&file.size<=drMaxBytes)return file;
+ if(type&&!type.startsWith('image/'))throw Error('Tệp không phải ảnh. Vui lòng chọn ảnh nhãn hồ sơ.');
+ if(!type&&!/\.(?:jpe?g|png|webp|heic|heif|avif)$/i.test(file.name||''))throw Error('Không xác định được định dạng ảnh.');
+ const url=URL.createObjectURL(file),img=new Image();
+ let canvas;
+ try{
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Điện thoại chưa hỗ trợ đọc định dạng ảnh này. Hãy chụp lại bằng camera hoặc chọn ảnh JPG/PNG.'));img.src=url;});
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)throw Error('Không đọc được kích thước ảnh.');
+  canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Trình duyệt chưa hỗ trợ nén ảnh.');
+  for(const max of [2560,2048,1600,1280]){
+   const scale=Math.min(1,max/Math.max(w,h));
+   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   for(const quality of [0.9,0.82,0.72]){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+    if(blob&&blob.type==='image/jpeg'&&blob.size>0&&blob.size<=drMaxBytes)return blob;
+   }
+  }
+  throw Error('Không thể nén ảnh dưới 3 MB. Hãy chụp riêng phần nhãn, rõ chữ.');
+ }finally{URL.revokeObjectURL(url);img.onload=img.onerror=null;img.src='';if(canvas){canvas.width=0;canvas.height=0;}}
+}
+
 async function read(file){
  if(!file||busy||!enabled||!$('drConsent').checked)return;
  const receivedAt=Date.now();clear();busy=true;controls();status('Trợ lý đang đọc ảnh…');
  try{
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024)throw Error('Chọn ảnh JPG, PNG hoặc WebP không quá 3 MB.');
-  const url=await toData(file);photo={mimeType:file.type,imageBase64:url.split(',')[1],consent:true};$('drPreview').src=url;$('drPreview').hidden=false;
+  status('Đang chuẩn bị ảnh…');const prepared=await prepareReceiptImage(file);
+  const url=await toData(prepared);photo={mimeType:prepared.type,imageBase64:url.split(',')[1],consent:true};status('Trợ lý đang đọc ảnh…');$('drPreview').src=url;$('drPreview').hidden=false;
   const r=await call('directReceiptRead',photo);fill(r,receivedAt);
   $('drPreview').removeAttribute('src');$('drPreview').hidden=true;
   $('drForm').hidden=false;status('Kiểm tra thông tin và xác nhận.');
- }catch(e){status('Chưa hoàn thành: '+e.message+' Kiểm tra lại sổ trước khi gửi lại.');if(ticket)$('drForm').hidden=false;}
+ }catch(e){status('Chưa đọc được ảnh: '+e.message+' Chưa thực hiện lưu/gửi hồ sơ.');if(ticket)$('drForm').hidden=false;}
  finally{busy=false;controls();}
 }
 async function send(data,auto){const r=await call('directReceiptCommit',{...(mode==='TEXT'?{inputMode:'TEXT',consent:true}:photo),ticket,data,auto,reviewed:!auto});if(!r.stored||!r.notificationCreated)throw Error('Chưa xác minh đủ sổ và thông báo.');clear();status((r.duplicate?'Đã đối soát hồ sơ: ':'Đã lưu và tạo thông báo: ')+r.recipient+' · '+r.receiptId+' (chưa xác nhận GV đã xem).'+(r.ccRecipient?' · CC: '+r.ccRecipient:r.ccWarning?' · '+r.ccWarning:''));}
