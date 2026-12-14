@@ -651,7 +651,7 @@ function hvaAttachRemove(){
  hvaKhoRemoveBoundLink(prior);hvaAttachInvalidateDraft();hvaVipStatus('Đã bỏ chọn tài liệu.');status('Đã bỏ chọn tài liệu. Nếu đã điền form triển khai, kiểm tra lại nội dung trước khi gửi.');
 }
 async function hvaVipFileChanged(selectedFile,source=null){
- const file=selectedFile||$('hvaAttachFile').files[0];if(!file)return;noticeLocalPending=!source;if(!source&&(noticeDirectMode()||noticeIsMessage())){++hvaKhoReadSeq;hvaAttachReading=false;hvaKhoRemoveBoundLink(hvaKhoSource);hvaKhoSource=null;hvaVipDocumentName=file.name;hvaVipDocumentText='';hvaVipDocumentError='';hvaAttachInvalidateDraft();$('hvaAttachCaption').textContent='Đã chọn: '+file.name;$('hvaAttachRemove').hidden=false;hvaVipStatus('Tệp từ thiết bị chưa tải lên. Chọn văn bản từ Kho để gửi cho người nhận.');return;}const seq=++hvaKhoReadSeq;const prior=hvaKhoSource;if(!source)hvaKhoRemoveBoundLink(prior);hvaKhoSource=source;hvaAttachReading=true;$('hvaAttachRemove').hidden=false;
+ const file=selectedFile||$('hvaAttachFile').files[0];if(!file)return;noticeLocalPending=!source;if(!source&&(noticeDirectMode()||noticeIsMessage())){++hvaKhoReadSeq;hvaAttachReading=false;hvaKhoRemoveBoundLink(hvaKhoSource);hvaKhoSource=null;hvaVipDocumentName=file.name;hvaVipDocumentText='';hvaVipDocumentError='';hvaAttachInvalidateDraft();$('hvaAttachCaption').textContent='Đã chọn: '+file.name;$('hvaAttachRemove').hidden=false;hvaVipStatus('Đang tìm tệp tương ứng trong kho đồng bộ…');const seq=hvaKhoReadSeq,session=token();try{const rows=await noticeAutoCatalog();if(seq!==hvaKhoReadSeq||session!==token())return;const same=rows.filter(x=>String(x.name||'').trim().normalize('NFC')===file.name.trim().normalize('NFC'));if(same.length===1&&confirm('Kho có văn bản cùng tên: '+same[0].name+'. Dùng bản trong Kho thay tệp trên máy?')){noticeAttachAuto(same[0]);return;}}catch(_){}if(seq===hvaKhoReadSeq)hvaVipStatus('Chưa ghép được tệp với kho đồng bộ. Bấm + để chọn bản trong Kho. Tệp trên máy chưa tải lên.');return;}const seq=++hvaKhoReadSeq;const prior=hvaKhoSource;if(!source)hvaKhoRemoveBoundLink(prior);hvaKhoSource=source;hvaAttachReading=true;$('hvaAttachRemove').hidden=false;
  hvaAttachInvalidateDraft();
  hvaVipDocumentText='';hvaVipDocumentError='';hvaVipDocumentName='';
  $('hvaAttachCaption').textContent=file.name+' · đang đọc...';
@@ -694,6 +694,24 @@ function hvaKhoValidatePending(d){
  if(d.pendingPolicy!=='VT_PENDING_1'||d.visibilityPolicy!=='VT_DEPLOYMENT_1'||!Array.isArray(d.documents)||!d.documents.every(valid)||new Set(d.documents.map(x=>x.id)).size!==d.documents.length||d.pendingCount!==d.documents.length)throw Error('Danh mục chưa được xác minh.');
  return d.documents;
 }
+async function noticeAutoCatalog(){
+ const session=token();if(!session)throw Error('Phiên đăng nhập chưa hợp lệ.');
+ const groups=await Promise.all(['DEN','DI'].map(async group=>{
+  const url=new URL(WEB_APP_URL);url.searchParams.set('action','listKhoVanBan');url.searchParams.set('group',group);url.searchParams.set('sessionToken',session);
+  const r=await fetch(url.toString(),{cache:'no-store'}),d=await r.json();
+  if(!r.ok||d.success!==true||!Array.isArray(d.documents))throw Error(d.message||'Chưa tải được kho đồng bộ.');
+  return d.documents.filter(x=>x&&x.id&&hvaKhoSafeLink(x.url)).map(x=>({...x,id:String(x.id),group,autoCatalog:true}));
+ }));
+ if(session!==token())throw Error('Phiên đăng nhập đã thay đổi.');
+ return [...new Map(groups.flat().map(x=>[x.id,x])).values()].sort((a,b)=>String(b.ngayBanHanh||'').localeCompare(String(a.ngayBanHanh||'')));
+}
+function noticeAttachAuto(doc){
+ ++hvaKhoReadSeq;hvaAttachReading=false;noticeLocalPending=false;hvaKhoSource=null;hvaVipDocumentText='';hvaVipDocumentError='';hvaVipDocumentName=doc.name||doc.soHieu||'Văn bản từ Kho';
+ hvaAttachInvalidateDraft();$('link').value=doc.url;$('hvaAttachFile').value='';$('hvaAttachCaption').textContent='Đã chọn: '+hvaVipDocumentName;$('hvaAttachRemove').hidden=false;
+ hvaVipStatus('Đã lấy liên kết từ kho đồng bộ. Người nhận cần có quyền đọc tệp Drive.');
+ status('Đã gắn văn bản từ kho đồng bộ; nội dung đã nhập được giữ nguyên.');
+}
+
 async function hvaKhoFetchPending(){
  const result=await hvaKhoPost({purpose:'NOTICE_PICK',group:'ALL',pendingOnly:true});
  if(result.pendingPolicy==='VT_PENDING_1')return hvaKhoValidatePending(result);
@@ -731,8 +749,8 @@ function hvaKhoToggle(id,checked){
 async function hvaKhoOpen(){
  if(noticeSending)return;
  const dialog=$('hvaKhoDialog');if(dialog.open)return;
- dialog.showModal();$('hvaAttachFromKho').disabled=true;const seq=++hvaKhoPickSeq;hvaKhoDocs=[];hvaKhoSelectedId='';$('hvaKhoResults').replaceChildren();$('hvaKhoStatus').textContent='Đang tải văn bản…';hvaKhoSetBusy(true);
- try{const session=token(),pending=await hvaKhoReadPending(false);if(seq!==hvaKhoPickSeq||!dialog.open||session!==token())return;
+ $('hvaKhoTitle').textContent=(noticeDirectMode()||noticeIsMessage())?'KHO VĂN BẢN ĐIỆN TỬ TỔNG HỢP':'CHỌN VĂN BẢN CHƯA TRIỂN KHAI';dialog.showModal();$('hvaAttachFromKho').disabled=true;const seq=++hvaKhoPickSeq;hvaKhoDocs=[];hvaKhoSelectedId='';$('hvaKhoResults').replaceChildren();$('hvaKhoStatus').textContent='Đang tải văn bản…';hvaKhoSetBusy(true);
+ try{const session=token(),pending=await ((noticeDirectMode()||noticeIsMessage())?noticeAutoCatalog():hvaKhoReadPending(false));if(seq!==hvaKhoPickSeq||!dialog.open||session!==token())return;
  hvaKhoDocs=pending;hvaKhoSetBusy(false);hvaKhoRender();}
  catch(e){if(seq===hvaKhoPickSeq)$('hvaKhoStatus').textContent=e.message;}
  finally{if(seq===hvaKhoPickSeq&&dialog.open)hvaKhoSetBusy(false);}
@@ -740,14 +758,14 @@ async function hvaKhoOpen(){
 function hvaKhoRender(){
  if(hvaKhoPicking)return;
  const root=$('hvaKhoResults'),q=hvaKhoNorm($('hvaKhoSearch').value),g=$('hvaKhoGroup').value;
- const list=hvaKhoDocs.filter(d=>(g==='ALL'||d.group===g)&&hvaKhoNorm([d.soHieu,d.trichYeu,d.coQuan].join(' ')).includes(q));root.replaceChildren();
+ const list=hvaKhoDocs.filter(d=>(g==='ALL'||d.group===g)&&hvaKhoNorm([d.soHieu,d.trichYeu,d.coQuan,d.name].join(' ')).includes(q));root.replaceChildren();
  if(!list.some(d=>d.id===hvaKhoSelectedId))hvaKhoSelectedId='';
- $('hvaKhoStatus').textContent=list.length?list.length+' văn bản chưa triển khai · Chọn 01 văn bản.':hvaKhoDocs.length?'Không có văn bản chưa triển khai phù hợp.':'Không còn văn bản chưa triển khai.';
+ $('hvaKhoStatus').textContent=list.length?list.length+' văn bản phù hợp · Chọn 01 văn bản.':'Không có văn bản phù hợp.';
  for(const d of list){
   const row=document.createElement('label'),info=document.createElement('span'),tick=document.createElement('input');
   row.className='hva-kho-option';info.className='hva-kho-option-info';
   const title=document.createElement('strong'),desc=document.createElement('span'),meta=document.createElement('small');
-  title.textContent=d.soHieu;desc.className='hva-kho-option-subject';desc.textContent=d.trichYeu;meta.textContent=[String(d.ngayBanHanh||'').split('-').reverse().join('/'),d.coQuan].filter(Boolean).join(' · ');
+  title.textContent=d.soHieu||d.name||'Văn bản';desc.className='hva-kho-option-subject';desc.textContent=d.trichYeu;meta.textContent=[String(d.ngayBanHanh||'').split('-').reverse().join('/'),d.coQuan].filter(Boolean).join(' · ');
   info.append(title,desc,meta);tick.type='checkbox';tick.value=d.id;tick.checked=d.id===hvaKhoSelectedId;tick.setAttribute('aria-label','Chọn văn bản '+d.soHieu);tick.onchange=()=>hvaKhoToggle(d.id,tick.checked);row.classList.toggle('is-selected',tick.checked);row.append(info,tick);root.append(row);
  }
  $('hvaKhoConfirm').disabled=!hvaKhoSelectedId;
@@ -755,11 +773,12 @@ function hvaKhoRender(){
 async function hvaKhoChoose(doc){
  if(hvaKhoPicking||noticeSending||!$('hvaKhoDialog').open||hvaKhoSelectedId!==doc.id)return;
  const dialog=$('hvaKhoDialog'),seq=++hvaKhoPickSeq,session=token(),prior=$('link').value.trim();
- if(prior&&prior!==noticeEdosLink(doc.id)&&!confirm('Thay liên kết văn bản chính bằng văn bản vừa chọn?'))return;
+ if(prior&&prior!==(doc.autoCatalog?doc.url:noticeEdosLink(doc.id))&&!confirm('Thay liên kết văn bản chính bằng văn bản vừa chọn?'))return;
  if($('aiBtn').disabled){$('hvaKhoStatus').textContent='Trợ lý đang xử lý dự thảo. Chọn văn bản sau khi hoàn tất.';return;}
  $('hvaKhoStatus').textContent='Đang lấy PDF từ Kho…';hvaKhoSetBusy(true);
- try{const pending=await hvaKhoReadPending();if(seq!==hvaKhoPickSeq||!dialog.open||session!==token())return;
+ try{const pending=await (doc.autoCatalog?noticeAutoCatalog():hvaKhoReadPending());if(seq!==hvaKhoPickSeq||!dialog.open||session!==token())return;
  const fresh=pending.find(x=>x.id===doc.id&&x.url===doc.url);if(!fresh){hvaKhoDocs=pending;hvaKhoSelectedId='';hvaKhoSetBusy(false);hvaKhoRender();$('hvaKhoStatus').textContent='Văn bản vừa chọn không còn trong danh sách chưa triển khai. Vui lòng chọn văn bản khác.';return;}
+ if(fresh.autoCatalog){noticeAttachAuto(fresh);dialog.close();return;}
  if(noticeDirectMode()||noticeIsMessage()){
   const m=noticeMetadata(fresh);noticeLocalPending=false;++hvaKhoReadSeq;hvaAttachReading=false;hvaKhoSource=fresh;hvaVipDocumentText='';hvaVipDocumentError='';hvaVipDocumentName=fresh.soHieu||'Văn bản từ Kho';hvaAttachInvalidateDraft();$('hvaAttachFile').value='';$('link').value=noticeEdosLink(fresh.id);$('hvaAttachCaption').textContent='Đã chọn: '+hvaVipDocumentName;$('hvaAttachRemove').hidden=false;if(!noticeIsMessage()&&!$('tieuDe').value.trim())$('tieuDe').value='THÔNG BÁO TRIỂN KHAI VĂN BẢN SỐ '+m.number;dialog.close();hvaVipStatus('Đã gắn liên kết văn bản EDOS, không đọc PDF bằng AI.');status('Đã đính kèm văn bản. Kiểm tra nội dung, chọn người nhận và gửi.');return;
  }
