@@ -69,10 +69,10 @@ function ksDocUI(message){
  $('ksDocStatus').textContent=message||'PDF, Word, TXT, ảnh JPG/PNG/WebP · tối đa 8 MB';
  $('ksDocRemove').hidden=ksDocState==='empty';
  $('ksDocAdd').disabled=ksAIInFlight;$('ksDocRemove').disabled=ksAIInFlight;
- $('opsAsk').disabled=ksAIInFlight||ksDocState==='reading'||ksDocState==='error';
+ $('opsAsk').disabled=dpIsDirect()||ksAIInFlight||['reading','error','linked'].includes(ksDocState);
 }
 function ksDocInvalidate(){proposal=null;$('opsApply').disabled=true;$('opsAnswer').textContent='Căn cứ đã thay đổi. Tạo lại dự thảo AI.';}
-function ksDocClear(invalidate=true){ksKhoReset();ksDocSource=null;++ksDocSeq;ksDocText='';ksDocName='';ksDocSession='';ksDocState='empty';$('ksDocInput').value='';if(invalidate)ksDocInvalidate();ksDocUI();}
+function ksDocClear(invalidate=true){if(ksDocSource&&$('dpDirectLink')?.value===dpCatalogLink(ksDocSource.id))$('dpDirectLink').value='';ksKhoReset();ksDocSource=null;++ksDocSeq;ksDocText='';ksDocName='';ksDocSession='';ksDocState='empty';$('ksDocInput').value='';if(invalidate)ksDocInvalidate();ksDocUI();}
 async function ksDocChanged(file,source=null){
  if(!file||ksAIInFlight)return;
  const seq=++ksDocSeq,t=token();ksDocSource=source;ksDocText='';ksDocName=source?'Kho · '+source.number+' · '+file.name:file.name;ksDocSession=t;ksDocState='reading';ksDocInvalidate();ksDocUI('Đang đọc nội dung chữ trên thiết bị…');
@@ -117,7 +117,12 @@ async function ksKhoChoose(){
  if(ksKhoBusy||ksAIInFlight||!$('ksKhoDialog').open)return;const doc=ksKhoRows.find(d=>d.id===ksKhoSelected);if(!doc)return;
  if(ksDocState!=='empty'&&!confirm('Thay văn bản đang chọn bằng văn bản từ Kho?'))return;
  const t=ksKhoSession,n=++ksKhoEpoch;ksKhoSetBusy(true,'ĐANG LẤY PDF…');$('ksKhoStatus').textContent='Đang kiểm tra quyền và lấy PDF từ Kho…';
- try{const data=await ksKhoPost({purpose:doc.pending?'REVIEW_PDF':'VIEW_PDF',documentId:doc.id},t,60000);if(!ksKhoActive(n,t))return;
+ try{if(dpIsDirect()){
+ if(t!==token()||!ksKhoValid(doc))throw Error('Chưa xác minh văn bản.');
+ const link=dpCatalogLink(doc.id);if(!link)throw Error('Mã văn bản không hợp lệ.');
+ ++ksDocSeq;ksDocSource={id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending};ksDocText='';ksDocName='Kho · '+doc.soHieu;ksDocSession=t;ksDocState='linked';$('dpDirectLink').value=link;$('basis').value=[doc.soHieu,dpDateOnly(doc.ngayBanHanh),doc.coQuan,doc.trichYeu].filter(Boolean).join(' · ');$('ksKhoDialog').close();ksDocInvalidate();ksDocUI(doc.pending?'Đã gắn liên kết; văn bản chờ triển khai, cần bảo đảm người nhận có quyền xem.':'Đã gắn liên kết văn bản; không đọc PDF.');return;
+ }
+ const data=await ksKhoPost({purpose:doc.pending?'REVIEW_PDF':'VIEW_PDF',documentId:doc.id},t,60000);if(!ksKhoActive(n,t))return;
  const fileId=doc.url.match(/\/d\/([A-Za-z0-9_-]+)\/view$/)[1];if(data.documentId!==doc.id||data.fileId!==fileId||typeof data.pdf?.base64!=='string'||!data.pdf.base64||data.pdf.base64.length>11184812)throw Error('PDF trả về không khớp hồ sơ được chọn.');
  const bytes=Uint8Array.from(atob(data.pdf.base64),x=>x.charCodeAt(0));if(bytes.length>8*1024*1024)throw Error('PDF vượt 8 MB.');
  const file=new File([bytes],String(data.pdf.name||'van-ban.pdf').replace(/\.pdf$/i,'')+'.pdf',{type:'application/pdf'});
@@ -168,6 +173,7 @@ function dpClusterSchedule(text){
 function checkLink(v){if(!v)return '';const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password)throw Error('Chỉ dùng liên kết HTTPS hợp lệ.');return u.href;}
 async function api(action,p={},ms=45000){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms),t=token();if(!t)throw Error('Chưa đăng nhập EDOS.');try{const res=await auth().postJson(WEB_APP_URL,{action,...p},{signal:ctrl.signal});if(!res.ok)throw Error('Backend HTTP '+res.status);const d=await res.json();if(t!==token())throw Error('Phiên EDOS đã thay đổi.');if(d?.success!==true&&d?.ok!==true)throw Error(d?.message||'Backend chưa xác nhận.');return d;}finally{clearTimeout(timer);}}
 async function ask(){
+ if(dpIsDirect())return;
  if(ksAIInFlight||ksKhoBusy||$('ksKhoDialog').open)return;
  if(!manager())return msg('Chỉ BGH được tạo dự thảo phân công.',true);
  if(['reading','error'].includes(ksDocState))return msg('Đọc lại hoặc bỏ văn bản lỗi trước khi tạo dự thảo.',true);
@@ -214,6 +220,7 @@ async function ask(){
 function apply(){if(!proposal||!proposal.acknowledged||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');$('opsApply').disabled=true;proposal=null;document.dispatchEvent(new Event('dpDraftApplied'));}
 async function probe(){verifiedSession='';ccReady=false;$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang chuẩn bị phát hành…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;ccReady=cap.ccVersion==='DP_CC_R2';$('dpCCEnabled').disabled=!ccReady;if(!ccReady)$('dpCCEnabled').checked=false;else if(!ccInitialized){$('dpCCEnabled').checked=true;ccInitialized=true;}$('dpCCStatus').textContent=ccReady?'TTCM chỉ nhận thông báo, không phát sinh nhiệm vụ.':'Chưa cập nhật Backend CC; chưa thể gửi tự động.';$('dpRetry').hidden=true;$('dpPublish').disabled=false;taskStatus('Sẵn sàng phát hành nhiệm vụ.');}catch(e){$('dpRetry').hidden=false;console.warn('DP connection',e);taskStatus('Chưa kết nối được hệ thống. Bấm Thử lại.',true);}}
 function readingRequirement(basis){return String(basis||'').trim()?'Đọc kỹ văn bản căn cứ và chuẩn bị đầy đủ các nội dung được yêu cầu trước khi tham dự.':'';}
+function dpCatalogLink(id){return /^VT-[A-Za-z0-9-]{1,100}$/.test(String(id||''))?'https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId='+id:'';}
 function documentLink(basis){const s=ksDocSource;if(!s||ksDocState!=='ready'||ksDocSession!==token()||!s.number||!String(basis||'').trim().startsWith(s.number+' · ')||!/^VT-[A-Za-z0-9-]{1,100}$/.test(String(s.id||'')))return '';return 'https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId='+s.id;}
 function dpAttendanceTimes(startValue,endValue,deadlineValue,now=Date.now()){
  const parse=(v,label)=>{try{return parseVN(v);}catch(e){throw Error(label+': '+e.message);}};
@@ -226,7 +233,35 @@ function dpAttendanceTimes(startValue,endValue,deadlineValue,now=Date.now()){
  if(Date.parse(deadline+'+07:00')<=now)throw Error('Hạn theo dõi nhiệm vụ đã qua. Kiểm tra ngày tham dự hoặc bổ sung hạn báo cáo.');
  return {start,end,deadline,automatic:(!explicit||separate)&&!end,requirementAt:separate?explicit:''};
 }
+function dpIsDirect(){return $('dpMode')?.value==='DIRECT';}
+function dpDefaultDue(now=Date.now()){const d=new Date(now+7*3600000+86400000).toISOString().slice(0,10);return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)+' 23:59';}
+function dpDirectTask(v,people,cc,now=Date.now(),check=checkLink){
+ const title=String(v.title||'').trim(),body=String(v.body||'').trim();
+ if(!title||title.length>200)throw Error('Nhập tiêu đề phân công (tối đa 200 ký tự).');
+ if(!body)throw Error('Dán hoặc nhập nội dung phân công.');
+ if(!people?.people?.length)throw Error('Chọn người nhận từ nguồn nhân sự EDOS.');
+ if(people.rows?.length)throw Error('Đầu việc riêng cần giao bằng Giao nhiệm vụ.');
+ const url=check(String(v.url||'').trim());
+ let deadline;try{deadline=parseVN(v.due);}catch(e){throw Error('Hạn theo dõi: '+e.message);}
+ if(Date.parse(deadline+'+07:00')<=now)throw Error('Hạn theo dõi đã qua. Chọn mốc mới.');
+ const content=['PHÂN CÔNG – ĐIỀU PHỐI: Hoạt động khác',v.basis?'Căn cứ: '+v.basis:'',body,url?'Văn bản cần đọc: '+url:''].filter(Boolean).join('\n');
+ return {title,content,deadline,priority:'Thông thường',deliverable:'',sourceUrl:url,assignees:[...new Set(people.people)].sort(),ccEnabled:cc===true};
+}
+function dpDirectUI(){
+ const direct=dpIsDirect();document.body.dataset.dpMode=direct?'DIRECT':'AI';
+ $('dpAssistantHeading').textContent=direct?'01. NỘI DUNG PHÂN CÔNG':'01. TRỢ LÝ HVA–EDOS';
+ $('dpAssistantState').textContent=direct?'Nhập trực tiếp':'Tạo dự thảo';
+ if(direct){
+  if(!$('dpDirectDue').value)$('dpDirectDue').value=dpDefaultDue();
+  if(!$('dpDirectTitle').value)$('dpDirectTitle').value=$('title').value;
+  if(!$('dpDirectBody').value)$('dpDirectBody').value=$('details').value;
+  if(!$('dpDirectLink').value)$('dpDirectLink').value=documentLink($('basis').value);
+ }
+ ksDocUI(direct?'Chọn văn bản từ Kho hoặc dán liên kết; không cần đọc PDF.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);
+}
+
 function collectTask(){
+ if(dpIsDirect())return dpDirectTask({title:$('dpDirectTitle').value,body:$('dpDirectBody').value,url:$('dpDirectLink').value,due:$('dpDirectDue').value,basis:ksDocSource&&ksDocSession===token()&&$('dpDirectLink').value===dpCatalogLink(ksDocSource.id)?$('basis').value:''},window.HVAOperationsExtra?.get(),$('dpCCEnabled').checked);
  const f=id=>$(id).value.trim(),title=f('title'),activity=f('activityType'),people=window.HVAOperationsExtra?.get();
  if(!title||title.length>200||!activity||!f('details'))throw Error('Nhập tên hoạt động (tối đa 200 ký tự), loại hoạt động và yêu cầu.');
  if(f('source')==='Theo văn bản'&&!f('basis'))throw Error('Nhập căn cứ văn bản hoặc chọn văn bản từ Kho.');
@@ -295,7 +330,7 @@ function dpIdentity(){
  const n=$('dpUserName'),r=$('dpUserRole');if(!n||!r)return;
  n.textContent=name||'Chưa xác định người dùng';r.textContent=role||(name?'Chưa xác định chức vụ':'Vui lòng đăng nhập lại HVA–EDOS');
 }
-function init(){dpIdentity();for(const event of ['pageshow','storage','focus'])window.addEventListener(event,dpIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dpIdentity();});ksDocInit();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
-window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,dpAttendanceTimes,readingRequirement,documentLink};
+function init(){dpIdentity();for(const event of ['pageshow','storage','focus'])window.addEventListener(event,dpIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dpIdentity();});ksDocInit();$('dpMode').addEventListener('change',dpDirectUI);dpDirectUI();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
+window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,dpAttendanceTimes,readingRequirement,documentLink,dpDirectUI,dpDefaultDue};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
