@@ -886,7 +886,7 @@ const groups=[
 ['II. QUẢN TRỊ ĐIỀU HÀNH',[
 ['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Phân công – Điều phối','#dpAdmin'],['Sổ tiếp nhận hồ sơ trực tiếp','#directReceiptAdmin'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
 ['Điều hành chuyên môn',[['Phân công chuyên môn',''],['Lịch – TKB','']]],
-['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn',''],['EDOS_CHAT','#qt56Chat']]],
+['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn','#nvReopenHub'],['EDOS_CHAT','#qt56Chat']]],
 ['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01','#kt01Admin'],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
 ['Quản trị học sinh',[['Quản lý nề nếp học sinh','./NVS_NeNepQuanTri.html'],['Hồ sơ học sinh','']]],
 ['Hoạt động giáo dục – Đoàn TN – Văn phòng',[['Sổ văn thư điện tử',''],['Hoạt động Đoàn','']]],
@@ -945,7 +945,9 @@ function select(leaf,path,button){
  }
  if(leaf[1]==='#dpAdmin'){window.HVA_QT_DP_MOUNT(pane);return;}
  if(leaf[1].startsWith('#')&&native.has(leaf[1].slice(1))){
-  mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;return;
+  mounted=native.get(leaf[1].slice(1));pane.append(mounted);mounted.hidden=false;
+  if(leaf[1]==='#nvReopenHub'){by('nvReopenLoad')?.click();}
+  return;
  }
  if(!leaf[1]){pane.append(node('p','Chưa kết nối tuyến truy xuất nghiệp vụ này. Dữ liệu sẽ được hiển thị sau khi nghiệp vụ được triển khai và nghiệm thu. Không đồng nghĩa chưa có hồ sơ.'));return}
  // Approval is a full-page workflow: no nested iframe or clipped signing dialog.
