@@ -1,4 +1,4 @@
-/** EDOS: tiếp nhận trực tiếp. Router: if (['directReceiptStatus','directReceiptRead','directReceiptCommit','directReceiptList'].includes(action)) return hvaDirectReceiptRoute_(payload);
+/** EDOS: tiếp nhận trực tiếp. Router: if (['directReceiptStatus','directReceiptRead','directReceiptCommit','directReceiptList','directReceiptImage'].includes(action)) return hvaDirectReceiptRoute_(payload);
  * Pilot: EDOS_DIRECT_RECEIPT_ENABLED=YES, EDOS_DIRECT_RECEIPT_FOLDER_ID=private folder.
  * Reuse nvsActor_, nvsGetPeople_, CommonDb and publication services; deploy/test before enabling.
  * Only photograph the outside of sealed envelopes or non-confidential handover labels. */
@@ -14,8 +14,9 @@ function hvaDirectReceiptRoute_(p){
   const model=str(props.getProperty('GEMINI_MEETING_MODEL')||props.getProperty('NVS_GEMINI_FALLBACK_MODEL'),100).replace(/^models\//,'');
   const allow=String(props.getProperty('EDOS_DIRECT_RECEIPT_PILOT_USERS')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const enabled=props.getProperty('EDOS_DIRECT_RECEIPT_ENABLED')==='YES'&&allow.includes(String(a.username).trim().toLowerCase())&&!!folderId&&!!key&&/^gemini-[a-z0-9.-]+$/i.test(model);
-  if(p.action==='directReceiptStatus')return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1'});
+  if(p.action==='directReceiptStatus'){const ss=CommonDb.getNotificationSheet().getParent(),sh=ss.getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1',revision:'20261214-R2',initialized:!!sh,production:props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')==='YES',folderConfigured:!!folderId,modelConfigured:!!key&&!!model});}
   if(p.action==='directReceiptList')return reply(hvaDirectReceiptList_());
+  if(p.action==='directReceiptImage')return reply(hvaDirectReceiptImage_(p.receiptId));
   if(!enabled)throw Error('Chưa cấu hình hoặc kích hoạt tiếp nhận trực tiếp.');
   if(p.consent!==true)throw Error('Chỉ gửi ảnh nhãn hồ sơ được phép xử lý.');
   const mime=str(p.mimeType,40),b64=String(p.imageBase64||'');
@@ -55,7 +56,7 @@ function hvaDirectReceiptRoute_(p){
   if(!kind)throw Error('Thiếu loại hồ sơ.');
   let date=str(d.date,10),time=str(d.time,5),source='Ngày giờ trên nhãn hoặc BGH xác nhận';
   const now=new Date(),tz='Asia/Ho_Chi_Minh';
-  if(!date||!time){date=Utilities.formatDate(now,tz,'yyyy-MM-dd');time=Utilities.formatDate(now,tz,'HH:mm');source='Thời điểm hệ thống ghi nhận';}
+  if(!date&&!time){date=Utilities.formatDate(now,tz,'yyyy-MM-dd');time=Utilities.formatDate(now,tz,'HH:mm');source='Thời điểm hệ thống ghi nhận';}else if(!date||!time)throw Error('Chỉ có một phần ngày giờ: BGH cần xác nhận phần còn thiếu, không tự thay ngày tiếp nhận.');
   const parsed=new Date(date+'T'+time+':00+07:00');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)||isNaN(parsed.getTime())||Utilities.formatDate(parsed,tz,'yyyy-MM-dd HH:mm')!==date+' '+time||parsed.getTime()>now.getTime()+60000)throw Error('Ngày giờ không hợp lệ.');
   if(/đề kiểm tra|đáp án/i.test(kind)&&(!subject||!grade||!year||!term))throw Error('Cần đủ môn, khối, năm học, học kỳ đối với đề kiểm tra.');
@@ -114,10 +115,26 @@ function hvaDirectReceiptList_(){
  const key=(pub,u)=>String(pub)+'|'+String(u).trim().toLowerCase();
  const map=new Map();notices.forEach(r=>{const k=key(r[1],r[3]);if(!map.has(k))map.set(k,[]);map.get(k).push(r);});
  const fmt=x=>x instanceof Date&&!isNaN(x.getTime())?Utilities.formatDate(x,'Asia/Ho_Chi_Minh','HH:mm dd/MM/yyyy'):'';
- const items=rows.slice().reverse().map(r=>{
+ const items=rows.map((r,index)=>({r,stt:index+1})).reverse().map(({r,stt})=>{
   const found=map.get(key(r[16],r[2]))||[],a=found[0],flag=a?String(a[9]).trim().toLowerCase():'',status=a?String(a[12]).trim().toLowerCase():'';
   const delivery=found.length===1&&a[0]&&String(a[2])===String(r[0])?(flag==='true'&&fmt(a[10])&&status==='đã đọc'?'READ':flag==='false'&&!a[10]&&status==='mới'?'UNREAD':'UNKNOWN'):found.length===0?'NOT_CREATED':'UNKNOWN';
-  return {id:String(r[0]),name:String(r[3]),team:String(r[4]),kind:String(r[5]),subject:String(r[6]),grade:String(r[7]),year:String(r[8]),term:String(r[9]),receivedAt:fmt(r[10]),timeSource:String(r[11]),receivedBy:String(r[12]),state:String(r[15]),delivery,readAt:delivery==='READ'?fmt(a[10]):'',publishId:String(r[16])};
+  return {stt,id:String(r[0]),hasImage:!!r[13],content:String(r[14]),name:String(r[3]),team:String(r[4]),kind:String(r[5]),subject:String(r[6]),grade:String(r[7]),year:String(r[8]),term:String(r[9]),receivedAt:fmt(r[10]),timeSource:String(r[11]),receivedBy:String(r[12]),state:String(r[15]),delivery,readAt:delivery==='READ'?fmt(a[10]):'',publishId:String(r[16])};
  });
- return {success:true,version:'DIRECT_RECEIPT_R1',initialized:true,items};
+ return {success:true,version:'DIRECT_RECEIPT_R1',revision:'20261214-R2',initialized:true,items};
+}
+
+/** Private original image: receipt ID only, BGH authenticated by the outer router. Never accept arbitrary Drive IDs. */
+function hvaDirectReceiptImage_(receiptId){
+ const id=String(receiptId||'').trim();if(!/^TN-[0-9a-f-]{36}$/i.test(id))throw Error('Mã hồ sơ không hợp lệ.');
+ const sh=CommonDb.getNotificationSheet().getParent().getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');
+ if(!sh||sh.getLastRow()<2)throw Error('Chưa có hồ sơ.');
+ const rows=sh.getRange(2,1,sh.getLastRow()-1,14).getValues().filter(r=>String(r[0])===id);
+ if(rows.length!==1||!rows[0][13])throw Error('Không có ảnh gốc duy nhất cho hồ sơ.');
+ const file=DriveApp.getFileById(String(rows[0][13])),folderId=PropertiesService.getScriptProperties().getProperty('EDOS_DIRECT_RECEIPT_FOLDER_ID');
+ if(!folderId)throw Error('Chưa cấu hình kho ảnh.');
+ const parents=file.getParents();let found=false;while(parents.hasNext()){if(parents.next().getId()===folderId)found=true;}
+ if(!found||file.isTrashed()||file.getSharingAccess()!==DriveApp.Access.PRIVATE)throw Error('Ảnh không thuộc kho riêng tư hoặc đã bị xóa.');
+ const blob=file.getBlob(),mimeType=blob.getContentType(),bytes=blob.getBytes();
+ if(!['image/jpeg','image/png','image/webp'].includes(mimeType)||bytes.length>3*1024*1024)throw Error('Ảnh không hợp lệ.');
+ return {success:true,version:'DIRECT_RECEIPT_R1',receiptId:id,mimeType,imageBase64:Utilities.base64Encode(bytes)};
 }
