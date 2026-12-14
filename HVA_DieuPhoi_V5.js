@@ -65,7 +65,7 @@ async function ksDocRead(file){
 }
 function ksDocUI(message){
  $('ksDocAdd').closest('.ks-doc-row').dataset.state=ksDocState;
- $('ksDocName').textContent=ksDocName||'Thêm văn bản cho Trợ lý đọc';
+ $('ksDocName').textContent=ksDocName||(dpIsDirect()?'Chọn văn bản từ Kho':'Thêm văn bản cho Trợ lý đọc');
  $('ksDocStatus').textContent=message||'PDF, Word, TXT, ảnh JPG/PNG/WebP · tối đa 8 MB';
  $('ksDocRemove').hidden=ksDocState==='empty';
  $('ksDocAdd').disabled=ksAIInFlight;$('ksDocRemove').disabled=ksAIInFlight;if($('ksDocPaste'))$('ksDocPaste').disabled=ksAIInFlight;
@@ -143,12 +143,12 @@ function ksKhoInit(){
 function ksDocLocalFile(file){
  if(!file||ksAIInFlight)return;
  if(ksDocState!=='empty'&&!confirm('Thay tài liệu đang đọc bằng tệp hoặc ảnh mới?'))return;
- if(dpIsDirect()){$('dpMode').value='AI';dpDirectUI();}
+ if(dpIsDirect()){ksDocUI('Muốn đọc tệp hoặc ảnh bằng Trợ lý, chọn hình thức Trợ lý HVA–EDOS. Để gửi trực tiếp, chọn văn bản từ Kho hoặc dán liên kết.');return;}
  ksKhoMenu(false);void ksDocChanged(file);
 }
 function ksDocInit(){
  ksKhoInit();
- document.addEventListener('paste',e=>{if(ksAIInFlight||document.querySelector('dialog[open]')||!$('dpAssistant').open)return;const item=Array.from(e.clipboardData?.items||[]).find(x=>x.kind==='file'&&/^image\/(png|jpeg|webp)$/.test(x.type));if(!item)return;const blob=item.getAsFile();if(!blob)return;e.preventDefault();const type=item.type;ksDocLocalFile(new File([blob],'anh-hscv.'+(type==='image/jpeg'?'jpg':type.split('/')[1]),{type}));});
+ document.addEventListener('paste',e=>{if(dpIsDirect()||ksAIInFlight||document.querySelector('dialog[open]')||!$('dpAssistant').open)return;const item=Array.from(e.clipboardData?.items||[]).find(x=>x.kind==='file'&&/^image\/(png|jpeg|webp)$/.test(x.type));if(!item)return;const blob=item.getAsFile();if(!blob)return;e.preventDefault();const type=item.type;ksDocLocalFile(new File([blob],'anh-hscv.'+(type==='image/jpeg'?'jpg':type.split('/')[1]),{type}));});
  $('ksDocInput').onchange=()=>ksDocLocalFile($('ksDocInput').files[0]);$('ksDocRemove').onclick=()=>{if(!ksAIInFlight)ksDocClear();};
  for(const e of ['storage','pageshow'])window.addEventListener(e,()=>{if(ksDocState!=='empty'&&ksDocSession!==token())ksDocClear();});
  ksDocUI();
@@ -266,7 +266,7 @@ function dpDirectUI(){
   if(!$('dpDirectBody').value)$('dpDirectBody').value=$('details').value;
   if(!$('dpDirectLink').value)$('dpDirectLink').value=documentLink($('basis').value);
  }
- ksDocUI(direct?'Chọn từ Kho, thiết bị hoặc dán ảnh (Ctrl+V). Tệp/ảnh sẽ mở chế độ Trợ lý đọc.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);
+ ksDocUI(direct?'Chọn văn bản từ Kho hoặc dán liên kết bên dưới. Không cần Trợ lý.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);document.dispatchEvent(new Event('dpFormChanged'));
 }
 
 function dpPublishGate(){
