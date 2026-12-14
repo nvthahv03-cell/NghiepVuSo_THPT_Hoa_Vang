@@ -15,7 +15,7 @@ function hvaDirectReceiptRoute_(p){
   const allow=String(props.getProperty('EDOS_DIRECT_RECEIPT_PILOT_USERS')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const allowed=props.getProperty('EDOS_DIRECT_RECEIPT_ENABLED')==='YES'&&allow.includes(String(a.username).trim().toLowerCase());
   const aiReady=!!key&&/^gemini-[a-z0-9.-]+$/i.test(model), enabled=allowed&&aiReady;
-  if(p.action==='directReceiptStatus'){const ss=CommonDb.getNotificationSheet().getParent(),sh=ss.getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1',revision:'20261214-R3',textEnabled:allowed,textAiEnabled:allowed&&aiReady,initialized:!!sh,production:props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')==='YES',imageRetention:false,folderConfigured:!!folderId,modelConfigured:!!key&&!!model});}
+  if(p.action==='directReceiptStatus'){const ss=CommonDb.getNotificationSheet().getParent(),sh=ss.getSheetByName('EDOS_TIEP_NHAN_TRUC_TIEP');return reply({success:true,enabled,version:'DIRECT_RECEIPT_R1',revision:'20261214-R3',textEnabled:allowed,textAiEnabled:allowed&&aiReady,initialized:!!sh,production:props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')==='YES',imageRetention:false,ccTtcm:true,folderConfigured:!!folderId,modelConfigured:!!key&&!!model});}
   if(p.action==='directReceiptList')return reply(hvaDirectReceiptList_());
   if(p.action==='directReceiptImage')return reply(hvaDirectReceiptImage_(p.receiptId));
   const textMode=p.inputMode==='TEXT';
@@ -94,25 +94,49 @@ function hvaDirectReceiptRoute_(p){
     // Do not retain original images. Keep only the hash for duplicate detection.
     const details=[kind,subject&&('Môn '+subject),grade&&('khối '+grade),term,year,note].filter(Boolean).join(' – ');
     content='Kính gửi thầy/cô '+person.hoTen+'.\nBan Giám hiệu xác nhận đã tiếp nhận trực tiếp: '+details+'.\n'+source+': '+Utilities.formatDate(parsed,tz,'HH:mm dd/MM/yyyy')+'.\nCảm ơn thầy/cô đã giao nộp hồ sơ.\n'+(a.chucVu||'Ban Giám hiệu')+'\n'+String(a.hoTen||a.username).replace(/^TS\.?\s+/i,'');
-    try{sh.appendRow([id,hash,person.username,safe(person.hoTen),safe(person.tenTo||person.to||''),safe(kind),safe(subject),safe(grade),safe(year),safe(term),parsed,source,a.username,'',content,'CHỜ GỬI',pub,now]);rowNo=sh.getLastRow();SpreadsheetApp.flush();}catch(e){throw e;}
+    try{sh.appendRow([id,hash,person.username,safe(person.hoTen),safe(hvaDirectReceiptTeam_(person)),safe(kind),safe(subject),safe(grade),safe(year),safe(term),parsed,source,a.username,'',content,'CHỜ GỬI',pub,now]);rowNo=sh.getLastRow();SpreadsheetApp.flush();}catch(e){throw e;}
    }
-   const recipients=[{username:person.username,hoTen:person.hoTen,to:person.tenTo||person.to||'',deliveryRole:'TO'}];
-   const payload={publishId:pub,moduleSource:'NhacNhoCongVu',documentType:'XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP',document:{docId:id,title,type:'XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP',data:{noiDung:content,receiptId:id}},sender:{username:a.username,fullName:a.hoTen,workPosition:a.chucVu},destinations:[{id:'ThongBao'}],recipients,workflow:[{id:'CONFIRM_READ'}]};
-   const hasNotice=()=>ns.getLastRow()>1&&ns.getRange(2,2,ns.getLastRow()-1,4).getDisplayValues().some(r=>String(r[0])===pub&&String(r[2]).toLowerCase()===String(person.username).toLowerCase());
-   const ps=CommonDb.getPublishSheet();
+   // Gửi riêng GV nộp và CC đúng TTCM; không gửi đại trà.
+   const ccPlan=hvaDirectReceiptCC_(roster,person,i>=0?rows[i][4]:hvaDirectReceiptTeam_(person));
+   let cc=ccPlan.recipient,ccWarning=ccPlan.warning;
+   if(props.getProperty('EDOS_DIRECT_RECEIPT_PRODUCTION')!=='YES'&&cc){cc=null;ccWarning='Chế độ kiểm thử: chưa gửi CC.';}
+   const main={username:person.username,hoTen:person.hoTen,to:hvaDirectReceiptTeam_(person),deliveryRole:'TO'};
    try{
-   if(!hasNotice()){
-    const exists=ps.getLastRow()>1&&ps.getRange(2,1,ps.getLastRow()-1,1).getDisplayValues().some(r=>String(r[0])===pub);
-    if(!exists)PublicationLogService.write(payload,1);
-    NotificationService.createForRecipients(payload,recipients);
-   }
-   SpreadsheetApp.flush();
-   }catch(e){return reply({success:false,partial:true,receiptId:id,message:'Đã lưu sổ; chưa xác nhận phát hành/thông báo. Đối soát cùng mã hồ sơ trước khi thử lại.'});}
-   if(!hasNotice())return reply({success:false,partial:true,receiptId:id,message:'Đã lưu hồ sơ nhưng chưa xác nhận được thông báo; đối soát cùng mã hồ sơ trước khi thử lại.'});
-   sh.getRange(rowNo,16).setValue('ĐÃ GỬI');SpreadsheetApp.flush();
-   return reply({success:true,receiptId:id,publishId:pub,recipient:person.hoTen,stored:true,notificationCreated:true,duplicate:i>=0,message:'Đã lưu sổ và tạo thông báo EDOS. Chưa xác nhận GV đã xem.'});
+    hvaDirectReceiptNotifyOne_(ns,pub,id,title,content,a,main);
+    if(cc)hvaDirectReceiptNotifyOne_(ns,pub+'-CC',id,title,'CC – Để TTCM biết và theo dõi, không phải hồ sơ do TTCM nộp.\n\n'+content,a,cc);
+   }catch(e){return reply({success:false,partial:true,receiptId:id,message:'Đã lưu sổ; chưa xác nhận đủ thông báo GV/TTCM. Đối soát cùng mã hồ sơ trước khi thử lại.'});}
+   sh.getRange(rowNo,16).setValue(ccWarning?'ĐÃ GỬI GV – CẦN ĐỐI SOÁT CC':'ĐÃ GỬI');SpreadsheetApp.flush();
+   return reply({success:true,receiptId:id,publishId:pub,recipient:person.hoTen,stored:true,notificationCreated:true,ccRecipient:cc?cc.hoTen:'',ccWarning,duplicate:i>=0,message:'Đã lưu sổ và tạo thông báo EDOS. Chưa xác nhận đã xem.'});
+
   }finally{lock.releaseLock();}
  }catch(e){return reply({success:false,message:String(e.message||e).slice(0,300)});}
+}
+
+
+function hvaDirectReceiptTeam_(p){return String(p.to||p.tenTo||p.toBoPhan||'').trim();}
+function hvaDirectReceiptCC_(roster,person,storedTeam){
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim().replace(/[^a-z0-9]+/g,' ').trim();
+ const uid=p=>String(p.username||'').trim().toLowerCase();
+ const leader=p=>[p.chucVu,p.vaiTro,p.viTriViecLam].some(v=>/^(ttcm|to truong|to truong chuyen mon)$/.test(norm(v)));
+ if(leader(person))return {recipient:null,warning:''};
+ const team=norm(storedTeam);if(!team||team!==norm(hvaDirectReceiptTeam_(person)))return {recipient:null,warning:'Chưa xác minh được tổ chuyên môn của người nộp.'};
+ const matches=roster.filter(p=>uid(p)&&p.hoTen&&leader(p)&&norm(hvaDirectReceiptTeam_(p))===team);
+ if(matches.length!==1||roster.filter(p=>uid(p)===uid(matches[0]||{})).length!==1)return {recipient:null,warning:'Chưa xác định duy nhất TTCM của '+storedTeam+'.'};
+ const p=matches[0];if(uid(p)===uid(person))return {recipient:null,warning:''};
+ return {recipient:{username:p.username,hoTen:p.hoTen,to:hvaDirectReceiptTeam_(p),deliveryRole:'CC'},warning:''};
+}
+function hvaDirectReceiptNotifyOne_(ns,pub,id,title,content,a,recipient){
+ const key=String(recipient.username).trim().toLowerCase();
+ const matches=()=>ns.getLastRow()>1?ns.getRange(2,2,ns.getLastRow()-1,3).getDisplayValues().filter(r=>String(r[0])===pub):[];
+ const verify=()=>{const rows=matches();if(rows.some(r=>String(r[1])!==id||String(r[2]).trim().toLowerCase()!==key)||rows.length>1)throw Error('Thông báo đã có cần đối soát.');return rows.length===1;};
+ if(verify())return;
+ const recipients=[recipient];
+ const payload={publishId:pub,moduleSource:'NhacNhoCongVu',documentType:title,document:{docId:id,title,type:title,data:{noiDung:content,receiptId:id}},sender:{username:a.username,fullName:a.hoTen,workPosition:a.chucVu},destinations:[{id:'ThongBao'}],recipients,workflow:[{id:'CONFIRM_READ'}]};
+ const ps=CommonDb.getPublishSheet();
+ const exists=ps.getLastRow()>1&&ps.getRange(2,1,ps.getLastRow()-1,1).getDisplayValues().some(r=>String(r[0])===pub);
+ if(!exists)PublicationLogService.write(payload,1);
+ NotificationService.createForRecipients(payload,recipients);SpreadsheetApp.flush();
+ if(!verify())throw Error('Chưa xác nhận thông báo đến đúng người nhận.');
 }
 
 /** Read-only list; called only after server authentication and BGH role check. */
