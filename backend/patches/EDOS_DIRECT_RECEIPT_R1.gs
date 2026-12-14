@@ -89,12 +89,14 @@ function hvaDirectReceiptRoute_(p){
    const payload={publishId:pub,moduleSource:'NhacNhoCongVu',documentType:'XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP',document:{docId:id,title,type:'XÁC NHẬN TIẾP NHẬN HỒ SƠ TRỰC TIẾP',data:{noiDung:content,receiptId:id}},sender:{username:a.username,fullName:a.hoTen,workPosition:a.chucVu},destinations:[{id:'ThongBao'}],recipients,workflow:[{id:'CONFIRM_READ'}]};
    const hasNotice=()=>ns.getLastRow()>1&&ns.getRange(2,2,ns.getLastRow()-1,4).getDisplayValues().some(r=>String(r[0])===pub&&String(r[2]).toLowerCase()===String(person.username).toLowerCase());
    const ps=CommonDb.getPublishSheet();
+   try{
    if(!hasNotice()){
     const exists=ps.getLastRow()>1&&ps.getRange(2,1,ps.getLastRow()-1,1).getDisplayValues().some(r=>String(r[0])===pub);
     if(!exists)PublicationLogService.write(payload,1);
     NotificationService.createForRecipients(payload,recipients);
    }
    SpreadsheetApp.flush();
+   }catch(e){return reply({success:false,partial:true,receiptId:id,message:'Đã lưu sổ; chưa xác nhận phát hành/thông báo. Đối soát cùng mã hồ sơ trước khi thử lại.'});}
    if(!hasNotice())return reply({success:false,partial:true,receiptId:id,message:'Đã lưu hồ sơ nhưng chưa xác nhận được thông báo; đọc lại cùng ảnh để đối soát.'});
    sh.getRange(rowNo,16).setValue('ĐÃ GỬI');SpreadsheetApp.flush();
    return reply({success:true,receiptId:id,publishId:pub,recipient:person.hoTen,stored:true,notificationCreated:true,duplicate:i>=0,message:'Đã lưu sổ và tạo thông báo EDOS. Chưa xác nhận GV đã xem.'});
