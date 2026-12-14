@@ -227,7 +227,7 @@ async function ask(){
  finally{ksAIInFlight=false;ksDocUI(ksDocState==='ready'?'Đã đọc '+ksDocText.length.toLocaleString('vi-VN')+' ký tự.':undefined);}
 }
 function apply(){if(!proposal||!proposal.acknowledged||proposal.session!==token()||proposal.seq!==ksDocSeq)return;for(const [id,v] of Object.entries(proposal.fields)){if($(id).value.trim()&&$(id).tagName!=='SELECT')continue;$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}msg('Đã điền các ô còn trống. Giữ nguyên nội dung đã nhập; chưa phát hành.');$('opsApply').disabled=true;proposal=null;document.dispatchEvent(new Event('dpDraftApplied'));}
-async function probe(){verifiedSession='';ccReady=false;$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang chuẩn bị phát hành…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;ccReady=cap.ccVersion==='DP_CC_R2';$('dpCCEnabled').disabled=!ccReady;if(!ccReady)$('dpCCEnabled').checked=false;else if(!ccInitialized){$('dpCCEnabled').checked=true;ccInitialized=true;}$('dpCCStatus').textContent=ccReady?'TTCM chỉ nhận thông báo, không phát sinh nhiệm vụ.':'Chưa cập nhật Backend CC; chưa thể gửi tự động.';$('dpRetry').hidden=true;$('dpPublish').disabled=false;taskStatus('Sẵn sàng phát hành nhiệm vụ.');}catch(e){$('dpRetry').hidden=false;console.warn('DP connection',e);taskStatus('Chưa kết nối được hệ thống. Bấm Thử lại.',true);}}
+async function probe(){verifiedSession='';ccReady=false;$('dpPublish').disabled=true;if(!manager())return taskStatus('Chỉ BGH có quyền phát hành.',true);const t=token();taskStatus('Đang chuẩn bị phát hành…');try{const d=await api('nvsTaskList',{},30000);if(!Array.isArray(d.tasks)||t!==token())throw Error('Chưa xác minh dữ liệu nhiệm vụ.');const cap=await api('dpCapabilities',{},30000);if(cap.version!=='DH_DP_R1'||cap.actor?.bgh!==true||cap.storageReady!==true||t!==token())throw Error('Chưa xác minh kho Phân công – Điều phối.');verifiedSession=t;ccReady=cap.ccVersion==='DP_CC_R2';$('dpCCEnabled').disabled=!ccReady;if(!ccReady)$('dpCCEnabled').checked=false;else if(!ccInitialized){$('dpCCEnabled').checked=true;ccInitialized=true;}$('dpCCStatus').textContent=ccReady?'TTCM chỉ nhận thông báo, không phát sinh nhiệm vụ.':'Chưa cập nhật Backend CC; chưa thể gửi tự động.';$('dpRetry').hidden=true;taskStatus('Đã kết nối EDOS.');dpPublishGate();}catch(e){$('dpRetry').hidden=false;console.warn('DP connection',e);taskStatus('Chưa kết nối được hệ thống. Bấm Thử lại.',true);}}
 function readingRequirement(basis){return String(basis||'').trim()?'Đọc kỹ văn bản căn cứ và chuẩn bị đầy đủ các nội dung được yêu cầu trước khi tham dự.':'';}
 function dpCatalogLink(id){return /^VT-[A-Za-z0-9-]{1,100}$/.test(String(id||''))?'https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId='+id:'';}
 function documentLink(basis){const s=ksDocSource;if(!s||ksDocState!=='ready'||ksDocSession!==token()||!s.number||!String(basis||'').trim().startsWith(s.number+' · ')||!/^VT-[A-Za-z0-9-]{1,100}$/.test(String(s.id||'')))return '';return 'https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId='+s.id;}
@@ -267,6 +267,16 @@ function dpDirectUI(){
   if(!$('dpDirectLink').value)$('dpDirectLink').value=documentLink($('basis').value);
  }
  ksDocUI(direct?'Chọn từ Kho, thiết bị hoặc dán ảnh (Ctrl+V). Tệp/ảnh sẽ mở chế độ Trợ lý đọc.':ksDocState==='linked'?'Chọn lại văn bản nếu muốn Trợ lý đọc nội dung.':undefined);
+}
+
+function dpPublishGate(){
+ const b=$('dpPublish'),hint=$('dpReadyHint');if(!b)return;
+ let reason='';
+ if(taskBusy)reason='Đang phát hành…';
+ else if(!verifiedSession||verifiedSession!==token()||!manager())reason='Chưa kết nối hoặc xác thực quyền phát hành.';
+ else {try{const task=collectTask();if(task.ccEnabled&&!ccReady)throw Error('Chưa kết nối CC TTCM.');}catch(e){reason=e.message;}}
+ b.disabled=!!reason;if(hint)hint.textContent=reason||'Đã đủ thông tin. Có thể phát hành.';
+ return !reason;
 }
 
 function collectTask(){
@@ -332,14 +342,14 @@ async function publish(){
   if(!d.taskId)throw Error('Chưa có mã nhiệm vụ từ Backend.');
   localStorage.setItem(key,JSON.stringify({state:'DONE',id,taskId:d.taskId}));const complete=d.dpArchive?.success===true&&Number(d.dpArchive.count)===task.assignees.length&&(!task.ccEnabled||(d.dpCC?.success===true&&Number(d.dpCC.count)===ccPlan.recipients.length&&JSON.stringify((d.dpCC.recipients||[]).map(p=>p.username).sort())===JSON.stringify(ccPlan.recipients.map(p=>p.username).sort())));if(complete)taskStatus('Đã phát hành thành công đến '+d.dpArchive.count+' người; CC: '+Number(d.dpCC?.count||0)+' TTCM. Mã nhiệm vụ: '+d.taskId);else taskStatus('Đã có mã nhiệm vụ nhưng chưa xác nhận đầy đủ nhiệm vụ hoặc CC. Không gửi lại; kiểm tra tại Quản trị.',true);if(closeProgress){closeProgress();closeProgress=null;}await dpReceipt(task,names,d,complete);
  }catch(e){if(closeProgress){closeProgress();closeProgress=null;}const message=dispatched?'Chưa đối chiếu được kết quả phát hành. Không gửi lại; kiểm tra Giao việc – Theo dõi.':String(e.message||e);taskStatus(message,true);await dpDialog('LƯU Ý PHÁT HÀNH',body=>{const p=document.createElement('p');p.textContent=message;body.append(p);},[['Đóng',true,true]],'warning');}
- finally{if(closeProgress)closeProgress();taskBusy=false;$('dpPublish').disabled=verifiedSession!==token();}
+ finally{if(closeProgress)closeProgress();taskBusy=false;dpPublishGate();}
 }
 function dpIdentity(){
  const u=token()?user():{},name=String(u.hoTen||u.hoten||u.name||u.fullName||u.ten||'').trim(),role=String(u.chucVu||u.viTriViecLam||u.vaiTro||u.role||'').trim();
  const n=$('dpUserName'),r=$('dpUserRole');if(!n||!r)return;
  n.textContent=name||'Chưa xác định người dùng';r.textContent=role||(name?'Chưa xác định chức vụ':'Vui lòng đăng nhập lại HVA–EDOS');
 }
-function init(){dpIdentity();for(const event of ['pageshow','storage','focus'])window.addEventListener(event,dpIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dpIdentity();});ksDocInit();$('dpMode').addEventListener('change',dpDirectUI);dpDirectUI();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;void probe();}
-window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,dpAttendanceTimes,readingRequirement,documentLink,dpDirectUI,dpDefaultDue};
+function init(){dpIdentity();for(const event of ['pageshow','storage','focus'])window.addEventListener(event,dpIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dpIdentity();});ksDocInit();$('dpMode').addEventListener('change',dpDirectUI);dpDirectUI();$('opsAsk').onclick=ask;$('opsApply').onclick=apply;$('dpPublish').onclick=publish;$('dpRetry').onclick=probe;document.addEventListener('dpFormChanged',dpPublishGate);document.addEventListener('input',dpPublishGate);document.addEventListener('change',dpPublishGate);dpPublishGate();void probe();}
+window.HVADPCoordination={clearDocument:()=>{ksDocClear();},parseVN,dpAttendanceTimes,readingRequirement,documentLink,dpDirectUI,dpDefaultDue,dpPublishGate,collectTask};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
