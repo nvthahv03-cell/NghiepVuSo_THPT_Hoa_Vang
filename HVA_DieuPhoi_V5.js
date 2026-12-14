@@ -105,6 +105,16 @@ function ksKhoRender(){
  $('ksKhoConfirm').disabled=!ksKhoSelected;
 }
 function ksKhoActive(n,t){return n===ksKhoEpoch&&t===token()&&$('ksKhoDialog').open;}
+function kvbReleaseLink(url){
+ const id=String(url||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,150})\/view$/)?.[1];
+ if(!id)throw Error('Liên kết PDF trong kho không hợp lệ.');
+ return 'https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId=AUTO-'+id;
+}
+function kvbReleaseIds(body){
+ const prefix='https://nvthahv03-cell.github.io/NghiepVuSo_THPT_Hoa_Vang/VanBan_QuyDinh.html?documentId=AUTO-';
+ return [...new Set(String(body||'').split(/\r?\n/).map(s=>s.trim()).filter(s=>s.startsWith(prefix)).map(s=>s.slice(prefix.length)).filter(x=>/^[A-Za-z0-9_-]{10,150}$/.test(x)))];
+}
+
 async function dpAutoCatalog(t){
  if(!t||t!==token())throw Error('Phiên đăng nhập không hợp lệ.');
  const results=await Promise.all(['NOIBO','DEN','DI'].map(async group=>{
@@ -131,7 +141,7 @@ async function ksKhoChoose(){
  if(!dpIsDirect()&&ksDocState!=='empty'&&!confirm('Thay văn bản đang chọn bằng văn bản từ Kho?'))return;
  const t=ksKhoSession,n=++ksKhoEpoch;ksKhoSetBusy(true,'ĐANG LẤY PDF…');$('ksKhoStatus').textContent='Đang kiểm tra quyền và lấy PDF từ Kho…';
  try{if(dpIsDirect()){
- if(doc.autoCatalog){const fresh=(await dpAutoCatalog(t)).find(x=>x.id===doc.id&&x.url===doc.url);if(!ksKhoActive(n,t))return;if(!fresh)throw Error('Văn bản không còn trong kho.');if(fresh.group==='NOIBO'&&!confirm('Văn bản thuộc kho nội bộ CBQL. Chỉ đính kèm nếu nội dung được phép gửi cho người nhận. EDOS không thay đổi quyền đọc Drive. Tiếp tục?'))return;dpAttachmentAdd({name:fresh.name||fresh.soHieu||'Văn bản',url:fresh.url,local:false});$('ksKhoDialog').close();ksDocUI('Đã thêm văn bản từ kho đồng bộ. Người nhận cần có quyền đọc tệp Drive.');return;}
+ if(doc.autoCatalog){const fresh=(await dpAutoCatalog(t)).find(x=>x.id===doc.id&&x.url===doc.url);if(!ksKhoActive(n,t))return;if(!fresh)throw Error('Văn bản không còn trong kho.');if(fresh.group==='NOIBO'&&!confirm('Văn bản thuộc kho nội bộ CBQL. Chỉ đính kèm nếu nội dung được phép gửi cho người nhận. EDOS không thay đổi quyền đọc Drive. Tiếp tục?'))return;dpAttachmentAdd({name:fresh.name||fresh.soHieu||'Văn bản',url:kvbReleaseLink(fresh.url),local:false});$('ksKhoDialog').close();ksDocUI('Đã thêm văn bản từ kho đồng bộ. Quyền xem EDOS có sau khi phát hành.');return;}
  if(t!==token()||!ksKhoValid(doc))throw Error('Chưa xác minh văn bản.');
  const link=dpCatalogLink(doc.id);if(!link)throw Error('Mã văn bản không hợp lệ.');
  ++ksDocSeq;ksDocSource={id:doc.id,number:doc.soHieu,subject:doc.trichYeu,agency:doc.coQuan,date:doc.ngayBanHanh,pending:doc.pending};ksDocText='';ksDocName='Kho · '+doc.soHieu;ksDocSession=t;ksDocState='linked';dpAttachmentAdd({name:[doc.soHieu,doc.trichYeu].filter(Boolean).join(' · '),url:link,local:false});$('basis').value=[doc.soHieu,dpDateOnly(doc.ngayBanHanh),doc.coQuan,doc.trichYeu].filter(Boolean).join(' · ');$('ksKhoDialog').close();ksDocInvalidate();ksDocUI(doc.pending?'Đã thêm văn bản chờ triển khai; cần bảo đảm người nhận có quyền xem.':'Đã thêm văn bản từ Kho. Có thể thêm văn bản khác.');return;
@@ -380,6 +390,7 @@ async function publish(){
   if(task.assignees.some(x=>!names.has(x)))throw Error('Có người nhận chưa xác minh được tài khoản.');
   if(task.ccEnabled&&!ccReady)throw Error('Backend CC chưa sẵn sàng; chưa gửi nhiệm vụ.');
   const ccPlan=task.ccEnabled?(await api('dpCapabilities',{ccAssignees:task.assignees},30000)).ccPlan:{recipients:[],warnings:[]};if(!ccPlan||!Array.isArray(ccPlan.recipients)||!Array.isArray(ccPlan.warnings)||ccPlan.warnings.length)throw Error(ccPlan?.warnings?.join('; ')||'Chưa xác minh danh sách CC.');
+  const releaseIds=kvbReleaseIds(task.content);if(releaseIds.length){const ready=await api('kvbReleasePrepare',{fileIds:releaseIds});if(ready.policy!=='KVR1'||JSON.stringify(ready.fileIds)!==JSON.stringify(releaseIds))throw Error('Backend quyền xem PDF chưa sẵn sàng. Chưa phát hành.');}
   const fingerprint=JSON.stringify(task),{ccEnabled,...legacyTask}=task,digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner+'|'+JSON.stringify(legacyTask))),id='DP_'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''),key='HVA_DP_TX_'+id;
   const old=JSON.parse(localStorage.getItem(key)||'null');if(old)throw Error(old.state==='DONE'?'Đã phát hành: '+old.taskId:'Lần gửi trước chưa đối chiếu. Kiểm tra Giao việc – Theo dõi, không gửi lại.');
   if(!await confirmTask(task,names,ccPlan))return;if(t!==token()||JSON.stringify(collectTask())!==fingerprint)throw Error('Nội dung hoặc tài khoản đã thay đổi.');
