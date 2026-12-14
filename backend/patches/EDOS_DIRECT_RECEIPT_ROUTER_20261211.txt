@@ -2,7 +2,7 @@
 // Đặt ngay trước nhánh if (["vtImageStatus", "vtReadHscvImage"].includes(action)).
 // Đã đối chiếu bản Router A13 ngày 11/12/2026 trong Library; phải kiểm tra lại bản đang chạy.
 // Sau các guard xác thực/bảo trì hiện có.
-if (["directReceiptStatus", "directReceiptRead", "directReceiptCommit", "directReceiptList"].includes(action)) {
+if (["directReceiptStatus", "directReceiptRead", "directReceiptCommit", "directReceiptList", "directReceiptImage"].includes(action)) {
   if (typeof hvaDirectReceiptRoute_ !== "function") {
     return hvaJSON_({ok:false,success:false,message:"Chưa cài module tiếp nhận hồ sơ trực tiếp."});
   }
@@ -36,3 +36,4 @@ Kiểm thử bằng ảnh nhãn hồ sơ giả, tài khoản BGH và GV thử ng
 POPUP trong trang EDOS theo chu kỳ tải tin hiện hành; không đồng nghĩa Web Push ngoài trình duyệt.
 Chưa có bằng chứng chạy thử trên GAS, thiết bị thật hoặc đã gửi cho GV thật.
 */
+R2 14/12: directReceiptStatus trả revision 20261214-R2, initialized, production, folderConfigured, modelConfigured; không trả khóa/ID thư mục. directReceiptImage chỉ nhận receiptId, kiểm tra BGH và ảnh thuộc kho riêng tư. Không bật production trước khi kiểm thử. Không nhập tay hai hồ sơ bỏ qua pipeline; đối chiếu ảnh, tài khoản, giờ nhận và chống trùng.
