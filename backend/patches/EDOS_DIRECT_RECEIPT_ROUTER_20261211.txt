@@ -14,10 +14,8 @@ Cài EDOS_DIRECT_RECEIPT_R1.gs vào dự án GAS V5 đang phục vụ index.html
 Không tạo doPost thứ hai. Không thay đổi route khác.
 Kiểm tra nvsActor_ xác thực session, CommonDb.getNotificationSheet/getPublishSheet,
 PublicationLogService.write và NotificationService.createForRecipients trong dự án thật.
-Dùng một thư mục Drive riêng tư, không chia sẻ trực tiếp, không kế thừa quyền chia sẻ;
-chỉ BGH có quyền hợp lệ xem. Không dùng thư mục mở hoặc Shared Drive.
+Không tạo thư mục ảnh cho hồ sơ mới. Ảnh chỉ dùng để trích xuất thông tin; lưu mã băm chống trùng, không ghi file Drive.
 Script Properties (không tạo khóa Gemini mới, tái sử dụng cấu hình hiện hành):
-EDOS_DIRECT_RECEIPT_FOLDER_ID = ID thư mục riêng tư
 EDOS_DIRECT_RECEIPT_PILOT_USERS = username BGH thử nghiệm, phân cách bằng dấu phẩy
 EDOS_DIRECT_RECEIPT_PILOT_RECIPIENT = username GV thử nghiệm
 EDOS_DIRECT_RECEIPT_ENABLED = NO (mặc định) / YES sau cấu hình kiểm thử
@@ -32,10 +30,12 @@ Kiểm thử bằng ảnh nhãn hồ sơ giả, tài khoản BGH và GV thử ng
 5. Chụp lại/gửi lại cùng ảnh: không phát sinh bản ghi/thông báo trùng; kiểm tra lỗi giữa các bước.
 6. GV đăng nhập: POPUP đúng người; Để sau không ghi đã xem; Đã xem cập nhật DB_04_ThongBao.
 7. Quản trị > Chỉ đạo – Điều phối > Sổ tiếp nhận hồ sơ trực tiếp: tra cứu đúng thời điểm, trạng thái, người nhận.
-8. Kiểm thử đổi tài khoản, ảnh quá dung lượng, thư mục sai quyền, mạng gián đoạn.
+8. Kiểm thử đổi tài khoản, ảnh quá dung lượng, mạng gián đoạn.
 POPUP trong trang EDOS theo chu kỳ tải tin hiện hành; không đồng nghĩa Web Push ngoài trình duyệt.
 Chưa có bằng chứng chạy thử trên GAS, thiết bị thật hoặc đã gửi cho GV thật.
 */
 R2 14/12: directReceiptStatus trả revision 20261214-R2, initialized, production, folderConfigured, modelConfigured; không trả khóa/ID thư mục. directReceiptImage chỉ nhận receiptId, kiểm tra BGH và ảnh thuộc kho riêng tư. Không bật production trước khi kiểm thử. Không nhập tay hai hồ sơ bỏ qua pipeline; đối chiếu ảnh, tài khoản, giờ nhận và chống trùng.
 
 R3 14/12: giữ nguyên danh sách action Router; directReceiptRead/directReceiptCommit hỗ trợ inputMode=TEXT. directReceiptStatus trả revision 20261214-R3, textEnabled, textAiEnabled. Nhập biểu mẫu không cần ảnh hoặc AI; vẫn xác thực BGH, pilot và xác nhận trước commit. Không sửa cấu trúc bảng hiện hữu. Kiểm thử cả ba cách nhập.
+
+Chốt R3: imageRetention:false. Không cần EDOS_DIRECT_RECEIPT_FOLDER_ID cho hồ sơ mới; thuộc tính này chỉ còn phục vụ truy xuất ảnh cũ nếu có. Không xóa ảnh cũ. Giao diện khóa chụp/tải khi Backend chưa xác nhận imageRetention:false.
