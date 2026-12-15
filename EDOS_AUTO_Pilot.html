@@ -1062,6 +1062,14 @@ function preview(){try{const d=validate(collect());$('previewText').textContent=
 ].filter(Boolean).join('\n');$('previewModal').classList.add('open')}catch(e){status(e.message)}}
 function reset(){if(noticeSending)return;if(!confirm('Hủy toàn bộ nội dung đang nhập?'))return;hvaAttachRemove();for(const id of defs[MOD]){const n=$(id);if(n.type==='checkbox')n.checked=false;else n.value=''}noticeDeadlineDisplay();$('noticeExtraLinks').replaceChildren();chosen.clear();if(MOD==='BinhChon'){$('pollOptions').replaceChildren();addOption($('pollOptions'));addOption($('pollOptions'))}if(MOD==='KhaoSat'){$('questions').replaceChildren();addQuestion()}renderPeople();status('Đã xóa nội dung trên form; bản nháp lưu trước đó không bị xóa.')}
 let noticeSending=false,pilotReviewed=null;
+function pilotSelf(groups,u){
+ const id=String(u?.tenDangNhap||u?.username||u?.userName||'').trim();
+ if(!id)throw Error('Chưa xác minh được tài khoản đăng nhập.');
+ const matches=new Map();
+ for(const g of groups||[])if(Array.isArray(g?.members))for(const p of g.members){const v=String(p?.username||'').trim();if(v===id)matches.set(v,p);}
+ const p=matches.get(id);if(!p||String(p.hoTen||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi')!=='nguyễn văn thà')throw Error('Chưa đối chiếu được tài khoản thầy Thà trong danh mục EDOS.');
+ return {...p,username:id};
+}
 function pilotFingerprint(d){return JSON.stringify([d.noticeKind,d.noticeMode,d.fields,[...d.recipients].sort()]);}
 function renderNoticeHistory(){const n=$('noticeHistory');if(n)n.textContent='Bản thử nghiệm không ghi lịch sử phát hành.';}
 async function publish(){
@@ -1071,17 +1079,17 @@ async function publish(){
   noticeAuth();
   const d=validate(collect(),true),review=pilotReviewed;
   const valid=()=>review&&review===pilotReviewed&&review.session===token()&&review.modeSeq===noticeModeSeq&&review.readSeq===hvaKhoReadSeq&&review.command===$('aiPrompt').value.trim()&&review.docId===hvaKhoSource?.id&&review.fingerprint===pilotFingerprint(collect());
-  if(!valid())throw Error('Phương án chưa duyệt hoặc đã thay đổi. Duyệt lại dự thảo và chọn toàn Hội đồng.');
+  if(!valid())throw Error('Phương án chưa duyệt hoặc đã thay đổi. Duyệt lại dự thảo và chọn tài khoản của thầy.');
   const id=noticeEdosId(d.fields.link);
   if(!id||id!==review.docId||d.noticeKind!=='DEPLOY')throw Error('Văn bản không đúng hồ sơ đã duyệt.');
   const pending=await hvaKhoReadPending(true);if(!valid())throw Error('Phiên hoặc phương án đã thay đổi.');
   const doc=pending.find(x=>x.id===id);if(!doc)throw Error('Văn bản không còn trong danh sách chưa triển khai.');
   noticeKhoMetadataCheck(d,doc);
   const fresh=await window.HVAPersonnel.buildGroups();if(!valid())throw Error('Phiên hoặc phương án đã thay đổi.');
-  const snapshot=window.HVA_EDOS_AUTO03.council(fresh);
-  if(JSON.stringify([...d.recipients].sort())!==JSON.stringify(snapshot.ids))throw Error('Danh sách Hội đồng đã thay đổi hoặc không đúng phạm vi.');
+  const snapshot=pilotSelf(fresh,getUser());
+  if(d.recipients.length!==1||d.recipients[0]!==snapshot.username)throw Error('Chỉ được chọn đúng tài khoản của thầy.');
   preview();
-  status('MÔ PHỎNG: '+d.recipients.length+' người nhận; đã đối chiếu lại Kho và Hội đồng. Không phát hành, không ghi CSDL, không gửi Push.');
+  status('MÔ PHỎNG: '+d.recipients.length+' người nhận; đã đối chiếu lại Kho và tài khoản thử nghiệm. Không phát hành, không ghi CSDL, không gửi Push.');
  }catch(e){status('MÔ PHỎNG CHƯA ĐẠT: '+String(e.message||e));}
  finally{noticeSending=false;button.disabled=false;}
 }
@@ -1367,11 +1375,11 @@ async function ai(){
    if(autoSession!==token()||prompt!==$('aiPrompt').value.trim()||sourceSeq!==hvaKhoReadSeq||modeSeq!==noticeModeSeq)return;
    const suggestions=window.HVA_EDOS_AUTO03.preview(plan.items,directory);
    const addSuggestion=(label,value)=>{const row=document.createElement('div');row.className='hva-advice-row';const title=document.createElement('strong'),val=document.createElement('span');title.textContent=label;val.textContent=value;row.append(title,val);content.append(row);};
-   let councilPreview=null;
-   try{if(directoryOK)councilPreview=window.HVA_EDOS_AUTO03.council(directory);}catch(_){}
-   addSuggestion('AUTO03 · Phạm vi thí điểm: toàn Hội đồng',councilPreview?'Đề xuất gửi toàn Hội đồng ('+councilPreview.ids.length+' tài khoản từ danh mục EDOS). Thầy kiểm tra văn bản được phép phổ biến toàn Hội đồng; đối tượng thực hiện nhiệm vụ vẫn theo văn bản.':'Chưa xác minh được danh sách Hội đồng. Không tự chọn người nhận.');
-   if(councilPreview){
-    const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='DUYỆT DỰ THẢO VÀ CHỌN TOÀN HỘI ĐỒNG';content.append(btn);
+   let selfPreview=null;
+   try{if(directoryOK)selfPreview=pilotSelf(directory,getUser());}catch(_){}
+   addSuggestion('AUTO03 · Phạm vi thử nghiệm lần đầu',selfPreview?'Chỉ thầy Nguyễn Văn Thà — 01 tài khoản. Không gửi Hội đồng.':'Chưa xác minh được tài khoản thầy. Không chọn người nhận.');
+   if(selfPreview){
+    const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='DUYỆT DỰ THẢO VÀ CHỌN TÀI KHOẢN CỦA THẦY';content.append(btn);
     btn.onclick=async()=>{
      const draft=proposal,prior=[...chosen.keys()].sort().join('|');
      const valid=()=>btn.isConnected&&!noticeSending&&!!draft&&proposal===draft&&autoSession===token()&&prompt===$('aiPrompt').value.trim()&&sourceSeq===hvaKhoReadSeq&&modeSeq===noticeModeSeq;
@@ -1379,13 +1387,13 @@ async function ai(){
      btn.disabled=true;
      try{
       const fresh=await window.HVAPersonnel.buildGroups();if(!valid()||prior!==[...chosen.keys()].sort().join('|'))throw Error('Phiên hoặc lựa chọn đã thay đổi.');
-      const c=window.HVA_EDOS_AUTO03.council(fresh);
-      if(JSON.stringify(c.ids)!==JSON.stringify(councilPreview.ids))throw Error('Danh sách Hội đồng đã thay đổi. Tạo lại dự thảo.');
-      if(!confirm('Xác nhận văn bản được phép phổ biến toàn Hội đồng? Thao tác sẽ điền dự thảo và thay danh sách người nhận bằng '+c.ids.length+' tài khoản Hội đồng. CHƯA GỬI.'))return;
+      const c=pilotSelf(fresh,getUser());
+      if(c.username!==selfPreview.username)throw Error('Tài khoản thử nghiệm đã thay đổi.');
+      if(!confirm('Chỉ chọn tài khoản của thầy để thử nghiệm. KHÔNG GỬI THẬT. Tiếp tục?'))return;
       if(!valid())return;
       groups=fresh;people=new Map();for(const g of groups)for(const p of allMembers(g))if(!people.has(p.username))people.set(p.username,p);
-      chosen.clear();for(const p of allMembers(c.group))setMember(p,true);
-      renderPeople();applyAI();pilotReviewed={session:autoSession,docId:hvaKhoSource.id,modeSeq:noticeModeSeq,readSeq:hvaKhoReadSeq,command:prompt,fingerprint:pilotFingerprint(collect())};status('Đã điền dự thảo và chọn '+chosen.size+' tài khoản Hội đồng. Thầy kiểm tra lần cuối rồi bấm KIỂM TRA MÔ PHỎNG. KHÔNG GỬI.');
+      chosen.clear();setMember(c,true);
+      renderPeople();applyAI();pilotReviewed={session:autoSession,docId:hvaKhoSource.id,modeSeq:noticeModeSeq,readSeq:hvaKhoReadSeq,command:prompt,fingerprint:pilotFingerprint(collect())};status('Đã điền dự thảo và chọn '+chosen.size+' tài khoản thử nghiệm. Thầy kiểm tra lần cuối rồi bấm KIỂM TRA MÔ PHỎNG. KHÔNG GỬI.');
      }catch(e){status('AUTO03: '+String(e.message||e));}finally{btn.disabled=false;}
     };
    }
