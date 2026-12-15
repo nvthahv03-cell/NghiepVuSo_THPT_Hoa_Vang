@@ -38,7 +38,7 @@ function qt55DocumentCodes_(pub,rows){
  const expected=Number(pub[11]),body=norm(payload.document?.data?.noiDung),flat=v=>norm(v).replace(/\s+/g,' ');
  if(!Number.isSafeInteger(expected)||expected<=0||rows.length!==expected||new Set(rows.map(n=>norm(n[3]))).size!==expected||!rows.every(n=>n[0]&&n[3]&&n[2]===pub[4]&&flat(n[6])===flat(body)&&['MỚI','ĐÃ ĐỌC'].includes(n[12])))return [];
  const refs=new Set(),re=/^(?:Căn cứ:\s*|THÔNG BÁO TRIỂN KHAI VĂN BẢN SỐ\s+)([0-9]+\/[\p{L}\p{N}&._/-]+)(?=\s|$)/iu;
- for(const line of [norm(pub[5]),...body.split(/\r?\n/)]){const m=refs.exec(line.trim());if(m)refs.add(m[1]);}
+ for(const line of [norm(pub[5]),...body.split(/\r?\n/)]){const m=re.exec(line.trim());if(m)refs.add(m[1]);}
  return [...refs];
 }
 
