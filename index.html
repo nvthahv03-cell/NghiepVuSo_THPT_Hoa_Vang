@@ -3079,7 +3079,7 @@ ask.addEventListener('click',async()=>{const prompt=question.value.trim();if(!pr
   Object.assign(dlg.style,{width:'min(960px,98vw)',height:'94dvh',maxWidth:'98vw',maxHeight:'94dvh',padding:'0',border:'1px solid #1c6bff',borderRadius:'12px',background:'#fff',overflow:'hidden'});
   const bar=document.createElement('div');Object.assign(bar.style,{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'8px',padding:'10px',background:'#1c6bff',color:'#fff'});
   const heading=document.createElement('strong');heading.textContent='EDOS–AUTO · THỬ NGHIỆM RIÊNG';const close=document.createElement('button');close.type='button';close.textContent='Đóng';close.onclick=()=>dlg.close();bar.append(heading,close);
-  const frame=document.createElement('iframe');frame.title='Phương án triển khai thử nghiệm';frame.style.cssText='width:100%;height:calc(100% - 50px);border:0;display:block';frame.src='./EDOS_AUTO_Pilot.html#'+new URLSearchParams({auto:prompt}).toString();
+  const frame=document.createElement('iframe');frame.title='Phương án triển khai thử nghiệm';frame.style.cssText='width:100%;height:calc(100% - 50px);border:0;display:block';frame.src='./EDOS_AUTO_Pilot.html?v=20261215-r04&t='+Date.now()+'#'+new URLSearchParams({auto:prompt}).toString();
   dlg.append(bar,frame);dlg.addEventListener('close',()=>{frame.remove();dlg.remove();},{once:true});document.body.append(dlg);
   try{dlg.showModal();status.textContent='AUTO: đã chuyển lệnh sang luồng thử nghiệm; chưa phát hành.';}catch(e){dlg.remove();status.textContent='AUTO: chưa mở được bản thử nghiệm. Không gửi.';}return;
  }
