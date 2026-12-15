@@ -524,7 +524,7 @@ body[data-mod="ThongBao"] #publishBtn[aria-busy="true"]{opacity:1!important;back
 #noticeKindSwitch button:disabled{opacity:.65;cursor:wait}
 body[data-notice-kind="MESSAGE"] .notice-mode,body[data-notice-kind="MESSAGE"] .hva-auto-tag{display:none!important}
 @media(max-width:600px){#noticeKindSwitch{gap:8px;margin:10px 0 12px}#noticeKindSwitch button{font-size:14px;min-height:48px}}
-</style><style id="notice-header-simple-20261214">body[data-notice-kind="DEPLOY"] #noticeHeaderConfirm[hidden]{display:none!important}#noticeHeaderConfirm>summary{font-size:14px}#noticeHeaderConfirm:not([open]){padding:8px!important}#noiDung{font-weight:400!important}</style><script src="./HVA_EDOS_AUTO01.js?v=20261215-r04"></script><script src="./HVA_EDOS_AUTO02.js?v=20261215-r04"></script><script src="./HVA_EDOS_AUTO03.js?v=20261215-r04"></script></head><body data-mod="ThongBao" data-notice-kind="DEPLOY" class="hva-edos-unified"><div role="status" style="background:#fff2db;color:#663d00;padding:14px;text-align:center;font-weight:700">EDOS–AUTO · THỬ NGHIỆM RIÊNG · KHÔNG PHÁT HÀNH THẬT<br><small>R04 · Đối chiếu 3 nguồn Kho · 15/12/2026</small></div><div class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng chung HVA-EDOS"><div class="edos-ub-left"><div class="notice-head-nav"><a class="edos-ub-link" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg></a><a class="edos-ub-link" href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div><div class="edos-ub-brand"><div class="edos-ub-wordmark">HVA-<b>EDOS</b></div><div class="edos-ub-sub">HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</div></div></div><div class="edos-ub-actions"><span class="edos-ub-online" id="hvaHeaderConnectivity" data-network="unknown" role="status"><span class="hva-head-connectivity-label">Kiểm tra mạng</span></span></div></div><main class="container"><div class="hva-notice-hero">
+</style><style id="notice-header-simple-20261214">body[data-notice-kind="DEPLOY"] #noticeHeaderConfirm[hidden]{display:none!important}#noticeHeaderConfirm>summary{font-size:14px}#noticeHeaderConfirm:not([open]){padding:8px!important}#noiDung{font-weight:400!important}</style><script src="./HVA_EDOS_AUTO01.js?v=20261215-r04"></script><script src="./HVA_EDOS_AUTO02.js?v=20261215-r04"></script><script src="./HVA_EDOS_AUTO03.js?v=20261215-r04"></script></head><body data-mod="ThongBao" data-notice-kind="DEPLOY" class="hva-edos-unified"><div role="status" style="background:#fff2db;color:#663d00;padding:14px;text-align:center;font-weight:700">EDOS–AUTO · THỬ NGHIỆM RIÊNG · KHÔNG PHÁT HÀNH THẬT<br><small>R05 · Đọc thử PDF Kho đồng bộ · 16/12/2026</small></div><div class="hva-edos-unified-bar" role="navigation" aria-label="Điều hướng chung HVA-EDOS"><div class="edos-ub-left"><div class="notice-head-nav"><a class="edos-ub-link" href="./DieuHanh.html" aria-label="Quay lại Điều hành" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg></a><a class="edos-ub-link" href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div><div class="edos-ub-brand"><div class="edos-ub-wordmark">HVA-<b>EDOS</b></div><div class="edos-ub-sub">HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</div></div></div><div class="edos-ub-actions"><span class="edos-ub-online" id="hvaHeaderConnectivity" data-network="unknown" role="status"><span class="hva-head-connectivity-label">Kiểm tra mạng</span></span></div></div><main class="container"><div class="hva-notice-hero">
   <div class="hva-notice-hero-icon"><i class="bi bi-megaphone-fill"></i></div>
   <div class="hva-notice-hero-copy"><strong>THÔNG BÁO – TRIỂN KHAI</strong></div>
   <div class="hva-notice-user"><i class="bi bi-person-circle"></i><span id="identity">Chưa xác minh phiên đăng nhập</span></div>
@@ -772,7 +772,32 @@ async function autoDiagnoseMissing(command,session){
  const sources=[['Kho đã phát hành',readPublished],['Kho phát hành tự động',readReleased],['Kho đồng bộ '+(c.group==='DI'?'văn bản đi':c.group==='DEN'?'văn bản đến':'văn bản đến/đi'),readSynced]];
  const rows=await Promise.all(sources.map(async ([label,read])=>{try{return {label,ok:true,docs:await read()};}catch(_){return {label,ok:false,docs:[]};}}));
  if(session!==token())throw Error('Phiên đăng nhập đã thay đổi.');
- return autoDiagnosticSummary(command,rows,engine);
+ return {summary:autoDiagnosticSummary(command,rows,engine),synced:rows[2].ok?engine.resolve(command,rows[2].docs).matches:[]};
+}
+
+
+async function autoPreviewSyncedPdf(doc,command,session,active,btn){
+ if(!active()||btn.disabled)return;
+ if(!confirm('Đọc thử bản gốc PDF trong phiên quản lý của thầy? Không phát hành và không gửi PDF tới dịch vụ AI ở bước này.'))return;
+ const id=String(doc.url||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,150})\/view$/)?.[1];
+ if(!id||!['DEN','DI'].includes(doc.group))return;
+ btn.disabled=true;const out=$('hvaKhoStatus'),prior=out.textContent,ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
+ try{
+  out.textContent=prior+'\n\nAUTO02: Đang yêu cầu đọc PDF…';
+  const r=await noticeAuth().postJson(WEB_APP_URL,{action:'edosAutoReadSyncedPdf',fileId:id,group:doc.group,confirmed:true},{signal:ctrl.signal});
+  const d=await r.json();if(!active()||session!==token())return;
+  if(!r.ok||d.success!==true||d.policy!=='EDOS_AUTO_SYNC_PDF_R05')throw Error(d.message||'Backend chưa xác nhận endpoint đọc PDF R05.');
+  if(d.fileId!==id||d.group!==doc.group||d.document?.url!==doc.url||d.document?.group!==doc.group||window.HVA_EDOS_AUTO01.resolve(command,[d.document]).state!=='UNIQUE'||typeof d.pdf?.base64!=='string'||d.pdf.base64.length>11200000)throw Error('PDF hoặc hồ sơ trả về không khớp.');
+  const raw=atob(d.pdf.base64);if(raw.slice(0,5)!=='%PDF-'||raw.length>8*1024*1024)throw Error('PDF không hợp lệ.');
+  const f=new File([Uint8Array.from(raw,x=>x.charCodeAt(0))],'van-ban.pdf',{type:'application/pdf'});
+  const content=String(await hvaVipReadFile(f)||'').trim();if(!active()||session!==token())return;
+  if(!content)throw Error('Không đọc được lớp chữ PDF; cần xử lý riêng bản scan.');
+  const hdr=hvaVipExtractDocumentHeader(content.slice(0,3500)),day=noticeExtractHeaderDate(content);
+  const verified=hdr.number&&window.HVA_EDOS_AUTO01.resolve(command,[{id,group:doc.group,soHieu:hdr.number}]).state==='UNIQUE';
+  out.textContent=prior+'\n\nAUTO02: Đã đọc lớp chữ PDF ('+content.length+' ký tự). '+(verified?'Số/ký hiệu đọc được: '+hdr.number:'Chưa đối chiếu được số/ký hiệu từ phần đầu PDF.')+'\nNgày đọc được: '+(day||'chưa xác minh')+'\n\nChỉ đọc thử, chưa lập dự thảo, chưa phát hành.';
+  btn.textContent='ĐÃ ĐỌC THỬ PDF';
+ }catch(e){if(active())out.textContent=prior+'\n\nAUTO02: Chưa đọc được PDF. '+String(e.message||e)+'\nCần kiểm tra Backend R05 trước khi thử tiếp.';}
+ finally{clearTimeout(timer);if(active())btn.disabled=false;}
 }
 
 async function hvaKhoReadPending(force=true){
@@ -949,7 +974,7 @@ function noticeAuth(){
  const u=getUser(),name=String(u.hoTen||u.hoten||u.fullName||u.hoVaTen||u.name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');
  if(name!=='nguyễn văn thà')throw Error('Bản thử nghiệm chỉ dành cho thầy Nguyễn Văn Thà.');
  return {getSessionState:()=>auth.getSessionState(),withAuthBody:x=>auth.withAuthBody(x),
- postJson:(url,p,opts)=>{if(url!==WEB_APP_URL||!['vtKhoDevList','askVirtualAssistant','kvbReleaseList'].includes(p?.action))throw Error('Bản thử nghiệm chặn tác vụ ngoài đọc và tham mưu.');
+ postJson:(url,p,opts)=>{if(url!==WEB_APP_URL||!['vtKhoDevList','askVirtualAssistant','kvbReleaseList','edosAutoReadSyncedPdf'].includes(p?.action))throw Error('Bản thử nghiệm chặn tác vụ ngoài đọc và tham mưu.');
  if(p.action==='vtKhoDevList'&&!['NOTICE_PICK','NOTICE_PDF',undefined].includes(p.purpose))throw Error('Tác vụ Kho không được phép.');
  return auth.postJson(url,p,opts);}};
 }
@@ -1340,7 +1365,11 @@ async function ai(){
    hvaKhoSetBusy(true);
    try{
     const details=await autoDiagnoseMissing(prompt,session);
-    if(session===token()&&modeSeq===noticeModeSeq&&prompt===$('aiPrompt').value.trim()&&diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open)$('hvaKhoStatus').textContent='AUTO01: Không khớp số '+result.code+' trong '+pendingCount+' văn bản chờ triển khai.\n\n'+details+'\n\nChỉ tra cứu. Không tự chọn hoặc phát hành lại.';
+    const active=()=>session===token()&&modeSeq===noticeModeSeq&&prompt===$('aiPrompt').value.trim()&&diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open;
+    if(active()){
+      $('hvaKhoStatus').textContent='AUTO01: Không khớp số '+result.code+' trong '+pendingCount+' văn bản chờ triển khai.\n\n'+details.summary+'\n\nChỉ tra cứu. Không tự chọn hoặc phát hành lại.';
+      if(details.synced.length===1){const btn=document.createElement('button');btn.type='button';btn.className='btn pale';btn.textContent='ĐỌC THỬ PDF TỪ KHO ĐỒNG BỘ';btn.onclick=()=>autoPreviewSyncedPdf(details.synced[0],prompt,session,active,btn);$('hvaKhoResults').append(btn);}
+    }
    }catch(e){if(diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open)$('hvaKhoStatus').textContent='Chưa xác minh được trạng thái văn bản: '+String(e.message||e);}
    finally{if(diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open)hvaKhoSetBusy(false);}
   }
