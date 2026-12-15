@@ -59,20 +59,32 @@ function hvaDPSync_(taskId){
  }finally{lock.releaseLock();}
 }
 
-/* CC R2 – use official roster and separate ThongBao publication, never a task. */
+/* CC R3 – TTCM / TTVP from the authoritative roster, never a task. */
 function hvaDPCCPlan_(roster,assignees){
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim().replace(/\s*[-–—]\s*/g,' ').replace(/\s+/g,' ');
- const uid=p=>String(p.username||'').trim().toLowerCase(),role=p=>norm(p.chucVu||p.vaiTro),team=p=>norm(p.to||p.tenTo||p.toBoPhan),by=new Map();
+ const uid=p=>String(p.username||'').trim().toLowerCase(),roles=p=>[p.chucVu,p.vaiTro,p.role,p.viTriViecLam].map(norm),has=(p,re)=>roles(p).some(v=>re.test(v)),team=p=>{const t=norm(p.to||p.tenTo||p.toBoPhan);return /^(to )?(van phong|vp)$/.test(t)?'van phong':t;},by=new Map();
  for(const p of roster){const u=uid(p);if(u){if(by.has(u))throw Error('Trùng tài khoản trong nguồn nhân sự.');by.set(u,p);}}
  const assigned=new Set(assignees.map(x=>String(x).trim().toLowerCase())),cc=new Map(),warnings=[];
- const leaders=roster.filter(p=>/^(ttcm|to truong|to truong chuyen mon)$/.test(role(p)));
+ const bgh=/^(bgh|ht|pht|hieu truong|pho hieu truong|hieu pho|ban giam hieu)$/;
+ const officeChief=/^(ttvp|to truong van phong)$/;
+ const academicChief=/^(ttcm|to truong|to truong chuyen mon)$/;
+ const academicMember=/^(gv|giao vien|tpcm|to pho|to pho chuyen mon)$/;
+ const officeLeaders=roster.filter(p=>uid(p)&&team(p)==='van phong'&&(has(p,officeChief)||has(p,/^to truong$/))&&!has(p,bgh));
+ const leaders=roster.filter(p=>uid(p)&&team(p)&&team(p)!=='van phong'&&has(p,academicChief)&&!has(p,bgh));
  for(const u of assigned){const p=by.get(u);if(!p)throw Error('Không xác minh được người được cử.');
-  if(!/^(gv|giao vien|tpcm|to pho|to pho chuyen mon)$/.test(role(p)))continue;
-  const t=team(p),matches=t?leaders.filter(x=>team(x)===t):[];
-  if(matches.length!==1){warnings.push('Chưa xác định duy nhất TTCM của '+String(p.to||p.tenTo||p.toBoPhan||p.hoTen));continue;}
+  if(has(p,bgh))continue;
+  const t=team(p),office=t==='van phong';
+  if(office?(has(p,officeChief)||has(p,/^to truong$/)):(!has(p,academicMember)||has(p,academicChief)))continue;
+  const matches=office?officeLeaders:(t?leaders.filter(x=>team(x)===t):[]);
+  if(matches.length!==1){warnings.push('Chưa xác định duy nhất '+(office?'TTVP':'TTCM')+' của '+String(p.to||p.tenTo||p.toBoPhan||p.hoTen));continue;}
   const l=matches[0],id=uid(l);if(!assigned.has(id))cc.set(id,{username:id,hoTen:String(l.hoTen||id),chucVu:String(l.chucVu||l.vaiTro||''),to:String(l.to||l.tenTo||l.toBoPhan||'')});
  }
  return {recipients:[...cc.values()].sort((a,b)=>a.username.localeCompare(b.username)),warnings:[...new Set(warnings)]};
+}
+function DH_DP_CC_TEST_R3(){
+ const roster=[{username:'nv',chucVu:'Văn thư',to:'Tổ Văn phòng'},{username:'nv2',vaiTro:'NV',to:'VP'},{username:'vp',chucVu:'Tổ trưởng Văn phòng',to:'Văn phòng'},{username:'gv',chucVu:'Giáo viên',to:'Toán – Tin'},{username:'tt',chucVu:'TTCM',to:'Toán-Tin'},{username:'pht',chucVu:'Phó Hiệu trưởng',to:'Văn phòng'},{username:'tp',chucVu:'Giáo viên',vaiTro:'TPCM',to:'Toán Tin'}];
+ let count=0;const ck=(n,b)=>{if(!b)throw Error('FAIL '+n);count++;Logger.log('PASS '+n);},ids=(u,r=roster)=>hvaDPCCPlan_(r,u).recipients.map(p=>p.username).join(',');
+ ck('office staff',ids(['nv'])==='vp');ck('office alias',ids(['nv2'])==='vp');ck('teacher',ids(['gv'])==='tt');ck('deputy',ids(['tp'])==='tt');ck('mixed recipients',ids(['nv','gv','pht'])==='tt,vp');ck('office dedup',ids(['nv','nv2'])==='vp');ck('chief already assigned',ids(['nv','vp'])==='');ck('office chief alone',ids(['vp'])==='');ck('academic chief alone',ids(['tt'])==='');ck('BGH excluded',ids(['pht'])==='');ck('missing office chief warning',hvaDPCCPlan_(roster.filter(p=>p.username!=='vp'),['nv']).warnings.length===1);ck('ambiguous office chief warning',hvaDPCCPlan_([...roster,{username:'vp2',vaiTro:'TTVP',to:'VP'}],['nv']).warnings.length===1);ck('role fallback',ids(['nv'],roster.map(p=>p.username==='vp'?{...p,chucVu:'Nhân viên',vaiTro:'TTVP'}:p))==='vp');ck('no cross-team CC',ids(['gv'],roster.filter(p=>p.username!=='tt'))==='');Logger.log(count+' PASS; no writes; no external requests.');
 }
 function hvaDPCCVerify_(taskId,actor,recipients,publishId){
  const norm=v=>String(v||'').trim().toLowerCase(),sender=nvsTaskUser_(actor),expected=new Set(recipients.map(x=>norm(x.username)));
@@ -86,10 +98,10 @@ function hvaDPCCVerify_(taskId,actor,recipients,publishId){
  return {success:true,publishId,recipients,count:expected.size};
 }
 function hvaDPCCSend_(taskId,actor,t,plan){
- if(plan.warnings.length)return {success:false,recipients:plan.recipients,warnings:plan.warnings,message:'Chưa xác định đầy đủ TTCM; không gửi CC thiếu.'};
+ if(plan.warnings.length)return {success:false,recipients:plan.recipients,warnings:plan.warnings,message:'Chưa xác định đầy đủ TTCM/TTVP; không gửi CC thiếu.'};
  if(!plan.recipients.length)return {success:true,count:0,recipients:[]};
  const assigned=new Set(t.assignees.map(x=>String(x).trim().toLowerCase())),names=nvsGetPeople_().filter(x=>assigned.has(String(x.username).trim().toLowerCase())).map(x=>x.hoTen);
- const content='CC – ĐỂ BIẾT VÀ PHỐI HỢP (không phải nhiệm vụ được giao cho TTCM)\nNgười được cử: '+names.join(', ')+'\nMã nhiệm vụ: '+taskId+'\n\n'+String(t.content||'');
+ const content='CC – ĐỂ BIẾT VÀ PHỐI HỢP (không phải nhiệm vụ được giao cho tổ trưởng)\nNgười được cử: '+names.join(', ')+'\nMã nhiệm vụ: '+taskId+'\n\n'+String(t.content||'');
  const p=nvsPublishGeneralV19_({moduleSource:'ThongBao',document:{docId:'CC-'+taskId,title:('CC – '+String(t.title||'')).slice(0,250),data:{noiDung:content,ccForTaskId:taskId}},recipients:plan.recipients,destinations:[{id:'ThongBao'}]},actor,'publishDocument');
  if(!p||!p.success||!p.publishId)return {success:false,recipients:plan.recipients,message:'CC chưa hoàn tất; đối soát nhật ký trước khi gửi lại.'};
  return hvaDPCCVerify_(taskId,actor,plan.recipients,p.publishId);
@@ -99,13 +111,13 @@ function hvaDPRoute_(action,p){
  try{
   const a=nvsActor_(p||{});if(!hvaDPAllowed_(a))throw Error('Chỉ BGH được phát hành và truy xuất điều phối.');
   hvaDPSheets_();
-  if(action==='dpCapabilities'){const base={success:true,version:'DH_DP_R1',actor:{bgh:true},storageReady:true,ccVersion:'DP_CC_R2'};if(Array.isArray(p.ccAssignees))base.ccPlan=hvaDPCCPlan_(nvsGetPeople_(),p.ccAssignees);return nvsResp_(base);}
+  if(action==='dpCapabilities'){const base={success:true,version:'DH_DP_R1',actor:{bgh:true},storageReady:true,ccVersion:'DP_CC_R3'};if(Array.isArray(p.ccAssignees))base.ccPlan=hvaDPCCPlan_(nvsGetPeople_(),p.ccAssignees);return nvsResp_(base);}
   if(action==='dpAdminOverview'){const d=hvaDPSync_('');return nvsResp_({success:true,version:'DH_DP_R1',actor:{bgh:true},items:d.items,warnings:d.warnings,readAt:new Date().toISOString()});}
   if(action!=='dpPublish')throw Error('Action điều phối không hợp lệ.');
   const t=p.task;if(!t||!String(t.content||'').startsWith(HVA_DP_PREFIX_)||!/^DP_[a-f0-9]{64}$/.test(String(t.clientRequestId||''))||!Array.isArray(t.assignees)||!t.assignees.length)throw Error('Dữ liệu phân công không hợp lệ.');
   const ccPlan=t.ccEnabled===true?hvaDPCCPlan_(nvsGetPeople_(),t.assignees):{recipients:[],warnings:[]};
   if(ccPlan.warnings.length)throw Error(ccPlan.warnings.join('; '));
-  if(t.ccEnabled===true&&(!Array.isArray(t.ccExpected)||JSON.stringify(t.ccExpected.slice().sort())!==JSON.stringify(ccPlan.recipients.map(x=>x.username).sort())))throw Error('Danh sách TTCM đã thay đổi; kiểm tra lại trước khi gửi.');
+  if(t.ccEnabled===true&&(!Array.isArray(t.ccExpected)||JSON.stringify(t.ccExpected.slice().sort())!==JSON.stringify(ccPlan.recipients.map(x=>x.username).sort())))throw Error('Danh sách TTCM/TTVP đã thay đổi; kiểm tra lại trước khi gửi.');
   // Existing handler is responsible for recipient validation, authorization and create idempotency.
   const response=nvsTaskRoute_('nvsTaskCreate',p);
   let d;try{d=JSON.parse(response.getContent());}catch(_){return response;}
