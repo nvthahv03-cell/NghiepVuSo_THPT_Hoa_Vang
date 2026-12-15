@@ -39,17 +39,17 @@ function renderCatalog(){
  const q=fold($('qt55Search').value);
  const authorized=!!token()&&!!window.HVA_QUANTRI_ACCESS?.viewer();
  const matches=catalogReady&&authorized?catalogRows.filter(x=>fold([x.soHieu,x.trichYeu,x.ngayBanHanh,x.coQuan].join(' ')).includes(q)):[];
- for(const {key,label,b} of catalogButtons){b.disabled=!catalogReady||!authorized;b.setAttribute('aria-pressed',String(key===catalogMode));b.textContent=label+(catalogReady&&authorized?' ('+matches.filter(x=>key==='ALL'||x.state===key).length+')':'');}
+ for(const {key,label,b} of catalogButtons){b.disabled=!catalogReady||!authorized;b.setAttribute('aria-pressed',String(key===catalogMode));b.textContent=label+(catalogReady&&authorized?' ('+catalogRows.filter(x=>key==='ALL'||x.state===key).length+')':'');}
  if(!catalogReady||!authorized)return;
  const rows=matches.filter(x=>catalogMode==='ALL'||x.state===catalogMode);
  catalogStatus.textContent='Hiển thị '+rows.length+' văn bản thuộc danh mục Kho có trạng thái được máy chủ xác nhận.';
- if(!rows.length){catalogList.append(el('p','Không tìm thấy văn bản phù hợp trong Kho. Không suy ra trạng thái của văn bản ngoài Kho.'));return;}
+ if(!rows.length){catalogList.append(el('p','Không tìm thấy văn bản phù hợp trong danh mục đang tra cứu. Kiểm tra Kho và lịch sử phát hành; không suy ra trạng thái ngoài phạm vi dữ liệu.'));return;}
  for(const x of rows){
   const row=el('details');row.style.cssText='border:1px solid #d0dff5;border-radius:8px;padding:10px;margin:6px 0;background:#fff;overflow-wrap:anywhere';
   const summary=el('summary',x.soHieu+' · '+x.trichYeu+' — '+(x.state==='SENT'?'Đã triển khai':'Chưa triển khai'));summary.style.cursor='pointer';
   row.append(summary,el('p',[x.ngayBanHanh,x.coQuan].filter(Boolean).join(' · ')));
   const link=el('a','Xem văn bản gốc');link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';row.append(link);
-  const related=items.filter(p=>fold(p.title).includes(fold(x.soHieu))&&x.soHieu.trim().length>4);
+  const related=items.filter(p=>(Array.isArray(p.documentCodes)&&p.documentCodes.some(code=>fold(code)===fold(x.soHieu)))||(x.soHieu.trim().length>4&&fold(p.title).includes(fold(x.soHieu))));
   if(x.state==='SENT'){row.append(el('p','Đối chiếu đợt thông báo theo số ký hiệu (không thay thế liên kết định danh).'));for(const p of related){const b=el('button',p.publishedAt+' · '+p.title);b.type='button';b.onclick=()=>{if(busy)return;$('qt55Search').value='';selectOptions();$('qt55Publish').value=p.id;loadDetail()};row.append(b)}if(!related.length)row.append(el('p','Chưa tìm thấy đợt thông báo theo số ký hiệu; có thể triển khai qua nghiệp vụ khác.'))}
   catalogList.append(row);
  }
@@ -63,7 +63,8 @@ async function loadCatalog(){
   const done=await read({}),pending=await read({purpose:'NOTICE_PICK',pendingOnly:true});
   if(pending.pendingPolicy!=='VT_PENDING_1'||pending.pendingCount!==pending.documents.length||done.pendingCount!==pending.documents.length||pending.documents.some(p=>done.documents.some(x=>x.id===p.id)))throw Error('Danh mục thay đổi hoặc chưa đối soát được.');
   if(seq!==catalogSeq||t!==token()||!window.HVA_QUANTRI_ACCESS?.viewer())return;
-  catalogRows=[...pending.documents.map(x=>({...x,state:'PENDING'})),...done.documents.map(x=>({...x,state:'SENT'}))];catalogReady=true;renderCatalog();
+  const verifiedCodes=new Set(items.flatMap(p=>Array.isArray(p.documentCodes)?p.documentCodes.map(fold):[]));
+  catalogRows=[...pending.documents.map(x=>({...x,state:verifiedCodes.has(fold(x.soHieu))?'SENT':'PENDING'})),...done.documents.map(x=>({...x,state:'SENT'}))];catalogReady=true;renderCatalog();
  }catch(e){if(seq===catalogSeq){catalogReady=false;catalogRows=[];renderCatalog();catalogStatus.textContent='Chưa xác minh được danh mục Kho: '+e.message;}}
  finally{clearTimeout(timer)}
 }
