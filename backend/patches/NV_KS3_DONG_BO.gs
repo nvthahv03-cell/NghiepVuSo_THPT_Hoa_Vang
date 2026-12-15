@@ -66,6 +66,46 @@ function hvaKS3AdminAllowed_(a){
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim().replace(/\s+/g,' ');
  return !!(a&&nvsTaskUser_(a)&&[a.chucVu,a.viTriViecLam,a.vaiTro].some(v=>['hieu truong','pho hieu truong','hieu pho','ban giam hieu','bgh'].includes(norm(v))));
 }
+
+/** KS3 R2: exact campaign binding; read ONLY declaration metadata A:E, never family/student details. */
+const HVA_KS3_KBNT_CAMPAIGN_='KS3_5bd3080437e542a182bce15b926e4df8d5e2dd7f433501f230295b62d8180f35';
+const HVA_KS3_KBNT_FORM_='https://docs.google.com/forms/d/e/1FAIpQLSdGWLUlGmYVk9Ll_NJZk9C8V09QyurH0CuubfFWRzqJnaBfLw/viewform';
+const HVA_KS3_KBNT_YEAR_='2026-2027';
+function hvaKS3DeclarationBuild_(campaign,progress,rows){
+ const id=HVA_KS3_KBNT_CAMPAIGN_,u=v=>String(v||'').trim().toLowerCase();
+ if(!campaign||campaign[0]!==id||campaign[8]!=='NV-'+id||campaign[4]!==HVA_KS3_KBNT_FORM_)throw Error('Chưa xác minh liên kết đợt kê khai.');
+ const assigned=progress.filter(r=>r[0]===id),members=new Set();
+ if(!assigned.length||Number(campaign[10])!==assigned.length)throw Error('Danh sách được giao chưa khớp.');
+ for(const r of assigned){const k=u(r[3]);if(!k||members.has(k)||r[1]!=='NV-'+id)throw Error('Mã nhân sự được giao không hợp lệ.');members.add(k);}
+ const map=new Map();let invalid=0;
+ for(const r of rows){if(r[0]!==HVA_KS3_KBNT_YEAR_)continue;const k=u(r[1]);if(!k){invalid++;continue;}if(!map.has(k))map.set(k,new Set());map.get(k).add(String(r[4]||'').trim());}
+ const valid=new Set(['CO_NGUOI_THAN','KHONG_CO_NGUOI_THAN']);
+ const records=assigned.map(r=>{const k=u(r[3]),s=map.get(k);return [r[2],!s?'MISSING':s.size===1&&valid.has([...s][0])?'DECLARED':'REVIEW'];});
+ return {campaignId:id,schoolYear:HVA_KS3_KBNT_YEAR_,status:'READY',records,source:'KBNT_REGISTER',invalidRows:invalid,unassigned:[...map.keys()].filter(k=>!members.has(k)).length};
+}
+function hvaKS3DeclarationRead_(h,t){
+ const matches=h.filter(r=>r[0]===HVA_KS3_KBNT_CAMPAIGN_);if(!matches.length)return null;
+ try{
+  if(matches.length!==1)throw Error('Trùng mã đợt.');
+  const sh=SpreadsheetApp.openById('1xYiekLvmuUvZqc0CtFlTlFAl82GeHgoGgnYYz8XXHpw').getSheetByName('NV_KHAIBAO_NGUOITHAN');
+  if(!sh||sh.getSheetId()!==355352141)throw Error('Sai nguồn kê khai.');
+  const head=['Năm học','Mã nhân sự (EDOS)','Họ tên nhân sự','Tổ/Bộ phận','Trạng thái kê khai'];
+  const rows=hvaKS3Rows_(sh,head);
+  return Object.assign(hvaKS3DeclarationBuild_(matches[0],t,rows),{readAt:new Date().toISOString()});
+ }catch(_){return {campaignId:HVA_KS3_KBNT_CAMPAIGN_,schoolYear:HVA_KS3_KBNT_YEAR_,status:'UNAVAILABLE',records:[],message:'Chưa đối chiếu được CSDL kê khai; không kết luận chưa kê khai.'};}
+}
+function TEST_KS3_KBNT_R2(){
+ const id=HVA_KS3_KBNT_CAMPAIGN_,y=HVA_KS3_KBNT_YEAR_,h=[id,'KS3','','',HVA_KS3_KBNT_FORM_,'','','','NV-'+id,'','5'],p=['a','b','c','d','e'].map(x=>[id,'NV-'+id,'rec-'+x,x]),row=(u,s,year=y)=>[year,u,'','',s],rs=[row('A','CO_NGUOI_THAN'),row('a','CO_NGUOI_THAN'),row('b','KHONG_CO_NGUOI_THAN'),row('c','CO_NGUOI_THAN','2025-2026'),row('d','CO_NGUOI_THAN'),row('d','KHONG_CO_NGUOI_THAN'),row('e','INVALID'),row('outside','CO_NGUOI_THAN')];
+ let count=0;const ck=(n,x)=>{if(!x)throw Error('FAIL '+n);count++;Logger.log('PASS '+n);},throws=f=>{try{f();return false;}catch(_){return true;}},out=hvaKS3DeclarationBuild_(h,p,rs),m=new Map(out.records);
+ ck('dedupe same person',m.get('rec-a')==='DECLARED');ck('no relative counts',m.get('rec-b')==='DECLARED');ck('other year ignored',m.get('rec-c')==='MISSING');ck('conflicting declaration review',m.get('rec-d')==='REVIEW');ck('invalid status review',m.get('rec-e')==='REVIEW');ck('exclude unassigned',out.unassigned===1&&m.size===5);ck('only record ID and state',out.records.every(r=>r.length===2));ck('wrong form denied',throws(()=>hvaKS3DeclarationBuild_(h.map((v,i)=>i===4?'wrong':v),p,rs)));ck('wrong count denied',throws(()=>hvaKS3DeclarationBuild_(h,p.slice(1),rs)));ck('duplicate assignee denied',throws(()=>hvaKS3DeclarationBuild_(h,p.map((r,i)=>i===4?p[0]:r),rs)));ck('empty source no fake completion',hvaKS3DeclarationBuild_(h,p,[]).records.every(r=>r[1]==='MISSING'));ck('other campaign denied',throws(()=>hvaKS3DeclarationBuild_(h.map((v,i)=>i===0?'other':v),p,rs)));Logger.log(count+' PASS; no writes; no external requests.');
+}
+function TEST_KS3_KBNT_READBACK_R2(){
+ const db=SpreadsheetApp.openById(HVA_KS_DB_ID_),h=hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT'),HVA_KS_HEAD_),p=hvaKS3Rows_(db.getSheetByName('NVS_KHAO_SAT_TIEN_DO'),HVA_KS_PROGRESS_HEAD_),v=hvaKS3DeclarationRead_(h,p);
+ if(!v||v.status!=='READY')throw Error('Chưa đọc được nguồn kê khai thực tế.');
+ const counts={DECLARED:0,MISSING:0,REVIEW:0};for(const r of v.records)counts[r[1]]++;
+ Logger.log(JSON.stringify({status:'PASS_READBACK',assigned:v.records.length,declared:counts.DECLARED,missing:counts.MISSING,review:counts.REVIEW,schoolYear:v.schoolYear,readAt:v.readAt,writes:0}));return counts;
+}
+
 function hvaKS3AdminRead_(p){
  try{
   const actor=nvsActor_(p||{});if(!hvaKS3AdminAllowed_(actor))throw Error('Chỉ BGH được truy xuất toàn bộ kho khảo sát.');
@@ -83,7 +123,7 @@ function hvaKS3AdminRead_(p){
    const counts=new Map();for(const r of t)counts.set(r[0],(counts.get(r[0])||0)+1);
    for(const r of h)if(Number(r[10])!==(counts.get(r[0])||0))warnings.push('Số người nhận chưa khớp tiến độ: '+r[0]);
    // Archive was refreshed from task source above; event timestamps still require actual evidence.
-   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,journal:hvaKS3Journal_(db),warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'SYNCED_ARCHIVE'});
+   return nvsResp_({success:true,version:'KS_ADMIN_R1',actor:{username:nvsTaskUser_(actor),name:String(actor.hoTen||actor.name||nvsTaskUser_(actor)),bgh:true},campaigns:h,progress:t,journal:hvaKS3Journal_(db),declaration:hvaKS3DeclarationRead_(h,t),warnings:[...new Set(warnings)],readAt:new Date().toISOString(),scope:'SYNCED_ARCHIVE'});
   }finally{lock.releaseLock();}
  }catch(e){return nvsResp_({success:false,message:String(e.message||e).slice(0,250)});}
 }
