@@ -20,12 +20,12 @@ function kvbRelCheck_(sh,head){
  if(!sh||sh.getLastColumn()<head.length||sh.getRange(1,1,1,head.length).getDisplayValues()[0].join('|')!==head.join('|'))throw Error('Chưa xác minh cấu trúc nguồn dữ liệu phát hành.');
  return sh;
 }
-function kvbRelRead_(sh,head){
- kvbRelCheck_(sh,head);
- return sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,head.length).getDisplayValues():[];
+function kvbRelRead_(sh,head,checked){
+ if(!checked)kvbRelCheck_(sh,head);
+ const last=sh.getLastRow();return last>1?sh.getRange(2,1,last-1,head.length).getDisplayValues():[];
 }
 function kvbRelAccessSources_(){
- return {pubs:kvbRelCheck_(CommonDb.getPublishSheet(),KVB_REL_PUB_HEAD_),notices:kvbRelCheck_(CommonDb.getNotificationSheet(),KVB_REL_NOTICE_HEAD_),tasks:kvbRelCheck_(SpreadsheetApp.openById(KVB_REL_SOURCE_).getSheetByName('NVS_GIAO_VIEC'),KVB_REL_TASK_HEAD_),roster:kvbRelRoster_()};
+ return {pubs:kvbRelCheck_(CommonDb.getPublishSheet(),KVB_REL_PUB_HEAD_),notices:kvbRelCheck_(CommonDb.getNotificationSheet(),KVB_REL_NOTICE_HEAD_),tasks:kvbRelCheck_(SpreadsheetApp.openById(KVB_REL_SOURCE_).getSheetByName('NVS_GIAO_VIEC'),KVB_REL_TASK_HEAD_),roster:kvbRelRoster_};
 }
 function kvbRelSource_(){
  const rows=kvbRelRead_(SpreadsheetApp.openById(KVB_REL_SOURCE_).getSheetByName('NVS_KHO_VAN_BAN'),KVB_REL_SOURCE_HEAD_),map=new Map();
@@ -51,31 +51,35 @@ function kvbRelPermissions_(pubs,notices,tasks,roster,actor){
   if(!users.length||users.length!==Number(p[11])||(!admin&&!users.includes(user)))continue;
   const ids=kvbRelIds_(j.document?.data?.noiDung);if(!ids.length)continue;
   const ns=byPub.get(p[0])||[],actual=kvbRelRecipients_(ns.map(x=>x[3]));
-  if(ns.length!==users.length||JSON.stringify(actual)!==JSON.stringify(users)||!ns.every(x=>x[0]&&x[2]===p[4]&&String(x[13]).trim().toLowerCase()===sender&&x[11]==='ThongBao'&&['MỚI','ĐÃ ĐỌC','ĐÃ XEM','ĐÃ XÁC NHẬN'].includes(x[12])))continue;
+  if(ns.length!==users.length||JSON.stringify(actual)!==JSON.stringify(users)||!ns.every(x=>x[0]&&x[2]===p[4]&&String(x[13]).trim().toLowerCase()===sender&&x[7]==='THÔNG BÁO'&&x[11]==='ThongBao'&&['MỚI','ĐÃ ĐỌC','ĐÃ XEM','ĐÃ XÁC NHẬN'].includes(x[12])))continue;
   for(const id of ids){if(ns.every(x=>kvbRelIds_(x[6]).includes(id)))out.add(id);}
  }
  for(const r of tasks){if(!String(r[3]||'').startsWith('PHÂN CÔNG – ĐIỀU PHỐI: ')||!r[1])continue;if(!taskGroups.has(r[1]))taskGroups.set(r[1],[]);taskGroups.get(r[1]).push(r);}
  for(const g of taskGroups.values()){
-  const a=g[0],sender=String(a[10]).trim().toLowerCase(),ids=kvbRelIds_(a[3]);if(!ids.length||!kvbRelBGH_(roster.get(sender)))continue;
+  const a=g[0],sender=String(a[10]).trim().toLowerCase(),ids=kvbRelIds_(a[3]);if(!ids.length||(!admin&&!g.some(r=>String(r[8]).trim().toLowerCase()===user)))continue;
+  if(typeof roster==='function')roster=roster();if(!kvbRelBGH_(roster.get(sender)))continue;
   if(g.some(r=>!r[0]||!r[8]||r[3]!==a[3]||r[10]!==a[10])||new Set(g.map(r=>String(r[8]).toLowerCase())).size!==g.length)continue;
   const active=g.filter(r=>['Chưa tiếp nhận','Đang thực hiện','Chờ xác nhận','Đã hoàn thành','Yêu cầu bổ sung'].includes(r[12]));
   if(active.length&&(admin||active.some(r=>String(r[8]).trim().toLowerCase()===user)))ids.forEach(id=>out.add(id));
  }
  return out;
 }
-function kvbRelDoc_(id,r){return {id:'AUTO-'+id,fileId:id,group:r[1],soHieu:r[2]||r[5],loai:r[3]||'',trichYeu:r[4]||r[5],ngayBanHanh:/^\d{4}-\d{2}-\d{2}$/.test(r[12])?r[12]:'',coQuan:'',url:'https://drive.google.com/file/d/'+id+'/view',autoReleased:true,attachments:[]};}
-function kvbRelFile_(id){const f=DriveApp.getFileById(id);if(f.isTrashed()||f.getMimeType()!=='application/pdf'||f.getSize()>8*1024*1024)throw Error('PDF không khả dụng hoặc vượt 8 MB.');return f;}
+function kvbRelDate_(v){let s=String(v||'').trim();const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);if(m)s=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s?s:'';}
+function kvbRelDoc_(id,r){return {id:'AUTO-'+id,fileId:id,group:r[1],soHieu:r[2]||r[5],loai:r[3]||'',trichYeu:r[4]||r[5],ngayBanHanh:kvbRelDate_(r[12]),coQuan:'',url:'https://drive.google.com/file/d/'+id+'/view',autoReleased:true,attachments:[]};}
+function kvbRelFile_(id){const f=DriveApp.getFileById(id);if(f.isTrashed()||f.getMimeType()!=='application/pdf'||f.getSize()<=0||f.getSize()>8*1024*1024)throw Error('PDF không khả dụng hoặc vượt 8 MB.');return f;}
 function kvbReleaseRoute_(action,p){
  try{
   const a=nvsActor_(p||{});if(!kvbRelUser_(a))throw Error('Phiên đăng nhập không hợp lệ.');
-  const source=kvbRelSource_();
   if(action==='kvbReleasePrepare'){
    if(!kvbRelBGH_(a))throw Error('Chỉ BGH được chuẩn bị phát hành.');
-   const ids=p.fileIds;if(!Array.isArray(ids)||!ids.length||ids.length>10||new Set(ids).size!==ids.length||ids.some(x=>!kvbRelId_(x)||!source.has(x)))throw Error('Có văn bản chưa được xác minh trong kho.');
-   kvbRelAccessSources_();ids.forEach(kvbRelFile_);return hvaJSON_({success:true,policy:'KVR1',fileIds:ids});
+   const source=kvbRelSource_(),ids=p.fileIds;if(!Array.isArray(ids)||!ids.length||ids.length>10||new Set(ids).size!==ids.length||ids.some(x=>!kvbRelId_(x)||!source.has(x)))throw Error('Có văn bản chưa được xác minh trong kho.');
+   kvbRelAccessSources_().roster();ids.forEach(kvbRelFile_);return hvaJSON_({success:true,policy:'KVR1',fileIds:ids});
   }
   if(!['kvbReleaseList','kvbReleasePdf'].includes(action))throw Error('Action không hợp lệ.');
-  const s=kvbRelAccessSources_(),pubs=kvbRelRead_(s.pubs,KVB_REL_PUB_HEAD_),notices=kvbRelRead_(s.notices,KVB_REL_NOTICE_HEAD_),tasks=kvbRelRead_(s.tasks,KVB_REL_TASK_HEAD_),ids=kvbRelPermissions_(pubs,notices,tasks,s.roster,a);
+  const s=kvbRelAccessSources_(),pubs=kvbRelRead_(s.pubs,KVB_REL_PUB_HEAD_,true),notices=kvbRelRead_(s.notices,KVB_REL_NOTICE_HEAD_,true),tasks=kvbRelRead_(s.tasks,KVB_REL_TASK_HEAD_,true),ids=kvbRelPermissions_(pubs,notices,tasks,s.roster,a);
+  if(action==='kvbReleaseList'&&!ids.size)return hvaJSON_({success:true,policy:'KVR1',documents:[]});
+  if(action==='kvbReleasePdf'&&(p.documentId!=='AUTO-'+String(p.fileId||'')||!ids.has(String(p.fileId||''))))throw Error('Không có quyền xem văn bản.');
+  const source=kvbRelSource_();
   if(action==='kvbReleaseList')return hvaJSON_({success:true,policy:'KVR1',documents:[...ids].filter(id=>source.has(id)).map(id=>kvbRelDoc_(id,source.get(id)))});
   const id=String(p.fileId||'');if(p.documentId!=='AUTO-'+id||!ids.has(id)||!source.has(id))throw Error('Không có quyền xem văn bản.');
   const f=kvbRelFile_(id),bytes=f.getBlob().getBytes();if(bytes.length<5||String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error('Tệp PDF không hợp lệ.');
@@ -90,5 +94,6 @@ function KVB_RELEASE_TEST_R1(){
  const t=['R1','T1','Dự họp','PHÂN CÔNG – ĐIỀU PHỐI: Hoạt động khác\n'+link,'','','',link,'gv2','','pht','','Chưa tiếp nhận'];
  const allowed=(u,ps=[p],ns=[n],ts=[])=>kvbRelPermissions_(ps,ns,ts,roster,{username:u}).has(id),ck=(name,ok)=>{if(!ok)throw Error('FAIL '+name);Logger.log('PASS '+name);};
  ck('recipient allowed',allowed('gv'));ck('other denied',!allowed('other'));ck('no publish denied',!allowed('gv',[],[n]));ck('no notice denied',!allowed('gv',[p],[]));ck('wrong URL denied',!allowed('gv',[p],[n.map((x,i)=>i===6?'wrong':x)]));ck('withdrawn denied',!allowed('gv',[p.map((x,i)=>i===12?'THU HỒI':x)]));ck('duplicate log denied',!allowed('gv',[p,p]));ck('untrusted sender denied',!allowed('gv',[p.map((x,i)=>i===8?'Giáo viên':x)]));ck('task assignee allowed',allowed('gv2',[],[],[t]));ck('other task denied',!allowed('gv',[],[],[t]));ck('cancelled task denied',!allowed('gv2',[],[],[t.map((x,i)=>i===12?'Đã hủy':x)]));ck('BGH audit',kvbRelPermissions_([p],[n],[],roster,actor).has(id));ck('exact line',kvbRelIds_('prefix '+link).length===0);ck('missing metadata still list',kvbRelDoc_(id,[id,'NOIBO','6971','','','x.pdf','','','','','','ĐANG CÓ','2026-12-11']).trichYeu==='x.pdf');
- Logger.log('14 PASS; no writes; no external requests.');
+ ck('wrong notice kind denied',!allowed('gv',[p],[n.map((x,i)=>i===7?'KHÁC':x)]));ck('date VN',kvbRelDate_('11/12/2026')==='2026-12-11');ck('invalid date',!kvbRelDate_('31/02/2026'));let reads=0;const lazy=()=>{reads++;return roster;};ck('no roster for unrelated task',!kvbRelPermissions_([],[],[t],lazy,{username:'other'}).has(id)&&reads===0);ck('roster loaded once for authorized task',kvbRelPermissions_([],[],[t,t.map((x,i)=>i===1?'T2':i===0?'R2':x)],lazy,{username:'gv2'}).has(id)&&reads===1);
+ Logger.log('19 PASS; no writes; no external requests.');
 }
