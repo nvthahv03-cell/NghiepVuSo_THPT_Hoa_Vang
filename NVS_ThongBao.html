@@ -1437,7 +1437,28 @@ async function ai(){
    if(autoSession!==token()||prompt!==$('aiPrompt').value.trim()||sourceSeq!==hvaKhoReadSeq||modeSeq!==noticeModeSeq)return;
    const suggestions=window.HVA_EDOS_AUTO03.preview(plan.items,directory);
    const addSuggestion=(label,value)=>{const row=document.createElement('div');row.className='hva-advice-row';const title=document.createElement('strong'),val=document.createElement('span');title.textContent=label;val.textContent=value;row.append(title,val);content.append(row);};
-   addSuggestion('AUTO03 · Nhóm người nhận cần duyệt',!directoryOK?'Chưa tải được danh mục nhân sự. Không tự chọn.':suggestions.targets.length?suggestions.targets.map(x=>x.label+' ('+x.count+' tài khoản trong nhóm; chưa xác minh toàn bộ là đối tượng áp dụng) · Trang '+x.page+': '+x.quote).join('\n\n'):'Chưa khớp tên nhóm rõ ràng. Cần thầy xác định đối tượng.');
+   let councilPreview=null;
+   try{if(directoryOK)councilPreview=window.HVA_EDOS_AUTO03.council(directory);}catch(_){}
+   addSuggestion('AUTO03 · Phạm vi thí điểm: toàn Hội đồng',councilPreview?'Đề xuất gửi toàn Hội đồng ('+councilPreview.ids.length+' tài khoản từ danh mục EDOS). Thầy kiểm tra văn bản được phép phổ biến toàn Hội đồng; đối tượng thực hiện nhiệm vụ vẫn theo văn bản.':'Chưa xác minh được danh sách Hội đồng. Không tự chọn người nhận.');
+   if(councilPreview){
+    const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='DUYỆT DỰ THẢO VÀ CHỌN TOÀN HỘI ĐỒNG';content.append(btn);
+    btn.onclick=async()=>{
+     const draft=proposal,prior=[...chosen.keys()].sort().join('|');
+     const valid=()=>btn.isConnected&&!noticeSending&&!!draft&&proposal===draft&&autoSession===token()&&prompt===$('aiPrompt').value.trim()&&sourceSeq===hvaKhoReadSeq&&modeSeq===noticeModeSeq;
+     if(!valid())return status('Phương án đã thay đổi. Tạo lại dự thảo.');
+     btn.disabled=true;
+     try{
+      const fresh=await window.HVAPersonnel.buildGroups();if(!valid()||prior!==[...chosen.keys()].sort().join('|'))throw Error('Phiên hoặc lựa chọn đã thay đổi.');
+      const c=window.HVA_EDOS_AUTO03.council(fresh);
+      if(JSON.stringify(c.ids)!==JSON.stringify(councilPreview.ids))throw Error('Danh sách Hội đồng đã thay đổi. Tạo lại dự thảo.');
+      if(!confirm('Xác nhận văn bản được phép phổ biến toàn Hội đồng? Thao tác sẽ điền dự thảo và thay danh sách người nhận bằng '+c.ids.length+' tài khoản Hội đồng. CHƯA GỬI.'))return;
+      if(!valid())return;
+      groups=fresh;people=new Map();for(const g of groups)for(const p of allMembers(g))if(!people.has(p.username))people.set(p.username,p);
+      chosen.clear();for(const p of allMembers(c.group))setMember(p,true);
+      renderPeople();applyAI();status('Đã điền dự thảo và chọn '+chosen.size+' tài khoản Hội đồng. Thầy kiểm tra lần cuối rồi bấm GỬI TRIỂN KHAI. CHƯA GỬI.');
+     }catch(e){status('AUTO03: '+String(e.message||e));}finally{btn.disabled=false;}
+    };
+   }
    addSuggestion('AUTO03 · Ngày cần đối chiếu',suggestions.dates.length?suggestions.dates.map(x=>noticeVNDisplay(x.date)+' · Trang '+x.page+': '+x.quote).join('\n\n')+'\n'+(suggestions.distinctDates.length>1?'Có nhiều mốc ngày. ':'')+'Chưa xác định hạn nội bộ hoặc giờ kết thúc; không tự điền.':'Chưa xác định ngày cụ thể. Không tự đặt hạn.');
   }
   proposal={fields,options:[],questions:[]};
