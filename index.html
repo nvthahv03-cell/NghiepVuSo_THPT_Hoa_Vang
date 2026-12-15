@@ -80,8 +80,6 @@
   50%{transform:scale(1.22);opacity:.75;box-shadow:0 0 0 8px rgba(25,233,138,.0),0 0 18px rgba(25,233,138,1)}
 }
 .hva-pro-version{font-size:9px;font-weight:900;letter-spacing:.14em;color:rgba(235,251,255,.86);line-height:1}
-
-.shell{max-width:1180px;margin:24px auto 60px;padding:0 16px}
 .hero{background:#fff;border:1px solid #dce8f1;border-radius:20px;padding:24px 28px;box-shadow:0 7px 22px rgba(15,76,129,.07);display:flex;justify-content:space-between;gap:16px;align-items:center}
 .hero h1{margin:0;color:#003b6f;font-size:24px;font-weight:900}
 .hero p{margin:6px 0 0;color:#294d6b;font-size:13.5px;font-weight:600}
@@ -159,7 +157,6 @@
   .hva-pro-slogan{font-size:8px;margin-top:4px;white-space:normal}
   .hva-pro-online{height:31px;padding:0 9px;font-size:9px}
   .hva-pro-version{font-size:7px}
-  .shell{margin-top:12px;padding:0 10px}
   .hero{padding:16px;flex-direction:column;align-items:flex-start}
   .hero h1{font-size:19px}
   .portal-grid{grid-template-columns:1fr}
@@ -168,11 +165,8 @@
 /* NVS 2 CỔNG: DIGITAL BLUE - CHỈ GIAO DIỆN SAU ĐĂNG NHẬP */
 .nvs-chooser{position:relative;isolation:isolate;overflow:hidden;margin-top:20px;background:linear-gradient(125deg,#063e91 0%,#0867c3 55%,#06b9d9 100%);border:1px solid #67dfff;border-radius:22px;padding:30px;box-shadow:0 18px 42px rgba(5,65,134,.22)}
 .nvs-chooser::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 85% 8%,rgba(150,255,255,.35),transparent 30%),repeating-linear-gradient(125deg,transparent 0 55px,rgba(255,255,255,.045) 56px 57px),radial-gradient(circle at 13% 90%,rgba(0,219,255,.23),transparent 38%)}
-.nvs-choose-heading{text-align:center}.nvs-emblem{display:inline-grid;place-items:center;color:#a4faff;font-size:30px;filter:drop-shadow(0 0 10px rgba(67,243,255,.65))}.nvs-choose-heading h2{margin:10px 0 6px;color:#fff;font-size:26px;font-weight:900;letter-spacing:.025em;text-shadow:0 2px 12px rgba(0,25,75,.35)}.nvs-choose-heading p{margin:0;color:#d5f6ff;font-size:13px;font-weight:600}
-.nvs-two-gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:25px}.nvs-gate{position:relative;overflow:hidden;min-height:215px;padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
-.nvs-gate::before{content:"";position:absolute;top:-95px;right:-75px;width:190px;height:190px;border-radius:50%;border:1px solid rgba(190,255,255,.23);box-shadow:0 0 0 27px rgba(190,255,255,.055),0 0 0 54px rgba(190,255,255,.035);pointer-events:none}
-.nvs-gate:hover,.nvs-gate:focus-visible{transform:translateY(-4px);outline:none}.nvs-gate-icon{width:57px;height:57px;display:grid;place-items:center;border-radius:16px;font-size:31px;color:#b4faff;background:rgba(255,255,255,.13);border:1px solid rgba(203,255,255,.29);box-shadow:0 0 19px rgba(18,231,255,.15)}.nvs-gate-work .nvs-gate-icon{color:#e0fffd}.nvs-gate strong{font-size:20px;color:#fff;text-shadow:0 1px 6px rgba(0,35,70,.25)}.nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){font-size:13px;color:#e2f4ff;line-height:1.6}.nvs-gate-enter{margin-top:auto;font-size:12px;font-weight:900;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(216,255,255,.32);border-radius:99px;padding:8px 14px}.nvs-gate-work .nvs-gate-enter{color:#fff}.nvs-process{text-align:center;padding-top:23px;color:#fff}.nvs-process>i{display:block;font-size:21px;margin-bottom:8px;color:#c0ffff}.nvs-process strong{font-size:16px}.nvs-process p{margin:8px 0 0;color:#d4f1ff;font-size:13px}
-@media(max-width:600px){.nvs-chooser{padding:17px 12px}.nvs-two-gates{gap:10px}.nvs-gate{min-height:215px;padding:15px 8px;gap:10px}.nvs-gate strong{font-size:15px}.nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){font-size:11px}.nvs-choose-heading h2{font-size:21px}.nvs-process strong{font-size:13px}.nvs-gate-icon{width:47px;height:47px;font-size:25px}}
+.nvs-choose-heading{text-align:center}.nvs-emblem{display:inline-grid;place-items:center;color:#a4faff;font-size:30px;filter:drop-shadow(0 0 10px rgba(67,243,255,.65))}.nvs-choose-heading h2{margin:10px 0 6px;color:#fff;font-size:26px;font-weight:900;letter-spacing:.025em;text-shadow:0 2px 12px rgba(0,25,75,.35)}.nvs-choose-heading p{margin:0;color:#d5f6ff;font-size:13px;font-weight:600}.nvs-process{text-align:center;padding-top:23px;color:#fff}.nvs-process>i{display:block;font-size:21px;margin-bottom:8px;color:#c0ffff}.nvs-process strong{font-size:16px}.nvs-process p{margin:8px 0 0;color:#d4f1ff;font-size:13px}
+@media(max-width:600px){.nvs-chooser{padding:17px 12px}.nvs-choose-heading h2{font-size:21px}.nvs-process strong{font-size:13px}}
 /* NHẬN DIỆN HVA & HỘP THOẠI DIGITAL */
 .hva-login-logo{width:104px;height:104px;margin:0 auto 14px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none}
 .hva-login-logo img{width:100px;height:100px;object-fit:contain;filter:none}
@@ -234,13 +228,11 @@
  .hva-pro-back{width:33px;height:33px}.hva-pro-tools{gap:4px;flex-direction:column;align-items:flex-end}
  .hva-pro-online{height:23px;padding:0 7px;font-size:7px;gap:5px}.hva-pro-online-dot{width:7px;height:7px}.hva-pro-version{display:none}
  .nvs-header-logout{padding:4px 7px;font-size:9px;border-radius:7px;gap:3px}
- .hva-pro-school{font-size:clamp(11px,3.3vw,14px)}.hva-pro-kicker{font-size:7px}.hva-pro-slogan{font-size:7px}
- .shell{margin-top:9px}.hero{padding:11px 14px;gap:7px;border-radius:14px}.hero h1{font-size:17px}.hero p{font-size:11px;margin-top:3px}.legal{padding:5px 9px;font-size:10px}
+ .hva-pro-school{font-size:clamp(11px,3.3vw,14px)}.hva-pro-kicker{font-size:7px}.hva-pro-slogan{font-size:7px}.hero{padding:11px 14px;gap:7px;border-radius:14px}.hero h1{font-size:17px}.hero p{font-size:11px;margin-top:3px}.legal{padding:5px 9px;font-size:10px}
  .user-card{margin-top:9px;padding:10px 12px;min-height:66px;border-radius:13px}.user-info{gap:9px}.user-avatar{width:38px;height:38px;border-radius:11px;font-size:20px}.user-name{font-size:16px}.user-meta{font-size:10px;gap:5px 9px;margin-top:2px}
  .nvs-search{margin-top:9px}.nvs-search-wrap{min-height:44px;padding:0 12px;gap:9px;border-radius:12px}.nvs-search-wrap i{font-size:21px}.nvs-search-wrap input{font-size:12px}
  .nvs-quick{margin-top:9px;gap:6px}.nvs-quick-card{min-height:72px;padding:8px 4px;gap:4px;border-radius:12px}.nvs-quick-card i{width:29px;height:29px;font-size:16px;border-radius:9px}.nvs-quick-card strong{font-size:10px;overflow-wrap:anywhere}.nvs-quick-card small{font-size:8px;margin-top:1px}
- .nvs-chooser{margin-top:10px;padding:13px 10px;border-radius:16px}.nvs-emblem{font-size:19px}.nvs-choose-heading h2{font-size:18px;margin:4px 0}.nvs-choose-heading p{font-size:10px}
- .nvs-two-gates{margin-top:12px;gap:8px}.nvs-gate{min-height:137px;padding:10px 6px;gap:5px}.nvs-gate-icon{width:36px;height:36px;font-size:20px;border-radius:10px}.nvs-gate strong{font-size:13px}.nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){font-size:9px;line-height:1.3}.nvs-gate-enter{font-size:9px;padding:5px 9px}.nvs-process{padding-top:10px}.nvs-process>i{font-size:15px;margin-bottom:2px}.nvs-process strong{font-size:11px}.nvs-process p{font-size:9px;margin-top:3px}
+ .nvs-chooser{margin-top:10px;padding:13px 10px;border-radius:16px}.nvs-emblem{font-size:19px}.nvs-choose-heading h2{font-size:18px;margin:4px 0}.nvs-choose-heading p{font-size:10px}.nvs-process{padding-top:10px}.nvs-process>i{font-size:15px;margin-bottom:2px}.nvs-process strong{font-size:11px}.nvs-process p{font-size:9px;margin-top:3px}
 }
 </style>
 <!-- NVS PWA: favicon và cài ứng dụng -->
@@ -265,13 +257,7 @@
 <style>
 /* NVS Responsive Full Screen V2.2 – chỉ vá bố cục, không can thiệp JS. */
 html{min-height:100%;background:#f5f8fb}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-/* Main co giãn để vùng Digital lấp phần chiều cao còn lại. */
-body>.shell{flex:1 0 auto;width:100%;display:flex;flex-direction:column;margin-bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
-body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
 @media(max-width:720px){
-  body>.shell{margin-top:9px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
-  body>.shell>.nvs-chooser{min-height:0}
   .nvs-chooser .nvs-process{padding-top:9px}
   .nvs-chooser .nvs-process p{margin-top:2px}
 }
@@ -285,8 +271,7 @@ body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justif
 .nvs-chooser::before{background:repeating-linear-gradient(122deg,transparent 0 62px,#ffffff1a 63px 64px),radial-gradient(ellipse at 18% 85%,#d5ffff90,transparent 46%),radial-gradient(ellipse at 85% 8%,#ffffff88,transparent 30%)}
 .nvs-choose-heading h2{color:#ffd54a;text-shadow:0 2px 2px #063e7988,0 5px 17px #064d90a0;font-weight:900}
 .nvs-choose-heading p{color:#073e78;text-shadow:0 1px 0 #ffffff66;font-weight:800}
-.nvs-process{color:#074b88}.nvs-process>i,.nvs-process p{color:#074b88}
-.nvs-gate{padding-top:24px}.nvs-corner-action{position:absolute;top:12px;right:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:72px;color:#fff;pointer-events:none}
+.nvs-process{color:#074b88}.nvs-process>i,.nvs-process p{color:#074b88}.nvs-corner-action{position:absolute;top:12px;right:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:72px;color:#fff;pointer-events:none}
 .nvs-corner-action i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;box-shadow:0 0 14px #06e9ff85;border:1px solid #ffffff88}
 .nvs-corner-remind i{background:#df1733}.nvs-corner-library i{background:#02a5ed}
 .nvs-corner-action small{font-size:10px;font-weight:800;line-height:1.15;text-align:center;text-shadow:0 1px 4px #00304b}
@@ -295,7 +280,7 @@ body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justif
 .nvs-menu-panel{position:fixed;z-index:950;top:132px;left:18px;width:min(360px,calc(100vw - 36px));max-height:calc(100dvh - 160px);overflow:auto;background:#f8fdff;border:1px solid #7edcf7;border-radius:17px;padding:15px;box-shadow:0 18px 55px #003d7877}
 .nvs-menu-panel[hidden]{display:none!important}.nvs-menu-panel h3{margin:0 0 10px;color:#074b88;font-size:16px;font-weight:900}
 .nvs-menu-panel details{border-top:1px solid #d9ecf7;padding:9px 2px}.nvs-menu-panel summary{cursor:pointer;color:#07518d;font-weight:800}.nvs-menu-panel a{display:block;padding:9px 12px;color:#075cad;text-decoration:none;font-size:13px}.nvs-menu-panel a:hover{background:#e7f6ff;border-radius:8px}
-@media(max-width:720px){.nvs-menu-panel{top:78px;left:8px;max-height:calc(100dvh - 90px)}.nvs-home-link{width:29px;height:29px;font-size:15px}.nvs-corner-action{top:7px;right:5px;min-width:43px}.nvs-corner-action i{width:30px;height:30px;font-size:16px}.nvs-corner-action small{font-size:7px}.nvs-gate{padding-top:14px}.nvs-gate strong{max-width:70%}}
+@media(max-width:720px){.nvs-menu-panel{top:78px;left:8px;max-height:calc(100dvh - 90px)}.nvs-home-link{width:29px;height:29px;font-size:15px}.nvs-corner-action{top:7px;right:5px;min-width:43px}.nvs-corner-action i{width:30px;height:30px;font-size:16px}.nvs-corner-action small{font-size:7px}}
 </style>
 
 <style id="nvs-v3-layout-only">
@@ -304,13 +289,10 @@ body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justif
 .nvs-chooser::before{background:url("assets/nvs-image-01.webp") center top / 100% auto no-repeat,repeating-linear-gradient(122deg,transparent 0 62px,#ffffff1a 63px 64px)!important}
 .nvs-emblem{display:none!important}
 .nvs-choose-heading h2{margin:0 0 6px!important;color:#ffd54a!important;font-size:clamp(24px,3vw,34px)!important}
-.nvs-two-gates{margin-top:18px!important}
-.nvs-gate-wrap{position:relative;min-width:0;padding-top:12px}
-.nvs-gate-wrap>.nvs-gate{height:100%;min-height:215px}
 .nvs-corner-action{position:absolute!important;z-index:5;top:0!important;right:14px!important;min-width:88px!important;pointer-events:none!important;filter:drop-shadow(0 5px 7px #003e6e66)}
 .nvs-corner-action i{width:54px!important;height:54px!important;font-size:26px!important;border:2px solid #b8fbff!important}
 .nvs-corner-action small{font-size:11px!important}
-@media(max-width:720px){.nvs-chooser{padding-top:clamp(83px,16vw,125px)!important}.nvs-gate-wrap{padding-top:10px}.nvs-gate-wrap>.nvs-gate{min-height:137px}.nvs-corner-action{right:1px!important;min-width:48px!important}.nvs-corner-action i{width:33px!important;height:33px!important;font-size:16px!important}.nvs-corner-action small{font-size:7px!important}}
+@media(max-width:720px){.nvs-chooser{padding-top:clamp(83px,16vw,125px)!important}.nvs-corner-action{right:1px!important;min-width:48px!important}.nvs-corner-action i{width:33px!important;height:33px!important;font-size:16px!important}.nvs-corner-action small{font-size:7px!important}}
 </style>
 <style id="nvs-v4-typography-actions-only">
 /* V4: chỉ tăng độ rõ chữ và chuyển hai biểu tượng ra dưới hai thẻ. */
@@ -320,23 +302,13 @@ body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justif
 .nvs-v4-remind i{background:linear-gradient(145deg,#ff3549,#c60d2b)}
 .nvs-v4-library i{background:linear-gradient(145deg,#16c8ff,#006fc9)}
 .nvs-v4-action small{font:inherit;font-size:13px}
-.nvs-chooser .nvs-gate-wrap{padding-top:0!important}
-.nvs-chooser .nvs-gate{padding:22px 20px!important;min-height:235px!important;justify-content:center;gap:13px!important}
-.nvs-chooser .nvs-gate strong{font-size:clamp(22px,2.3vw,30px)!important;line-height:1.2!important;font-weight:900!important;letter-spacing:.1px!important;max-width:none!important;text-shadow:0 2px 4px #00336a66!important}
-.nvs-chooser .nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){font-size:clamp(14px,1.25vw,17px)!important;line-height:1.6!important;font-weight:600!important;text-shadow:0 1px 2px #00336655!important}
-.nvs-chooser .nvs-gate-enter{font-size:clamp(14px,1.15vw,16px)!important;font-weight:800!important;padding:10px 20px!important}
 .nvs-chooser .nvs-process{margin-top:0!important}
 @media(max-width:720px){
- .nvs-chooser .nvs-gate{padding:18px 10px!important;min-height:200px!important;gap:9px!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(16px,3.5vw,22px)!important}
- .nvs-chooser .nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){font-size:clamp(11px,2.2vw,14px)!important;line-height:1.45!important}
- .nvs-chooser .nvs-gate-enter{font-size:12px!important;padding:8px 10px!important}
  .nvs-v4-actions{margin:16px 0 0;gap:10px}
  .nvs-v4-action{min-width:84px;max-width:115px}
  .nvs-v4-action i{width:50px;height:50px;font-size:24px}
  .nvs-v4-action small{font-size:11px}
 }
-@media(max-width:420px){.nvs-chooser .nvs-two-gates{grid-template-columns:1fr!important}.nvs-chooser .nvs-gate{min-height:185px!important}.nvs-chooser .nvs-gate strong{font-size:22px!important}.nvs-chooser .nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){font-size:14px!important}}
 </style>
 <style id="nvs-remind-v5-style">.nvs-v4-actions .nvs-remind-trigger{appearance:none;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:74px!important;padding:12px 14px!important;border:1.5px solid #ffe39a!important;border-radius:16px!important;background:linear-gradient(120deg,#a90e35,#e5264c 65%,#f4485c)!important;color:#fff!important;box-shadow:0 9px 23px #9e17434a!important;text-align:left!important;cursor:pointer;white-space:normal!important}.nvs-remind-trigger>.bi-bell-ring-fill{flex:0 0 43px!important;width:43px!important;height:43px!important;display:grid!important;place-items:center!important;background:linear-gradient(140deg,#fff3b6,#ffc647)!important;color:#9e1239!important;border-radius:12px!important;font-size:23px!important}.nvs-remind-caption{min-width:0!important;flex:1!important;display:flex!important;flex-direction:column!important;gap:2px!important;line-height:1.25!important}.nvs-remind-caption strong{font-size:14px!important;font-weight:900!important;color:#fff!important}.nvs-remind-caption small{font-size:10px!important;font-weight:700!important;color:#ffedc6!important;line-height:1.3!important}.nvs-remind-trigger .nvs-remind-arrow{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border:0!important;color:white!important;font-size:18px!important;flex:0 0 auto!important}.nvs-remind-trigger:hover>.bi-bell-ring-fill{animation:nvsBellWiggle .5s ease-in-out}@keyframes nvsBellWiggle{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@media(prefers-reduced-motion:reduce){.nvs-remind-trigger:hover>.bi-bell-ring-fill{animation:none}}.nvs-remind-overlay{position:fixed;inset:0;z-index:20000;background:#041b3dbd;backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:14px}.nvs-remind-overlay.is-open{display:flex}.nvs-remind-frame{width:min(760px,100%);height:min(730px,92dvh);border:0;border-radius:20px;background:#fff;box-shadow:0 26px 75px #001e4e7a}.nvs-remind-trigger:focus-visible{outline:3px solid #fff7a0;outline-offset:3px}@media(max-width:600px){.nvs-v4-actions .nvs-remind-trigger{min-height:65px!important;padding:8px!important;gap:6px!important}.nvs-remind-trigger>.bi-bell-ring-fill{width:32px!important;height:32px!important;flex-basis:32px!important;font-size:18px!important}.nvs-remind-caption strong{font-size:11px!important}.nvs-remind-caption small{font-size:8px!important}.nvs-remind-trigger .nvs-remind-arrow{font-size:12px!important}.nvs-remind-overlay{padding:7px}.nvs-remind-frame{height:94dvh}}
 </style>
@@ -376,10 +348,6 @@ body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justif
  .nvs-quick-role-slot>.nvs-quick-card{width:100%}
  .nvs-quick-role-slot>[hidden]{display:none!important}
  .nvs-chooser{padding:15px 10px!important;margin-top:10px!important}
- .nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:0!important;gap:8px!important}
- .nvs-chooser .nvs-gate{min-height:98px!important;padding:10px 5px!important;gap:5px!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(12px,3.3vw,16px)!important;max-width:none!important}
- .nvs-chooser .nvs-gate-icon{width:32px!important;height:32px!important;font-size:18px!important}
  .nvs-chooser .nvs-process{padding-top:10px!important}
  .nvs-chooser .nvs-process p{display:none!important}
  .nvs-chooser .nvs-process strong{font-size:10px!important}
@@ -412,27 +380,16 @@ body>.shell>.nvs-chooser{flex:1 0 auto;display:flex;flex-direction:column;justif
 }
 .nvs-choose-heading h2{color:#073d91!important;text-shadow:0 2px 9px #ffffffb8!important}
 .nvs-choose-heading p{color:#064879!important;text-shadow:0 1px 4px #ffffffcc!important}
-.nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin-top:16px!important}
-.nvs-gate-wrap{padding-top:0!important}
-.nvs-chooser .nvs-gate{height:100%;min-height:180px!important;padding:22px 16px!important;gap:9px!important}
-.nvs-chooser .nvs-gate strong{max-width:none!important;font-size:clamp(19px,2vw,25px)!important}
 .nvs-chooser .nvs-process{padding-top:12px!important;color:#063e83!important}
 .nvs-chooser .nvs-process p,.nvs-chooser .nvs-process>i{color:#06457e!important}
 @media(max-width:720px){
   .nvs-chooser{padding:100px 9px 13px!important;margin-top:10px!important;border-radius:17px!important}
   .nvs-chooser::before{background-position:center top!important;opacity:.67!important}
   .nvs-choose-heading{display:none!important}
-  .nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:0!important}
-  .nvs-chooser .nvs-gate{min-height:108px!important;height:108px!important;padding:10px 5px!important;gap:6px!important}
-  .nvs-chooser .nvs-gate-icon{width:34px!important;height:34px!important;font-size:19px!important}
-  .nvs-chooser .nvs-gate strong{font-size:clamp(12px,3.5vw,16px)!important;line-height:1.2!important}
 }
 @media(min-width:721px){.nvs-chooser .nvs-process{margin-top:4px!important}}
 </style>
 <style id="nvs-v10-safe-visual-only">
-/* V10: chỉ lớp trình bày, không thay đổi phân quyền, href, sự kiện, backend */
-body>.shell{flex:0 0 auto!important;margin-bottom:0!important}
-body>.shell>.nvs-chooser{flex:0 0 auto!important;justify-content:flex-start!important}
 .nvs-v10-ticker{display:flex;align-items:center;gap:11px;margin:9px 14px 0;padding:0 14px;height:40px;background:linear-gradient(105deg,#052f68,#075cad);border:1px solid #4fd8f1;border-radius:12px;color:#fff;overflow:hidden;box-shadow:0 4px 14px #075cad22}
 .nvs-v10-ticker>i{font-size:19px;color:#a8f6ff;flex:none}
 .nvs-v10-ticker-window{overflow:hidden;flex:1;white-space:nowrap}
@@ -444,12 +401,6 @@ body>.shell>.nvs-chooser{flex:0 0 auto!important;justify-content:flex-start!impo
 .nvs-chooser .nvs-choose-heading{display:block!important}
 .nvs-chooser .nvs-choose-heading h2{color:white!important;text-shadow:0 2px 9px #052b66!important}
 .nvs-chooser .nvs-choose-heading p{color:#ecfdff!important;text-shadow:0 1px 5px #052b66!important}
-.nvs-chooser .nvs-two-gates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin-top:16px!important}
-.nvs-chooser .nvs-gate{height:245px!important;min-height:245px!important;padding:24px 14px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:14px!important}
-.nvs-chooser .nvs-gate-icon{width:94px!important;height:94px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:rgba(0,147,223,.24)!important;border:2px solid #7eefff!important;box-shadow:0 0 19px #2ee9ff7d!important;color:white!important;font-size:55px!important}
-.nvs-chooser .nvs-gate strong{display:block!important;max-width:100%!important;color:#fff!important;font:900 21px/1.25 Inter,Arial,sans-serif!important;text-align:center!important;text-shadow:0 2px 6px #001f50!important}
-.nvs-chooser .nvs-gate strong em{display:block;font-style:normal;color:#ffe65b;margin-top:5px}
-.nvs-chooser .nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter),.nvs-chooser .nvs-gate-enter{display:none!important}
 .nvs-chooser .nvs-process{display:none!important}
 .nvs-chooser .nvs-v4-actions{display:none!important}
 .nvs-quick{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -463,10 +414,6 @@ body>.shell>.nvs-chooser{flex:0 0 auto!important;justify-content:flex-start!impo
  .nvs-chooser{padding:15px 10px!important;margin-top:11px!important;background-position:center center!important}
  .nvs-chooser .nvs-choose-heading h2{font-size:17px!important}
  .nvs-chooser .nvs-choose-heading p{font-size:10px!important}
- .nvs-chooser .nvs-two-gates{gap:9px!important;margin-top:12px!important}
- .nvs-chooser .nvs-gate{height:240px!important;min-height:240px!important;padding:12px 5px!important;gap:17px!important}
- .nvs-chooser .nvs-gate-icon{width:76px!important;height:76px!important;font-size:43px!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(13px,3.7vw,17px)!important;line-height:1.35!important}
 }
 @media(prefers-reduced-motion:reduce){#nvsV10TickerText{animation:none;padding-left:0}}
 </style>
@@ -483,7 +430,6 @@ body>.shell>.nvs-chooser{flex:0 0 auto!important;justify-content:flex-start!impo
 .nvs-quick-card .nvs-quick-icon>i{width:52px!important;height:52px!important;font-size:30px!important}
 .nvs-quick-card{min-height:112px!important}
 #nvsQuickRoleSlot>.nvs-quick-card{min-height:112px!important}
-body>.shell{padding-bottom:10px!important}
 }
 </style>
 <style id="nvs-v10-final-minimal-fix">
@@ -623,8 +569,7 @@ body>.shell{padding-bottom:10px!important}
  .hva-pro-kicker,.hva-pro-school,.hva-pro-slogan{overflow-wrap:anywhere}
  .dtht-auth{overflow-y:auto!important;overscroll-behavior:contain;align-items:safe center!important;min-height:100dvh;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))!important}
  .dtht-auth-box{flex:0 0 auto!important;max-height:none!important;margin:auto!important}
- .nvs-chooser,.nvs-two-gates,.nvs-gate-wrap,.nvs-gate{min-width:0!important}
- .nvs-gate{touch-action:manipulation}
+ .nvs-chooser{min-width:0!important}
  .nvs-menu-panel{max-width:calc(100vw - 16px)}
 }
 @media(max-width:380px){
@@ -652,8 +597,7 @@ body{background:#f3f8fd!important}
 .edos-ai-heading{display:flex;justify-content:space-between;align-items:center}.edos-ai-heading strong{font-size:15px}.edos-ai-heading span{font-size:9px;font-weight:800;color:#c4f4ff;background:#14699b;padding:3px 6px;border-radius:6px;margin-left:5px}.edos-ai-heading small{display:block;font-size:10px;color:#bbd5f0;margin-top:3px}.edos-ai-heading button{border:1px solid #ffffff45;border-radius:10px;color:#e6faff;background:#ffffff16;width:34px;height:34px;cursor:pointer;font-size:19px}
 .edos-ai-greeting{margin-top:9px;padding:10px 12px;border-radius:9px;background:#ffffff1c;font-size:12px;font-weight:800;line-height:1.4}.edos-ai-greeting small{display:block;font-size:10px;font-weight:500;color:#cbdff8;margin-top:2px}.edos-ai-greeting i{color:#ffd45e}
 .edos-ai-prompt{margin-top:9px;width:100%;min-height:41px;border:0;border-radius:10px;background:#fff;color:#8799b1;display:flex;align-items:center;gap:12px;padding:0 10px;text-align:left;cursor:pointer;font-size:12px}.edos-ai-prompt span{flex:1}.edos-ai-prompt i{font-size:17px;color:#0793cc}.edos-ai-prompt i:last-child{font-size:23px}
-.nvs-v10-ticker{margin-top:6px!important;border-radius:10px!important}
-.shell{margin-top:7px!important}.shell>.hero{display:none!important}
+.nvs-v10-ticker{margin-top:6px!important;border-radius:10px!important}.shell>.hero{display:none!important}
 .user-card{margin-top:6px!important;min-height:0!important;padding:6px 10px!important;border-radius:11px!important;box-shadow:none!important;background:#eef6fd!important;border-color:#dceaf7!important}.user-info{gap:7px!important}.user-avatar{width:30px!important;height:30px!important;font-size:16px!important}.user-name{font-size:12px!important}.user-meta{font-size:9px!important}.nvs-v14-role-action #nvsOpenRemind{min-height:53px!important;max-height:62px!important;padding:4px!important}.nvs-v14-role-action #nvsOpenRemind strong{font-size:10px!important}
 .nvs-search{margin-top:7px!important}.nvs-search-wrap{min-height:42px!important;border-width:1.5px!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important}.nvs-search-wrap input{font-size:12px!important}
 .nvs-quick{margin-top:7px!important;gap:6px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -665,11 +609,8 @@ body{background:#f3f8fd!important}
 .nvs-chooser{margin-top:8px!important;padding:13px 10px 10px!important;border-radius:14px!important;background:linear-gradient(110deg,#063d8d,#0861b6 63%,#0586bb)!important;box-shadow:0 4px 16px #06487d2c!important}
 .nvs-chooser::before{background:radial-gradient(circle at 90% 10%,#7cdfff25,transparent 40%)!important}
 .nvs-choose-heading h2{font-size:clamp(17px,3vw,22px)!important;color:#fff!important;text-shadow:none!important;margin:0 0 3px!important}.nvs-choose-heading p{color:#d4eafa!important;text-shadow:none!important;font-size:10px!important}
-.nvs-two-gates{margin-top:10px!important;gap:8px!important}.nvs-chooser .nvs-gate-wrap>.nvs-gate,.nvs-chooser .nvs-gate{height:120px!important;min-height:120px!important;max-height:none!important;padding:12px 6px!important;gap:5px!important}
-.nvs-gate::before{display:none!important}.nvs-gate-icon{width:38px!important;height:38px!important;font-size:20px!important;background:#ffffff17!important;border-radius:50%!important}
-.nvs-chooser .nvs-gate strong{font-size:clamp(12px,2.7vw,17px)!important;line-height:1.15!important;text-shadow:none!important}.nvs-chooser .nvs-gate strong em{display:block;font-style:normal;color:#ffe074}.nvs-chooser .nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter){display:none!important}.nvs-chooser .nvs-gate-enter{display:none!important}
 .nvs-process{display:none!important}.nvs-v4-actions{display:none!important}
-@media(max-width:600px){.hva-pro-header-inner{min-height:75px!important;padding:7px 6px!important;grid-template-columns:32px minmax(0,1fr) 67px!important;gap:3px!important}.hva-pro-school{font-size:clamp(19px,5.2vw,26px)!important}.hva-pro-kicker{font-size:clamp(7px,2vw,10px)!important}.hva-pro-vietnam{font-size:clamp(6.5px,1.7vw,9px)!important}.hva-pro-slogan{font-size:clamp(6px,1.5vw,8px)!important}.nvs-header-logout{font-size:8px!important}.hva-pro-online{font-size:7px!important}.edos-assistant{padding:9px 10px}.edos-ai-heading strong{font-size:13px}.edos-ai-greeting{font-size:11px}.user-meta{font-size:8px!important}.nvs-quick>.nvs-quick-card,.nvs-quick #nvsQuickRoleSlot>#nvsOpenLibrary{height:78px!important;min-height:78px!important}.nvs-quick .nvs-quick-icon>i,.nvs-quick #nvsOpenLibrary .nvs-quick-icon>i{font-size:23px!important}.nvs-chooser .nvs-gate-wrap>.nvs-gate,.nvs-chooser .nvs-gate{height:108px!important;min-height:108px!important}.nvs-chooser .nvs-gate strong{font-size:clamp(11px,3vw,14px)!important}}
+@media(max-width:600px){.hva-pro-header-inner{min-height:75px!important;padding:7px 6px!important;grid-template-columns:32px minmax(0,1fr) 67px!important;gap:3px!important}.hva-pro-school{font-size:clamp(19px,5.2vw,26px)!important}.hva-pro-kicker{font-size:clamp(7px,2vw,10px)!important}.hva-pro-vietnam{font-size:clamp(6.5px,1.7vw,9px)!important}.hva-pro-slogan{font-size:clamp(6px,1.5vw,8px)!important}.nvs-header-logout{font-size:8px!important}.hva-pro-online{font-size:7px!important}.edos-assistant{padding:9px 10px}.edos-ai-heading strong{font-size:13px}.edos-ai-greeting{font-size:11px}.user-meta{font-size:8px!important}.nvs-quick>.nvs-quick-card,.nvs-quick #nvsQuickRoleSlot>#nvsOpenLibrary{height:78px!important;min-height:78px!important}.nvs-quick .nvs-quick-icon>i,.nvs-quick #nvsOpenLibrary .nvs-quick-icon>i{font-size:23px!important}}
 </style>
 
 <style id="hva-edos-balanced-v2">
@@ -692,7 +633,6 @@ body{background:#f3f8fd!important}
 .nvs-quick-icon{box-shadow:none!important}
 .nvs-chooser{margin-top:8px!important;margin-bottom:0!important}
 .nvs-choose-heading{padding-top:10px!important;padding-bottom:8px!important}
-.nvs-two-gates .nvs-gate{min-height:120px!important}
 .hva-pro-header{margin-bottom:6px!important}
 .edos-assistant{margin-bottom:7px!important}
 .edos-login-en{text-align:center;color:#2664a1;font-size:12px;font-weight:700;margin:0 0 5px}
@@ -702,7 +642,6 @@ body{background:#f3f8fd!important}
 .edos-reminder-strip{padding:7px 10px;min-height:60px;gap:8px}
 .edos-reminder-copy strong{font-size:12px}.edos-reminder-copy span{font-size:11px}
 .nvs-quick-card{min-height:82px!important;padding:8px 3px!important}
-.nvs-two-gates .nvs-gate{min-height:108px!important}
 .hva-pro-header-inner{min-height:78px!important}
 }
 </style>
@@ -727,7 +666,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 [hidden]{display:none!important}
 .hva-pro-header-inner{grid-template-columns:58px minmax(0,1fr) auto}
 .hva-pro-brandtext{max-width:100%}.hva-pro-school,.hva-pro-kicker,.hva-pro-slogan{overflow-wrap:anywhere}
-.nvs-quick-card,.nvs-gate{min-width:0}.nvs-quick-card strong,.nvs-gate strong{overflow-wrap:break-word}
+.nvs-quick-card{min-width:0}.nvs-quick-card strong{overflow-wrap:break-word}
 .nvs-v7-library-panel,.nvs-remind-frame{max-width:100%}
 @media(max-width:720px){
  html{scroll-padding-top:80px}
@@ -738,15 +677,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .nvs-quick #nvsQuickRoleSlot{display:contents!important}
  .nvs-quick #nvsQuickRoleSlot>[hidden]{display:none!important}
  .nvs-quick>.nvs-quick-card,.nvs-quick #nvsQuickRoleSlot>#nvsOpenLibrary{height:auto!important;min-height:78px!important;max-height:none!important}
- .nvs-chooser .nvs-gate-wrap>.nvs-gate,.nvs-chooser .nvs-gate{height:auto!important;min-height:104px!important;max-height:none!important}
  .nvs-v14-role-action #nvsOpenRemind{height:auto!important;max-height:none!important}
  .nvs-quick-card strong{hyphens:auto}
  .dtht-auth{overflow-y:auto;align-items:safe center}
  .dtht-auth-box{padding:clamp(17px,5vw,30px)}
 }
 @media(max-width:420px){
- .nvs-chooser .nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(12px,3.6vw,16px)!important}
  .nvs-quick{gap:4px!important}
  .nvs-quick>.nvs-quick-card,.nvs-quick #nvsQuickRoleSlot>#nvsOpenLibrary{min-height:82px!important}
 }
@@ -851,75 +787,12 @@ body .nvs-quick>.nvs-quick-calendar>.nvs-quick-icon i{color:#1f64d1}
 </style>
 
 
-<style id="hva-four-gates-clarity-ecosystem-20261123">
-/* Bốn cổng lớn: tiêu đề trắng, đậm, cùng cỡ; biểu tượng sắc nét.
-   Giữ phân quyền, mọi ID và đường điều hướng hiện hữu. */
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate{
-  display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:center!important;
-  padding:18px 9px!important;
-  gap:10px!important;
-  text-align:center!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>.nvs-gate-icon{
-  display:grid!important;place-items:center!important;
-  width:clamp(75px,8vw,96px)!important;height:clamp(75px,8vw,96px)!important;
-  min-width:0!important;min-height:0!important;
-  margin:0 auto!important;
-  border:2px solid rgba(255,255,255,.98)!important;
-  border-radius:50%!important;
-  background:rgba(9,108,175,.28)!important;
-  color:#fff!important;
-  box-shadow:0 2px 10px rgba(0,36,90,.35)!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>.nvs-gate-icon>i{
-  font-size:clamp(38px,4.3vw,51px)!important;line-height:1!important;
-  display:block!important;color:#fff!important;
-  text-shadow:0 1px 3px rgba(0,26,64,.4)!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>strong{
-  display:block!important;
-  width:100%!important;max-width:100%!important;
-  margin:0!important;
-  color:#fff!important;
-  font:900 clamp(16px,2vw,22px)/1.18 Inter,"Segoe UI",Arial,sans-serif!important;
-  letter-spacing:.012em!important;text-align:center!important;
-  text-shadow:0 2px 4px rgba(0,22,61,.85),0 0 11px rgba(0,24,61,.35)!important;
-  -webkit-text-stroke:0!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>strong>em{
-  display:block!important;color:#fff!important;
-  font:800 .72em/1.35 Inter,"Segoe UI",Arial,sans-serif!important;
-  letter-spacing:.015em!important;text-shadow:0 2px 4px rgba(0,22,61,.9)!important;
-  margin-top:6px!important;
-}
-/* Dành chỗ cùng chiều cao trên iPhone; bốn cổng vẫn 2x2, không chuyển thành danh sách. */
-@media(max-width:720px){
-  html body .nvs-chooser .nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate{
-    height:100%!important;min-height:200px!important;
-    padding:16px 5px!important;gap:11px!important;
-  }
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>.nvs-gate-icon{
-    width:clamp(68px,19vw,82px)!important;height:clamp(68px,19vw,82px)!important;
-  }
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>.nvs-gate-icon>i{
-    font-size:clamp(35px,10vw,44px)!important;
-  }
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>strong{
-    font-size:clamp(14px,4.1vw,19px)!important;
-    line-height:1.22!important;
-  }
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate>strong>em{
-    font-size:.75em!important;
-  }
-}
-</style><link rel="stylesheet" href="./HVA_EDOS_Assistant_Mascot_V1.css"><style id="home-assistant-mascot-v1">
+<link rel="stylesheet" href="./HVA_EDOS_Assistant_Mascot_V1.css"><style id="home-assistant-mascot-v1">
 body .edos-ai-heading .edos-v33-robot{border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
 body .edos-ai-heading .edos-v33-robot .hva-edos-assistant-mascot{width:100%;height:100%;border-radius:50%;display:block}
 body .edos-ai-heading .edos-v33-brand strong{white-space:normal!important;line-height:1.3!important;overflow-wrap:anywhere}
 body #nvsAiTitle .hva-edos-assistant-mascot{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
-</style><style id="hva-ai-brand-orange-v1">html body .hva-ai-brand-orange{display:inline!important;color:#ff9b25!important;-webkit-text-fill-color:#ff9b25!important;background:transparent!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important}html body .hva-ai-brand-title{font:inherit!important;color:inherit!important;background:none!important;padding:0!important;margin:0!important}</style><style id="nvs-inbox-polish-20261203">.nvs-inbox-card{padding:16px!important;margin:10px 0!important;border:1px solid #b9cfe4!important;border-radius:12px!important;background:#fff!important;color:#173650!important}.nvs-inbox-link{color:#1255ad!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px;overflow-wrap:anywhere}.nvs-inbox-docs{display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid #d8e5f2;margin-top:12px;padding-top:10px}.nvs-inbox-docs strong{width:100%;color:#12468a}.nvs-inbox-deadline{margin-top:12px;font-size:14px;font-weight:700;color:#824b06}</style><style id="nvs-inbox-open-v1">.nvs-inbox-open{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:9px 14px;border:1px solid #1556cb;border-radius:8px;background:#1556cb;color:white;font-weight:800;font-size:13px;cursor:pointer}.nvs-inbox-content[hidden]{display:none!important}.nvs-inbox-content{padding-top:7px}</style><style id="nvs-inbox-toolbar-v2">.nvs-inbox-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;padding:8px 0 12px!important}.nvs-inbox-count{font-size:14px!important;color:#173650!important;font-weight:700!important}.nvs-inbox-actions{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important}.nvs-inbox-actions>.nvs-inbox-action{display:inline-flex!important;justify-content:center!important;align-items:center!important;gap:7px!important;min-height:40px!important;padding:9px 14px!important;margin:0!important;border:1px solid #1556cb!important;border-radius:8px!important;font-size:13px!important;line-height:1.4!important;font-weight:750!important;white-space:nowrap!important;cursor:pointer!important;box-shadow:none!important}.nvs-inbox-actions>.nvs-inbox-refresh{background:#1556cb!important;color:white!important}.nvs-inbox-actions>.nvs-inbox-history{background:#fff!important;color:#1556cb!important}.nvs-inbox-actions>.nvs-inbox-history[aria-expanded=true]{background:#1556cb!important;color:#fff!important;border-color:#f59e0b!important}.nvs-inbox-actions>.nvs-inbox-action i{font-size:16px!important;line-height:1!important;color:inherit!important}.nvs-inbox-actions>.nvs-inbox-action:focus-visible{outline:2px solid #f59e0b!important;outline-offset:2px}.nvs-inbox-actions>.nvs-inbox-action:disabled{opacity:.6!important;cursor:wait!important}@media(max-width:520px){.nvs-inbox-actions{width:100%!important;display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;gap:6px!important}.nvs-inbox-actions>.nvs-inbox-action{font-size:11px!important;padding:8px 5px!important;gap:4px!important;white-space:normal!important}}</style><style id="nvs-inbox-edos-document-link">a.nvs-inbox-edos-document{display:inline-flex!important;align-items:center;justify-content:center;background:#1C6BFF!important;color:#FFFFFF!important;border:1px solid #1C6BFF!important;border-radius:9px;padding:10px 14px!important;font-size:14px!important;font-weight:700;text-decoration:none!important;min-height:42px;box-sizing:border-box}a.nvs-inbox-edos-document:hover,a.nvs-inbox-edos-document:focus-visible{border-color:#FF9B25!important}</style><style id="edos-admin-gate-r2">html body #nvsAdminGate strong,html body #nvsAdminGate strong em{color:#FFFFFF!important;opacity:1!important;font-weight:900!important;font-style:normal!important;font-size:clamp(15px,1.35vw,22px)!important;line-height:1.25!important;text-shadow:0 1px 3px #063879!important;letter-spacing:.025em!important}html body #nvsAdminGate strong em{display:block!important;margin-top:3px!important}html body #nvsAdminGate .nvs-gate-icon{color:#FFFFFF!important}</style><style id="hva-home-footer-independent-20261216">
+</style><style id="hva-ai-brand-orange-v1">html body .hva-ai-brand-orange{display:inline!important;color:#ff9b25!important;-webkit-text-fill-color:#ff9b25!important;background:transparent!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important}html body .hva-ai-brand-title{font:inherit!important;color:inherit!important;background:none!important;padding:0!important;margin:0!important}</style><style id="nvs-inbox-polish-20261203">.nvs-inbox-card{padding:16px!important;margin:10px 0!important;border:1px solid #b9cfe4!important;border-radius:12px!important;background:#fff!important;color:#173650!important}.nvs-inbox-link{color:#1255ad!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px;overflow-wrap:anywhere}.nvs-inbox-docs{display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid #d8e5f2;margin-top:12px;padding-top:10px}.nvs-inbox-docs strong{width:100%;color:#12468a}.nvs-inbox-deadline{margin-top:12px;font-size:14px;font-weight:700;color:#824b06}</style><style id="nvs-inbox-open-v1">.nvs-inbox-open{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:9px 14px;border:1px solid #1556cb;border-radius:8px;background:#1556cb;color:white;font-weight:800;font-size:13px;cursor:pointer}.nvs-inbox-content[hidden]{display:none!important}.nvs-inbox-content{padding-top:7px}</style><style id="nvs-inbox-toolbar-v2">.nvs-inbox-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;padding:8px 0 12px!important}.nvs-inbox-count{font-size:14px!important;color:#173650!important;font-weight:700!important}.nvs-inbox-actions{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important}.nvs-inbox-actions>.nvs-inbox-action{display:inline-flex!important;justify-content:center!important;align-items:center!important;gap:7px!important;min-height:40px!important;padding:9px 14px!important;margin:0!important;border:1px solid #1556cb!important;border-radius:8px!important;font-size:13px!important;line-height:1.4!important;font-weight:750!important;white-space:nowrap!important;cursor:pointer!important;box-shadow:none!important}.nvs-inbox-actions>.nvs-inbox-refresh{background:#1556cb!important;color:white!important}.nvs-inbox-actions>.nvs-inbox-history{background:#fff!important;color:#1556cb!important}.nvs-inbox-actions>.nvs-inbox-history[aria-expanded=true]{background:#1556cb!important;color:#fff!important;border-color:#f59e0b!important}.nvs-inbox-actions>.nvs-inbox-action i{font-size:16px!important;line-height:1!important;color:inherit!important}.nvs-inbox-actions>.nvs-inbox-action:focus-visible{outline:2px solid #f59e0b!important;outline-offset:2px}.nvs-inbox-actions>.nvs-inbox-action:disabled{opacity:.6!important;cursor:wait!important}@media(max-width:520px){.nvs-inbox-actions{width:100%!important;display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;gap:6px!important}.nvs-inbox-actions>.nvs-inbox-action{font-size:11px!important;padding:8px 5px!important;gap:4px!important;white-space:normal!important}}</style><style id="nvs-inbox-edos-document-link">a.nvs-inbox-edos-document{display:inline-flex!important;align-items:center;justify-content:center;background:#1C6BFF!important;color:#FFFFFF!important;border:1px solid #1C6BFF!important;border-radius:9px;padding:10px 14px!important;font-size:14px!important;font-weight:700;text-decoration:none!important;min-height:42px;box-sizing:border-box}a.nvs-inbox-edos-document:hover,a.nvs-inbox-edos-document:focus-visible{border-color:#FF9B25!important}</style><style id="hva-home-footer-independent-20261216">
 /* HVA-EDOS: thanh tiện ích độc lập, cùng chiều rộng với cổng nghiệp vụ. */
 html body main.shell > nav.nvs-premium-nav {
  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch;
@@ -951,6 +824,88 @@ html body main.shell > nav.nvs-premium-nav > button:focus-visible{outline:2px so
 @media(max-width:600px){html body main.shell > nav.nvs-premium-nav > button{font-size:clamp(10px,2.8vw,12px)}}
 @media(max-width:340px){html body main.shell > nav.nvs-premium-nav > button{font-size:10px}}
 @media(max-width:720px){body.hva-tv-open main.shell > nav.nvs-premium-nav{display:none}}
+</style>
+<style id="hva-home-gates-fluid-20261216">
+/* Trang chủ EDOS: chiều cao linh hoạt theo viewport; không giới hạn cuộn. */
+html body {
+ min-height:100vh; min-height:100dvh;
+ display:flex; flex-direction:column; padding-bottom:0;
+}
+html body > main.shell {
+ display:flex; flex-direction:column; flex:1 0 auto;
+ min-width:0; min-height:0; margin-top:7px; margin-bottom:0;
+ padding:0 0 max(10px,env(safe-area-inset-bottom,0px))!important;
+}
+html body > main.shell > .nvs-chooser {
+ display:flex; flex-direction:column; flex:1 0 auto!important;
+ min-height:0; justify-content:flex-start!important;
+ margin-bottom:0!important;
+ padding-bottom:clamp(14px,3vw,26px)!important;
+}
+html body > main.shell > nav.nvs-premium-nav {flex:0 0 auto}
+
+/* Bốn cổng dùng cùng một quy chuẩn; CSS dùng chung bên ngoài được phân phạm vi tại đây. */
+html body main.shell .nvs-chooser .nvs-two-gates {
+ --gate-icon-size:clamp(54px,15vw,84px);
+ --gate-glyph-size:clamp(29px,8vw,44px);
+ --gate-title-size:clamp(12px,3.25vw,17px);
+ flex:1 0 auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-auto-rows:minmax(min-content,1fr); align-items:stretch;
+ gap:clamp(8px,2.5vw,18px); width:100%; min-width:0;
+ margin:clamp(10px,2.8vw,20px) 0 0;
+}
+html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap {
+ display:flex; align-items:stretch; min-width:0; min-height:0; margin:0; padding:0;
+ border:0; background:transparent; box-shadow:none;
+}
+html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate {
+ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center;
+ width:100%; min-width:0; height:auto; min-height:clamp(126px,32vw,190px);
+ padding:clamp(8px,2vw,18px) 4px; gap:clamp(7px,1.7vw,12px);
+ text-align:center; text-decoration:none; touch-action:manipulation; color:#fff;
+ border:0; border-radius:12px; background:transparent!important; box-shadow:none;
+}
+html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate[hidden],
+html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap[hidden] {display:none!important}
+html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon {
+ display:grid; place-items:center; flex:none; width:var(--gate-icon-size); height:var(--gate-icon-size);
+ margin:0; border:2px solid #fff; border-radius:50%; color:#fff;
+ background:rgba(6,56,120,.36); box-shadow:0 2px 8px rgba(0,25,70,.22);
+}
+html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i,
+html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i::before {
+ color:#fff; -webkit-text-fill-color:#fff; opacity:1; font-size:var(--gate-glyph-size);
+ line-height:1; text-shadow:none; filter:none;
+}
+html body main.shell .nvs-chooser .nvs-gate > strong {
+ width:100%; min-width:0; min-height:4.25em; margin:0; padding:0;
+ font:800 var(--gate-title-size)/1.24 Inter,"Segoe UI",Arial,sans-serif;
+ color:#fff; -webkit-text-fill-color:#fff; -webkit-text-stroke:0; opacity:1;
+ text-align:center; text-wrap:balance; overflow-wrap:anywhere; white-space:normal;
+ text-shadow:0 1px 3px rgba(0,20,55,.8);
+}
+html body main.shell .nvs-chooser .nvs-gate > strong > em {
+ display:block; margin:4px 0 0; font:800 .87em/1.24 Inter,"Segoe UI",Arial,sans-serif;
+ color:#fff; -webkit-text-fill-color:#fff; -webkit-text-stroke:0; opacity:1;
+ text-shadow:inherit; text-transform:uppercase;
+}
+html body main.shell .nvs-chooser .nvs-gate > span:not(.nvs-gate-icon) {display:none}
+@media(hover:hover){
+ html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:hover{background:rgba(255,255,255,.08)!important}
+}
+html body main.shell .nvs-chooser .nvs-gate:focus-visible{outline:3px solid #ffda84;outline-offset:-3px}
+@media(min-width:900px){
+ html body main.shell .nvs-chooser .nvs-two-gates{
+  --gate-icon-size:clamp(68px,7vw,100px);
+  --gate-glyph-size:clamp(36px,3.6vw,52px);
+  --gate-title-size:clamp(14px,1.45vw,22px);
+  grid-template-columns:repeat(4,minmax(0,1fr));
+ }
+}
+@media(max-width:340px){
+ html body main.shell .nvs-chooser .nvs-two-gates{--gate-title-size:12px;gap:6px}
+ html body main.shell .nvs-chooser .nvs-gate > strong{min-height:4.75em}
+}
 </style>
 </head>
 <body>
@@ -2726,7 +2681,6 @@ if(auth)new MutationObserver(refresh).observe(auth,{attributes:true,attributeFil
 .nvs-quick-role-slot #nvsOpenLibrary::before{content:none!important;display:none!important}
 .nvs-quick-card,.nvs-quick-role-slot #nvsOpenLibrary{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
 .nvs-quick-card .nvs-quick-icon i.bi-bell-fill{color:#fff!important}
-.nvs-two-gates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(8px,1.6vw,20px)!important}
 .nvs-chooser{background-position:center center!important;background-size:cover!important}
 .dtht-auth-box{width:min(560px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important}
 .dtht-auth-box input{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
@@ -2738,7 +2692,6 @@ if(auth)new MutationObserver(refresh).observe(auth,{attributes:true,attributeFil
  .nvs-quick-card,.nvs-quick-role-slot #nvsOpenLibrary{padding:9px 3px!important;min-height:100px!important}
  .nvs-quick-card strong,.nvs-quick-role-slot #nvsOpenLibrary strong{font-size:clamp(10px,2.6vw,14px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
  .nvs-quick-card .nvs-quick-icon,.nvs-quick-role-slot .nvs-quick-icon{max-width:100%!important}
- .nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
  .nvs-chooser{padding:14px 9px!important}
 }
 @media(max-width:370px){
@@ -2759,8 +2712,7 @@ if(auth)new MutationObserver(refresh).observe(auth,{attributes:true,attributeFil
 /* Only presentation. Keep auth, permission checks, events and existing routes. */
 html,body{max-width:100%;overflow-x:clip!important}
 *,*::before,*::after{box-sizing:border-box}
-.hva-pro-header,.nvs-v10-ticker,body>.shell{max-width:calc(100% - 12px)!important}
-body>.shell{width:min(1180px,calc(100% - 12px))!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(4px,1vw,16px)!important;padding-right:clamp(4px,1vw,16px)!important}
+.hva-pro-header,.nvs-v10-ticker{max-width:calc(100% - 12px)!important}
 .hva-pro-header-inner{grid-template-columns:minmax(34px,54px) minmax(0,1fr) auto!important;min-width:0!important}
 .hva-pro-brand,.hva-pro-brandtext,.hva-pro-tools{min-width:0!important}
 .user-card{flex-wrap:nowrap!important;min-width:0!important;display:flex!important;align-items:center!important}
@@ -2774,7 +2726,6 @@ body>.shell{width:min(1180px,calc(100% - 12px))!important;min-width:0!important;
 .nvs-quick-role-slot{display:flex!important;min-width:0!important}
 .nvs-quick-role-slot #nvsOpenLibrary{width:100%!important;max-width:100%!important;min-width:0!important}
 .nvs-quick-role-slot #nvsOpenLibrary .nvs-quick-icon i.bi-folder{color:#fff!important;font-size:30px!important;background:transparent!important;width:auto!important;height:auto!important;box-shadow:none!important}
-.nvs-two-gates,.nvs-two-gates>*{min-width:0!important;max-width:100%!important}
 /* Use the exact image asset used by the login screen; avoid the old school-gate asset. */
 .nvs-chooser{background-image:linear-gradient(115deg,rgba(1,32,91,.52),rgba(0,94,164,.39)),url("assets/nvs-image-06.jpg")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important}
 .nvs-chooser::before{background:linear-gradient(110deg,rgba(3,38,103,.16),rgba(1,121,178,.12))!important}
@@ -2796,7 +2747,6 @@ body>.shell{width:min(1180px,calc(100% - 12px))!important;min-width:0!important;
  .nvs-quick-card .nvs-quick-icon,.nvs-quick-role-slot .nvs-quick-icon{width:clamp(32px,9vw,44px)!important;height:clamp(32px,9vw,44px)!important;min-width:0!important}
  .nvs-quick-role-slot #nvsOpenLibrary .nvs-quick-icon i.bi-folder{font-size:clamp(22px,6.5vw,28px)!important}
  .nvs-chooser{padding:12px 8px!important}
- .nvs-chooser .nvs-gate{min-width:0!important}
 }
 @media(max-width:370px){.hva-pro-online .hva-pro-version{display:none!important}.nvs-v14-role-action{flex-basis:78px!important}}
 </style>
@@ -3196,43 +3146,16 @@ window.NVS_AI_V4_init=(u,context)=>{
 <style id="nvs-mobile-unified-v4">
 @media(max-width:720px){
  html,body{overflow-x:clip!important}
- body{display:block!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important;min-height:100dvh}
- body>.shell{display:block!important;flex:none!important;margin-bottom:0!important;padding-bottom:12px!important}
- body>.shell>.nvs-chooser{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;flex:none!important;min-height:0!important;margin-bottom:0!important;padding-bottom:16px!important}
- .nvs-chooser .nvs-two-gates{margin-bottom:0!important}
 }
 </style>
 
 
 <!-- V5: Thu gon chieu cao hai cong tren dien thoai; khong thay doi HTML/JS -->
-<style id="nvs-mobile-v5-gates-compact">
-@media (max-width:720px){
- .nvs-chooser .nvs-two-gates{align-items:stretch!important;gap:9px!important}
- .nvs-chooser .nvs-gate-wrap{height:auto!important;min-height:0!important;padding:0!important}
- .nvs-chooser .nvs-gate-wrap>.nvs-gate,
- .nvs-chooser .nvs-gate{height:132px!important;min-height:132px!important;max-height:132px!important;padding:10px 6px!important;gap:6px!important;justify-content:center!important}
- .nvs-chooser .nvs-gate-icon{width:47px!important;height:47px!important;font-size:25px!important;flex:0 0 auto!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(13px,3.35vw,17px)!important;line-height:1.22!important;margin:0!important}
- .nvs-chooser .nvs-gate-enter{display:none!important}
-}
-@media (max-width:380px){
- .nvs-chooser .nvs-gate-wrap>.nvs-gate,
- .nvs-chooser .nvs-gate{height:124px!important;min-height:124px!important;max-height:124px!important}
- .nvs-chooser .nvs-gate-icon{width:42px!important;height:42px!important;font-size:22px!important}
-}
-</style>
+
 
 <!-- V6: mobile density only. Keep all element IDs, handlers, authentication and API intact. -->
 <style id="nvs-mobile-v6-density">
 @media(max-width:720px){
- /* Two primary gateways: reduce V5 132px to 100px */
- .nvs-chooser .nvs-gate-wrap>.nvs-gate,.nvs-chooser .nvs-gate{
-  height:100px!important;min-height:100px!important;max-height:100px!important;
-  padding:7px 5px!important;gap:4px!important;
- }
- .nvs-chooser .nvs-gate-icon{width:34px!important;height:34px!important;font-size:19px!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(12px,3.1vw,15px)!important;line-height:1.15!important}
- .nvs-chooser .nvs-two-gates{gap:7px!important}
  /* Four quick actions: remove unused vertical whitespace, keep touch targets */
  .nvs-quick{gap:5px!important;margin-top:7px!important}
  .nvs-quick>.nvs-quick-card,.nvs-quick-role-slot>#nvsOpenLibrary{
@@ -3256,11 +3179,6 @@ window.NVS_AI_V4_init=(u,context)=>{
  #nvsQuickRoleSlot>#nvsOpenRemind::before{width:29px!important;height:29px!important;font-size:17px!important}
  .nvs-remind-trigger>.bi-bell-ring-fill{width:29px!important;height:29px!important;flex-basis:29px!important;font-size:16px!important}
  .nvs-remind-caption strong{font-size:10px!important}.nvs-remind-caption small{font-size:8px!important}
-}
-@media(max-width:380px){
- .nvs-chooser .nvs-gate-wrap>.nvs-gate,.nvs-chooser .nvs-gate{
-  height:96px!important;min-height:96px!important;max-height:96px!important;
- }
 }
 </style>
 
@@ -3307,13 +3225,6 @@ window.NVS_AI_V4_init=(u,context)=>{
  .nvs-v10-ticker{min-width:0!important;height:34px!important;padding:0 9px!important;gap:7px!important}
  .nvs-v10-ticker-window{min-width:0!important;overflow:hidden!important}
  #nvsV10TickerText{font-size:13px!important;line-height:1.2!important}
- /* Shorten the portal block without hiding the four bottom actions. */
- .nvs-chooser .nvs-gate-wrap>.nvs-gate,.nvs-chooser .nvs-gate{
-  height:104px!important;min-height:104px!important;max-height:104px!important;
-  padding:8px 6px!important;gap:5px!important;
- }
- .nvs-chooser .nvs-gate-icon{width:32px!important;height:32px!important;font-size:18px!important}
- .nvs-chooser .nvs-gate strong{font-size:clamp(12px,3vw,15px)!important;line-height:1.15!important}
  .nvs-chooser{padding:12px 8px!important}
 }
 @media(max-width:380px){
@@ -3446,48 +3357,6 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
   text-align:center!important;overflow-wrap:normal!important;
   word-break:normal!important;hyphens:none!important;
 }
-.nvs-chooser .nvs-two-gates{
-  align-items:stretch!important;
-  gap:12px!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate-wrap{
-  display:flex!important;min-width:0!important;padding-top:0!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate{
-  box-sizing:border-box!important;
-  width:100%!important;
-  height:auto!important;min-height:162px!important;max-height:none!important;
-  overflow:visible!important;
-  display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:center!important;
-  gap:7px!important;
-  padding:16px 10px!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate-icon{
-  display:grid!important;place-items:center!important;
-  width:56px!important;height:56px!important;
-  min-height:56px!important;flex:0 0 56px!important;
-  margin:0!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate strong{
-  display:block!important;
-  margin:0!important;
-  width:100%!important;
-  max-width:100%!important;
-  font-size:clamp(12px,1.5vw,17px)!important;
-  line-height:1.25!important;
-  text-align:center!important;
-  white-space:normal!important;
-  overflow-wrap:normal!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate strong em{
-  display:block!important;
-  color:#ffe074!important;
-  font-style:normal!important;
-  font-size:.88em!important;
-  margin-top:3px!important;
-  line-height:1.25!important;
-}
 @media(max-width:720px){
  .nvs-quick{gap:7px!important}
  .nvs-quick>.nvs-quick-card,
@@ -3506,21 +3375,9 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    min-height:28px!important;max-height:35px!important;
    font-size:clamp(9px,2.2vw,11px)!important;
  }
- .nvs-chooser .nvs-two-gates .nvs-gate{
-   min-height:142px!important;padding:12px 7px!important;gap:6px!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate-icon{
-   width:45px!important;height:45px!important;min-height:45px!important;flex-basis:45px!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate strong{
-   font-size:clamp(11px,2.6vw,15px)!important;
- }
 }
 @media(max-width:420px){
  .nvs-quick{gap:4px!important}
- .nvs-chooser .nvs-two-gates{gap:7px!important}
- .nvs-chooser .nvs-two-gates .nvs-gate{min-height:142px!important;padding:10px 5px!important}
- .nvs-chooser .nvs-two-gates .nvs-gate strong{font-size:clamp(10px,3.15vw,13px)!important}
 }
 </style>
 
@@ -3610,13 +3467,6 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
 <style id="hva-desktop-home-layout-20261103">
 /* Desktop only. All mobile rules and all existing functionality remain unchanged. */
 @media(min-width:900px){
- body>.shell{
-   width:min(1340px,calc(100% - 48px))!important;
-   max-width:1340px!important;
-   margin:12px auto 35px!important;
-   padding:0 12px 12px!important;
-   flex:0 0 auto!important;
- }
  .edos-assistant{
    box-sizing:border-box!important;
    width:min(1340px,calc(100% - 48px))!important;
@@ -3649,8 +3499,6 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
    margin:14px 0 0!important;
    padding:22px 20px 24px!important;
    border-radius:18px!important;
-   flex:0 0 auto!important;
-   justify-content:flex-start!important;
  }
  .nvs-chooser .nvs-choose-heading{
    padding:0 0 10px!important;
@@ -3659,71 +3507,6 @@ var n=document.getElementById('userNameLabel'),r=document.getElementById('userRo
  .nvs-chooser .nvs-choose-heading h2{
    font-size:clamp(21px,1.65vw,27px)!important;
    margin:3px 0 5px!important;
- }
- .nvs-chooser .nvs-two-gates{
-   display:grid!important;
-   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-   gap:16px!important;
-   margin-top:7px!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate-wrap{
-   box-sizing:border-box!important;
-   display:block!important;
-   padding:0!important;
-   min-height:188px!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate,
- .nvs-chooser .nvs-two-gates .nvs-gate{
-   box-sizing:border-box!important;
-   position:relative!important;
-   display:flex!important;
-   flex-direction:column!important;
-   align-items:center!important;
-   justify-content:center!important;
-   height:188px!important;
-   min-height:188px!important;
-   max-height:188px!important;
-   padding:18px 14px!important;
-   gap:10px!important;
-   overflow:hidden!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate .nvs-gate-icon{
-   position:relative!important;
-   top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
-   transform:none!important;
-   display:grid!important;
-   place-items:center!important;
-   flex:0 0 60px!important;
-   width:60px!important;
-   height:60px!important;
-   min-width:60px!important;min-height:60px!important;
-   max-width:60px!important;max-height:60px!important;
-   margin:0!important;
-   z-index:1!important;
-   font-size:31px!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate strong{
-   display:block!important;
-   position:relative!important;
-   top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
-   transform:none!important;
-   flex:0 0 auto!important;
-   width:100%!important;
-   max-width:100%!important;
-   margin:0!important;
-   padding:0!important;
-   z-index:1!important;
-   font-size:clamp(16px,1.2vw,20px)!important;
-   line-height:1.45!important;
-   text-align:center!important;
-   white-space:normal!important;
- }
- .nvs-chooser .nvs-two-gates .nvs-gate strong em{
-   display:block!important;
-   margin-top:4px!important;
-   font-size:.84em!important;
-   line-height:1.4!important;
-   font-style:normal!important;
  }
 }
 </style>
@@ -4158,45 +3941,12 @@ btn.addEventListener('click',event=>{event.stopImmediatePropagation();open();},t
   border-color:transparent!important;
   box-shadow:0 11px 28px rgba(0,52,119,.14)!important;
 }
-.nvs-chooser .nvs-two-gates{
-  gap:clamp(11px,1.3vw,19px)!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate,
-.nvs-chooser .nvs-two-gates .nvs-gate{
-  backdrop-filter:none!important;
-  transition:box-shadow .2s ease,transform .2s ease!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate:hover{
-  transform:translateY(-2px)!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate:focus-visible{
-  outline:3px solid #e3f8ff!important;
-  outline-offset:3px!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate::before{
-  box-shadow:none!important;
-  opacity:.16!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate-icon{
-  filter:none!important;
-  box-shadow:none!important;
-  border-color:rgba(223,248,255,.55)!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate strong{
-  text-shadow:none!important;
-  letter-spacing:.005em!important;
-}
-.nvs-chooser .nvs-two-gates .nvs-gate strong em{
-  text-shadow:none!important;
-}
 @media(max-width:720px){
   .nvs-quick{gap:8px!important;margin-bottom:13px!important}
-  .nvs-chooser .nvs-two-gates{gap:10px!important}
 }
 @media(prefers-reduced-motion:reduce){
   .nvs-quick>.nvs-quick-card,
-  .nvs-quick>#nvsOpenRemind,
-  .nvs-chooser .nvs-two-gates .nvs-gate{transition:none!important;transform:none!important}
+  .nvs-quick>#nvsOpenRemind{transition:none!important;transform:none!important}
 }
 </style>
 <style id="hva-open-air-gates">
@@ -4220,76 +3970,13 @@ body .nvs-quick>.nvs-quick-card .nvs-quick-icon>i{box-shadow:0 4px 12px rgba(13,
 body .nvs-quick>.nvs-quick-card>strong{font-size:clamp(12px,1.25vw,15px)!important;line-height:1.35!important;text-align:center!important;text-shadow:none!important}
 body .nvs-quick>.nvs-quick-card:focus-visible{outline:3px solid #137bb8!important;outline-offset:2px!important}
 body .nvs-chooser{border:0!important;border-radius:22px!important;box-shadow:0 9px 26px rgba(0,52,119,.13)!important}
-body .nvs-chooser .nvs-two-gates{
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- gap:clamp(8px,1.5vw,20px)!important;width:100%!important;max-width:980px!important;margin:16px auto 0!important;
- align-items:start!important;
-}
-body .nvs-chooser .nvs-two-gates .nvs-gate-wrap{
- box-sizing:border-box!important;min-width:0!important;min-height:0!important;
- margin:0!important;padding:0!important;
-}
-body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate,
-body .nvs-chooser .nvs-two-gates .nvs-gate{
- box-sizing:border-box!important;position:relative!important;display:flex!important;
- width:100%!important;height:auto!important;min-height:142px!important;max-height:none!important;
- flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
- gap:10px!important;padding:12px 5px!important;overflow:visible!important;
- backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-decoration:none!important;
- transition:transform .16s ease,background .16s ease!important;
-}
-body .nvs-chooser .nvs-two-gates .nvs-gate::before,
-body .nvs-chooser .nvs-two-gates .nvs-gate::after{content:none!important;display:none!important}
-body .nvs-chooser .nvs-two-gates .nvs-gate .nvs-gate-icon{
- box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 70px!important;
- width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important;
- max-width:70px!important;max-height:70px!important;margin:0!important;
- border:1px solid rgba(239,252,255,.74)!important;border-radius:50%!important;
- background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.32),rgba(3,69,137,.76) 70%)!important;
- color:#fff!important;font-size:30px!important;box-shadow:0 5px 13px rgba(0,24,80,.17)!important;
- filter:none!important;transition:transform .16s ease!important;
-}
-body .nvs-chooser .nvs-two-gates #nvsWorkGate .nvs-gate-icon,
-body .nvs-chooser .nvs-two-gates #nvsLearningGate .nvs-gate-icon{
- background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.30),rgba(0,121,154,.76) 72%)!important;
-}
-body .nvs-chooser .nvs-two-gates #nvsDocumentGate .nvs-gate-icon{
- background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.28),rgba(34,95,154,.77) 72%)!important;
-}
-body .nvs-chooser .nvs-two-gates .nvs-gate strong{
- display:block!important;width:100%!important;min-width:0!important;flex:0 0 auto!important;
- margin:0!important;padding:0!important;color:#fff!important;
- font-size:clamp(12px,1.25vw,15px)!important;font-weight:800!important;
- line-height:1.38!important;letter-spacing:0!important;text-align:center!important;
- overflow-wrap:break-word!important;text-shadow:0 1px 5px rgba(0,26,70,.52)!important;
-}
-body .nvs-chooser .nvs-two-gates .nvs-gate strong em{
- display:block!important;margin-top:3px!important;font-style:normal!important;
- font-size:clamp(10px,1vw,12px)!important;font-weight:650!important;line-height:1.3!important;
- color:#fff2b4!important;text-shadow:0 1px 4px rgba(0,28,65,.45)!important;
-}
-body .nvs-chooser .nvs-two-gates .nvs-gate>span:not(.nvs-gate-icon):not(.nvs-gate-enter),
-body .nvs-chooser .nvs-two-gates .nvs-gate-enter{display:none!important}
-body .nvs-chooser .nvs-two-gates .nvs-gate:hover{background:rgba(255,255,255,.08)!important;transform:translateY(-2px)!important}
-body .nvs-chooser .nvs-two-gates .nvs-gate:hover .nvs-gate-icon{transform:scale(1.035)!important}
-body .nvs-chooser .nvs-two-gates .nvs-gate:focus-visible{outline:3px solid #fff2a4!important;outline-offset:2px!important}
 @media(max-width:760px){
- body .nvs-chooser .nvs-two-gates{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px 12px!important;margin-top:10px!important}
- body .nvs-chooser .nvs-two-gates .nvs-gate-wrap>.nvs-gate,
- body .nvs-chooser .nvs-two-gates .nvs-gate{min-height:130px!important;gap:7px!important;padding:10px 4px!important}
- body .nvs-chooser .nvs-two-gates .nvs-gate .nvs-gate-icon{
-  width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;
-  max-width:60px!important;max-height:60px!important;flex-basis:60px!important;font-size:26px!important;
- }
- body .nvs-chooser .nvs-two-gates .nvs-gate strong{font-size:clamp(12px,3.3vw,15px)!important}
- body .nvs-chooser .nvs-two-gates .nvs-gate strong em{font-size:clamp(10px,2.8vw,12px)!important}
  body .nvs-quick{gap:5px!important;margin-bottom:12px!important}
  body .nvs-quick>.nvs-quick-card{min-height:90px!important;padding:8px 3px!important}
  body .nvs-quick>.nvs-quick-card>strong{font-size:clamp(10px,2.7vw,13px)!important}
 }
 @media(prefers-reduced-motion:reduce){
- body .nvs-quick>.nvs-quick-card,body .nvs-chooser .nvs-two-gates .nvs-gate,
- body .nvs-chooser .nvs-two-gates .nvs-gate-icon{transition:none!important;transform:none!important}
+ body .nvs-quick>.nvs-quick-card{transition:none!important;transform:none!important}
 }
 </style>
 <style id="hva-three-quick-outline-icons-20261105">
@@ -4354,10 +4041,6 @@ body .edos-v35-newsbar{position:relative!important;overflow:visible!important}
 /* Chữ chạy ngày, thứ, tuần màu cam. */
 body .nvs-v10-ticker>i{color:#ffbd72!important}
 body #nvsV10TickerText{color:#ffb464!important;text-shadow:0 1px 2px #001a4266!important}
-/* Cổng Digital đậm và rõ hơn. */
-body .nvs-chooser .nvs-two-gates .nvs-gate .nvs-gate-icon{border:2px solid #f5fcff!important;box-shadow:0 7px 18px #001a5690,inset 0 2px 4px #ffffff2b!important}
-body .nvs-chooser .nvs-two-gates .nvs-gate strong{font-weight:900!important;color:#fff!important;text-shadow:0 2px 7px #001437e8!important}
-body .nvs-chooser .nvs-two-gates .nvs-gate strong em{font-weight:800!important;color:#ffec96!important;text-shadow:0 1px 5px #001437d9!important}
 </style>
 <style id="hva-pro-compact-header-assistant-20261105">
 /* Thu gọn phần đầu, vẫn giữ nguyên menu, home, online, logout và sự kiện. */
@@ -4512,18 +4195,7 @@ html body section.nvs-quick>.nvs-quick-calendar strong{
 </style>
 
 
-<style id="hva-four-gates-title-contrast-20261108">
-/* Đồng nhất tiêu đề bốn cổng với HỌC LIỆU SỐ; chỉ chỉnh chữ tiêu đề.
-   Không thay màu chú thích <em>, màu nền, nhãn chức năng hoặc hành vi điều hướng. */
-body .nvs-chooser .nvs-two-gates #nvsAdminGate > strong,
-body .nvs-chooser .nvs-two-gates #nvsWorkGate > strong,
-body .nvs-chooser .nvs-two-gates #nvsLearningGate > strong,
-body .nvs-chooser .nvs-two-gates #nvsDocumentGate > strong {
- color:#fff!important;
- font-weight:900!important;
- text-shadow:0 2px 7px rgba(0,20,55,.9)!important;
-}
-</style>
+
 <style id="hva-online-status-minimal">
 /* Trạng thái rút gọn theo BGH: chỉ chữ và chấm xanh nhấp nháy. */
 html body .hva-pro-header-inner>.hva-pro-tools .hva-pro-online{
@@ -4914,113 +4586,14 @@ form?.addEventListener('submit',async e=>{
 })();
 </script>
 
-<style id="hva-four-gate-balanced-typography-20261123">
-/* Chỉ đồng bộ chữ của 4 cổng 2×2; không thay chiều cao, icon, link hay phân quyền. */
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap > .nvs-gate > strong {
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin:0!important;
-  font-family:Inter,"Segoe UI",Arial,sans-serif!important;
-  font-size:clamp(15px,1.7vw,19px)!important;
-  font-weight:900!important;
-  line-height:1.23!important;
-  text-align:center!important;
-  text-wrap:balance;
-  overflow-wrap:normal!important;
-  word-break:normal!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap > .nvs-gate > strong > em {
-  display:block!important;
-  margin-top:4px!important;
-  font-family:inherit!important;
-  font-size:.77em!important;
-  line-height:1.28!important;
-  font-weight:800!important;
-  font-style:normal!important;
-}
-/* Chữ đều cả bốn cổng trên điện thoại, tránh trường hợp một cổng quá to. */
-@media(max-width:720px){
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap > .nvs-gate > strong {
-    font-size:clamp(12px,3.1vw,15px)!important;
-    line-height:1.18!important;
-    letter-spacing:0!important;
-  }
-  html body .nvs-chooser .nvs-two-gates .nvs-gate-wrap > .nvs-gate > strong > em{
-    font-size:clamp(10px,2.6vw,12px)!important;
-    margin-top:4px!important;
-  }
-}
-</style>
 
 
 
 
 
 
-<style id="hva-four-gates-equal-20261123">
-/* Đồng bộ 4 cổng: cùng chiều cao, icon, vùng tiêu đề và phụ đề. */
-html body .nvs-chooser .nvs-two-gates{
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- align-items:stretch!important;gap:clamp(8px,1.3vw,16px)!important;
-}
-html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap{
- min-width:0!important;display:flex!important;align-self:stretch!important;
-}
-html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate{
- width:100%!important;height:100%!important;min-height:180px!important;
- padding:12px 7px!important;gap:7px!important;
- display:flex!important;flex-direction:column!important;align-items:center!important;
- justify-content:flex-start!important;box-sizing:border-box!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-icon{
- display:grid!important;place-items:center!important;flex:0 0 68px!important;
- width:68px!important;min-width:68px!important;max-width:68px!important;
- height:68px!important;min-height:68px!important;max-height:68px!important;
- border-radius:50%!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-icon>i{
- font-size:35px!important;line-height:1!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate>strong{
- display:flex!important;flex-direction:column!important;justify-content:center!important;
- align-items:center!important;text-align:center!important;
- width:100%!important;height:65px!important;min-height:65px!important;
- max-height:65px!important;flex:0 0 65px!important;
- margin:0!important;font-size:clamp(12px,1.45vw,18px)!important;
- line-height:1.13!important;letter-spacing:-.2px!important;
-}
-html body .nvs-chooser .nvs-two-gates .nvs-gate>strong>em{
- display:block!important;font-size:clamp(10px,1.14vw,14px)!important;
- line-height:1.2!important;margin-top:5px!important;
-}
-html body .nvs-chooser .nvs-two-gates #nvsWorkGate>strong{
- font-size:clamp(11.6px,1.36vw,17px)!important;
-}
-@media(max-width:760px){
- html body .nvs-chooser .nvs-two-gates{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
- }
- html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate{
-  min-height:165px!important;padding:10px 5px!important;
- }
- html body .nvs-chooser .nvs-two-gates .nvs-gate-icon{
-  flex-basis:56px!important;width:56px!important;min-width:56px!important;
-  max-width:56px!important;height:56px!important;min-height:56px!important;max-height:56px!important;
- }
- html body .nvs-chooser .nvs-two-gates .nvs-gate-icon>i{font-size:28px!important}
- html body .nvs-chooser .nvs-two-gates .nvs-gate>strong{
-  height:58px!important;min-height:58px!important;max-height:58px!important;
-  flex-basis:58px!important;font-size:clamp(11px,2.9vw,15px)!important;
- }
- html body .nvs-chooser .nvs-two-gates #nvsWorkGate>strong{
-  font-size:clamp(10.8px,2.7vw,14px)!important;
- }
- html body .nvs-chooser .nvs-two-gates .nvs-gate>strong>em{
-  font-size:clamp(10px,2.4vw,12px)!important;
- }
-}
-</style>
+
+
 
 <style id="hva-lt-draft-source-20261123">
 .hva-lt-draft-source{border:1px solid #cbdfee;background:linear-gradient(180deg,#fff,#f5faff);border-radius:12px;padding:15px;margin:10px 0;color:#14436b}
@@ -5065,21 +4638,11 @@ html body .nvs-quick .nvs-quick-icon i,html body .nvs-quick .nvs-quick-card stro
 html body>.shell,html body .hva-pro-header,html body .edos-assistant,html body .nvs-v10-ticker{box-sizing:border-box!important;width:calc(100% - 16px)!important;max-width:none!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important}
 html body>.shell{padding-left:0!important;padding-right:0!important}
 html body .nvs-chooser{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important}
-html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate{height:auto!important;max-height:none!important;min-height:165px!important;justify-content:center!important}
 @media(max-width:760px){
 html body>.shell,html body .hva-pro-header,html body .edos-assistant,html body .nvs-v10-ticker{width:calc(100% - 12px)!important}
 html body .hva-pro-header{margin-top:max(4px,env(safe-area-inset-top,0px))!important}
 html body .hva-pro-header-inner{grid-template-columns:28px 28px minmax(0,1fr) 82px!important;gap:4px!important;padding:6px!important}
 html body .hva-pro-school{font-size:clamp(16px,5.2vw,27px)!important;white-space:nowrap!important;overflow-wrap:normal!important}
-html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap{min-height:0!important;height:auto!important;padding:0!important}
-html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate{min-height:128px!important;height:128px!important;max-height:none!important;padding:7px 5px!important;gap:5px!important}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-icon{flex-basis:50px!important;width:50px!important;min-width:50px!important;max-width:50px!important;height:50px!important;min-height:50px!important;max-height:50px!important}
-html body .nvs-chooser .nvs-two-gates .nvs-gate-icon>i{font-size:26px!important}
-html body .nvs-chooser .nvs-two-gates .nvs-gate>strong{height:54px!important;min-height:54px!important;max-height:54px!important;flex-basis:54px!important}
-@media(max-width:340px){html body .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate{height:auto!important;min-height:128px!important}html body .nvs-chooser .nvs-two-gates .nvs-gate>strong{height:auto!important;min-height:54px!important;max-height:none!important;flex-basis:auto!important}}
-}
-@media(min-width:761px){
-html body .nvs-chooser .nvs-two-gates{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 }
 </style>
@@ -5095,31 +4658,7 @@ html body main.shell .nvs-quick #nvsOpenRemind .nvs-quick-icon>i.bi::before{colo
 html body main.shell .nvs-quick .nvs-quick-icon>svg{color:#1d65ed!important;stroke:#1d65ed!important}
 html body main.shell .nvs-quick .nvs-quick-card>strong,html body main.shell .nvs-quick #nvsOpenRemind>strong{color:#1556cb!important;-webkit-text-fill-color:#1556cb!important}
 </style>
-<style id="hva-home-gates-bright-white-20261127">
-/* Home gates: one borderless surface policy; keep icon circles and keyboard focus. */
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate>strong,
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>#nvsWorkGate>strong{
- color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:900!important;
- text-shadow:0 1px 2px rgba(0,20,55,.85),0 2px 5px rgba(0,20,55,.48)!important;
- -webkit-text-stroke:.25px #fff;
-}
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate>strong>em{
- color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:800!important;
- text-shadow:0 1px 2px rgba(0,20,55,.85),0 2px 4px rgba(0,20,55,.45)!important;
- -webkit-text-stroke:.18px #fff;
-}
 
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap,
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate{
- border:0!important;box-shadow:none!important;background:transparent!important;border-radius:12px!important;
-}
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate:hover{
- background:rgba(255,255,255,.08)!important;
-}
-html body main.shell .nvs-chooser .nvs-two-gates>.nvs-gate-wrap>.nvs-gate:focus-visible{
- outline:3px solid #ffda84!important;outline-offset:2px!important;
-}
-</style>
 <style id="edos-login-pro-20261127">
 #dthtAuth .dtht-auth-box{width:min(480px,calc(100vw - 28px))!important;padding:clamp(20px,4vw,32px)!important;border-radius:24px!important;background:rgba(250,252,255,.97)!important;box-shadow:0 16px 42px #00255340!important}
 #dthtAuth .hva-login-logo img{width:88px!important;height:auto!important;max-width:100%!important}
