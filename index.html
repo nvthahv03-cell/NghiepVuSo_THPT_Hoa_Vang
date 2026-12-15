@@ -2268,7 +2268,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
  }
  function ccHomeRender(){if(!ccHomeDialog?.open)return;const items=ccHomeItems(),body=ccHomeDialog.querySelector('[data-cc-body]'),status=ccHomeDialog.querySelector('[data-cc-status]'),history=ccHomeDialog.querySelector('[data-cc-history]');const unread=items.filter(x=>!ccHomeRead(x));history.textContent=ccHomeHistory?'THÔNG TIN MỚI ('+unread.length+')':'ĐÃ BIẾT ('+(items.length-unread.length)+')';history.setAttribute('aria-pressed',String(ccHomeHistory));const list=(ccHomeHistory?items.filter(ccHomeRead):unread).sort((a,b)=>noticeSortTime(b)-noticeSortTime(a));status.textContent=noticeError?'Chưa cập nhật được dữ liệu.':!loaded?'Đang tải thông tin công vụ…':unread.length+' thông tin chưa xác nhận';body.innerHTML=list.length?list.map(n=>ccHomeCard(n,ccHomeExpanded.has(String(n.id)),ccHomePending.has(String(n.id)))).join(''):'<p class="nvs-quick-note">'+(!loaded?'Đang tải…':ccHomeHistory?'Chưa có thông tin đã biết.':'Không có thông tin mới.')+'</p>';}
  function ccHomeOpen(btn){if(!ccHomeIdentity())return;ccHomeOrigin=btn;ccHomeHistory=false;ccHomeExpanded.clear();ccHomeEpoch++;if(!ccHomeDialog){const d=document.createElement('dialog');d.id='ccHomeDialog';d.setAttribute('aria-label','HVA-EDOS – Thông tin công vụ');d.style.cssText='width:min(680px,calc(100% - 24px));max-height:88dvh;overflow:auto;border:1px solid #bdd5f4;border-radius:14px;padding:0;background:white;color:#18354e';d.innerHTML='<style>#ccHomeDialog::backdrop{background:#12365d77}#ccHomeDialog .cc-home-button{border:1px solid #bdd5f4;border-radius:8px;background:#f4f8ff;color:#1556cb;font-weight:750;padding:10px 12px;cursor:pointer}#ccHomeDialog .cc-home-button:disabled{opacity:.5}#ccHomeDialog .cc-home-primary{background:#1C6BFF;color:#fff;border-color:#1C6BFF}#ccHomeDialog .cc-home-title{color:#1556cb;display:block;line-height:1.4}#ccHomeDialog .cc-home-meta{font-size:12px;color:#536980;margin:5px 0;overflow-wrap:anywhere}#ccHomeDialog .cc-home-state{font-size:12px;color:#b42332;font-weight:700;margin:5px 0 9px}#ccHomeDialog .cc-home-state.is-known{color:#536980}#ccHomeDialog .cc-home-actions{display:flex;gap:8px;flex-wrap:wrap}#ccHomeDialog .cc-home-content{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding-top:10px;border-top:1px solid #dbe8f4;line-height:1.6}#ccHomeDialog .cc-home-brand{text-align:center;flex:1;min-width:0}#ccHomeDialog .cc-home-brand b{font-size:23px;display:block;line-height:1.1}#ccHomeDialog .cc-home-brand small{display:block;margin-top:5px;font-size:12px;font-weight:750}#ccHomeDialog .cc-home-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;background:#1C6BFF;color:#fff;padding:13px 12px}#ccHomeDialog .cc-home-head button{padding:7px;min-height:36px}#ccHomeDialog .cc-home-toolbar{display:flex;gap:6px;flex-wrap:wrap}#ccHomeDialog .cc-home-toolbar button{font-size:12px;padding:9px} @media(max-width:480px){#ccHomeDialog .cc-home-actions button{flex:1;min-width:110px}#ccHomeDialog .cc-home-brand b{font-size:21px}}</style><header class="cc-home-head"><span aria-hidden="true"></span><div class="cc-home-brand"><b>HVA-<span style="color:#FF9B25">EDOS</span></b><small>THÔNG TIN CÔNG VỤ</small></div><button type="button" data-cc-close class="cc-home-button" aria-label="Đóng">×</button></header><section style="padding:14px"><div class="cc-home-toolbar"><button type="button" data-cc-original class="cc-home-button"></button><button type="button" data-cc-history class="cc-home-button"></button><button type="button" data-cc-refresh class="cc-home-button">LÀM MỚI</button></div><p data-cc-status role="status" class="nvs-quick-note"></p><div data-cc-body></div></section>';document.body.append(d);ccHomeDialog=d;
- d.addEventListener('close',()=>{ccHomeEpoch++;ccHomeOrigin?.focus();});d.addEventListener('click',async e=>{if(e.target.closest('[data-cc-close]')){d.close();return;}if(e.target.closest('[data-cc-original]')){const b=ccHomeOrigin;d.close();ccHomeBypass=true;try{b?.click();}finally{ccHomeBypass=false;}return;}if(e.target.closest('[data-cc-history]')){ccHomeHistory=!ccHomeHistory;ccHomeExpanded.clear();ccHomeRender();return;}const opener=e.target.closest('[data-cc-open]');if(opener){const key=opener.dataset.ccOpen;if(!ccHomeItems().some(n=>String(n.id)===key))return;if(ccHomeExpanded.has(key))ccHomeExpanded.delete(key);else ccHomeExpanded.add(key);ccHomeRender();return;}if(e.target.closest('[data-cc-refresh]')){await loadNotices(true);ccHomePaint();return;}const b=e.target.closest('[data-cc-seen]');if(!b)return;const id=identity(),epoch=ccHomeEpoch,key=b.dataset.ccSeen;if(ccHomePending.has(key)||!ccHomeItems().some(n=>String(n.id)===key&&!ccHomeRead(n)))return;ccHomePending.add(key);b.disabled=true;b.textContent='ĐANG XÁC NHẬN…';try{const res=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'markNotificationRead',sessionToken:id.token,id:key})}),data=await res.json();if(!res.ok||data.ok!==true||data.success!==true)throw Error(data.message||'Chưa ghi nhận.');if(!noticeSameSession(id)||epoch!==ccHomeEpoch)return;await loadNotices(true);if(!noticeSameSession(id)||epoch!==ccHomeEpoch)return;if(!ccHomeItems().some(n=>String(n.id)===key&&ccHomeRead(n)))throw Error('Chưa đối chiếu được trạng thái đã biết.');ccHomeExpanded.delete(key);ccHomePaint();}catch(err){if(noticeSameSession(id)&&epoch===ccHomeEpoch){d.querySelector('[data-cc-status]').textContent=String(err.message||err);}}finally{ccHomePending.delete(key);if(noticeSameSession(id)&&epoch===ccHomeEpoch){const current=[...d.querySelectorAll('[data-cc-seen]')].find(x=>x.dataset.ccSeen===key);if(current){current.disabled=false;current.removeAttribute('aria-busy');current.textContent='ĐÃ BIẾT';}}}});}
+ d.addEventListener('close',()=>{ccHomeEpoch++;ccHomeOrigin?.focus();});d.addEventListener('click',async e=>{if(e.target.closest('[data-cc-close]')){d.close();return;}if(e.target.closest('[data-cc-original]')){const b=ccHomeOrigin;d.close();ccHomeBypass=true;try{b?.click();}finally{ccHomeBypass=false;}return;}if(e.target.closest('[data-cc-history]')){ccHomeHistory=!ccHomeHistory;ccHomeExpanded.clear();ccHomeRender();return;}const opener=e.target.closest('[data-cc-open]');if(opener){const key=opener.dataset.ccOpen;if(!ccHomeItems().some(n=>String(n.id)===key))return;if(ccHomeExpanded.has(key))ccHomeExpanded.delete(key);else ccHomeExpanded.add(key);ccHomeRender();return;}if(e.target.closest('[data-cc-refresh]')){await loadNotices(true);ccHomePaint();return;}const b=e.target.closest('[data-cc-seen]');if(!b)return;const id=identity(),epoch=ccHomeEpoch,key=b.dataset.ccSeen;if(ccHomePending.has(key)||!ccHomeItems().some(n=>String(n.id)===key&&!ccHomeRead(n)))return;ccHomePending.add(key);b.disabled=true;b.textContent='ĐANG XÁC NHẬN…';try{const ok=await noticeCommitRead(key,id);if(!ok||!noticeSameSession(id)||epoch!==ccHomeEpoch)return;ccHomeExpanded.delete(key);ccHomePaint();}catch(err){if(noticeSameSession(id)&&epoch===ccHomeEpoch){d.querySelector('[data-cc-status]').textContent=String(err.message||err);}}finally{ccHomePending.delete(key);if(noticeSameSession(id)&&epoch===ccHomeEpoch){const current=[...d.querySelectorAll('[data-cc-seen]')].find(x=>x.dataset.ccSeen===key);if(current){current.disabled=false;current.removeAttribute('aria-busy');current.textContent='ĐÃ BIẾT';}}}});}
  ccHomeOwner=identity().username+'|'+identity().token;ccHomeDialog.querySelector('[data-cc-original]').textContent=ccHomeIdentity()==='BGH'?'NHẮC NHỞ':'VIỆC CỦA TÔI';if(!ccHomeDialog.open)ccHomeDialog.showModal();ccHomeRender();if(!loaded||noticeError)void loadNotices(true);}
  document.addEventListener('click',e=>{const b=e.target.closest('#nvsOpenRemind,#nvsQuickWork');if(!b||ccHomeBypass||!ccHomeIdentity()||b.hidden)return;e.preventDefault();e.stopImmediatePropagation();ccHomeOpen(b);},true);
  window.addEventListener('storage',ccHomePaint);window.addEventListener('nvs:login-success',ccHomePaint);document.addEventListener('visibilitychange',ccHomePaint);
@@ -2293,9 +2293,39 @@ document.addEventListener('DOMContentLoaded', initPortal);
   return '<div style="font-size:15px;color:#182c42;font-weight:600;line-height:1.7">'+noticeLinkedText(m[1]+'.')+'</div><div style="background:#f4f8ff;border-left:3px solid #1C6BFF;border-radius:8px;padding:8px 12px;margin:12px 0">'+line('Thời gian mở đăng ký',m[2]+'h'+m[3],m[4],'#1556CB')+line('Hạn cuối đăng ký',m[5]+'h'+m[6],m[7],'#B42332')+'</div><div style="color:#182c42;font-size:15px;line-height:1.75;font-weight:500">'+noticeLinkedText(m[8])+'</div><p style="margin:10px 0 0;font-size:15px;font-weight:750;color:#1556CB">Thầy/cô đọc hướng dẫn và mở đăng ký tại các nút bên dưới.</p>';
  }
  const noticeExpanded=new Set();
+ const noticeReadPending=new Map(),noticeReadAck=new Map();
+ const noticeReadKey=(id,key)=>JSON.stringify([id.username,id.token,String(key)]);
+ function noticeReadBusy(key){return noticeReadPending.has(noticeReadKey(identity(),key));}
+ function noticeReadMergeRows(rows,id,started){
+  const owner=JSON.stringify([id.username,id.token]),mismatch=[];
+  const result=rows.map(n=>{const key=noticeReadKey(id,n.id),ack=noticeReadAck.get(key);if(!ack)return n;
+   if(n.daDoc===true||n.daDoc==='true'){noticeReadAck.delete(key);return {...n,daDoc:true};}
+   if(started<=ack.at)return {...n,daDoc:true};
+   noticeReadAck.delete(key);mismatch.push(String(n.id));return n;
+  });
+  for(const [key,ack] of noticeReadAck){if(ack.owner===owner&&started>ack.at&&!rows.some(n=>noticeReadKey(id,n.id)===key))noticeReadAck.delete(key);}
+  return {rows:result,mismatch};
+ }
+ async function noticeCommitRead(notificationId,id){
+  const key=noticeReadKey(id,notificationId),owner=JSON.stringify([id.username,id.token]);
+  if(!noticeSameSession(id)||noticeOwner!==id.username+'|'+id.token)throw Error('Phiên đăng nhập đã thay đổi.');
+  if(!noticeMain.some(n=>String(n.id)===String(notificationId)))throw Error('Không tìm thấy thông báo trong phiên hiện tại.');
+  if(noticeMain.some(n=>String(n.id)===String(notificationId)&&(n.daDoc===true||n.daDoc==='true')))return true;
+  if(noticeReadPending.has(key))return noticeReadPending.get(key);
+  const pending=(async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+   try{const response=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'markNotificationRead',sessionToken:id.token,id:notificationId}),signal:ctrl.signal});
+    if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(!data||data.ok!==true||data.success!==true)throw Error(data?.message||'Máy chủ chưa xác nhận.');
+    if(!noticeSameSession(id)||noticeOwner!==id.username+'|'+id.token)return false;
+    noticeReadAck.set(key,{owner,at:Date.now()});noticeMain=noticeMain.map(n=>String(n.id)===String(notificationId)?{...n,daDoc:true}:n);noticeExpanded.delete(String(notificationId));noticeMerge();
+    // Only successful server acknowledgement changes the local state. The existing poll reconciles it.
+    return true;
+   }catch(e){throw Error(e.name==='AbortError'?'Máy chủ phản hồi chậm. Bấm KIỂM TRA TIN MỚI để đối chiếu trước khi thử lại.':String(e.message||e));}
+   finally{clearTimeout(timer);noticeReadPending.delete(key);}
+  })();noticeReadPending.set(key,pending);return pending;
+ }
  function noticeCards(list){
    const latest=bellNotices().slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a))[0];
-   return list.slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a)).map(n=>{const expanded=noticeExpanded.has(String(n.id));return '<article class="nvs-inbox-card">'+
+   return list.slice().sort((a,b)=>noticeSortTime(b)-noticeSortTime(a)).map(n=>{const expanded=noticeExpanded.has(String(n.id)),busy=noticeReadBusy(n.id);return '<article class="nvs-inbox-card">'+
     '<strong style="color:#12468a;font-size:16px">'+noticeBrand(kt01WindowNotice(n)?'THÔNG BÁO ĐĂNG KÝ LỊCH KIỂM TRA CUỐI HỌC KỲ I':n.tieuDe||n.title||'Thông tin công vụ')+'</strong>'+
     (n.daDoc?'':' <span style="color:#be123c;font-size:11px;font-weight:800">Chưa đọc</span>')+
     (!n.daDoc&&latest&&String(n.id)===String(latest.id)?' <span class="edos-notice-new">NEW</span>':'')+
@@ -2303,7 +2333,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     '<button type="button" class="nvs-inbox-open" data-nvs-notice-open="'+esc(n.id)+'" aria-expanded="'+expanded+'"><i class="bi bi-envelope-open"></i> '+(expanded?'THU GỌN':'MỞ THÔNG BÁO')+'</button><div '+(expanded?'':'hidden')+' class="nvs-inbox-content">'+
     '<div style="margin-top:9px;font-size:14px;line-height:1.65;color:#173650;white-space:pre-wrap;overflow-wrap:anywhere;'+(noticeThanks(n)?'color:#d97706;font-style:italic;':'')+'">'+(noticeThanks(n)?esc(noticeThanksText()):kt01WindowNotice(n)?kt01WindowBody(n):noticeLinkedText(n.noiDung||n.content||''))+'</div>'+
     (noticeDeadline(n)?'<div class="nvs-inbox-deadline">Hạn thực hiện: '+esc(noticeDeadline(n))+'</div>':'')+noticeAttachments(n)+
-    (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> ĐÃ XEM</button>')+
+    (n.daDoc?'':'<button type="button" '+(String(n.id||'').startsWith('KT01:')?'data-nvs-kt01-read':'data-nvs-read')+'="'+esc(n.id)+'" class="nvs-notice-seen" '+(busy?'disabled aria-busy="true"':'')+' style="margin-top:9px;padding:7px 14px;border-radius:8px;background:#1556cb!important;border:1px solid #1556cb!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.4;cursor:pointer"><i class="bi bi-check2"></i> '+(busy?'Đang xác nhận…':'ĐÃ XEM')+'</button>')+
     (String(n.id||'').startsWith('KT01:')?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(String(n.id).startsWith('KT01:WINDOW_PUBLISH:')?'<a href="./NVS_BieuMau_NghiepVu.html?code=A.2.1&amp;guide=kt01" style="display:inline-block;padding:9px 12px;border:1px solid #bdd5f4;border-radius:8px;background:#eff6ff;color:#1556cb;font-weight:800;text-decoration:none">HƯỚNG DẪN ĐĂNG KÝ</a>':'')+'<a href="'+esc(n.ktRoute||'./KT04_ToChucKiemTraVaThi.html')+'" style="display:inline-block;padding:9px 12px;border-radius:8px;background:#1C6BFF;color:white;font-weight:800;text-decoration:none">'+(/^KT01:(WINDOW_PUBLISH|EDIT_GRANTED):/.test(String(n.id))?'MỞ ĐĂNG KÝ KIỂM TRA':'MỞ HỒ SƠ KT01')+'</a></div>':'')+'</div></article>';}).join('');
  }
  function overdueNoticeCount(now=Date.now()){
@@ -2404,11 +2434,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
    if(!noticeSameSession(id)){close();return;}
    read.disabled=later.disabled=true;status.textContent='Đang xác nhận…';
    try{
-    const response=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'markNotificationRead',sessionToken:id.token,id:n.id})});
-    const result=await response.json();if(!response.ok||result.ok!==true||result.success!==true)throw Error('Máy chủ chưa xác nhận.');
-    if(!noticeSameSession(id)){close();return;}await loadNotices(true);
-    if(!noticeSameSession(id)){close();return;}
-    if(!noticeMain.some(x=>String(x.id)===String(n.id)&&(x.daDoc===true||x.daDoc==='true')))throw Error('Chưa đối chiếu được trạng thái đã xem. Kiểm tra lại thông báo.');
+    const ok=await noticeCommitRead(n.id,id);if(!ok||!noticeSameSession(id)){close();return;}
     drPopupDeferred.add(String(n.id));close();
    }catch(e){status.textContent='Chưa xác nhận: '+e.message;read.disabled=later.disabled=false;}
   };
@@ -2443,9 +2469,9 @@ document.addEventListener('DOMContentLoaded', initPortal);
  async function loadNotices(force,manual=false){
   const id=identity();
   requestRefresh(id,manual);
-  if(!id.username||!id.token){document.getElementById('edosDirectReceiptPopup')?.remove();drPopupDeferred.clear();drPopupOwner='';ktTeamTask=null;approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();ccHomePaint();noticePaint();return;}
+  if(!id.username||!id.token){document.getElementById('edosDirectReceiptPopup')?.remove();drPopupDeferred.clear();drPopupOwner='';ktTeamTask=null;approvalReset();noticeError='Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.';loaded=false;noticeCheckedAt='';noticeOwner='';noticeReadAck.clear();noticeMain=[];noticeKt=[];noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLast=0;noticeKtLoading=null;notices=[];window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();ccHomePaint();noticePaint();return;}
   const owner=id.username+'|'+id.token;
-  if(noticeOwner!==owner){document.getElementById('edosDirectReceiptPopup')?.remove();drPopupDeferred.clear();drPopupOwner='';ktTeamTask=null;approvalReset();noticeOwner=owner;noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();ccHomePaint();}
+  if(noticeOwner!==owner){document.getElementById('edosDirectReceiptPopup')?.remove();drPopupDeferred.clear();drPopupOwner='';ktTeamTask=null;approvalReset();noticeOwner=owner;noticeReadAck.clear();noticeManualMessage='';noticeManualFailed=false;noticeMain=[];noticeKt=[];notices=[];noticeKtLast=0;noticeKtLoaded=false;noticeKtScheduleOnly=false;noticeKtLoading=null;noticeFailures=0;noticeRetryAt=0;loading=null;loaded=false;noticeLoadedFor='';noticeError='';window.NVS_setQuickCounts?.({notice:0});window.HVA_EDOS_BADGE?.clear();ccHomePaint();}
   // Check pending KT01 approvals independently of the general-notice transport.
   if(!manual)void noticeRefreshKt(id,false);
   if(loading)return loading;
@@ -2453,7 +2479,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
   if(loaded&&!force&&noticeLoadedFor===id.username)return;
   noticeError='';
   const pending=(async()=>{
-   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+   const started=Date.now(),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
    try{
     const url=new URL(DTHT_STANDALONE_BACKEND);
     url.searchParams.set('action','getNotificationsByUser');
@@ -2463,7 +2489,7 @@ document.addEventListener('DOMContentLoaded', initPortal);
     const data=await response.json();
     if(!data||data.ok!==true||data.success!==true||!Array.isArray(data.notifications))throw new Error(data&&data.message||'Dữ liệu thông báo không hợp lệ.');
     if(!noticeSameSession(id))return;
-    noticeMain=data.notifications;loaded=true;noticeLoadedFor=id.username;noticeCheckedAt=new Date().toLocaleTimeString('vi-VN');noticeError='';noticeFailures=0;noticeRetryAt=0;
+    const reconciled=noticeReadMergeRows(data.notifications,id,started);noticeMain=reconciled.rows;if(reconciled.mismatch.length){noticeManualFailed=true;noticeManualMessage='Có thông báo chưa khớp trạng thái máy chủ; kiểm tra lại trước khi xác nhận.';}loaded=true;noticeLoadedFor=id.username;noticeCheckedAt=new Date().toLocaleTimeString('vi-VN');noticeError='';noticeFailures=0;noticeRetryAt=0;
     noticeMerge();
     return {success:true};
    }catch(e){if(!noticeSameSession(id))return;noticeError='Chưa cập nhật được thông báo. Vui lòng thử lại.';noticeFailures++;noticeRetryAt=Date.now()+Math.min(120000,15000*Math.pow(2,noticeFailures-1));setQuickStale('notice');return {success:false};}
@@ -2507,18 +2533,11 @@ document.addEventListener('DOMContentLoaded', initPortal);
   finally{if(generation===noticeManualGeneration){noticeManualBusy=false;if(noticeSameSession(id))noticePaint();}}
  }
  async function markRead(notificationId,btn){
-  const id=identity();if(!id.token)return;
-  btn.disabled=true;btn.textContent='Đang xử lý...';
-  try{
-   const response=await fetch(DTHT_STANDALONE_BACKEND,{
-    method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
-    body:JSON.stringify({action:'markNotificationRead',sessionToken:id.token,id:notificationId})
-   });
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.json();
-   if(!data||data.ok!==true||data.success!==true)throw new Error(data&&data.message||'Không cập nhật được.');
-   await loadNotices(true);
-  }catch(e){btn.disabled=false;btn.textContent='ĐÃ XEM';noticeError='Không cập nhật trạng thái: '+(e.message||'Lỗi kết nối.');renderNotice();}
+  const id=identity();if(!id.token||noticeReadBusy(notificationId))return;
+  btn.disabled=true;btn.textContent='Đang xác nhận…';
+  try{const ok=await noticeCommitRead(notificationId,id);if(!ok||!noticeSameSession(id))return;}
+  catch(e){if(noticeSameSession(id)){noticeManualFailed=true;noticeManualMessage='Chưa xác nhận đã xem: '+e.message;noticePaint();}}
+  finally{if(noticeSameSession(id)){btn.disabled=false;btn.textContent='ĐÃ XEM';noticePaint();}}
  }
  async function acceptTask(taskId,btn){
   const id=identity();if(!id.token||!taskId)return;
