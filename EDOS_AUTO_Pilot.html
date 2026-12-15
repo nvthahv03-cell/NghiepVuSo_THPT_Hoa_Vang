@@ -729,6 +729,52 @@ async function hvaKhoFetchPending(){
  // Tương thích Backend chưa nâng cấp: tuyệt đối không coi danh mục đầy đủ là danh mục chờ triển khai.
  return hvaKhoPendingOnly(result,await hvaKhoPost({group:'ALL'}));
 }
+
+function autoDiagnosticSummary(command, results, engine) {
+ const lines=[];
+ for(const x of results){
+  if(!x.ok){lines.push(x.label+': chưa truy xuất được.');continue;}
+  const m=engine.resolve(command,x.docs).matches;
+  if(!m.length){lines.push(x.label+': không có số hiệu khớp trong dữ liệu trả về.');continue;}
+  lines.push(x.label+': '+m.length+' văn bản khớp.');
+  for(const d of m.slice(0,10))lines.push('  '+d.soHieu+' · '+(d.ngayBanHanh||'chưa rõ ngày')+' · '+(d.trichYeu||'chưa có trích yếu'));
+  if(m.length>10)lines.push('  Còn '+(m.length-10)+' kết quả.');
+ }
+ return lines.join('\n');
+}
+async function autoDiagnoseMissing(command,session){
+ const engine=window.HVA_EDOS_AUTO01,c=engine.command(command);
+ const valid=x=>x&&['DEN','DI'].includes(x.group)&&typeof x.id==='string'&&typeof x.soHieu==='string'&&hvaKhoSafeLink(x.url);
+ const checked=docs=>{if(!Array.isArray(docs))throw Error('Danh mục không hợp lệ.');return docs.filter(valid);};
+ const readPublished=async()=>{
+  const d=await hvaKhoPost({group:'ALL'});
+  if(d.visibilityPolicy!=='VT_DEPLOYMENT_1')throw Error('Chưa xác minh được nguồn phát hành.');
+  return checked(d.documents);
+ };
+ const readReleased=async()=>{
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
+  try{const r=await noticeAuth().postJson(WEB_APP_URL,{action:'kvbReleaseList',group:'ALL'},{signal:ctrl.signal});const d=await r.json();
+   if(!r.ok||d.success!==true||d.policy!=='KVR1')throw Error('Chưa xác minh được nguồn phát hành tự động.');
+   return checked(d.documents).filter(x=>x.autoReleased===true);
+  }finally{clearTimeout(timer);}
+ };
+ const readSynced=async()=>{
+  const wanted=c.group==='ALL'?['DEN','DI']:[c.group];
+  const all=await Promise.all(wanted.map(async group=>{
+   const url=new URL(WEB_APP_URL);url.searchParams.set('action','listKhoVanBan');url.searchParams.set('group',group);url.searchParams.set('sessionToken',session);
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
+   try{const r=await fetch(url.toString(),{cache:'no-store',signal:ctrl.signal}),d=await r.json();
+    if(!r.ok||d.success!==true||!Array.isArray(d.documents))throw Error('Chưa tải được Kho đồng bộ.');
+    return checked(d.documents.map(x=>({...x,id:String(x.id||''),group})));
+   }finally{clearTimeout(timer);}
+  }));return all.flat();
+ };
+ const sources=[['Kho đã phát hành',readPublished],['Kho phát hành tự động',readReleased],['Kho đồng bộ '+(c.group==='DI'?'văn bản đi':c.group==='DEN'?'văn bản đến':'văn bản đến/đi'),readSynced]];
+ const rows=await Promise.all(sources.map(async ([label,read])=>{try{return {label,ok:true,docs:await read()};}catch(_){return {label,ok:false,docs:[]};}}));
+ if(session!==token())throw Error('Phiên đăng nhập đã thay đổi.');
+ return autoDiagnosticSummary(command,rows,engine);
+}
+
 async function hvaKhoReadPending(force=true){
  const session=token();if(!session)throw Error('Phiên đăng nhập EDOS chưa hợp lệ.');
  if(!force&&hvaKhoCache?.session===session&&Date.now()-hvaKhoCache.at<30000)return hvaKhoCache.docs;
@@ -903,7 +949,7 @@ function noticeAuth(){
  const u=getUser(),name=String(u.hoTen||u.hoten||u.fullName||u.hoVaTen||u.name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');
  if(name!=='nguyễn văn thà')throw Error('Bản thử nghiệm chỉ dành cho thầy Nguyễn Văn Thà.');
  return {getSessionState:()=>auth.getSessionState(),withAuthBody:x=>auth.withAuthBody(x),
- postJson:(url,p,opts)=>{if(url!==WEB_APP_URL||!['vtKhoDevList','askVirtualAssistant'].includes(p?.action))throw Error('Bản thử nghiệm chặn tác vụ ngoài đọc và tham mưu.');
+ postJson:(url,p,opts)=>{if(url!==WEB_APP_URL||!['vtKhoDevList','askVirtualAssistant','kvbReleaseList'].includes(p?.action))throw Error('Bản thử nghiệm chặn tác vụ ngoài đọc và tham mưu.');
  if(p.action==='vtKhoDevList'&&!['NOTICE_PICK','NOTICE_PDF',undefined].includes(p.purpose))throw Error('Tác vụ Kho không được phép.');
  return auth.postJson(url,p,opts);}};
 }
@@ -1280,7 +1326,7 @@ async function ai(){
   const loaded=await hvaKhoOpen();
   if(!loaded)return;
   if(session!==token()||modeSeq!==noticeModeSeq||prompt!==$('aiPrompt').value.trim()||!$('hvaKhoDialog').open||hvaKhoPicking)return;
-  const result=engine.resolve(prompt,hvaKhoDocs);
+  const pendingCount=hvaKhoDocs.length,result=engine.resolve(prompt,hvaKhoDocs);
   if(result.state==='UNIQUE'||result.state==='AMBIGUOUS'){
    hvaKhoDocs=result.matches;$('hvaKhoGroup').value='ALL';$('hvaKhoSearch').value='';
    hvaKhoSelectionReset();if(result.state==='UNIQUE')hvaKhoSelectedId=result.matches[0].id;
@@ -1288,7 +1334,15 @@ async function ai(){
    $('hvaKhoStatus').textContent=result.state==='UNIQUE'?'AUTO01: Đã tìm đúng một văn bản chưa triển khai. Kiểm tra và bấm CHỌN VĂN BẢN.':'AUTO01: Có nhiều văn bản cùng số hiệu. Chọn đúng văn bản theo cơ quan, ngày và trích yếu.';
   }else{
    hvaKhoSelectionReset();hvaKhoDocs=[];hvaKhoRender();
-   $('hvaKhoStatus').textContent='AUTO01: Chưa xác minh được văn bản chưa triển khai theo số hiệu '+result.code+'. Kiểm tra Kho và lịch sử phát hành. Không tự chọn văn bản khác.';
+   const diagSeq=hvaKhoPickSeq;
+   $('hvaKhoStatus').textContent='AUTO01: Không khớp số '+result.code+' trong '+pendingCount+' văn bản chờ triển khai. Đang đối chiếu Kho đã phát hành và Kho đồng bộ…';
+   $('hvaKhoStatus').style.whiteSpace='pre-wrap';
+   hvaKhoSetBusy(true);
+   try{
+    const details=await autoDiagnoseMissing(prompt,session);
+    if(session===token()&&modeSeq===noticeModeSeq&&prompt===$('aiPrompt').value.trim()&&diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open)$('hvaKhoStatus').textContent='AUTO01: Không khớp số '+result.code+' trong '+pendingCount+' văn bản chờ triển khai.\n\n'+details+'\n\nChỉ tra cứu. Không tự chọn hoặc phát hành lại.';
+   }catch(e){if(diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open)$('hvaKhoStatus').textContent='Chưa xác minh được trạng thái văn bản: '+String(e.message||e);}
+   finally{if(diagSeq===hvaKhoPickSeq&&$('hvaKhoDialog').open)hvaKhoSetBusy(false);}
   }
   return;
  }
