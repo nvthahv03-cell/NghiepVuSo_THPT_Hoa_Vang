@@ -3030,6 +3030,7 @@ body>.shell{width:min(1180px,calc(100% - 12px))!important;min-width:0!important;
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="./HVA_EDOS_AUTO01.js?v=20261215-r2"></script>
 <script id="nvs-ai-v1-js">(()=>{'use strict';
 const contextSelect=document.getElementById('nvsAiContext'),identity=document.getElementById('nvsAiIdentity');
 const overlay=document.getElementById('nvsAiOverlay'),ask=document.getElementById('nvsAiAsk'),question=document.getElementById('nvsAiQuestion'),out=document.getElementById('nvsAiOutput'),status=document.getElementById('nvsAiStatus');let previous=null;
@@ -3065,7 +3066,25 @@ fileInput.addEventListener('change',async()=>{const f=fileInput.files&&fileInput
 const mic=document.getElementById('nvsAiMic');const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listen=false;
 if(Speech){recognition=new Speech();recognition.lang='vi-VN';recognition.continuous=false;recognition.interimResults=false;recognition.onresult=e=>{const v=Array.from(e.results).map(r=>r[0].transcript).join(' ');question.value=(question.value.trim()+' '+v).trim();status.textContent='Đã nhận giọng nói.'};recognition.onerror=e=>{status.textContent='Micro: '+(e.error==='not-allowed'?'chưa được cấp quyền truy cập.':e.error)};recognition.onend=()=>{listen=false;mic.classList.remove('is-listening');mic.textContent='🎙 Micro'}}
 mic.addEventListener('click',()=>{if(!recognition){status.textContent='Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge tương thích.';return}try{if(listen){recognition.stop();return}recognition.start();listen=true;mic.classList.add('is-listening');mic.textContent='■ Dừng';status.textContent='Đang nghe tiếng Việt...'}catch(e){status.textContent='Không khởi động được micro: '+e.message}});
-ask.addEventListener('click',async()=>{const prompt=question.value.trim();if(!prompt){status.textContent='Vui lòng nhập yêu cầu.';return}if(fileInput.files.length&&!attached){status.textContent='Tệp này chưa được Backend hỗ trợ đọc. Vui lòng xóa tệp hoặc dùng TXT/MD/CSV/JSON.';return}const token=String(NVS_localStore.getItem('hvaSessionToken')||NVS_sessionStore.getItem('hvaSessionToken')||'').trim();const expiry=Number(NVS_localStore.getItem('hvaSessionExpiresAt')||NVS_sessionStore.getItem('hvaSessionExpiresAt')||0);if(!token||!Number.isFinite(expiry)||expiry<=Date.now()){status.textContent='Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';return}// EDOS Assistant R1: exact calendar queries use the existing school ticker, never the language model.
+ask.addEventListener('click',async()=>{const prompt=question.value.trim();if(!prompt){status.textContent='Vui lòng nhập yêu cầu.';return}if(fileInput.files.length&&!attached){status.textContent='Tệp này chưa được Backend hỗ trợ đọc. Vui lòng xóa tệp hoặc dùng TXT/MD/CSV/JSON.';return}const token=String(NVS_localStore.getItem('hvaSessionToken')||NVS_sessionStore.getItem('hvaSessionToken')||'').trim();const expiry=Number(NVS_localStore.getItem('hvaSessionExpiresAt')||NVS_sessionStore.getItem('hvaSessionExpiresAt')||0);if(!token||!Number.isFinite(expiry)||expiry<=Date.now()){status.textContent='Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';return}// AUTO HOME R1: owner pilot, no live publishing, no fall-through to chatbot for deployment commands.
+{
+ const u=currentUser(),n=String(u.hoTen||u.hoten||u.fullName||u.hoVaTen||u.name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');
+ const folded=prompt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
+ if(n==='nguyễn văn thà'&&/^trien\s+khai\b/.test(folded)){
+  if(attached||fileInput.files.length){status.textContent='AUTO: Bỏ tệp đính kèm; hệ thống sẽ đọc văn bản trong Kho.';return;}
+  const c=window.HVA_EDOS_AUTO01?.command(prompt);
+  if(!c){showAnswer('AUTO chưa nhận diện được lệnh. Nói rõ: Triển khai cho thầy văn bản đi số 327. Không suy đoán số hiệu, không gửi.');status.textContent='AUTO: chưa xác định lệnh hợp lệ.';return;}
+  if(document.getElementById('edosAutoPilotDialog'))return;
+  const dlg=document.createElement('dialog');dlg.id='edosAutoPilotDialog';dlg.setAttribute('aria-label','EDOS AUTO — thử nghiệm riêng');
+  Object.assign(dlg.style,{width:'min(960px,98vw)',height:'94dvh',maxWidth:'98vw',maxHeight:'94dvh',padding:'0',border:'1px solid #1c6bff',borderRadius:'12px',background:'#fff',overflow:'hidden'});
+  const bar=document.createElement('div');Object.assign(bar.style,{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'8px',padding:'10px',background:'#1c6bff',color:'#fff'});
+  const heading=document.createElement('strong');heading.textContent='EDOS–AUTO · THỬ NGHIỆM RIÊNG';const close=document.createElement('button');close.type='button';close.textContent='Đóng';close.onclick=()=>dlg.close();bar.append(heading,close);
+  const frame=document.createElement('iframe');frame.title='Phương án triển khai thử nghiệm';frame.style.cssText='width:100%;height:calc(100% - 50px);border:0;display:block';frame.src='./EDOS_AUTO_Pilot.html#'+new URLSearchParams({auto:prompt}).toString();
+  dlg.append(bar,frame);dlg.addEventListener('close',()=>{frame.remove();dlg.remove();},{once:true});document.body.append(dlg);
+  try{dlg.showModal();status.textContent='AUTO: đã chuyển lệnh sang luồng thử nghiệm; chưa phát hành.';}catch(e){dlg.remove();status.textContent='AUTO: chưa mở được bản thử nghiệm. Không gửi.';}return;
+ }
+}
+// EDOS Assistant R1: exact calendar queries use the existing school ticker, never the language model.
 if(!attached){
  const normalized=prompt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[?!.,]+$/g,'').replace(/\s+/g,' ').trim();
  if(/^(?:(?:hom nay|hien tai|bay gio) (?:la |thuoc )?tuan (?:hoc )?thu may|tuan (?:hoc )?(?:nay|hien tai) la tuan (?:hoc )?thu may|(?:hom nay|hien tai) (?:la )?tuan (?:hoc )?bao nhieu|tuan hoc thu may)(?: a)?$/.test(normalized)){
