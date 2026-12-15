@@ -1061,17 +1061,29 @@ function preview(){try{const d=validate(collect());$('previewText').textContent=
   '\nNgười nhận: '+d.recipients.length+' tài khoản',(noticeIsMessage()?'CHƯA GỬI THÔNG BÁO':'CHƯA GỬI TRIỂN KHAI')
 ].filter(Boolean).join('\n');$('previewModal').classList.add('open')}catch(e){status(e.message)}}
 function reset(){if(noticeSending)return;if(!confirm('Hủy toàn bộ nội dung đang nhập?'))return;hvaAttachRemove();for(const id of defs[MOD]){const n=$(id);if(n.type==='checkbox')n.checked=false;else n.value=''}noticeDeadlineDisplay();$('noticeExtraLinks').replaceChildren();chosen.clear();if(MOD==='BinhChon'){$('pollOptions').replaceChildren();addOption($('pollOptions'));addOption($('pollOptions'))}if(MOD==='KhaoSat'){$('questions').replaceChildren();addQuestion()}renderPeople();status('Đã xóa nội dung trên form; bản nháp lưu trước đó không bị xóa.')}
-let noticeSending=false;
+let noticeSending=false,pilotReviewed=null;
+function pilotFingerprint(d){return JSON.stringify([d.noticeKind,d.noticeMode,d.fields,[...d.recipients].sort()]);}
 function renderNoticeHistory(){const n=$('noticeHistory');if(n)n.textContent='Bản thử nghiệm không ghi lịch sử phát hành.';}
 async function publish(){
+ if(noticeSending)return;
+ const button=$('publishBtn');noticeSending=true;button.disabled=true;
  try{
   noticeAuth();
-  const d=validate(collect(),true);
-  const snapshot=window.HVA_EDOS_AUTO03.council(groups);
-  if(JSON.stringify([...d.recipients].sort())!==JSON.stringify(snapshot.ids))throw Error('Phạm vi thử nghiệm phải đúng toàn Hội đồng.');
+  const d=validate(collect(),true),review=pilotReviewed;
+  const valid=()=>review&&review===pilotReviewed&&review.session===token()&&review.modeSeq===noticeModeSeq&&review.readSeq===hvaKhoReadSeq&&review.command===$('aiPrompt').value.trim()&&review.docId===hvaKhoSource?.id&&review.fingerprint===pilotFingerprint(collect());
+  if(!valid())throw Error('Phương án chưa duyệt hoặc đã thay đổi. Duyệt lại dự thảo và chọn toàn Hội đồng.');
+  const id=noticeEdosId(d.fields.link);
+  if(!id||id!==review.docId||d.noticeKind!=='DEPLOY')throw Error('Văn bản không đúng hồ sơ đã duyệt.');
+  const pending=await hvaKhoReadPending(true);if(!valid())throw Error('Phiên hoặc phương án đã thay đổi.');
+  const doc=pending.find(x=>x.id===id);if(!doc)throw Error('Văn bản không còn trong danh sách chưa triển khai.');
+  noticeKhoMetadataCheck(d,doc);
+  const fresh=await window.HVAPersonnel.buildGroups();if(!valid())throw Error('Phiên hoặc phương án đã thay đổi.');
+  const snapshot=window.HVA_EDOS_AUTO03.council(fresh);
+  if(JSON.stringify([...d.recipients].sort())!==JSON.stringify(snapshot.ids))throw Error('Danh sách Hội đồng đã thay đổi hoặc không đúng phạm vi.');
   preview();
-  status('MÔ PHỎNG: '+d.recipients.length+' người nhận. Không phát hành, không ghi CSDL, không gửi Push.');
+  status('MÔ PHỎNG: '+d.recipients.length+' người nhận; đã đối chiếu lại Kho và Hội đồng. Không phát hành, không ghi CSDL, không gửi Push.');
  }catch(e){status('MÔ PHỎNG CHƯA ĐẠT: '+String(e.message||e));}
+ finally{noticeSending=false;button.disabled=false;}
 }
 function voice(){if(voiceWanted){voiceWanted=false;try{rec?.stop()}catch(_){}$('voiceBtn').textContent='🎙 NHẬP BẰNG GIỌNG NÓI';return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return status('Trình duyệt chưa hỗ trợ nhận dạng giọng nói.');rec=new SR();rec.lang='vi-VN';rec.continuous=true;rec.interimResults=false;voiceWanted=true;$('voiceBtn').textContent='■ DỪNG GHI ÂM';rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;let t=e.results[i][0].transcript.trim();const stop=/(?:^|[\s,;.!?])hết[\s.!?]*$/iu.test(t);if(stop)t=t.replace(/(?:^|[\s,;.!?])hết[\s.!?]*$/iu,'').trim();if(t)$('aiPrompt').value+=($('aiPrompt').value?' ':'')+t;if(stop)voice()}};rec.onend=()=>{if(voiceWanted){voiceWanted=false;$('voiceBtn').textContent='🎙 NHẬP BẰNG GIỌNG NÓI';status('Micro đã ngắt; bấm để ghi tiếp.')}};rec.onerror=e=>status('Micro: '+e.error);try{rec.start();status('Đang nghe tiếng Việt; nói “Hết” để dừng.')}catch(e){voiceWanted=false;status(e.message)}}
 function cleanJSON(t){const s=String(t||'').replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<=a)throw Error('AI không trả về JSON biểu mẫu.');return JSON.parse(s.slice(a,b+1))}
@@ -1373,7 +1385,7 @@ async function ai(){
       if(!valid())return;
       groups=fresh;people=new Map();for(const g of groups)for(const p of allMembers(g))if(!people.has(p.username))people.set(p.username,p);
       chosen.clear();for(const p of allMembers(c.group))setMember(p,true);
-      renderPeople();applyAI();status('Đã điền dự thảo và chọn '+chosen.size+' tài khoản Hội đồng. Thầy kiểm tra lần cuối rồi bấm KIỂM TRA MÔ PHỎNG. KHÔNG GỬI.');
+      renderPeople();applyAI();pilotReviewed={session:autoSession,docId:hvaKhoSource.id,modeSeq:noticeModeSeq,readSeq:hvaKhoReadSeq,command:prompt,fingerprint:pilotFingerprint(collect())};status('Đã điền dự thảo và chọn '+chosen.size+' tài khoản Hội đồng. Thầy kiểm tra lần cuối rồi bấm KIỂM TRA MÔ PHỎNG. KHÔNG GỬI.');
      }catch(e){status('AUTO03: '+String(e.message||e));}finally{btn.disabled=false;}
     };
    }
@@ -1451,6 +1463,6 @@ async function hvaCopyText(kind){
 function noticeSetAssistantOpen(open){const panel=$('noticeAssistantPanel'),button=$('noticeAssistantToggle');panel.hidden=!open;button.setAttribute('aria-expanded',String(open));$('noticeAssistantChevron').className=open?'bi bi-chevron-up':'bi bi-chevron-down';}
 function noticeInitAssistant(){const button=$('noticeAssistantToggle');noticeSetAssistantOpen(false);button.addEventListener('click',()=>noticeSetAssistantOpen($('noticeAssistantPanel').hidden));}
 function init(){try{noticeAuth();}catch(e){document.body.replaceChildren(Object.assign(document.createElement('p'),{textContent:e.message}));return;}noticeKindUI();$('noticeKindMessage').onclick=()=>noticeSetKind('MESSAGE');$('noticeKindDeploy').onclick=()=>noticeSetKind('DEPLOY');noticeInitAssistant();noticeSetAssistantOpen(true);$('aiPrompt').placeholder='Triển khai cho thầy VB 6948';document.querySelectorAll('input[name="noticeMode"]').forEach(n=>n.addEventListener('change',()=>{noticeModeSeq++;proposal=null;$('applyAI').disabled=true;$('aiResult').textContent='Dự thảo AI sẽ xuất hiện ở đây để kiểm tra.';$('hvaAdviceBlock').hidden=true;$('noticeFormHint').textContent='Hình thức đã thay đổi. Tạo dự thảo mới.';noticeDirectUI();}));noticeInitVN();userInit();renderNoticeHistory();hvaVipInitAttach();$('hvaCopyAllBtn').onclick=()=>hvaCopyText('all');$('hvaCopyAdviceBtn').onclick=()=>hvaCopyText('advice');$('hvaCopyDraftBtn').onclick=()=>hvaCopyText('draft');$('loadPeople').onclick=loadPeople;$('peopleSearch').oninput=renderPeople;$('clearPeople').onclick=()=>{chosen.clear();renderPeople()};$('saveBtn').onclick=save;$('restoreBtn').onclick=restore;$('clearBtn').onclick=reset;$('previewBtn').onclick=preview;$('publishBtn').onclick=publish;$('closePreview').onclick=()=>$('previewModal').classList.remove('open');$('printBtn').onclick=()=>window.print();$('voiceBtn').onclick=voice;$('aiBtn').onclick=ai;$('applyAI').onclick=applyAI;if(MOD==='BinhChon'){addOption($('pollOptions'));addOption($('pollOptions'));$('addPollOption').onclick=()=>addOption($('pollOptions'))}if(MOD==='KhaoSat'){addQuestion();$('addQuestion').onclick=()=>addQuestion()}renderPeople();if(window.HVAPersonnel?.buildGroups)loadPeople();else status('Chưa tìm thấy HVA_Personnel.js; cần giữ file dùng chung đang PASS.');}
-document.addEventListener('DOMContentLoaded',init);window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key)){hvaKhoInvalidateCache();if($('hvaKhoDialog').open)$('hvaKhoDialog').close();userInit();}});window.addEventListener('pageshow',userInit);
+document.addEventListener('DOMContentLoaded',init);window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key)){pilotReviewed=null;proposal=null;hvaKhoInvalidateCache();if($('hvaKhoDialog').open)$('hvaKhoDialog').close();userInit();}});window.addEventListener('pageshow',userInit);
 })();
 </script><script defer src="./HVA_EDOS_Header_Connectivity.js?v=20261125-1"></script><dialog id="noticeSendDialog" aria-labelledby="noticeSendTitle"><div class="notice-send-brand"><span>HVA-</span><b>EDOS</b></div><div class="notice-send-body"><h2 id="noticeSendTitle">XÁC NHẬN TRIỂN KHAI</h2><p id="noticeSendCount"></p><div class="notice-send-actions"><button type="button" class="btn pale" id="noticeSendCancel">HỦY</button><button type="button" class="btn" id="noticeSendConfirm">XÁC NHẬN GỬI</button></div></div></dialog></body></html>
