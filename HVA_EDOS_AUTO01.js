@@ -1,0 +1,5 @@
+/* EDOS-AUTO01 R1 — nhận diện lệnh và đối chiếu số hiệu; không có thao tác ghi hoặc phát hành. */
+function auto01Norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toUpperCase().trim().replace(/\s+/g,' ');}
+function auto01Parse(v){const s=auto01Norm(v).replace(/[.!?]+$/,'').trim();const m=s.match(/^TRIEN KHAI(?: CHO THAY| CHO CO| GIUP THAY| GIUP CO)? (?:VAN BAN|VB|CONG VAN|CV)(?: SO)? (\d{1,8}(?:\s*\/\s*[A-Z0-9]+(?:[-&.][A-Z0-9]+)*)?)$/);return m?m[1].replace(/\s+/g,''):null;}
+function auto01Resolve(command,docs){const code=auto01Parse(command);if(!code)return {state:'UNRECOGNIZED',matches:[]};const matches=docs.filter(d=>d&&d.group==='DEN'&&typeof d.id==='string'&&d.id&&typeof d.soHieu==='string').filter(d=>{const n=auto01Norm(d.soHieu).replace(/\s+/g,'');return code.includes('/')?n===code:n===code||n.startsWith(code+'/');});return {state:matches.length===1?'UNIQUE':matches.length?'AMBIGUOUS':'NOT_FOUND',code,matches};}
+window.HVA_EDOS_AUTO01=Object.freeze({parse:auto01Parse,resolve:auto01Resolve});
