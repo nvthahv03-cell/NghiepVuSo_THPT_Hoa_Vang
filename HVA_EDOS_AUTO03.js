@@ -29,5 +29,6 @@ function auto03Preview(items,groups){
  }
  return {dates,targets,distinctDates:[...new Set(dates.map(x=>x.date))],requiresReview:true};
 }
-window.HVA_EDOS_AUTO03=Object.freeze({preview:auto03Preview});
+function council(groups){if(!Array.isArray(groups))throw Error('Danh mục nhân sự không hợp lệ.');const list=groups.filter(g=>g?.kind==='COUNCIL');if(list.length!==1||!Array.isArray(list[0].members)||!list[0].members.length)throw Error('Không xác minh được nhóm Hội đồng duy nhất.');const ids=new Set();for(const p of list[0].members){const id=String(p?.username||'').trim();if(!id||ids.has(id))throw Error('Danh sách Hội đồng thiếu hoặc trùng tài khoản.');ids.add(id);}return {group:list[0],ids:[...ids].sort()};}
+window.HVA_EDOS_AUTO03=Object.freeze({preview:auto03Preview,council});
 })();
