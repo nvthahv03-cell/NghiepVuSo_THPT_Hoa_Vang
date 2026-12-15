@@ -3031,6 +3031,7 @@ body>.shell{width:min(1180px,calc(100% - 12px))!important;min-width:0!important;
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
 <script src="./HVA_EDOS_AUTO01.js?v=20261215-r2"></script>
+<script src="./HVA_AI_TKB_R1.js?v=20261216-r1"></script>
 <script id="nvs-ai-v1-js">(()=>{'use strict';
 const contextSelect=document.getElementById('nvsAiContext'),identity=document.getElementById('nvsAiIdentity');
 const overlay=document.getElementById('nvsAiOverlay'),ask=document.getElementById('nvsAiAsk'),question=document.getElementById('nvsAiQuestion'),out=document.getElementById('nvsAiOutput'),status=document.getElementById('nvsAiStatus');let previous=null;
@@ -3096,6 +3097,32 @@ if(!attached){
    showAnswer('**'+ticker+'**\n\nNguồn: Lịch ngày và tuần học trên trang chủ EDOS (theo cấu hình lịch hiện hành).');
    copyBtn.textContent='⧉ Sao chép';copyBtn.classList.remove('copied');status.textContent='Tra cứu trực tiếp EDOS — không sử dụng AI.';return;
   }
+ }
+}
+// AI TKB R1 — owner pilot. Read timetable payload; never guess missing lessons.
+if(!attached){
+ const u=currentUser(),who=String(u.hoTen||u.hoten||u.fullName||u.hoVaTen||u.name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');
+ const engine=window.HVA_AI_TKB_R1,p=engine?.parse(prompt);
+ if(who==='nguyễn văn thà'&&p){
+  ask.disabled=true;status.textContent='Đang đối chiếu giáo viên và TKB nền EDOS...';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const r=await fetch('./TKB_TraCuu.html',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('Không tải được TKB.');
+   const source=await r.text(),encoded=source.match(/\b(?:const|let|var)\s+payload\s*=\s*'([A-Za-z0-9+/=]+)'/)?.[1];
+   if(!encoded||typeof DecompressionStream!=='function')throw Error('Không đọc được định dạng TKB.');
+   const db=JSON.parse(await new Response(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+   if(String(NVS_localStore.getItem('hvaSessionToken')||NVS_sessionStore.getItem('hvaSessionToken')||'').trim()!==token)return;
+   const x=engine.resolve(prompt,db,new Date()),esc=v=>String(v||'—').replace(/[|\r\n]/g,' ');
+   if(x.state==='FOUND'){
+    const when=x.date?x.date.split('-').reverse().join('/')+' · '+(x.day==='Chủ nhật'?'Chủ nhật':'Thứ '+x.day):'Thứ '+x.day;
+    const lines=['**TKB nền – '+esc(x.name)+' – '+when+'**','',x.rows.length?'Có '+x.rows.length+' tiết trong TKB nền.':'Không có tiết trong TKB nền ở phạm vi hỏi; chưa thể kết luận nghỉ.'];
+    if(x.rows.length)lines.push('','| Buổi | Tiết | Lớp | Môn |','|---|---|---|---|',...x.rows.map(t=>'| '+esc(t.session)+' | '+t.period+' | '+esc(t.className)+' | '+esc(t.subject)+' |'));
+    lines.push('','Nguồn: Lịch – TKB, lần 2 áp dụng 02/11/2026. Chưa đối chiếu dạy bù, dạy thay, đổi/mượn tiết, lịch nghỉ, kiểm tra và các bảng TKB bổ sung GDTC/GDQP&AN. Không xác nhận lịch thực tế theo ngày.');showAnswer(lines.join('\n'));
+   }else if(x.state==='AMBIGUOUS'||x.state==='SUBJECT_UNVERIFIED')showAnswer('Chưa xác định duy nhất giáo viên và môn từ TKB nền. Vui lòng nêu họ tên đầy đủ. Kết quả đối chiếu: '+(x.names||[]).map(esc).join('; ')+'.');
+   else showAnswer('Chưa xác minh được giáo viên từ TKB nền EDOS. Không suy đoán lịch dạy.');
+   copyBtn.textContent='⧉ Sao chép';copyBtn.classList.remove('copied');status.textContent='Tra cứu TKB nền trực tiếp — không sử dụng AI.';
+  }catch(e){showAnswer('Chưa truy xuất được TKB từ EDOS. Không suy đoán.');status.textContent='AI TKB R1: '+String(e.message||e);}
+  finally{clearTimeout(timer);ask.disabled=false}return;
  }
 }
 // AI40 R3 multi-domain: send natural-language requests to the server-side planner.
