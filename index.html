@@ -1177,7 +1177,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
 (function(){
  'use strict';
  const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
- let busy=false,epoch=0,expires=0,owner='',approvedToken='',unavailableToken='',message='Chỉ dành cho tài khoản được Backend cho phép kiểm thử.';
+ let busy=false,epoch=0,expires=0,owner='',approvedToken='',unavailableToken='',manualError='',message='Chỉ dành cho tài khoản được Backend cho phép kiểm thử.';
  const supported=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
  const token=()=>{try{return typeof authToken==='function'?authToken():''}catch(_){return ''}};
  const valid=(t,e)=>!!t&&token()===t&&epoch===e;
@@ -1185,7 +1185,8 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
  function deviceRowState(){
   const t=token();
   if(busy)return {kind:'pending',icon:'⏳',title:'ĐANG XỬ LÝ NHẬN THÔNG BÁO',note:'Vui lòng chờ EDOS xác nhận.'};
-  if(t&&unavailableToken===t)return {kind:'pending',icon:'ℹ️',title:'NHẬN THÔNG BÁO TRÊN THIẾT BỊ',note:'Tài khoản chưa được mở quyền kiểm thử.'};
+  if(t&&manualError)return {kind:'warning',icon:'⚠️',title:'CHƯA BẬT ĐƯỢC THÔNG BÁO',note:manualError};
+   if(t&&unavailableToken===t)return {kind:'pending',icon:'ℹ️',title:'NHẬN THÔNG BÁO TRÊN THIẾT BỊ',note:'Tài khoản chưa được mở quyền kiểm thử.'};
   if(t&&owner===t&&expires>Date.now()&&Notification.permission==='granted')return {kind:'active',icon:'✓',title:'ĐÃ BẬT NHẬN THÔNG BÁO',note:'Đã đăng ký nhận thử HVA-EDOS. Bấm để quản lý.'};
   const p=preference();
   const expired=(expires>0&&expires<=Date.now())||(Number(p.activeUntil)>0&&Number(p.activeUntil)<=Date.now());
@@ -1209,7 +1210,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   if(expires&&expires<=Date.now()){expires=0;message='Thời gian nhận thử đã hết. Bấm bật để đăng ký lại.';}
   if(mobile()&&typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function'){
    const state=deviceRowState();
-   return '<div class="edos-push-pilot-setting edos-push-device-card" data-edos-device-card="'+state.kind+'"><button type="button" class="edos-push-open" data-edos-push-open aria-haspopup="dialog"><span class="edos-push-device-icon" data-edos-device-icon aria-hidden="true">'+state.icon+'</span><strong data-edos-device-title>'+state.title+'</strong><i class="bi bi-chevron-right" aria-hidden="true"></i></button><p class="edos-push-open-status" data-edos-device-note role="status">'+state.note+'</p></div>';
+   return '<div class="edos-push-pilot-setting edos-push-device-card" data-edos-device-card="'+state.kind+'"><button type="button" class="edos-push-open" data-edos-push-open aria-haspopup="dialog"><span class="edos-push-device-icon" data-edos-device-icon aria-hidden="true">'+state.icon+'</span><strong data-edos-device-title>'+state.title+'</strong><i class="bi bi-chevron-right" aria-hidden="true"></i></button><p class="edos-push-open-status" data-edos-device-note role="status">'+String(state.note).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</p></div>';
   }
   return '<details class="edos-push-pilot-setting" '+(busy||document.querySelector('.edos-push-pilot-setting')?.open?'open':'')+'><summary><i class="bi bi-phone" aria-hidden="true"></i> Nhận thông báo trên thiết bị <span>Kiểm thử</span></summary><div class="edos-push-controls"><p>Cho phép EDOS báo tin khi không mở ứng dụng. Giai đoạn kiểm thử: 60 phút, chỉ tài khoản được phép.</p><div class="edos-push-actions"><button type="button" data-edos-push-action="enable" '+(busy?'disabled':'')+'>BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-push-action="disable" '+(busy?'disabled':'')+'>TẮT NHẬN</button></div><p data-edos-push-status role="status"></p></div></details>';
  }
@@ -1227,7 +1228,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
   finally{clearTimeout(timer);}
  }
  async function enable(t,e,permissionPromise){
-  const p=await permissionPromise;guard(t,e);if(p!=='granted')throw Error('Chưa cấp quyền thông báo. Kiểm tra cài đặt trình duyệt.');
+  const p=await permissionPromise;guard(t,e);if(p!=='granted')throw Error('Chưa cấp quyền thông báo. Vào Cài đặt điện thoại hoặc trình duyệt, cho phép thông báo HVA–EDOS rồi thử lại.');
   const d=await post('edosPushPilotStatus',{},t);guard(t,e);
   if(d.version!=='EDOS_PUSH_PILOT_1'||d.enabled!==true||d.autoAvailable!==true||!(/^[A-Za-z0-9_-]{87}$/.test(d.publicKey||'')))throw Error('Backend chưa cho phép nhận tự động với tài khoản này.');
   const r=await reg();guard(t,e);
@@ -1239,7 +1240,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
    guard(t,e);attempted=true;
    const response=await post('edosPushPilotRegister',{subscription:sub.toJSON(),auto:true},t);
    guard(t,e);if(response.autoEnabled!==true)throw Error('Backend chưa bật nhận tự động.');
-   owner=t;unavailableToken='';expires=Date.now()+3600000;savePreference({accepted:true,activeUntil:expires,endpoint:sub.endpoint});closeInvite();status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
+   owner=t;unavailableToken='';manualError='';expires=Date.now()+3600000;savePreference({accepted:true,activeUntil:expires,endpoint:sub.endpoint});closeInvite();status('Backend xác nhận đăng ký nhận thử trong 60 phút. Chưa xác nhận thông báo đã đến thiết bị.');
   }catch(err){
    if(created||!valid(t,e)){try{await sub.unsubscribe()}catch(_){}}
    if(attempted&&!valid(t,e)){try{await post('edosPushPilotUnregister',{endpoint:sub.endpoint},t,4000)}catch(_){}}
@@ -1355,7 +1356,7 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
  }
  async function openManualInvite(){
   const t=token();if(!t||logoutToken===t||!supported()||busy||invite)return;
-  const e=++epoch;busy=true;status('Đang kiểm tra quyền nhận thông báo…');
+  const e=++epoch;busy=true;manualError='';status('Đang kiểm tra quyền nhận thông báo…');
   try{
    const d=await post('edosPushPilotStatus',{},t);guard(t,e);
    if(d.version!=='EDOS_PUSH_PILOT_1'||d.enabled!==true||d.autoAvailable!==true||!(/^[A-Za-z0-9_-]{87}$/.test(d.publicKey||''))){unavailableToken=t;owner='';expires=0;throw Error('Backend chưa cho phép nhận thông báo tự động với tài khoản này.');}
@@ -1368,12 +1369,12 @@ body .nvs-ai-answer-head .hva-edos-assistant-mascot{width:37px;height:37px;flex:
    }
    status(owner===t&&expires>Date.now()&&Notification.permission==='granted'?'Đang bật nhận thử trên thiết bị.':'Chỉ dành cho tài khoản được Backend cho phép kiểm thử.');
    if(logoutToken!==t&&!document.querySelector('dialog[open]'))showInvite(t,false,true);
-  }catch(err){if(valid(t,e))status(String(err.message||err).slice(0,200));}
+  }catch(err){if(valid(t,e)){manualError=err.name==='AbortError'?'Máy chủ phản hồi quá thời gian. Bấm để thử lại.':String(err.message||err).slice(0,200);status(manualError);}}
   finally{busy=false;paint();}
  }
- document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-edos-push-open]'))openManualInvite();});
+ document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-edos-device-card]'))openManualInvite();});
  function refresh(){paint();checkInvite();}
- function invalidate(){++epoch;owner='';expires=0;approvedToken='';unavailableToken='';closeInvite();checkedToken='';nextCheck=0;inviteDeferred=0;}
+ function invalidate(){++epoch;owner='';expires=0;approvedToken='';unavailableToken='';manualError='';closeInvite();checkedToken='';nextCheck=0;inviteDeferred=0;}
  window.addEventListener('nvs:login-success',()=>{logoutToken='';refresh()});
  window.addEventListener('pageshow',refresh);
  window.addEventListener('load',refresh);
