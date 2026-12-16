@@ -876,7 +876,7 @@ html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon {
  display:grid; place-items:center; flex:none; width:var(--gate-icon-size); height:var(--gate-icon-size);
  margin:0; border:2px solid #fff; border-radius:50%; color:#fff;
  background:rgba(6,56,120,.36); box-shadow:0 2px 8px rgba(0,25,70,.22);
- transition:transform 120ms ease-out, border-color 90ms ease-out;
+ transition:transform 90ms ease-out;
 }
 html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i,
 html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i::before {
@@ -900,8 +900,9 @@ html body main.shell .nvs-chooser .nvs-gate-wrap > span {display:none}
  html body main.shell .nvs-chooser .nvs-gate:hover > .nvs-gate-icon{background:rgba(255,255,255,.13)}
 }
 /* Chỉ vòng tròn nhún và đổi viền khi chạm hoặc nhận focus bàn phím. */
-html body main.shell .nvs-chooser .nvs-gate:active > .nvs-gate-icon {
- transform:scale(.965); border-color:#FF9B25;
+html body main.shell .nvs-chooser .nvs-gate:active > .nvs-gate-icon,
+html body main.shell .nvs-chooser .nvs-gate.is-gate-pressed > .nvs-gate-icon {
+ transform:scale(.94); border-color:#FF9B25;
 }
 html body main.shell .nvs-chooser .nvs-gate:focus-visible {
  outline:2px solid #FF9B25; outline-offset:2px;
@@ -909,7 +910,8 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible {
 html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {border-color:#FF9B25}
 @media(prefers-reduced-motion:reduce){
  html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon{transition:none}
- html body main.shell .nvs-chooser .nvs-gate:active > .nvs-gate-icon{transform:none}
+ html body main.shell .nvs-chooser .nvs-gate:active > .nvs-gate-icon,
+ html body main.shell .nvs-chooser .nvs-gate.is-gate-pressed > .nvs-gate-icon{transform:none}
 }
 @media(min-width:900px){
  html body main.shell .nvs-chooser .nvs-two-gates{
@@ -4855,5 +4857,54 @@ html body .edos-ai-compact #edosV35Mic>span{color:#fff!important}
 }
 @media(max-width:330px){html body .hva-pro-header-inner>.hva-pro-brand .hva-pro-school{font-size:15px!important}}
 </style>
+<script id="hva-gate-press-feedback-20261216">
+(function(){
+ 'use strict';
+ const gates=[...document.querySelectorAll('main.shell .nvs-two-gates > .nvs-gate-wrap > a.nvs-gate')];
+ let pressed=null,pending=null,releaseTimer=0,activationTimer=0;
+ function clearPress(){
+  clearTimeout(releaseTimer);
+  if(pressed)pressed.classList.remove('is-gate-pressed');
+  pressed=null;
+ }
+ function press(gate){
+  clearPress();
+  pressed=gate;gate.classList.add('is-gate-pressed');
+ }
+ function releaseSoon(){
+  clearTimeout(releaseTimer);
+  releaseTimer=setTimeout(clearPress,180);
+ }
+ function reset(){
+  clearTimeout(activationTimer);
+  pending=null;clearPress();
+ }
+ for(const gate of gates){
+  gate.addEventListener('pointerdown',e=>{
+   if(e.isPrimary!==false&&e.button===0&&!pending)press(gate);
+  },{passive:true});
+  gate.addEventListener('click',e=>{
+   // Keep modifier keys, keyboard, synthetic replay and already-blocked clicks unchanged.
+   if(!e.isTrusted||e.defaultPrevented||e.detail===0||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   if(gate.target&&gate.target!=='_self'||gate.hasAttribute('download'))return;
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   if(pending)return;
+   press(gate);pending=gate;
+   activationTimer=setTimeout(()=>{
+    const next=pending;pending=null;
+    // Reuse the original link; the existing document capture permission guard runs again.
+    if(next&&next.isConnected&&!next.hidden&&next.getAttribute('aria-hidden')!=='true')next.click();
+    releaseSoon();
+   },140);
+  },true);
+ }
+ document.addEventListener('pointerup',()=>{if(!pending&&pressed)releaseSoon()},{passive:true});
+ document.addEventListener('pointercancel',()=>{if(!pending)clearPress()},{passive:true});
+ window.addEventListener('pagehide',reset);
+ window.addEventListener('pageshow',reset);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+})();
+</script>
 </body>
 </html>
