@@ -2,9 +2,10 @@
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 function edosPushOptions(id,test){
- return {body:test?'Đây là thông báo kiểm thử trên thiết bị, không phải thông báo từ máy chủ.':'Thầy/cô có thông báo mới. Mở HVA-EDOS để xem nội dung.',
+ const personal=id.startsWith('note-');
+ return {body:personal?'Đến giờ nhắc việc. Mở Lịch của tôi để xem.':test?'Đây là thông báo kiểm thử trên thiết bị, không phải thông báo từ máy chủ.':'Thầy/cô có thông báo mới. Mở HVA-EDOS để xem nội dung.',
  icon:new URL('./android-chrome-192x192.png',self.registration.scope).href,
- tag:'edos-'+id,data:{kind:'EDOS_PUSH_V1',test:!!test},renotify:false};
+ tag:'edos-'+id,data:{kind:'EDOS_PUSH_V1',personal,test:!!test},renotify:false};
 }
 self.addEventListener('push',e=>{
  e.waitUntil((async()=>{
@@ -17,6 +18,7 @@ self.addEventListener('notificationclick',e=>{
  if(e.notification.data?.kind!=='EDOS_PUSH_V1')return;
  e.notification.close();
  e.waitUntil((async()=>{
+  if(e.notification.data.personal){await self.clients.openWindow(new URL('./LichCongTac.html?view=personal&from=homecalendar',self.registration.scope).href);return;}
   const target=new URL('./index.html',self.registration.scope).href;
   const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const client=list.find(c=>c.url.split(/[?#]/)[0]===target);

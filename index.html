@@ -1133,7 +1133,7 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {bord
   inviteToken=t;invite.dataset.warning=warning?'1':'0';invite.dataset.manual=manual?'1':'0';
   invite.innerHTML='<header>HVA-<span>EDOS</span></header><div class="edos-push-invite-body">'+
    (warning?'<svg class="edos-push-warning" viewBox="0 0 100 90" aria-hidden="true"><path d="M43 10 Q50 -1 57 10 L96 76 Q101 86 89 86 L11 86 Q-1 86 4 76Z" fill="#FFD43B" stroke="#E5AC00" stroke-width="2"/><path d="M50 29 L50 54" stroke="#222" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="69" r="5" fill="#222"/></svg><h2 id="edosPushInviteTitle" class="edos-push-warning-title">CẢNH BÁO</h2><p>Nếu không bật nhận thông báo trên thiết bị, thầy/cô có thể bỏ lỡ các thông báo quan trọng, văn bản triển khai, nhiệm vụ được giao và thời hạn thực hiện công việc từ nhà trường.</p><p class="edos-push-recommend">HVA-EDOS khuyến nghị thầy/cô bật nhận thông báo để không bỏ lỡ thông tin công vụ.</p>':'<svg class="edos-push-bell" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 12 Q26 12 26 38 L26 52 L17 63 Q50 70 83 63 L74 52 L74 38 Q74 12 50 12Z" fill="#FF9B25"/><circle cx="50" cy="10" r="5" fill="#FF9B25"/><path d="M42 69 Q50 83 58 69Z" fill="#FF9B25"/></svg><h2 id="edosPushInviteTitle">BẬT NHẬN THÔNG BÁO</h2><p>Thầy/cô vui lòng bật nhận thông báo trên thiết bị để kịp thời tiếp nhận thông tin và nhiệm vụ từ nhà trường, ngay cả khi không mở HVA-EDOS.</p>')+
-   '<p class="edos-push-pilot-note">Chế độ kiểm thử: nhận thông báo trong 60 phút.</p><button type="button" data-edos-push-action="enable">BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-invite-choice="'+(warning?'defer':'later')+'">'+(warning?'TÔI ĐÃ HIỂU, ĐỂ SAU':'ĐỂ SAU')+'</button><p data-edos-push-status role="status"></p></div>';
+   '<p class="edos-push-pilot-note">Thông báo công vụ thử trong 60 phút. Nếu đăng ký lại, hãy bật lại nhắc riêng trong Ghi chú.</p><button type="button" data-edos-push-action="enable">BẬT NHẬN THÔNG BÁO</button><button type="button" data-edos-invite-choice="'+(warning?'defer':'later')+'">'+(warning?'TÔI ĐÃ HIỂU, ĐỂ SAU':'ĐỂ SAU')+'</button><p data-edos-push-status role="status"></p></div>';
   // The original invitation and warning remain unchanged for automatic display.
   // A manually opened dialog also retains the device's existing off control.
   if(manual&&!warning){
@@ -4426,7 +4426,7 @@ window.NVS_PasswordUI={open,refresh};setTimeout(refresh,500);
 <label>Mức độ<select name="mucDo" required><option value="BINH_THUONG">Bình thường</option><option value="CAN_XU_LY">Cần xử lý</option><option value="KHAN">Khẩn</option></select></label>
 <div id="nvsFeedbackStatus" role="status" aria-live="polite"></div><button id="nvsFeedbackSend" type="submit">Gửi góp ý đến Quản trị</button>
 </form></section></div>
-<script defer src="./HVA_EDOS_PersonalNotes_R1.js?v=20261216-r2"></script>
+<script defer src="./HVA_EDOS_PersonalNotes_R1.js?v=20261216-r3"></script>
 <script id="nvs-personal-hub-script">(function(){'use strict';
 const $=id=>document.getElementById(id),hub=$('nvsPersonalHub'),lookup=$('nvsPersonalLookupModal'),feedback=$('nvsFeedbackModal'),form=$('nvsFeedbackForm'),status=$('nvsFeedbackStatus');
 const display=(x,on)=>{x.hidden=!on;};let sending=false;
