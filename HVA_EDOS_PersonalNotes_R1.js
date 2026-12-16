@@ -14,7 +14,7 @@ async function deviceEndpoint(){
 function reminderAt(v){return Date.parse((v.due||v.date)+'T'+v.calendarTime+':00+07:00')-60000*v.calendarReminder;}
 function whenVN(t){return new Date(t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});}
 async function toggleReminder(enable){
- if(!ready||busy||!active())return;
+ if(!device||busy||!active())return;
  const seq=serial;lock(true);
  try{
  const ep=await deviceEndpoint();
@@ -24,6 +24,7 @@ async function toggleReminder(enable){
  }catch(e){if(active()&&seq===serial)status(e.message,true);}
  finally{if(active()&&seq===serial)lock(false);}
 }
+let pending=null,writeEpoch=0;
 let dialog,token='',notes=[],draft=null,newImages=[],ready=false,ocr=false,busy=false,serial=0,speech=null,objectUrls=[],sessionWatch=null;
 function session(){
  for(const s of [window.NVS_localStore,window.NVS_sessionStore])try{const t=s.getItem('hvaSessionToken'),exp=Number(s.getItem('hvaSessionExpiresAt'));if(t&&exp>Date.now())return t;}catch(_){}
@@ -46,9 +47,9 @@ async function post(payload,options={}){
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
 function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;}
 function urlsClear(){objectUrls.forEach(x=>URL.revokeObjectURL(x));objectUrls=[];}
-function reset(){device=null;endpoint='';clearInterval(sessionWatch);sessionWatch=null;serial++;if(speech)try{speech.abort();}catch(_){}speech=null;urlsClear();notes=[];draft=null;newImages=[];ready=false;ocr=false;busy=false;token='';if(dialog){dialog.querySelectorAll('input,textarea').forEach(x=>{x.value='';});$('pnList').replaceChildren();$('pnImages').replaceChildren();$('pnPeople').replaceChildren();$('pnCandidates').replaceChildren();$('pnStatus').textContent='';$('pnResult').textContent='';}}
+function reset(){pending=null;device=null;endpoint='';clearInterval(sessionWatch);sessionWatch=null;serial++;if(speech)try{speech.abort();}catch(_){}speech=null;urlsClear();notes=[];draft=null;newImages=[];ready=false;ocr=false;busy=false;token='';if(dialog){dialog.querySelectorAll('input,textarea').forEach(x=>{x.value='';});$('pnList').replaceChildren();$('pnImages').replaceChildren();$('pnPeople').replaceChildren();$('pnCandidates').replaceChildren();$('pnStatus').textContent='';$('pnResult').textContent='';}}
 function close(force=false){if(!force&&busy)return;if(!force&&draft&&dirty()&&!confirm('Đóng và bỏ thay đổi chưa lưu?'))return;dialog.close();reset();}
-function lock(on){busy=on;dialog.querySelectorAll('button,input,textarea,select').forEach(x=>{x.disabled=on;});if(!on){$('pnSave').disabled=!ready;$('pnOcr').disabled=!ready||!ocr||!newImages.length; $('pnDelete').disabled=!ready||!draft?.rev;}}
+function lock(on){busy=on;dialog.querySelectorAll('button,input,textarea,select').forEach(x=>{x.disabled=on;});if(!on){$('pnSave').disabled=!ready&&!!draft?.rev;$('pnOcr').disabled=!ready||!ocr||!newImages.length; $('pnDelete').disabled=!ready||!draft?.rev;}}
 function dirty(){if(!draft)return false;const v=read();return newImages.length>0||JSON.stringify(v)!==draft.baseline;}
 function makeDialog(){
  if(dialog)return;
@@ -56,7 +57,7 @@ function makeDialog(){
  '#edosNotesDialog{box-sizing:border-box;width:min(580px,calc(100vw - 20px));max-height:92dvh;overflow:auto;border:1px solid #d0dfef;border-radius:18px;background:#fff;color:#153856;padding:18px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 60px #001d3c66}#edosNotesDialog #pnSave{width:100%;min-height:46px}#edosNotesDialog summary{cursor:pointer;padding:9px 0;color:#14569a;font-weight:600}#edosNotesDialog #pnStatus:empty,#edosNotesDialog #pnImages:empty{display:none}#edosNotesDialog #pnContent{font-size:16px;font-weight:400;min-height:112px}#edosNotesDialog #pnCalendarFields label:last-child{grid-column:1/-1}#edosNotesDialog .pn-stack{min-width:0;grid-template-columns:minmax(0,1fr)}#edosNotesDialog::backdrop{background:#082545b5}#edosNotesDialog *{box-sizing:border-box}#edosNotesDialog [hidden]{display:none!important}#edosNotesDialog header,#edosNotesDialog .pn-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#edosNotesDialog header{justify-content:space-between;margin-bottom:12px}#edosNotesDialog h2{margin:0;color:#075cad;font-size:21px}#edosNotesDialog button{min-height:42px;border:1px solid #c7d9e9;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#f0f7ff;color:#135689;cursor:pointer}#edosNotesDialog button:active{transform:scale(.97);border-color:#ff9b25}#edosNotesDialog button:disabled{opacity:.5;cursor:not-allowed}#edosNotesDialog .pn-primary{background:#1c6bff;color:#fff;border-color:#1c6bff}#edosNotesDialog .pn-danger{color:#a52b35;background:#fff4f4}#edosNotesDialog label{display:grid;gap:4px;font-weight:650}#edosNotesDialog input:not([type=checkbox]),#edosNotesDialog textarea,#edosNotesDialog select{width:100%;min-width:0;padding:9px;border:1px solid #b7cfe2;border-radius:9px;background:#fff;color:#153856;font:inherit}#edosNotesDialog input[type=search]{flex:1;min-width:150px}#edosNotesDialog textarea{resize:vertical;min-height:100px}#edosNotesDialog .pn-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#edosNotesDialog .pn-stack{display:grid;gap:10px}#edosNotesDialog .pn-card{border:1px solid #d4e4f1;background:#f6faff;border-radius:12px;padding:11px;display:grid;gap:6px;overflow-wrap:anywhere}#edosNotesDialog .pn-card>button{text-align:left;white-space:pre-wrap}#edosNotesDialog .pn-small{font-size:13px;color:#526e85}#edosNotesDialog #pnStatus{min-height:22px;padding:7px 0;color:#135689}#edosNotesDialog #pnStatus[data-error="1"]{color:#a52b35}#edosNotesDialog #pnResult{white-space:pre-wrap;overflow-wrap:anywhere}#edosNotesDialog .pn-photos{display:flex;flex-wrap:wrap;gap:9px}#edosNotesDialog .pn-photo{display:grid;gap:5px;width:min(145px,48%);overflow-wrap:anywhere;font-size:12px}#edosNotesDialog .pn-photo img{width:100%;height:100px;object-fit:contain;background:#eef3f7;border-radius:8px}#edosNotesDialog .pn-row>label{display:flex;align-items:center;gap:5px}#edosNotesDialog .pn-source textarea{min-height:70px}#edosNotesDialog .pn-people{display:grid;gap:5px}#edosNotesDialog .pn-people button{text-align:left}#edosNotesDialog .pn-spacer{flex:1}@media(max-width:420px){#edosNotesDialog{padding:12px}#edosNotesDialog h2{font-size:18px}#edosNotesDialog button{padding:7px 9px;font-size:14px}}';
  document.head.append(css);
  dialog=el('dialog');dialog.id='edosNotesDialog';dialog.setAttribute('aria-labelledby','pnHeading');
- dialog.innerHTML='<header><h2 id="pnHeading">Ghi chú cá nhân</h2><button id="pnClose" type="button">Đóng</button></header><div id="pnStatus" role="status" aria-live="polite"></div><section id="pnHome" class="pn-stack"><div class="pn-row"><button id="pnNew" type="button" class="pn-primary">＋ Ghi chú mới</button><button id="pnReload" type="button">Tải lại</button></div><div class="pn-row"><input id="pnSearch" type="search" aria-label="Tìm ghi chú" placeholder="Tìm nội dung, người, nhãn…"><select id="pnFilter" aria-label="Phân loại" style="width:auto;max-width:100%"><option value="">Tất cả chủ đề</option></select></div><div class="pn-row"><button id="pnExam" type="button">Thống kê đề nghị lịch coi kiểm tra</button><button id="pnSummary" type="button">AI tổng hợp kết quả lọc</button></div><div id="pnResult" role="status"></div><div id="pnList" class="pn-stack"></div></section><section id="pnEditor" class="pn-stack" hidden><div class="pn-row"><button id="pnBack" type="button">← Danh sách</button><span class="pn-spacer"></span><button id="pnMic" type="button">🎙 Micro</button><button id="pnCamera" type="button">Chụp ảnh</button><button id="pnUpload" type="button">Tải ảnh</button><input id="pnCaptureInput" type="file" accept="image/*" capture="environment" hidden><input id="pnFilesInput" type="file" accept="image/*" multiple hidden></div><label>Ghi nhanh<textarea id="pnContent" maxlength="12000" placeholder="Ví dụ: 23/12 dự tập huấn cùng thầy Lương"></textarea></label><div id="pnImages" class="pn-photos"></div><button id="pnOcr" type="button" hidden>Đọc chữ từ ảnh</button><div class="pn-card"><label class="pn-row"><input id="pnCalendar" type="checkbox"> Lịch của tôi · Nhắc việc</label><div id="pnCalendarFields" class="pn-two" hidden><label>Ngày hẹn<input id="pnWhen" type="date"></label><label>Giờ<input id="pnCalendarTime" type="time"></label><label>Báo trước<select id="pnCalendarReminder"><option value="">Chưa đặt</option><option value="0">Đúng giờ</option><option value="15">Trước 15 phút</option><option value="30">Trước 30 phút</option><option value="60">Trước 1 giờ</option><option value="1440">Trước 1 ngày</option></select></label></div><div class="pn-small" id="pnCalendarHint" hidden><div id="pnPushInfo" role="status"></div><button type="button" id="pnPushOn" hidden>Bật nhắc riêng 30 ngày</button> <button type="button" id="pnPushOff" hidden>Tắt nhắc riêng</button></div></div><button id="pnSave" type="button" class="pn-primary">Lưu ghi chú</button><details id="pnMore"><summary>Tùy chọn khác</summary><div class="pn-stack"><button id="pnPrepare" type="button">AI chuẩn hóa và phân loại</button><label>Tiêu đề riêng (nếu cần)<input id="pnTitle" maxlength="160" placeholder="Ví dụ: Dự tập huấn"></label><div class="pn-two"><label>Loại ghi chú<select id="pnKind"></select></label><label>Chủ đề<select id="pnGroup"></select></label><label>Ngày công tác<input id="pnDate" type="date"></label><label>Ngày theo dõi<input id="pnDue" type="date"></label></div><label>Nhãn (phân cách bằng dấu phẩy)<input id="pnTags" maxlength="750" placeholder="VD: CKI, coi kiểm tra"></label><div class="pn-row"><label><input id="pnDone" type="checkbox"> Đã hoàn thành</label><label><input id="pnPin" type="checkbox"> Ghim</label></div><label>Nhân sự liên quan<input id="pnPersonQuery" placeholder="Nhập tên, ví dụ Hưng"></label><div class="pn-row"><button id="pnPersonFind" type="button">Tra cứu nhân sự EDOS</button></div><div id="pnCandidates" class="pn-people"></div><div id="pnPeople" class="pn-people"></div><details class="pn-source"><summary>Thông tin nguồn (giữ để đối chiếu)</summary><label>Nội dung ban đầu<textarea id="pnSource" maxlength="12000"></textarea></label></details><div class="pn-row"><button id="pnMessage" type="button">AI soạn tin nhắn</button><button id="pnDelete" type="button" class="pn-danger">Xóa</button></div><div id="pnDraftMessage" class="pn-stack" hidden><label>Tin nhắn dự thảo<textarea id="pnMessageText"></textarea></label><button id="pnCopy" type="button">Sao chép tin nhắn</button></div></div></details></section>';
+ dialog.innerHTML='<header><h2 id="pnHeading">Ghi chú cá nhân</h2><button id="pnClose" type="button">Đóng</button></header><div id="pnStatus" role="status" aria-live="polite"></div><button type="button" id="pnRetry" hidden>Thử kết nối lại</button><section id="pnHome" class="pn-stack"><div class="pn-row"><button id="pnNew" type="button" class="pn-primary">＋ Ghi chú mới</button><button id="pnReload" type="button">Tải lại</button></div><div class="pn-row"><input id="pnSearch" type="search" aria-label="Tìm ghi chú" placeholder="Tìm nội dung, người, nhãn…"><select id="pnFilter" aria-label="Phân loại" style="width:auto;max-width:100%"><option value="">Tất cả chủ đề</option></select></div><details><summary>Thống kê và tổng hợp</summary><div class="pn-row"><button id="pnExam" type="button">Thống kê đề nghị lịch coi kiểm tra</button><button id="pnSummary" type="button">AI tổng hợp kết quả lọc</button></div></details><div id="pnResult" role="status"></div><div id="pnList" class="pn-stack"></div></section><section id="pnEditor" class="pn-stack" hidden><div class="pn-row"><button id="pnBack" type="button">← Danh sách</button><span class="pn-spacer"></span><button id="pnMic" type="button">🎙 Micro</button><button id="pnCamera" type="button">Chụp ảnh</button><button id="pnUpload" type="button">Tải ảnh</button><input id="pnCaptureInput" type="file" accept="image/*" capture="environment" hidden><input id="pnFilesInput" type="file" accept="image/*" multiple hidden></div><label>Ghi nhanh<textarea id="pnContent" maxlength="12000" placeholder="Ví dụ: 23/12 dự tập huấn cùng thầy Lương"></textarea></label><div id="pnImages" class="pn-photos"></div><button id="pnOcr" type="button" hidden>Đọc chữ từ ảnh</button><div class="pn-card"><label class="pn-row"><input id="pnCalendar" type="checkbox"> Lịch của tôi · Nhắc việc</label><div id="pnCalendarFields" class="pn-two" hidden><label>Ngày hẹn<input id="pnWhen" type="date"></label><label>Giờ<input id="pnCalendarTime" type="time"></label><label>Báo trước<select id="pnCalendarReminder"><option value="">Chưa đặt</option><option value="0">Đúng giờ</option><option value="15">Trước 15 phút</option><option value="30">Trước 30 phút</option><option value="60">Trước 1 giờ</option><option value="1440">Trước 1 ngày</option></select></label></div><div class="pn-small" id="pnCalendarHint" hidden><div id="pnPushInfo" role="status"></div><button type="button" id="pnPushOn" hidden>Bật nhắc riêng 30 ngày</button> <button type="button" id="pnPushOff" hidden>Tắt nhắc riêng</button></div></div><button id="pnSave" type="button" class="pn-primary">Lưu ghi chú</button><details id="pnMore"><summary>Tùy chọn khác</summary><div class="pn-stack"><button id="pnPrepare" type="button">AI chuẩn hóa và phân loại</button><label>Tiêu đề riêng (nếu cần)<input id="pnTitle" maxlength="160" placeholder="Ví dụ: Dự tập huấn"></label><div class="pn-two"><label>Loại ghi chú<select id="pnKind"></select></label><label>Chủ đề<select id="pnGroup"></select></label><label>Ngày công tác<input id="pnDate" type="date"></label><label>Ngày theo dõi<input id="pnDue" type="date"></label></div><label>Nhãn (phân cách bằng dấu phẩy)<input id="pnTags" maxlength="750" placeholder="VD: CKI, coi kiểm tra"></label><div class="pn-row"><label><input id="pnDone" type="checkbox"> Đã hoàn thành</label><label><input id="pnPin" type="checkbox"> Ghim</label></div><label>Nhân sự liên quan<input id="pnPersonQuery" placeholder="Nhập tên, ví dụ Hưng"></label><div class="pn-row"><button id="pnPersonFind" type="button">Tra cứu nhân sự EDOS</button></div><div id="pnCandidates" class="pn-people"></div><div id="pnPeople" class="pn-people"></div><details class="pn-source"><summary>Thông tin nguồn (giữ để đối chiếu)</summary><label>Nội dung ban đầu<textarea id="pnSource" maxlength="12000"></textarea></label></details><div class="pn-row"><button id="pnMessage" type="button">AI soạn tin nhắn</button><button id="pnDelete" type="button" class="pn-danger">Xóa</button></div><div id="pnDraftMessage" class="pn-stack" hidden><label>Tin nhắn dự thảo<textarea id="pnMessageText"></textarea></label><button id="pnCopy" type="button">Sao chép tin nhắn</button></div></div></details></section>';
  document.body.append(dialog);
  for(const v of KINDS)$('pnKind').add(new Option(v,v));for(const v of GROUPS){$('pnGroup').add(new Option(v,v));$('pnFilter').add(new Option(v,v));}
 
@@ -75,8 +76,8 @@ function makeDialog(){
 
  $('pnPushOn').onclick=()=>toggleReminder(true);$('pnPushOff').onclick=()=>toggleReminder(false);
  for(const id of ['pnCalendarReminder','pnCalendarTime','pnDate','pnDue','pnDone'])$(id).addEventListener('change',calendarFields);
- $('pnClose').onclick=()=>close();dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});$('pnBack').onclick=()=>{if(dirty()&&!confirm('Bỏ thay đổi chưa lưu?'))return;home();};
- $('pnNew').onclick=()=>edit();$('pnReload').onclick=load;$('pnSearch').oninput=render;$('pnFilter').onchange=render;
+ $('pnClose').onclick=()=>close();dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});$('pnBack').onclick=()=>{if(dirty()&&!confirm('Bỏ thay đổi chưa lưu?'))return;home();if(!ready){status('Đang tải danh sách…');load();}};
+ $('pnNew').onclick=()=>edit();$('pnRetry').onclick=$('pnReload').onclick=()=>load();$('pnSearch').oninput=render;$('pnFilter').onchange=render;
  $('pnCamera').onclick=()=>$('pnCaptureInput').click();$('pnUpload').onclick=()=>$('pnFilesInput').click();
  for(const id of ['pnCaptureInput','pnFilesInput'])$(id).onchange=()=>{const f=[...$(id).files];$(id).value='';addFiles(f,id==='pnCaptureInput'?'Ảnh chụp':'Ảnh tải lên');};
  $('pnOcr').onclick=readImages;$('pnPrepare').onclick=prepare;$('pnMic').onclick=mic;
@@ -84,24 +85,51 @@ function makeDialog(){
  $('pnCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('pnMessageText').value);status('Đã sao chép dự thảo. Chưa gửi.');}catch(_){status('Chọn và sao chép nội dung thủ công.',true);}};
  $('pnExam').onclick=examReport;$('pnSummary').onclick=summary;
 }
-function home(){urlsClear();draft=null;newImages=[];$('pnEditor').hidden=true;$('pnHome').hidden=false;$('pnResult').textContent='';render();}
-async function load(){
- if(busy)return;lock(true);ready=false;ocr=false;status('Đang tải ghi chú từ tài khoản EDOS…');
- device=null;endpoint='';
- try{const seq=serial,ep=await deviceEndpoint();if(seq!==serial||!active())return;
- const d=await post({action:'edosNotesList',endpoint:ep},{timeout:15000});if(!Array.isArray(d.notes))throw Error('Danh sách ghi chú không hợp lệ.');device=d.device;endpoint=ep;notes=d.notes;ready=true;ocr=d.ocr===true;status('');render();}
- catch(e){notes=[];render();status('Chưa kết nối được kho ghi chú đồng bộ. Không lưu giả trên thiết bị. '+e.message,true);}
- finally{if(active())lock(false);}
+function home(){$('pnRetry').hidden=true;status('');urlsClear();draft=null;newImages=[];$('pnEditor').hidden=true;$('pnHome').hidden=false;$('pnResult').textContent='';render();}
+function load(){
+ if(pending)return pending;
+ const seq=serial,epoch=writeEpoch;
+ $('pnRetry').hidden=true;$('pnReload').disabled=true;
+ if(!draft)status('Đang tải danh sách…');
+ const current=()=>active()&&seq===serial;
+ pending=(async()=>{
+ try{
+ const ep=await Promise.race([deviceEndpoint(),new Promise(resolve=>setTimeout(()=>resolve(''),1000))]);
+ if(!current())return;
+ const d=await post({action:'edosNotesList',endpoint:ep},{timeout:20000});
+ if(!current()||!Array.isArray(d.notes))throw Error('Danh sách không hợp lệ.');
+ device=d.device;endpoint=ep;ocr=d.ocr===true;
+ if(epoch===writeEpoch){notes=d.notes;ready=true;}
+ else if(!ready){notes=notes.concat(d.notes.filter(x=>!notes.some(n=>n.id===x.id)));ready=true;}
+ if(draft&&!busy&&$('pnStatus').textContent.startsWith('Chưa kết nối'))status('');
+ if(!draft){render();if(!busy&&$('pnStatus').textContent==='Đang tải danh sách…')status('');}
+ }catch(e){
+ if(current()&&!busy){$('pnRetry').hidden=!draft;status(draft?'Chưa kết nối được. Nội dung đang nhập vẫn còn.':'Chưa tải được danh sách. Bấm Tải lại để thử lại.',true);}
+ }finally{
+ if(current()){
+ pending=null;$('pnReload').disabled=busy;
+ if(draft&&!busy){calendarFields();$('pnOcr').disabled=!ocr||!newImages.length;}
+ }
+ }
+ })();
+ return pending;
 }
+
+
+
+
+
+
+
 function filtered(){const q=fold($('pnSearch').value),group=$('pnFilter').value;return notes.filter(n=>!n.deleted&&(!group||n.group===group)&&(!q||q.split(/\s+/).every(w=>fold([n.title,n.content,n.group,n.kind,(n.tags||[]).join(' '),(n.people||[]).map(x=>x.name).join(' '),n.date,n.due].join(' ')).includes(w)))).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||String(b.updated).localeCompare(String(a.updated)));}
-function render(){const list=$('pnList');list.replaceChildren();if(!ready){list.append(el('p','Kho đồng bộ chưa sẵn sàng.','pn-small'));return;}const rows=filtered();if(!rows.length){list.append(el('p','Không có ghi chú phù hợp.','pn-small'));return;}
+function render(){const list=$('pnList');list.replaceChildren();if(!ready)return;const rows=filtered();if(!rows.length){list.append(el('p','Không có ghi chú phù hợp.','pn-small'));return;}
  for(const n of rows){const card=el('article',null,'pn-card');card.append(btn((n.pinned?'📌 ':'')+n.title,()=>edit(n)),el('div',[n.kind,n.group,n.date,n.due?'Theo dõi '+n.due:'',n.done?'Đã hoàn thành':''].filter(Boolean).join(' · '),'pn-small'),el('div',n.title===n.content?'':String(n.content||'').slice(0,240)));if(n.people?.length)card.append(el('div',n.people.map(p=>p.name).join(', '),'pn-small'));list.append(card);}
 }
 function calendarFields(){const yes=$('pnCalendar').checked;$('pnWhen').value=$('pnDue').value||$('pnDate').value;$('pnCalendarFields').hidden=!yes;$('pnCalendarHint').hidden=!yes;
- const v=read(),can=device?.state==='ready',on=can&&device.until>Date.now();
+ const v=read();if(yes&&v.calendarReminder!==null&&!ready&&!pending&&!device&&!busy&&$('pnRetry').hidden)load();const can=device?.state==='ready',on=can&&device.until>Date.now();
  $('pnPushOn').hidden=!can||v.calendarReminder===null||v.done;$('pnPushOn').textContent=on?'Gia hạn 30 ngày':'Bật nhắc riêng 30 ngày';
  $('pnPushOff').hidden=!on||v.calendarReminder===null||v.done;
- let s=on?'Nhận nhắc riêng đến '+whenVN(device.until)+'.':can?'Chưa bật nhắc riêng trên máy này.':device?.state==='register'?'Vào Thông báo, bật nhận trên thiết bị rồi tải lại ghi chú.':'Máy chủ chưa bật nhắc riêng cho tài khoản này.';
+ let s=!ready&&!device?($('pnRetry').hidden?'Đang kiểm tra thiết bị…':'Chưa kiểm tra được thiết bị.'):on?'Nhận nhắc riêng đến '+whenVN(device.until)+'.':can?'Chưa bật nhắc riêng trên máy này.':device?.state==='register'?'Vào Thông báo, bật nhận trên thiết bị rồi tải lại ghi chú.':'Máy chủ chưa bật nhắc riêng cho tài khoản này.';
  if(v.done||v.calendarReminder===null)s='';
  else if(!v.calendarTime)s+=' Chọn giờ để nhận nhắc.';
  else {const t=reminderAt(v);if(Number.isFinite(t))s+=t<=Date.now()?' Mốc đã qua.':on&&t>=device.until?' Cần gia hạn trước mốc này.':' Mốc nhắc '+whenVN(t)+' (giờ Việt Nam).';}
@@ -111,7 +139,7 @@ function read(){return {calendar:$('pnCalendar').checked,calendarTime:$('pnCalen
 function edit(n=null,input=''){
  urlsClear();newImages=[];draft={id:n?.id||crypto.randomUUID(),rev:n?.rev||0,people:(n?.people||[]).map(x=>({...x})),images:(n?.images||[]).map(x=>({...x})),baseline:''};
  $('pnMore').open=false;dialog.scrollTop=0;$('pnDelete').hidden=!n;$('pnTitle').value=n?.title===n?.content?.slice(0,160)?'':n?.title||'';$('pnContent').value=n?.content||input;$('pnSource').value=n?.source||input;$('pnKind').value=n?.kind||KINDS[0];$('pnGroup').value=n?.group||'Khác';$('pnTags').value=(n?.tags||[]).join(', ');$('pnDate').value=n?.date||dateVN();$('pnDue').value=n?.due||'';$('pnDone').checked=!!n?.done;$('pnPin').checked=!!n?.pinned;$('pnCalendar').checked=n?.calendar===true;$('pnCalendarTime').value=n?.calendarTime||'';$('pnCalendarReminder').value=n?.calendarReminder==null?'':String(n.calendarReminder);calendarFields();$('pnPersonQuery').value='';$('pnCandidates').replaceChildren();$('pnDraftMessage').hidden=true;$('pnMessageText').value='';
- $('pnHome').hidden=true;$('pnEditor').hidden=false;draft.baseline=JSON.stringify(read());drawPeople();drawImages();lock(false);status(ready?'':'Kho ghi chú chưa sẵn sàng; chưa thể lưu đồng bộ.',!ready);
+ $('pnHome').hidden=true;$('pnEditor').hidden=false;draft.baseline=JSON.stringify(read());drawPeople();drawImages();lock(false);status('');
 }
 function drawPeople(){const box=$('pnPeople');box.replaceChildren();for(const p of draft.people){const row=el('div',null,'pn-row');row.append(el('span',[p.name,p.role,p.team].filter(Boolean).join(' · ')),btn('Bỏ',()=>{draft.people=draft.people.filter(x=>x.username!==p.username);drawPeople();}));box.append(row);}}
 async function peopleSearch(auto=false){
@@ -125,7 +153,7 @@ async function peopleSearch(auto=false){
  }catch(e){if(active()&&seq===serial)status(e.message,true);}
  finally{if(active()&&seq===serial)lock(false);}
 }
-function drawImages(){$('pnOcr').hidden=!newImages.length;urlsClear();const box=$('pnImages');box.replaceChildren();for(const f of newImages){const card=el('div',null,'pn-photo'),url=URL.createObjectURL(f.file);objectUrls.push(url);const img=el('img');img.alt='Ảnh nguồn';img.src=url;card.append(img,el('span',f.file.name),btn('Bỏ ảnh',()=>{newImages=newImages.filter(x=>x!==f);drawImages();}));box.append(card);}
+function drawImages(){if(newImages.length&&!ready&&!pending)load();$('pnOcr').hidden=!newImages.length;urlsClear();const box=$('pnImages');box.replaceChildren();for(const f of newImages){const card=el('div',null,'pn-photo'),url=URL.createObjectURL(f.file);objectUrls.push(url);const img=el('img');img.alt='Ảnh nguồn';img.src=url;card.append(img,el('span',f.file.name),btn('Bỏ ảnh',()=>{newImages=newImages.filter(x=>x!==f);drawImages();}));box.append(card);}
  for(const f of draft?.images||[]){const card=el('div',null,'pn-photo');card.append(el('span',f.name),btn('Xem ảnh',async()=>{lock(true);try{const d=await post({action:'edosNotesImage',id:draft.id,key:f.key});if(!/^image\/(jpeg|png|webp)$/.test(d.image?.mime||''))throw Error('Ảnh không hợp lệ.');const a=Uint8Array.from(atob(d.image.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([a],{type:d.image.mime}));objectUrls.push(url);const img=el('img');img.alt='Ảnh nguồn';img.src=url;card.prepend(img);}catch(e){if(active())status(e.message,true);}finally{if(active())lock(false);}}),btn('Bỏ ảnh',()=>{draft.images=draft.images.filter(x=>x.key!==f.key);drawImages();}));box.append(card);}
  $('pnOcr').disabled=!ready||!ocr||!newImages.length||busy;
 }
@@ -152,7 +180,7 @@ async function prepare(){
  if(autoPerson&&active()&&seq===serial){$('pnMore').open=true;await peopleSearch(true);}
 }
 async function save(){
- if(!ready||!draft||busy)return;const v=read();if(!v.content)v.content=v.title;if(!v.content)return status('Thầy/cô nhập hoặc đọc một dòng ghi chú nhé.',true);if(!v.title)v.title=v.content.slice(0,160);if(v.calendar&&!v.date&&!v.due)return status('Chọn ngày công tác hoặc ngày theo dõi để đưa vào lịch.',true);
+ if(!active()||!draft||busy||(!ready&&draft.rev))return;const v=read();if(!v.content)v.content=v.title;if(!v.content)return status('Thầy/cô nhập hoặc đọc một dòng ghi chú nhé.',true);if(!v.title)v.title=v.content.slice(0,160);if(v.calendar&&!v.date&&!v.due)return status('Chọn ngày công tác hoặc ngày theo dõi để đưa vào lịch.',true);
  if(v.calendar&&!v.done&&v.calendarReminder!==null){
  if(!v.calendarTime)return status('Chọn giờ hoặc chọn Chưa đặt ở mốc nhắc.',true);
  const t=reminderAt(v),warn=t<=Date.now()?'Mốc nhắc đã qua.':!(device?.until>t)?'Thiết bị này chưa bật nhắc hoặc sẽ hết hạn trước mốc đã chọn.':'';
@@ -162,7 +190,7 @@ async function save(){
  lock(true);const seq=serial;status('Đang lưu trên kho riêng của tài khoản…');
  try{const d=await post({action:'edosNotesSave',id:draft.id,rev:draft.rev,note:v,keep:draft.images.map(x=>x.key),images:await Promise.all(newImages.map(f=>encode(f.file)))},{timeout:90000});
  if(d.note?.id!==draft.id||!Number.isInteger(d.note.rev))throw Error('Máy chủ chưa xác nhận mã ghi chú.');
- notes=notes.filter(n=>n.id!==d.note.id).concat(d.note);home();status('Đã lưu và được Backend xác nhận.');window.dispatchEvent(new Event('edosnoteschange'));}
+ writeEpoch++;$('pnRetry').hidden=true;notes=notes.filter(n=>n.id!==d.note.id).concat(d.note);if(ready)home();else edit();status('Đã lưu ghi chú.');window.dispatchEvent(new Event('edosnoteschange'));}
  catch(e){if(active()&&seq===serial)status('Chưa xác nhận lưu. Nội dung vẫn giữ để thử lại hoặc tải lại kiểm tra. '+e.message,true);}
  finally{if(active()&&seq===serial)lock(false);}
 }
@@ -181,11 +209,12 @@ async function summary(){
 async function open(options={}){
  makeDialog();if(dialog.open){if(!active())close(true);else return;}
  token=session();if(!token){return alert('Vui lòng đăng nhập EDOS.');}
- dialog.showModal();sessionWatch=setInterval(()=>{if(!active())close(true);},1000);home();await load();if(!active())return;
+ dialog.showModal();sessionWatch=setInterval(()=>{if(!active())close(true);},1000);home();$('pnRetry').hidden=true;lock(false);const seq=serial;
+ if(options.list||options.id||options.exam||options.search){await load();if(!active()||seq!==serial||draft||!ready)return;if(options.list)return;}
  if(options.id){const found=notes.find(n=>n.id===options.id);if(found)edit(found);else status('Không tìm thấy ghi chú trong tài khoản này.',true);return;}
  if(options.exam&&ready){examReport();return;}
  if(options.search){$('pnSearch').value=options.search;render();return;}
- if(options.text||options.files?.length||options.newNote||(!options.search&&ready&&!notes.length)){edit(null,options.text||'');if(options.calendarDate&&/^\d{4}-\d{2}-\d{2}$/.test(options.calendarDate)){draft.fixedDate=true;$('pnDate').value=options.calendarDate;$('pnKind').value='Việc cần làm';$('pnCalendar').checked=true;calendarFields();}if(options.files?.length)addFiles(options.files,'Ảnh tải lên');if(options.prepare&&options.files?.length&&ready&&ocr){await readImages();if(active()&&newImages.some(f=>f.ocrDone)&&$('pnContent').value.trim())await prepare();}else if(options.prepare&&options.text&&!options.files?.length)await prepare();}
+ {edit(null,options.text||'');if(options.calendarDate&&/^\d{4}-\d{2}-\d{2}$/.test(options.calendarDate)){draft.fixedDate=true;$('pnDate').value=options.calendarDate;$('pnKind').value='Việc cần làm';$('pnCalendar').checked=true;calendarFields();}if(options.files?.length)addFiles(options.files,'Ảnh tải lên');if(options.prepare&&options.files?.length){const original=draft;await load();if(!active()||seq!==serial||draft!==original||busy||dirty()&&$('pnContent').value!==(options.text||''))return;}if(options.prepare&&options.files?.length&&ready&&ocr){await readImages();if(active()&&newImages.some(f=>f.ocrDone)&&$('pnContent').value.trim())await prepare();}else if(options.prepare&&options.text&&!options.files?.length)await prepare();}
 }
 function command(text){const q=fold(text);if(/^(?:ghi chu|luu ghi chu|ghi vao so tay|nhat ky cong tac)(?:\s|:|$)/.test(q))return 'create';if(/(?:thong ke|tong hop|liet ke).*(?:xin|de nghi|uu tien).*(?:coi kiem tra|lich coi|coi thi)/.test(q))return 'exam';if(/^(?:tim|tra cuu|tong hop|thong ke|liet ke|xem).*(?:ghi chu ca nhan|so tay ca nhan|nhat ky cong tac)/.test(q))return 'list';return '';}
 async function calendarItems(){
