@@ -855,59 +855,61 @@ html body main.shell .nvs-chooser .nvs-two-gates {
  margin:clamp(10px,2.8vw,20px) 0 0;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap {
- /* Grid cell takes the available space; the anchor only takes its content size. */
- display:flex; align-items:center; justify-content:center; min-width:0;
- min-height:clamp(126px,32vw,190px); margin:0; padding:0;
+ /* Ô lưới chỉ giữ bố cục; liên kết độc lập đúng bằng vòng tròn. */
+ display:flex; flex-direction:column; align-items:center; justify-content:center;
+ gap:clamp(7px,1.7vw,12px); min-width:0;
+ min-height:clamp(126px,32vw,190px); margin:0; padding:clamp(8px,2vw,18px) 4px;
  border:0; background:transparent; box-shadow:none;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate {
- box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center;
- flex:0 1 auto; width:fit-content; max-width:100%; min-width:0; height:auto; min-height:0;
- padding:clamp(8px,2vw,18px) 4px; gap:clamp(7px,1.7vw,12px);
- text-align:center; text-decoration:none; touch-action:manipulation; color:#fff;
- border:0; border-radius:12px; background:transparent!important; box-shadow:none;
- outline:2px solid transparent; outline-offset:-2px;
- -webkit-tap-highlight-color:transparent;
- transition:transform 120ms ease-out, outline-color 90ms ease-out;
+ box-sizing:border-box; display:grid; place-items:center;
+ flex:none; width:var(--gate-icon-size); height:var(--gate-icon-size); min-height:0;
+ margin:0; padding:0; text-decoration:none; touch-action:manipulation; color:#fff;
+ border:0; border-radius:50%; background:transparent!important; box-shadow:none;
+ cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate[hidden],
-html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap[hidden] {display:none!important}
+html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap[hidden],
+html body main.shell .nvs-chooser .nvs-gate[hidden] ~ strong,
+html body main.shell .nvs-chooser .nvs-gate[aria-hidden="true"] ~ strong {display:none!important}
 html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon {
  display:grid; place-items:center; flex:none; width:var(--gate-icon-size); height:var(--gate-icon-size);
  margin:0; border:2px solid #fff; border-radius:50%; color:#fff;
  background:rgba(6,56,120,.36); box-shadow:0 2px 8px rgba(0,25,70,.22);
+ transition:transform 120ms ease-out, border-color 90ms ease-out;
 }
 html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i,
 html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i::before {
  color:#fff; -webkit-text-fill-color:#fff; opacity:1; font-size:var(--gate-glyph-size);
  line-height:1; text-shadow:none; filter:none;
 }
-html body main.shell .nvs-chooser .nvs-gate > strong {
+html body main.shell .nvs-chooser .nvs-gate-wrap > strong {
  width:auto; max-width:100%; min-width:0; min-height:4.25em; margin:0; padding:0;
  font:800 var(--gate-title-size)/1.24 Inter,"Segoe UI",Arial,sans-serif;
  color:#fff; -webkit-text-fill-color:#fff; -webkit-text-stroke:0; opacity:1;
  text-align:center; text-wrap:balance; overflow-wrap:anywhere; white-space:normal;
  text-shadow:0 1px 3px rgba(0,20,55,.8);
 }
-html body main.shell .nvs-chooser .nvs-gate > strong > em {
+html body main.shell .nvs-chooser .nvs-gate-wrap > strong > em {
  display:block; margin:4px 0 0; font:800 .87em/1.24 Inter,"Segoe UI",Arial,sans-serif;
  color:#fff; -webkit-text-fill-color:#fff; -webkit-text-stroke:0; opacity:1;
  text-shadow:inherit; text-transform:uppercase;
 }
-html body main.shell .nvs-chooser .nvs-gate > span:not(.nvs-gate-icon) {display:none}
+html body main.shell .nvs-chooser .nvs-gate-wrap > span {display:none}
 @media(hover:hover){
- html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:hover{background:rgba(255,255,255,.08)!important}
+ html body main.shell .nvs-chooser .nvs-gate:hover > .nvs-gate-icon{background:rgba(255,255,255,.13)}
 }
-/* Press feedback only: the rounded orange outline does not change layout. */
-html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:active {
- transform:scale(.965); outline-color:#FF9B25;
+/* Chỉ vòng tròn nhún và đổi viền khi chạm hoặc nhận focus bàn phím. */
+html body main.shell .nvs-chooser .nvs-gate:active > .nvs-gate-icon {
+ transform:scale(.965); border-color:#FF9B25;
 }
-html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:focus-visible {
- outline-color:#FF9B25;
+html body main.shell .nvs-chooser .nvs-gate:focus-visible {
+ outline:2px solid #FF9B25; outline-offset:2px;
 }
+html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {border-color:#FF9B25}
 @media(prefers-reduced-motion:reduce){
- html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate{transition:none}
- html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:active{transform:none}
+ html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon{transition:none}
+ html body main.shell .nvs-chooser .nvs-gate:active > .nvs-gate-icon{transform:none}
 }
 @media(min-width:900px){
  html body main.shell .nvs-chooser .nvs-two-gates{
@@ -919,7 +921,7 @@ html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:fo
 }
 @media(max-width:340px){
  html body main.shell .nvs-chooser .nvs-two-gates{--gate-title-size:12px;gap:6px}
- html body main.shell .nvs-chooser .nvs-gate > strong{min-height:4.75em}
+ html body main.shell .nvs-chooser .nvs-gate-wrap > strong{min-height:4.75em}
 }
 </style>
 </head>
@@ -1388,10 +1390,10 @@ html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate:fo
   <section class="nvs-chooser" aria-labelledby="nvs-choose-title">
     <div class="nvs-choose-heading"><span class="nvs-emblem"><i class="bi bi-buildings"></i></span><h2 id="nvs-choose-title">CỔNG NGHIỆP VỤ SỐ</h2><div class="hva-school-under-portal">TRƯỜNG THPT HÒA VANG</div></div>
     <div class="nvs-two-gates">
-      <div class="nvs-gate-wrap"><a class="nvs-gate nvs-gate-admin" id="nvsAdminGate" href="./DieuHanh.html" aria-label="Vào Điều hành – Quản trị theo phân quyền"><span class="nvs-gate-icon"><i class="bi bi-bank"></i></span><strong>ĐIỀU HÀNH<em>QUẢN TRỊ</em></strong><span>Thông báo – Phát hành · Lịch công tác · Cuộc họp · Theo dõi và xử lý</span><span class="nvs-gate-enter">Vào không gian <i class="bi bi-arrow-right"></i></span></a></div>
-      <div class="nvs-gate-wrap"><a class="nvs-gate nvs-gate-work" id="nvsWorkGate" href="./NghiepVu.html?edrev=20261206a13r2" aria-label="Vào Giáo viên – Nhân viên – Tác nghiệp số"><span class="nvs-gate-icon"><i class="bi bi-pc-display-horizontal"></i></span><strong>GIÁO VIÊN – NHÂN VIÊN<em>TÁC NGHIỆP SỐ</em></strong><span>TTCM · TPCM · GV · NV<br>Nhận nhiệm vụ · Lập báo cáo · Nộp sản phẩm · Tra cứu công việc</span><span class="nvs-gate-enter">Vào Tác nghiệp <i class="bi bi-arrow-right"></i></span></a></div>
-      <div class="nvs-gate-wrap nvs-gate-learning-wrap"><a class="nvs-gate nvs-gate-learning" id="nvsLearningGate" href="./HeSinhThaiSo.html" aria-label="Vào Hệ sinh thái số: Thư viện và học liệu"><span class="nvs-gate-icon"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i></span><strong>HỆ SINH THÁI SỐ<em>THƯ VIỆN · HỌC LIỆU</em></strong><span>Thư viện số · Học liệu số · Ngân hàng câu hỏi · STEM</span><span class="nvs-gate-enter">Khám phá hệ sinh thái <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a></div>
-      <div class="nvs-gate-wrap nvs-gate-documents-wrap"><a class="nvs-gate nvs-gate-documents" id="nvsDocumentGate" href="./VanBan_QuyDinh.html" aria-label="Văn bản - Biểu mẫu và hồ sơ điện tử"><span class="nvs-gate-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></span><strong>VĂN BẢN - BIỂU MẪU<em>Văn bản · Hồ sơ điện tử</em></strong><span>Hồ sơ điện tử · Văn bản số · Biểu mẫu</span><span class="nvs-gate-enter">Mở văn bản - biểu mẫu <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a></div>
+      <div class="nvs-gate-wrap"><a class="nvs-gate nvs-gate-admin" id="nvsAdminGate" href="./DieuHanh.html" aria-label="Vào Điều hành – Quản trị theo phân quyền"><span class="nvs-gate-icon"><i class="bi bi-bank"></i></span></a><strong>ĐIỀU HÀNH<em>QUẢN TRỊ</em></strong><span>Thông báo – Phát hành · Lịch công tác · Cuộc họp · Theo dõi và xử lý</span><span class="nvs-gate-enter">Vào không gian <i class="bi bi-arrow-right"></i></span></div>
+      <div class="nvs-gate-wrap"><a class="nvs-gate nvs-gate-work" id="nvsWorkGate" href="./NghiepVu.html?edrev=20261206a13r2" aria-label="Vào Giáo viên – Nhân viên – Tác nghiệp số"><span class="nvs-gate-icon"><i class="bi bi-pc-display-horizontal"></i></span></a><strong>GIÁO VIÊN – NHÂN VIÊN<em>TÁC NGHIỆP SỐ</em></strong><span>TTCM · TPCM · GV · NV<br>Nhận nhiệm vụ · Lập báo cáo · Nộp sản phẩm · Tra cứu công việc</span><span class="nvs-gate-enter">Vào Tác nghiệp <i class="bi bi-arrow-right"></i></span></div>
+      <div class="nvs-gate-wrap nvs-gate-learning-wrap"><a class="nvs-gate nvs-gate-learning" id="nvsLearningGate" href="./HeSinhThaiSo.html" aria-label="Vào Hệ sinh thái số: Thư viện và học liệu"><span class="nvs-gate-icon"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i></span></a><strong>HỆ SINH THÁI SỐ<em>THƯ VIỆN · HỌC LIỆU</em></strong><span>Thư viện số · Học liệu số · Ngân hàng câu hỏi · STEM</span><span class="nvs-gate-enter">Khám phá hệ sinh thái <i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
+      <div class="nvs-gate-wrap nvs-gate-documents-wrap"><a class="nvs-gate nvs-gate-documents" id="nvsDocumentGate" href="./VanBan_QuyDinh.html" aria-label="Văn bản - Biểu mẫu và hồ sơ điện tử"><span class="nvs-gate-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></span></a><strong>VĂN BẢN - BIỂU MẪU<em>Văn bản · Hồ sơ điện tử</em></strong><span>Hồ sơ điện tử · Văn bản số · Biểu mẫu</span><span class="nvs-gate-enter">Mở văn bản - biểu mẫu <i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
     </div>
     <div class="nvs-v4-actions" aria-label="Tiện ích công vụ">
       <button type="button" id="nvsOpenRemind" hidden style="display:none" class="nvs-v4-action nvs-v4-remind nvs-remind-trigger nvs-v7-circle nvs-v7-orange" aria-haspopup="dialog" aria-controls="nvsRemindOverlay" aria-label="Mở Theo dõi công vụ"><span>Theo dõi<br>công vụ</span></button>
