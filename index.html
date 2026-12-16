@@ -855,12 +855,14 @@ html body main.shell .nvs-chooser .nvs-two-gates {
  margin:clamp(10px,2.8vw,20px) 0 0;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap {
- display:flex; align-items:stretch; min-width:0; min-height:0; margin:0; padding:0;
+ /* Grid cell takes the available space; the anchor only takes its content size. */
+ display:flex; align-items:center; justify-content:center; min-width:0;
+ min-height:clamp(126px,32vw,190px); margin:0; padding:0;
  border:0; background:transparent; box-shadow:none;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > .nvs-gate-wrap > .nvs-gate {
  box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center;
- width:100%; min-width:0; height:auto; min-height:clamp(126px,32vw,190px);
+ flex:0 1 auto; width:fit-content; max-width:100%; min-width:0; height:auto; min-height:0;
  padding:clamp(8px,2vw,18px) 4px; gap:clamp(7px,1.7vw,12px);
  text-align:center; text-decoration:none; touch-action:manipulation; color:#fff;
  border:0; border-radius:12px; background:transparent!important; box-shadow:none;
@@ -881,7 +883,7 @@ html body main.shell .nvs-chooser .nvs-gate > .nvs-gate-icon > i::before {
  line-height:1; text-shadow:none; filter:none;
 }
 html body main.shell .nvs-chooser .nvs-gate > strong {
- width:100%; min-width:0; min-height:4.25em; margin:0; padding:0;
+ width:auto; max-width:100%; min-width:0; min-height:4.25em; margin:0; padding:0;
  font:800 var(--gate-title-size)/1.24 Inter,"Segoe UI",Arial,sans-serif;
  color:#fff; -webkit-text-fill-color:#fff; -webkit-text-stroke:0; opacity:1;
  text-align:center; text-wrap:balance; overflow-wrap:anywhere; white-space:normal;
