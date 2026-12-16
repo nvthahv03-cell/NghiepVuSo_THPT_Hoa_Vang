@@ -60,7 +60,11 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
 (function(){
  'use strict';
  const $=id=>document.getElementById(id),status=$('status'),results=$('results'),filters=$('filters');
- let people=[],groups=[],category='ALL',isLoading=false;
+ let people=[],groups=[],category='ALL',isLoading=false,viewToken='',loadId=0,hasDirectory=false,detailState='idle',visibleLimit=24;
+ const PAGE_SIZE=24;
+ function sessionToken(){try{return window.HVAPersonnel.ensureAuth().withAuthBody({}).sessionToken||'';}catch(_){return '';}}
+ function clearDirectory(){groups=[];people=[];hasDirectory=false;detailState='idle';visibleLimit=PAGE_SIZE;filters.replaceChildren();results.replaceChildren();}
+ function checkViewSession(){if(!viewToken||viewToken===sessionToken())return true;loadId++;isLoading=false;viewToken='';clearDirectory();status.dataset.error='true';status.textContent='Phiên đăng nhập đã thay đổi. Vui lòng tải lại danh bạ.';$('refresh').disabled=false;return false;}
  const escape=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
  const plain=v=>String(v??'').trim();
  const normalize=v=>plain(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
@@ -85,8 +89,8 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
    const raw=plain(v),digits=raw.replace(/[^\d+]/g,'');
    return /^(?:\+84|0)\d{9,10}$/.test(digits)?digits:'';
  };
- async function loadDetailedDirectory(){
-   const session=window.HVAPersonnel.ensureAuth().withAuthBody({}).sessionToken;
+ async function loadDetailedDirectory(session){
+   if(!session||session!==sessionToken())throw Error('Phiên đăng nhập đã thay đổi.');
    const url=new URL('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec');
    return new Promise((resolve,reject)=>{
      const callback='hvaDirectory_'+Date.now()+'_'+Math.floor(Math.random()*1000000);
@@ -97,10 +101,13 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
      };
      const timer=setTimeout(()=>finish(new Error('Hết thời gian lấy chi tiết nhân sự.')),15000);
      window[callback]=data=>{
-       if(data?.success===true && Array.isArray(data.people))finish(null,data.people);
+       if(session!==sessionToken())finish(new Error('Phiên đăng nhập đã thay đổi.'));
+       else if(data?.success===true && Array.isArray(data.people))finish(null,data.people);
        else finish(new Error(data?.message||'Backend chưa có tuyến tra cứu chi tiết nhân sự.'));
      };
      script.onerror=()=>finish(new Error('Không thể kết nối nguồn chi tiết nhân sự.'));
+     script.onload=()=>{if(!finished)finish(new Error('Nguồn chi tiết không trả dữ liệu hợp lệ.'));};
+     script.referrerPolicy='no-referrer';
      url.searchParams.set('action','getPersonnelDirectory');
      url.searchParams.set('sessionToken',session);
      url.searchParams.set('callback',callback);
@@ -205,7 +212,13 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
      return '<details class="filter-dropdown" data-selected="'+String(selected)+'"><summary aria-label="Chọn '+escape(t.label)+'">'+escape(t.label)+'</summary><div class="filter-menu">'+choices+'</div></details>';
    }).join('');
  }
- function render(){
+ function buildSearchIndex(){
+   for(const p of people)p.searchText=normalize([p.hoTen,p.tenTo,p.chucVu,p.lopChuNhiem,...p.groups,...p.positions,...p.subjects,...p.assignments].join(' ')).replace(/[.,!?;:…]+/g,' ').replace(/\s+/g,' ').trim();
+ }
+ function render(reset=false){
+   if(!checkViewSession())return;
+   if(reset===true)visibleLimit=PAGE_SIZE;
+   if(!hasDirectory)return;
    const q=normalize($('q').value).replace(/[.,!?;:…]+/g,' ').replace(/\s+/g,' ').trim();
    let subset=people;
    if(category!=='ALL'){
@@ -217,16 +230,16 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
      subset=subset.filter(p=>names.has(normalize(p.username||p.maGV)));
    }
    if(q){
-      const haystack=p=>normalize([p.hoTen,p.tenTo,p.chucVu,p.lopChuNhiem,...p.groups,...p.positions,...p.subjects,...p.assignments].join(' ')).replace(/[.,!?;:…]+/g,' ').replace(/\s+/g,' ').trim();
+      const haystack=p=>p.searchText||'';
       const exact=subset.filter(p=>haystack(p).includes(q));
       // Uu tien tu khoa goc; chi bo cum lenh/xung ho khi khong co ket qua.
       const spoken=q.replace(/^(?:(?:hay |vui long )?(?:tim kiem|tim|tra cuu|cho toi tim|cho toi xem|cho xem)\s+)(?:thong tin\s+(?:ve\s+)?)?/,'').replace(/^(?:thay giao|co giao|giao vien|thay|co)\s+/,'').trim();
       subset=exact.length||!spoken||spoken===q?exact:subset.filter(p=>haystack(p).includes(spoken));
     }
    status.dataset.error='false';
-   status.textContent=subset.length+' / '+people.length+' nhân sự phù hợp';
-   if(!subset.length){results.innerHTML='<div class="empty">Không tìm thấy nhân sự phù hợp. Thử từ khóa hoặc nhóm khác.</div>';return}
-   results.innerHTML=subset.map(p=>{
+   status.textContent=subset.length+' / '+people.length+' nhân sự phù hợp'+(detailState==='pending'?' · Đang bổ sung thông tin chi tiết…':detailState==='missing'?' · Một số thông tin chi tiết chưa tải được.':'');
+   if(!subset.length){results.innerHTML='<div class="empty">'+(detailState==='pending'?'Chưa có kết quả từ danh bạ đã tải. Đang bổ sung chi tiết…':'Không tìm thấy nhân sự phù hợp. Thử từ khóa hoặc nhóm khác.')+'</div>';return}
+   results.innerHTML=subset.slice(0,visibleLimit).map(p=>{
      const raw=p.raw||{},phone=plain(p.dienThoai||first(raw,['dienThoai','soDienThoai','phone','mobile'])),tel=validPhone(phone);
      const birth=formatDob(p.ngaySinh||first(raw,['ngaySinh','birthDate','ngayThangNamSinh']));
      const dept=plain(p.tenTo||[...p.groups].find(Boolean));
@@ -244,35 +257,44 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
          '<a class="zalo-contact" href="https://zalo.me/'+escape(tel.startsWith('+84')?'0'+tel.slice(3):tel)+'" target="_blank" rel="noopener noreferrer" aria-label="Mở Zalo của '+escape(p.hoTen)+'" title="Mở Zalo để nhắn tin hoặc gọi trong ứng dụng"><span class="zalo-mark" aria-hidden="true">Z</span> Zalo</a></div>':'')+'</span></div>'+
        '</div></article>';
    }).join('');
+   if(subset.length>visibleLimit){const more=document.createElement('button');more.type='button';more.className='btn';more.style.gridColumn='1 / -1';more.textContent='Xem thêm '+Math.min(PAGE_SIZE,subset.length-visibleLimit)+' nhân sự ('+visibleLimit+'/'+subset.length+')';more.onclick=()=>{if(!checkViewSession())return;visibleLimit+=PAGE_SIZE;render();};results.append(more);}
  }
  async function load(){
    if(isLoading)return;
-   isLoading=true;$('refresh').disabled=true;status.dataset.error='false';status.textContent='Đang tải danh bạ nhân sự EDOS...';
+   const token=sessionToken();
+   if(!token){clearDirectory();status.dataset.error='true';status.textContent='Phiên đăng nhập EDOS hết hạn. Hãy đăng nhập lại.';return;}
+   const id=++loadId;viewToken=token;
+   isLoading=true;clearDirectory();detailState='pending';$('refresh').disabled=true;status.dataset.error='false';status.textContent='Đang tải danh bạ nhân sự EDOS...';
+   const valid=()=>id===loadId&&token===sessionToken();
    try{
      if(!window.HVAPersonnel?.buildGroups)throw Error('Thư viện nhân sự EDOS chưa được tải.');
-     const state=window.HVAPersonnel.ensureAuth().getSessionState();
-     if(!state.validLocal)throw Error('Phiên đăng nhập EDOS hết hạn. Hãy đăng nhập lại.');
-     const fresh=await window.HVAPersonnel.buildGroups();
+     // Nạp hai nguồn đồng thời; chỉ danh sách nhóm đã xác thực được dùng làm tập nhân sự hiển thị.
+     // Nguồn chi tiết không được tự mở rộng phạm vi người được phép tra cứu.
+     const groupPromise=window.HVAPersonnel.buildGroups();
+     const detailPromise=loadDetailedDirectory(token).then(value=>({ok:true,value}),()=>({ok:false}));
+     const fresh=await groupPromise;
+     if(!valid())return;
      if(!Array.isArray(fresh)||!fresh.length)throw Error('Nguồn nhân sự EDOS chưa trả dữ liệu.');
-     groups=fresh;people=rowsByGroup(groups);
-     let detailsMissing=false;
-     try{people=enrichWithDirectory(people,await loadDetailedDirectory())}catch(_){detailsMissing=true}
-     drawFilters();render();
-     if(detailsMissing){
-       status.dataset.error='false';
-       status.textContent+=' · Chi tiết môn dạy, ngày sinh, số điện thoại có thể chưa đủ: Backend cần module 39.';
-     }
+     groups=fresh;people=rowsByGroup(groups);hasDirectory=true;buildSearchIndex();drawFilters();render();
+     // Danh bạ đã có thể tìm kiếm ngay, không chờ nguồn phụ.
+     const detail=await detailPromise;
+     if(!valid())return;
+     if(detail.ok){people=enrichWithDirectory(people,detail.value);buildSearchIndex();detailState='done';}
+     else detailState='missing';
+     render();
    }catch(e){
-     groups=[];people=[];filters.innerHTML='';results.innerHTML='';
-     status.dataset.error='true';status.textContent='Không thể tra cứu nhân sự: '+plain(e?.message||e);
-   }finally{isLoading=false;$('refresh').disabled=false}
+     if(!valid())return;
+     clearDirectory();status.dataset.error='true';status.textContent='Không thể tra cứu nhân sự: '+plain(e?.message||e);
+   }finally{
+     if(id===loadId){isLoading=false;$('refresh').disabled=false;checkViewSession();}
+   }
  }
- $('q').addEventListener('input',render);
- $('personnelSearch').addEventListener('submit',e=>{e.preventDefault();render();$('q').focus()});
+ $('q').addEventListener('input',()=>render(true));
+ $('personnelSearch').addEventListener('submit',e=>{e.preventDefault();render(true);$('q').focus()});
  $('refresh').addEventListener('click',load);
  filters.addEventListener('click',e=>{
    const btn=e.target.closest('button[data-filter]');if(!btn)return;
-   category=btn.dataset.filter;drawFilters();render();
+   if(!checkViewSession())return;category=btn.dataset.filter;drawFilters();render(true);
  });
  // Khi mở nhóm khác, đóng menu cũ; click ra ngoài cũng đóng danh sách.
  filters.addEventListener('toggle',e=>{
@@ -283,6 +305,9 @@ footer{font-size:12px;color:#6c7c8a;text-align:center;margin:20px 0}
    if(!filters.contains(e.target))filters.querySelectorAll('details[open]').forEach(d=>d.open=false);
  });
  // Không lưu thông tin cá nhân trong localStorage hoặc bất kỳ tệp phía người dùng.
+ window.addEventListener('storage',checkViewSession);
+ document.addEventListener('visibilitychange',checkViewSession);
+ setInterval(checkViewSession,1000);
  load();
 })();
 </script>
