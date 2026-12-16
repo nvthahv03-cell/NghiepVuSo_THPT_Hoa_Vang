@@ -1,7 +1,7 @@
 /**
  * EDOS PERSONAL NOTES R1 — private-account backend, staged; deploy only after tests.
  * In authenticated doPost routing, before generic AI:
- * if (/^edosNotes(?:List|Save|Delete|Image|Ocr)$/.test(action)) return edosNotesRouteR1_(payload);
+ * if (/^edosNotes(?:List|Save|Delete|Image|Ocr|Calendar)$/.test(action)) return edosNotesRouteR1_(payload);
  * Requires existing session-validating nvsActor_ and hvaJSON_.
  * Run edosNotesInitR1_ manually as the deployment owner; enable Advanced Drive v3
  * for OCR only. Never expose the initializer, raw file IDs or spreadsheet via routes.
@@ -92,6 +92,10 @@ function edosNotesRouteR1_(p){
    const all=edosNotesRowsR1_(s,owner).map(x=>x.note).filter(x=>!x.deleted);
    return ok({notes:all.map(edosNotesPublicR1_),ocr:typeof Drive!=='undefined'&&!!Drive.Files&&!!Drive.Files.create});
   }
+  if(action==='edosNotesCalendar'){
+   const entries=edosNotesRowsR1_(s,owner).map(x=>x.note).filter(n=>!n.deleted&&n.calendar===true&&(n.due||n.date)).map(n=>({id:n.id,title:n.title,date:n.due||n.date,time:n.calendarTime||'',reminder:n.calendarReminder,done:n.done===true}));
+   return ok({entries});
+  }
   if(!['edosNotesSave','edosNotesDelete','edosNotesImage'].includes(action))throw Error('Thao tác ghi chú không hợp lệ.');
   const id=String(p.id||'');if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('Mã ghi chú không hợp lệ.');
   if(action!=='edosNotesImage'){lock=LockService.getScriptLock();lock.waitLock(15000);}
@@ -127,7 +131,11 @@ function edosNotesRouteR1_(p){
    if(!person||String(person.username||person.tenDangNhap||'').trim().toLowerCase()!==u)throw Error('Nhân sự không còn khớp danh mục EDOS.');
    return {username:u,name:edosNotesTextR1_(person.hoTen||person.hoVaTen||person.fullName||person.name,180),role:edosNotesTextR1_(person.chucVu||person.viTriViecLam,150),team:edosNotesTextR1_(person.toBoPhan||person.tenTo||person.to,150)};
   });
-  const note={id,rev:n?n.rev+1:1,title,content,source:edosNotesTextR1_(v.source,12000),kind:v.kind,group:v.group,tags:[...new Set((Array.isArray(v.tags)?v.tags:[]).map(x=>edosNotesTextR1_(x,60)).filter(Boolean))].slice(0,12),date:edosNotesDateR1_(v.date),due:edosNotesDateR1_(v.due),done:v.done===true,pinned:v.pinned===true,people,created:n?n.created:new Date().toISOString(),updated:new Date().toISOString(),images:imageList.slice()};
+  const calendar=v.calendar===true,calendarTime=String(v.calendarTime||''),calendarReminder=v.calendarReminder==null||v.calendarReminder===''?null:Number(v.calendarReminder);
+  if(calendar&&!v.due&&!v.date)throw Error('Chọn ngày công tác hoặc ngày theo dõi để đồng bộ lịch.');
+  if(calendarTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(calendarTime))throw Error('Giờ lịch không hợp lệ.');
+  if(calendarReminder!==null&&![0,15,30,60,1440].includes(calendarReminder))throw Error('Thời điểm nhắc không hợp lệ.');
+  const note={id,rev:n?n.rev+1:1,title,content,calendar,calendarTime,calendarReminder,source:edosNotesTextR1_(v.source,12000),kind:v.kind,group:v.group,tags:[...new Set((Array.isArray(v.tags)?v.tags:[]).map(x=>edosNotesTextR1_(x,60)).filter(Boolean))].slice(0,12),date:edosNotesDateR1_(v.date),due:edosNotesDateR1_(v.due),done:v.done===true,pinned:v.pinned===true,people,created:n?n.created:new Date().toISOString(),updated:new Date().toISOString(),images:imageList.slice()};
   for(const img of images){
    const f=s.folder.createFile(img.blob);created.push(f.getId());edosNotesPrivateR1_(f);
    note.images.push({key:Utilities.getUuid(),fileId:f.getId(),name:img.name,mime:img.mime,size:img.size});
