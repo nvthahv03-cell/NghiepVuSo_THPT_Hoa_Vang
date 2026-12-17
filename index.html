@@ -2915,7 +2915,7 @@ function renderDailyBriefR3(raw){
  if(m){skip=Number(m[2])===0;section=null;if(skip)continue;section=document.createElement('section');section.className='edos-r3-section';const h=document.createElement('h2');h.textContent=m[1]+' ('+m[2]+')';if(/quá hạn/i.test(m[1]))h.className='edos-r3-overdue';section.append(h);f.append(section);continue;}
  if(/^Nguồn truy xuất|^LƯU Ý VỀ DỮ LIỆU|^Chưa tích hợp/.test(t)){skip=false;section=null;}
  if(skip)continue;
- const el=document.createElement(/^TỔNG HỢP/.test(t)?'h1':'p');el.textContent=t.replace(/^TỔNG HỢP CÔNG VIỆC NGÀY/,'Công việc ngày');(section||f).append(el);
+ const el=document.createElement(/^TỔNG HỢP/.test(t)?'h1':'p');if(/^LƯU Ý VỀ DỮ LIỆU/.test(t))el.className='edos-r3-warning-title';if(/^[-–]\s|^Chưa tích hợp/.test(t)&&!section)el.className='edos-r3-warning-text';el.textContent=t.replace(/^TỔNG HỢP CÔNG VIỆC NGÀY/,'Công việc ngày');(section||f).append(el);
  }out.replaceChildren(f);
 }
 function renderEdosDocumentCards(raw){
@@ -4930,6 +4930,11 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput{font-size:clamp(16px,1.25vw,
 html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput h1{font-size:clamp(22px,2vw,28px)!important;color:#1C6BFF!important}
 html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput h2{font-size:clamp(18px,1.5vw,22px)!important}
 html body #nvsAiOverlay.edos-r3-answer #nvsAiR3Asked{font-size:16px!important}
+
+html body #nvsAiOverlay.edos-r3-answer #nvsAiPanel #nvsAiR3Thanks{background:#1C6BFF!important;color:#FFB85C!important;border:0!important;font-weight:800!important;width:min(100%,420px);min-height:44px}
+html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-warning-title{color:#b45309!important;font-weight:800!important;margin-top:18px!important}
+html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-warning-text{color:#b45309!important}
+html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-overdue{color:#b42318!important}
 </style>
 </body>
 </html>
