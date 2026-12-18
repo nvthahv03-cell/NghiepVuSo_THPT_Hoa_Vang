@@ -14,7 +14,7 @@ let selected=-1;
 function field(label,id,type='text',required=true,options=[]){const l=document.createElement('label');l.htmlFor=id;l.textContent=label+(required?' *':'');let el=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');el.id=id;el.required=required;if(type==='select'){for(const v of [''].concat(options)){const o=document.createElement('option');o.value=v;o.textContent=v||'Chọn';el.append(o)}}else if(type!=='textarea')el.type=type;$('fields').append(l,el);return el}
 function build(i,sub=''){selected=i;$('a51Assistant').open=false;$('a51Assistant').hidden=i===8;$('a51Reviewed').checked=false;$('landing').hidden=true;$('preview').hidden=true;$('editor').hidden=false;$('title').textContent=titles[i];$('fields').replaceChildren();if(i===7){const e=field('Loại hồ sơ','sub','select',true,other);e.value=sub;e.onchange=()=>build(7,e.value)}
 const urgent=i===7&&sub==='Báo cáo khẩn';$('sign').hidden=urgent;$('impactSection').hidden=urgent||i===8;$('impact').required=!urgent&&i!==8;$('previewButton').textContent=urgent?'XEM NỘI DUNG BÁO CÁO':'XEM TRƯỚC A4';
-field('Kính gửi','recipient','select',true,['Ban Giám hiệu','Hiệu trưởng','Phó Hiệu trưởng phụ trách','Tổ trưởng chuyên môn','Tổ trưởng Văn phòng']);if(i===8){$('recipient').value='Ban Giám hiệu';$('recipient').disabled=true;const shifts=['C01','C02','C03','C04','C05','C06'];const first=field('Ca coi kiểm tra được phân công','swapFrom','select',true,shifts);const org=field('Tổ chuyên môn của giáo viên đổi ca','swapTeam','select',true,['Toán – Tin','Ngữ văn','Tiếng Anh','Lịch sử – Địa lí – KT&PL','Vật lí – Công nghệ','Hóa học','Sinh – GDTC – QPAN']);const peer=field('Giáo viên đổi ca','swapPeer','select',true,[]);peer.disabled=true;org.onchange=()=>{peer.replaceChildren(new Option('Chưa kết nối danh sách nhân sự',''));};const second=field('Ca coi kiểm tra đề nghị đổi','swapTo','select',true,shifts);const note=document.createElement('p');note.className='warn';note.textContent='Bản thử nghiệm: 06 mã ca chưa đối chiếu bảng phân công chính thức; danh sách giáo viên và gửi BGH chưa kết nối.';$('fields').append(note);first.onchange=second.onchange=()=>second.setCustomValidity(first.value&&first.value===second.value?'Hai ca phải khác nhau.':'');}else{$('recipient').disabled=false;}if(i===0){field('Ngày nghỉ','date','date');field('Buổi','shift','select',true,['Sáng','Chiều']);field('Tiết, lớp, môn','schedule','textarea')}
+field('Kính gửi','recipient','select',true,['Ban Giám hiệu','Hiệu trưởng','Phó Hiệu trưởng phụ trách','Tổ trưởng chuyên môn','Tổ trưởng Văn phòng']);if(i===8){$('recipient').value='Ban Giám hiệu';$('recipient').disabled=true;const shifts=['C01','C02','C03','C04','C05','C06'];const first=field('Ca coi kiểm tra được phân công','swapFrom','select',true,shifts);const org=field('Tổ chuyên môn của giáo viên đổi ca','swapTeam','select',true,['Toán – Tin','Ngữ văn','Tiếng Anh','Lịch sử – Địa lí – KT&PL','Vật lí – Công nghệ','Hóa học','Sinh – GDTC – QPAN']);const peer=field('Giáo viên đổi ca','swapPeer','select',true,[]);peer.disabled=true;a51LoadSwapPersonnel(org,peer);const second=field('Ca coi kiểm tra đề nghị đổi','swapTo','select',true,shifts);const note=document.createElement('p');note.className='warn';note.textContent='Bản thử nghiệm: 06 mã ca chưa đối chiếu bảng phân công chính thức; gửi BGH chưa kết nối.';$('fields').append(note);first.onchange=second.onchange=()=>second.setCustomValidity(first.value&&first.value===second.value?'Hai ca phải khác nhau.':'');}else{$('recipient').disabled=false;}if(i===0){field('Ngày nghỉ','date','date');field('Buổi','shift','select',true,['Sáng','Chiều']);field('Tiết, lớp, môn','schedule','textarea')}
 if(i===1||i===2||i===3||i===5||i===6||i===7&&['Xin phép ra ngoài','Xin phép đến muộn','Xin phép về sớm'].includes(sub)){field('Từ thời điểm','start','datetime-local');field('Đến thời điểm','end','datetime-local')}
 if(i===2){field('Hoạt động','activity','select',true,['Họp Hội đồng','Họp tổ/bộ phận','Hội trại','Lễ hội','Gặp mặt đầu năm/cuối năm','Hội nghị','Hoạt động khác']);field('Tên hoạt động','event')}
 if(i===3){field('Cơ quan điều động','agency');field('Căn cứ điều động','basis');field('Nhiệm vụ được điều động','duty','textarea')}
@@ -41,6 +41,35 @@ document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',
 $('back').addEventListener('click',clearA51Signature);
 window.addEventListener('pagehide',clearA51Signature);
 const a51ApiUrl='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
+let a51PersonnelCache=null;
+async function a51LoadSwapPersonnel(org,peer){
+ const token=a51Session();
+ const reset=(msg)=>{peer.replaceChildren(new Option(msg,''));peer.disabled=true;};
+ reset('Đang tải nhân sự…');org.disabled=true;
+ try{
+ if(!token)throw Error('Phiên đăng nhập không hợp lệ');
+ if(!a51PersonnelCache||a51PersonnelCache.token!==token){
+ const people=await new Promise((resolve,reject)=>{
+ const cb='a51Personnel_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+ const script=document.createElement('script');let done=false;
+ const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];err?reject(err):resolve(data);};
+ const timer=setTimeout(()=>finish(Error('Hết thời gian tải nhân sự')),15000);
+ window[cb]=d=>d&&d.success===true&&Array.isArray(d.people)?finish(null,d.people):finish(Error(d?.message||'Nguồn nhân sự không hợp lệ'));
+ const url=new URL(a51ApiUrl);url.searchParams.set('action','getPersonnelDirectory');url.searchParams.set('sessionToken',token);url.searchParams.set('callback',cb);url.searchParams.set('_',String(Date.now()));script.referrerPolicy='no-referrer';script.onerror=()=>finish(Error('Không kết nối được nguồn nhân sự'));script.src=url.href;document.head.append(script);
+ });
+ if(a51Session()!==token)throw Error('Phiên đã thay đổi');
+ const own=String(user.username||user.userName||user.taiKhoan||'').trim().toLowerCase();
+ const filtered=people.filter(p=>p.username&&p.hoTen&&p.tenTo&&String(p.username).trim().toLowerCase()!==own&&String(p.hoTen).trim()!==name.trim()&&(/^(GV|TTCM|TPCM)$/i.test(String(p.vaiTro||'').trim())||/giáo viên/i.test(String(p.viTriViecLam||''))));
+ a51PersonnelCache={token,people:filtered.map(p=>({username:p.username,hoTen:p.hoTen,tenTo:p.tenTo}))};
+ }
+ if(!org.isConnected||selected!==8)return;
+ const people=a51PersonnelCache.people;
+ const teams=[...new Set(people.map(p=>p.tenTo))].sort((a,b)=>a.localeCompare(b,'vi'));
+ org.replaceChildren(new Option('Chọn tổ chuyên môn',''),...teams.map(t=>new Option(t,t)));org.disabled=false;
+ org.onchange=()=>{reset('Chọn giáo viên');if(!org.value)return;const list=people.filter(p=>p.tenTo===org.value).sort((a,b)=>a.hoTen.localeCompare(b.hoTen,'vi'));peer.replaceChildren(new Option(list.length?'Chọn giáo viên':'Không có giáo viên',''),...list.map(p=>new Option(p.hoTen,p.username)));peer.disabled=!list.length;};
+ reset('Chọn tổ trước');
+ }catch(e){if(org.isConnected){org.disabled=true;reset('Lỗi: '+e.message);}}
+}
 let a51Draft=null,a51Busy=false;
 function a51Session(){return String(sessionStorage.getItem('hvaSessionToken')||localStorage.getItem('hvaSessionToken')||'')}
 function a51AiReset(){a51Draft=null;$('a51AiResult').hidden=true;$('a51AiStatus').textContent='';$('a51AiConsent').checked=false}
