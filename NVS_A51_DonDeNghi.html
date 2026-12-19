@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A.5.1 | HVA-EDOS</title><link rel="stylesheet" href="./HVA_EDOS_Form_Standard.css"><link rel="stylesheet" href="./HVA_User_Identity_Standard.css"><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#173b5e;font:16px system-ui,Arial,sans-serif}header{background:#1C6BFF;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px;gap:8px}header a{color:white;text-decoration:none;border:1px solid #ffffff80;border-radius:9px;padding:8px;display:inline-block}header strong{font-size:25px}header em{color:#FF9B25;font-style:normal}header small{text-align:right;font-size:11px}main{max-width:960px;margin:auto;padding:14px}section{background:white;border:1px solid #cbdcf2;border-radius:15px;padding:16px;margin-bottom:13px}h1,h2{color:#1554c8;font-size:21px;margin:0 0 14px}label{display:block;font-weight:700;margin:13px 0 5px}input,textarea,select{width:100%;font:inherit;border:1px solid #b8cfe4;border-radius:9px;padding:11px;background:white;color:#173b5e}textarea{min-height:90px}button{font:inherit;cursor:pointer;border:1px solid #1C6BFF;color:#1554c8;background:#fff;border-radius:10px;padding:12px;font-weight:750}button:hover,button:focus-visible{border-color:#FF9B25;outline:2px solid #FF9B25}button:disabled{opacity:.55;cursor:not-allowed}.menu{display:grid;gap:10px}.menu button{text-align:left;display:flex;align-items:center;gap:12px;min-height:68px}.menu b{background:#1C6BFF;color:#fff;padding:9px;border-radius:9px}.menu span{flex:1}.menu i{color:#FF9B25;font-style:normal}#identity{background:#1554c8;color:white;padding:14px;border-radius:11px;white-space:pre-line;font-weight:650}.warn{color:#944800;background:#fff5df;padding:12px;border-radius:9px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.row>*{flex:1}.primary{background:#1C6BFF;color:white}.paper{font:14pt/1.5 "Times New Roman",serif;color:black;background:white;max-width:210mm;min-height:297mm;padding:20mm 20mm 20mm 30mm;margin:auto;overflow-wrap:anywhere;white-space:pre-wrap}.paper h2{font: bold 16pt "Times New Roman",serif;color:black;text-align:center;margin:20px 0}.paper .center{text-align:center;font-weight:bold}.paper .right{text-align:right}.paper p{margin:10px 0} [hidden]{display:none!important}@media(max-width:650px){.paper{font-size:11pt;padding:18px;min-height:0}header strong{font-size:21px}header a{padding:6px}header small{font-size:9px}}@page{size:A4;margin:0}@media print{body{background:white}header,main>section:not(#preview),#preview>.row,#preview>h2,#preview>.warn{display:none!important}main,#preview{padding:0;margin:0;border:0;max-width:none}.paper{width:210mm;max-width:210mm;min-height:297mm;padding:20mm 20mm 20mm 30mm;font-size:14pt}}
-</style><style id="a51-dtht-sign">#sign{margin:15px 0}#sign .hva-sign-method{background:#f5fafc;border:1px solid #b8ddf2;border-radius:12px;padding:12px}#sign .hva-sign-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sign .hva-sign-choice{margin:0;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #cfdce5;background:#fff;border-radius:12px;padding:13px;cursor:pointer}#sign .hva-sign-choice:has(input:checked){background:#edf7ff;border-color:#0872b7}#sign .hva-sign-choice input{width:21px;height:21px;accent-color:#0872b7;flex:none}#sign .identity-card{display:grid;grid-template-columns:1fr 1fr;border:1px solid #b8d8e9;border-left:5px solid #087db7;border-radius:15px;overflow:hidden;margin-top:14px;background:#e4f2fa}#sign .identity-col{padding:16px;min-width:0}#sign .identity-col+ .identity-col{border-left:1px solid #bad6e5;background:#fff}#sign .identity-section-title{font-size:13px;font-weight:850;color:#325c77;margin-bottom:12px}#sign .signature-preview{min-height:80px;border:1.5px dashed #55a8dc;border-radius:12px;display:flex;align-items:center;justify-content:center;background:white;padding:8px;text-align:center;font-size:12px;color:#55758f}#sign .signature-preview img{max-width:100%;max-height:75px;object-fit:contain}#sign .signature-actions,#sign .signer-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#sign .signer-status{font-size:13px;color:#4d718b}#sign button{font-size:14px;padding:9px 12px}#sign .sign-ready{background:#e7ebf1;color:#63758a;border-color:#d3dde7}#sign .signature-actions button:disabled{opacity:.45}#sign .paper-note{padding:12px;background:#f5fafc;border-radius:10px;margin-top:12px;font-size:14px}@media(max-width:650px){#sign .identity-card{grid-template-columns:1fr}#sign .identity-col+ .identity-col{border-left:0;border-top:1px solid #bad6e5}}</style><style id="a51-assistant-review-style">.a51-assistant{margin:14px 0;border:1px solid #1C6BFF;border-radius:12px;overflow:hidden}.a51-assistant summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px;background:#1C6BFF;color:#fff;cursor:pointer}.a51-assistant summary::-webkit-details-marker{display:none}.a51-assistant summary em{color:#FF9B25;font-style:normal}.a51-assistant summary small{display:block;margin-top:3px;font-size:12px}.a51-ai-icon{font-size:28px}.a51-chevron{margin-left:auto;font-size:24px;line-height:1;transition:transform .15s}.a51-assistant[open] .a51-chevron{transform:rotate(180deg)}.a51-ai-body{padding:12px}.a51-ai-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.a51-ai-tools button{font-size:14px}.a51-review{margin:15px 0;padding:14px;border:1px solid #dc2626;border-radius:10px;color:#b91c1c;background:#fff}.a51-review p{margin:8px 0;line-height:1.5}.a51-review-check{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:#173b5e;font-weight:600}.a51-review-check input{width:20px;height:20px;flex:none;accent-color:#1C6BFF}@media print{#a51ReviewBox{display:none!important}}</style><style id="a51-administrative-paper">
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#173b5e;font:16px system-ui,Arial,sans-serif}header{background:#1C6BFF;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px;gap:8px}header a{color:white;text-decoration:none;border:1px solid #ffffff80;border-radius:9px;padding:8px;display:inline-block}header strong{font-size:25px}header em{color:#FF9B25;font-style:normal}header small{text-align:right;font-size:11px}main{max-width:960px;margin:auto;padding:14px}section{background:white;border:1px solid #cbdcf2;border-radius:15px;padding:16px;margin-bottom:13px}h1,h2{color:#1554c8;font-size:21px;margin:0 0 14px}label{display:block;font-weight:700;margin:13px 0 5px}input,textarea,select{width:100%;font:inherit;border:1px solid #b8cfe4;border-radius:9px;padding:11px;background:white;color:#173b5e}textarea{min-height:90px}button{font:inherit;cursor:pointer;border:1px solid #1C6BFF;color:#1554c8;background:#fff;border-radius:10px;padding:12px;font-weight:750}button:hover,button:focus-visible{border-color:#FF9B25;outline:2px solid #FF9B25}button:disabled{opacity:.55;cursor:not-allowed}.menu{display:grid;gap:10px}.menu button{text-align:left;display:flex;align-items:center;gap:12px;min-height:68px}.menu b{background:#1C6BFF;color:#fff;padding:9px;border-radius:9px}.menu span{flex:1}.menu i{color:#FF9B25;font-style:normal}#identity{background:#1554c8;color:white;padding:14px;border-radius:11px;white-space:pre-line;font-weight:650}.warn{color:#944800;background:#fff5df;padding:12px;border-radius:9px}.ok-box{color:#0f5132;background:#d1e7dd;border:1px solid #badbcc;padding:12px;border-radius:9px;margin-top:10px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.row>*{flex:1}.primary{background:#1C6BFF;color:white}.paper{font:14pt/1.5 "Times New Roman",serif;color:black;background:white;max-width:210mm;min-height:297mm;padding:20mm 20mm 20mm 30mm;margin:auto;overflow-wrap:anywhere;white-space:pre-wrap}.paper h2{font: bold 16pt "Times New Roman",serif;color:black;text-align:center;margin:20px 0}.paper .center{text-align:center;font-weight:bold}.paper .right{text-align:right}.paper p{margin:10px 0} [hidden]{display:none!important}.lookup-item{border:1px solid #cbdcf2;border-radius:11px;padding:12px;margin-top:10px;background:#f8fbff}.lookup-item strong{color:#1554c8;display:block;margin-bottom:4px}.lookup-meta{font-size:13px;color:#4d6b88;margin:4px 0}@media(max-width:650px){.paper{font-size:11pt;padding:18px;min-height:0}header strong{font-size:21px}header a{padding:6px}header small{font-size:9px}}@page{size:A4;margin:0}@media print{body{background:white}header,main>section:not(#preview),#preview>.row,#preview>h2,#preview>.warn,#a51SendResult{display:none!important}main,#preview{padding:0;margin:0;border:0;max-width:none}.paper{width:210mm;max-width:210mm;min-height:297mm;padding:20mm 20mm 20mm 30mm;font-size:14pt}}
+</style><style id="a51-dtht-sign">#sign{margin:15px 0}#sign .hva-sign-method{background:#f5fafc;border:1px solid #b8ddf2;border-radius:12px;padding:12px}#sign .hva-sign-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sign .hva-sign-choice{margin:0;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #cfdce5;background:#fff;border-radius:12px;padding:13px;cursor:pointer}#sign .hva-sign-choice:has(input:checked){background:#edf7ff;border-color:#0872b7}#sign .hva-sign-choice input{width:21px;height:21px;accent-color:#0872b7;flex:none}#sign .identity-card{display:grid;grid-template-columns:1fr 1fr;border:1px solid #b8d8e9;border-left:5px solid #087db7;border-radius:15px;overflow:hidden;margin-top:14px;background:#e4f2fa}#sign .identity-col{padding:16px;min-width:0}#sign .identity-col+ .identity-col{border-left:1px solid #bad6e5;background:#fff}#sign .identity-section-title{font-size:13px;font-weight:850;color:#325c77;margin-bottom:12px}#sign .signature-preview{min-height:80px;border:1.5px dashed #55a8dc;border-radius:12px;display:flex;align-items:center;justify-content:center;background:white;padding:8px;text-align:center;font-size:12px;color:#55758f}#sign .signature-preview img{max-width:100%;max-height:75px;object-fit:contain}#sign .signature-actions,#sign .signer-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#sign .signer-status{font-size:13px;color:#4d718b;margin-bottom:8px}#sign .signer-status.ok{color:#0f5132;font-weight:700}#sign .signer-status.err{color:#b91c1c;font-weight:700}#sign button{font-size:14px;padding:9px 12px}#sign .sign-ready{background:#1C6BFF;color:#fff;border-color:#1C6BFF}#sign .sign-ready:disabled{background:#e7ebf1;color:#63758a;border-color:#d3dde7}#sign .signature-actions button:disabled{opacity:.45}#sign .paper-note{padding:12px;background:#f5fafc;border:1px solid #b8ddf2;border-radius:10px;margin-top:12px;font-size:14px}@media(max-width:650px){#sign .identity-card{grid-template-columns:1fr}#sign .identity-col+ .identity-col{border-left:0;border-top:1px solid #bad6e5}}</style><style id="a51-assistant-review-style">.a51-assistant{margin:14px 0;border:1px solid #1C6BFF;border-radius:12px;overflow:hidden}.a51-assistant summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px;background:#1C6BFF;color:#fff;cursor:pointer}.a51-assistant summary::-webkit-details-marker{display:none}.a51-assistant summary em{color:#FF9B25;font-style:normal}.a51-assistant summary small{display:block;margin-top:3px;font-size:12px}.a51-ai-icon{font-size:28px}.a51-chevron{margin-left:auto;font-size:24px;line-height:1;transition:transform .15s}.a51-assistant[open] .a51-chevron{transform:rotate(180deg)}.a51-ai-body{padding:12px}.a51-ai-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.a51-ai-tools button{font-size:14px}.a51-review{margin:15px 0;padding:14px;border:1px solid #dc2626;border-radius:10px;color:#b91c1c;background:#fff}.a51-review p{margin:8px 0;line-height:1.5}.a51-review-check{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:#173b5e;font-weight:600}.a51-review-check input{width:20px;height:20px;flex:none;accent-color:#1C6BFF}@media print{#a51ReviewBox{display:none!important}}</style><style id="a51-administrative-paper">
 #paper{box-sizing:border-box;max-width:794px;margin:0 auto;background:#fff;color:#000;font:14pt/1.4 "Times New Roman",Times,serif;padding:24px 26px;overflow-wrap:break-word}
 #paper .official-head{display:grid;grid-template-columns:46fr 54fr;gap:10px;text-align:center;margin:0 0 22px;align-items:start}
 #paper .agency,#paper .nation{min-width:0}
@@ -23,83 +23,402 @@
 #paper .sign-name{margin:4px 0 0}
 @media screen and (max-width:600px){#paper{padding:12px 2px;font-size:14px}#paper .official-head{gap:6px;margin-bottom:16px}#paper .agency-parent,#paper .nation-title{font-size:10px}#paper .agency-unit,#paper .nation-motto{font-size:11px}#paper .official-title,#paper .official-subtitle{font-size:16px}#paper .official-sign{width:62%}#paper .sign-date{font-size:12px}#paper .sign-role,#paper .sign-name{font-size:14px}}
 @media print{@page{size:A4 portrait;margin:20mm 15mm 20mm 25mm}html,body{background:white!important}body{margin:0!important}body .hva-report-head{display:none!important}main,#preview{margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important;background:#fff!important}#paper{max-width:none!important;padding:0!important;margin:0!important;font-size:14pt!important}#paper .official-head{break-inside:avoid}#paper .official-sign{break-inside:avoid}#paper .report-body p{orphans:2;widows:2}#preview .actions{display:none!important}}
-
-#paper{white-space:normal;min-height:0}#paper .draft-status{text-align:center;font-size:11pt;margin-top:16px}#paper .to-line{text-align:center}#paper .official-sign p{margin:0} @media print{#paper{width:auto!important;min-height:0!important}#preview>h2,#preview>.warn,#preview>.row{display:none!important}}#paper .official-head .agency-parent,#paper .official-head .agency-unit,#paper .official-head .nation-title,#paper .official-head .nation-motto{white-space:nowrap} @media screen and (max-width:600px){#paper .official-head{container-type:inline-size}#paper .official-head .agency-parent,#paper .official-head .nation-title{font-size:2.15cqw}#paper .official-head .agency-unit,#paper .official-head .nation-motto{font-size:2.4cqw}} @media print{#paper .official-head .agency-parent,#paper .official-head .nation-title{font-size:9pt}#paper .official-head .agency-unit,#paper .official-head .nation-motto{font-size:10pt}}</style></head><body><header><nav><a href="./NghiepVu.html" aria-label="Quay lại">←</a> <a href="./index.html" aria-label="Trang chủ">⌂</a></nav><strong>HVA-<em>EDOS</em></strong><small id="connection">● CHƯA XÁC MINH</small></header><main><section id="landing"><h1>A.5.1 · ĐƠN – ĐỀ NGHỊ – CÔNG VỤ</h1><p class="warn">Bản giao diện thử nghiệm: chưa kết nối tiếp nhận, xét duyệt hoặc ký điện tử A.5.1.</p><div class="menu" id="menu"></div></section><section id="editor" hidden><button id="back" type="button">← Danh mục</button><h2 id="title"></h2><div id="identity"></div><details id="a51Assistant" class="a51-assistant"><summary><span class="a51-ai-icon" aria-hidden="true">✦</span><span><strong>TRỢ LÝ AI HVA-<em>EDOS</em></strong><small>Hỗ trợ lập hồ sơ</small></span><span class="a51-chevron" aria-hidden="true">⌄</span></summary><div class="a51-ai-body"><div class="a51-ai-tools"><button type="button" id="a51Camera">Chụp ảnh đơn</button><button type="button" id="a51File">Tải ảnh/PDF</button><input hidden id="a51CameraInput" type="file" accept="image/*" capture="environment"><input hidden id="a51FileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" disabled>Đọc nội dung bằng giọng nói</button><button type="button" disabled>Nhập yêu cầu AI</button></div><p class="warn">Chỉ tải tài liệu được phép xử lý qua Gemini; che thông tin không cần thiết, chữ ký và dữ liệu nhạy cảm trước khi tải.</p><label class="a51-review-check"><input type="checkbox" id="a51AiConsent"> Tôi đồng ý gửi tài liệu đã rà soát đến dịch vụ AI để trích xuất dự thảo.</label><p id="a51AiStatus" role="status" aria-live="polite"></p><div id="a51AiResult" hidden><pre id="a51AiPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button type="button" id="a51AiApply">ÁP DỤNG VÀO BIỂU MẪU</button></div></div></details><form id="form"><div id="fields"></div><div id="impactSection"><label for="impact">Có ảnh hưởng đến nhiệm vụ tại trường?</label><select id="impact" required><option value="">Chọn</option><option value="no">Không</option><option value="yes">Có</option></select><div id="impactFields" hidden><div id="teaching"><label for="lessons">Tiết dạy bị ảnh hưởng</label><textarea id="lessons"></textarea><label for="method">Phương án tiết dạy</label><select id="method"><option value="">Không có tiết dạy bị ảnh hưởng</option><option>Dạy bù trước</option><option>Dạy bù sau</option><option>Đề xuất giáo viên dạy thay</option><option>Đề nghị TTCM bố trí dạy thay</option></select><label for="plan">Chi tiết phương án (ngày, buổi, tiết, người dự kiến)</label><textarea id="plan"></textarea></div><label for="work">Công việc cần bàn giao (nếu có)</label><textarea id="work"></textarea><label for="substitute">Người làm việc thay (bắt buộc nếu có công việc bàn giao)</label><input id="substitute"></div></div><label for="evidence">Liên kết minh chứng (nếu có)</label><input id="evidence" type="url"><div id="sign"><div class="hva-sign-method" role="group" aria-labelledby="a51SignTitle"><label id="a51SignTitle" style="margin-top:0">Hình thức ký</label><div class="hva-sign-options"><label class="hva-sign-choice"><b>Ký điện tử</b><input type="radio" name="a51SignMethod" value="ELECTRONIC" checked></label><label class="hva-sign-choice"><b>Ký tay</b><input type="radio" name="a51SignMethod" value="PAPER"></label></div></div><div class="identity-card" id="a51Electronic"><div class="identity-col"><div class="identity-section-title">CHỮ KÝ CÁ NHÂN</div><div class="signature-preview" id="a51SignaturePreview">Thầy/Cô vui lòng tải hình ảnh chữ ký.</div><input id="a51SignatureFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="signature-actions"><button type="button" id="a51Upload">↑ Tải chữ ký</button><button type="button" id="a51Remove" disabled>Xóa</button></div></div><div class="identity-col"><div class="identity-section-title">XÁC THỰC &amp; KÝ XÁC NHẬN HVA</div><div class="signer-status" id="a51SignerStatus">Chưa xác thực người ký.</div><div class="signer-buttons"><button type="button" id="a51Verify" disabled>Xác thực người ký</button><button type="button" class="sign-ready" disabled>Ký xác nhận</button></div><p class="warn" style="font-size:12px">Chưa kết nối xác thực hồ sơ A.5.1.</p></div></div><div id="a51Paper" class="paper-note" hidden> Xem trước A4, in đơn và ký tay. Chưa tiếp nhận hồ sơ đã ký.</div></div><div class="row"><button class="primary" id="previewButton" type="submit">XEM TRƯỚC A4</button><button type="button" disabled>GỬI HỒ SƠ</button></div></form></section><section id="preview" hidden><h2>XEM TRƯỚC A4</h2><p class="warn">Bản dự thảo chưa ký, chưa gửi. Không có giá trị xác nhận xét duyệt.</p><article class="paper" id="paper"></article><div id="a51ReviewBox" class="a51-review" role="group" aria-labelledby="a51ReviewTitle"><strong id="a51ReviewTitle"><span aria-hidden="true" style="color:#e5a900">⚠</span> LƯU Ý TRƯỚC KHI GỬI ĐƠN</strong><p>Đề nghị Thầy/Cô/Anh/Chị rà soát toàn bộ thông tin trong đơn và điều chỉnh, bổ sung (nếu có) trước khi ký và gửi đơn.</p><label class="a51-review-check"><input id="a51Reviewed" type="checkbox"> Tôi đã rà soát và xác nhận nội dung hồ sơ.</label></div><div class="row"><button id="edit">CHỈNH SỬA</button><button id="print">IN / LƯU PDF DỰ THẢO</button><button id="a51PreviewSend" type="button" class="primary" disabled aria-describedby="a51SendStatus">GỬI BAN GIÁM HIỆU</button><small id="a51SendStatus" role="status">Chưa kết nối tiếp nhận và xác thực chữ ký; chưa thể gửi đơn.</small></div></section><section id="lookup" hidden><h1>C.1 · TRA CỨU ĐƠN, ĐỀ NGHỊ VÀ CÔNG VỤ</h1><p class="warn">Chưa kết nối nguồn hồ sơ A.5.1 được máy chủ xác thực. Không thể kết luận chưa có hồ sơ hoặc phản hồi.</p><label for="query">Tìm mã hồ sơ, nội dung</label><input id="query" disabled placeholder="Chờ kết nối máy chủ"><label for="status">Trạng thái</label><select id="status" disabled><option>Tất cả</option><option>Chờ xét duyệt</option><option>Đang phối hợp xử lý</option><option>Yêu cầu bổ sung</option><option>Chờ ý kiến cấp có thẩm quyền</option><option>Đã chấp thuận</option><option>Không chấp thuận</option></select><p>Phản hồi BGH · TTCM · TTVP · Lịch sử xử lý · Bản A4 đã ký</p><a href="./NVS_TraCuu_CaNhan.html?view=files">← Hồ sơ của tôi</a></section></main><script>
+#paper{white-space:normal;min-height:0}#paper .draft-status{text-align:center;font-size:11pt;margin-top:16px}#paper .to-line{text-align:center}#paper .official-sign p{margin:0} @media print{#paper{width:auto!important;min-height:0!important}#preview>h2,#preview>.warn,#preview>.row{display:none!important}}#paper .official-head .agency-parent,#paper .official-head .agency-unit,#paper .official-head .nation-title,#paper .official-head .nation-motto{white-space:nowrap} @media screen and (max-width:600px){#paper .official-head{container-type:inline-size}#paper .official-head .agency-parent,#paper .official-head .nation-title{font-size:2.15cqw}#paper .official-head .agency-unit,#paper .official-head .nation-motto{font-size:2.4cqw}} @media print{#paper .official-head .agency-parent,#paper .official-head .nation-title{font-size:9pt}#paper .official-head .agency-unit,#paper .official-head .nation-motto{font-size:10pt}}</style></head><body><header><nav><a href="./NghiepVu.html" aria-label="Quay lại">←</a> <a href="./index.html" aria-label="Trang chủ">⌂</a></nav><strong>HVA-<em>EDOS</em></strong><small id="connection">● ĐANG KẾT NỐI</small></header><main><section id="landing"><h1>A.5.1 · ĐƠN – ĐỀ NGHỊ – CÔNG VỤ</h1><p class="ok-box" id="landingNotice" hidden></p><div class="menu" id="menu"></div><div class="row"><button type="button" id="openLookupBtn">Tra cứu đơn đã gửi (C.1)</button></div></section><section id="editor" hidden><button id="back" type="button">← Danh mục</button><h2 id="title"></h2><div id="identity"></div><details id="a51Assistant" class="a51-assistant"><summary><span class="a51-ai-icon" aria-hidden="true">✦</span><span><strong>TRỢ LÝ AI HVA-<em>EDOS</em></strong><small>Hỗ trợ lập hồ sơ</small></span><span class="a51-chevron" aria-hidden="true">⌄</span></summary><div class="a51-ai-body"><div class="a51-ai-tools"><button type="button" id="a51Camera">Chụp ảnh đơn</button><button type="button" id="a51File">Tải ảnh/PDF</button><input hidden id="a51CameraInput" type="file" accept="image/*" capture="environment"><input hidden id="a51FileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" disabled>Đọc nội dung bằng giọng nói</button><button type="button" disabled>Nhập yêu cầu AI</button></div><p class="warn">Chỉ tải tài liệu được phép xử lý qua Gemini; che thông tin không cần thiết, chữ ký và dữ liệu nhạy cảm trước khi tải.</p><label class="a51-review-check"><input type="checkbox" id="a51AiConsent"> Tôi đồng ý gửi tài liệu đã rà soát đến dịch vụ AI để trích xuất dự thảo.</label><p id="a51AiStatus" role="status" aria-live="polite"></p><div id="a51AiResult" hidden><pre id="a51AiPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button type="button" id="a51AiApply">ÁP DỤNG VÀO BIỂU MẪU</button></div></div></details><form id="form"><div id="fields"></div><div id="impactSection"><label for="impact">Có ảnh hưởng đến nhiệm vụ tại trường?</label><select id="impact" required><option value="">Chọn</option><option value="no">Không</option><option value="yes">Có</option></select><div id="impactFields" hidden><div id="teaching"><label for="lessons">Tiết dạy bị ảnh hưởng</label><textarea id="lessons"></textarea><label for="method">Phương án tiết dạy</label><select id="method"><option value="">Không có tiết dạy bị ảnh hưởng</option><option>Dạy bù trước</option><option>Dạy bù sau</option><option>Đề xuất giáo viên dạy thay</option><option>Đề nghị TTCM bố trí dạy thay</option></select><label for="plan">Chi tiết phương án (ngày, buổi, tiết, người dự kiến)</label><textarea id="plan"></textarea></div><label for="work">Công việc cần bàn giao (nếu có)</label><textarea id="work"></textarea><label for="substitute">Người làm việc thay (bắt buộc nếu có công việc bàn giao)</label><input id="substitute"></div></div><label for="evidence">Liên kết minh chứng (nếu có)</label><input id="evidence" type="url"><div id="sign"><div class="hva-sign-method" role="group" aria-labelledby="a51SignTitle"><label id="a51SignTitle" style="margin-top:0">Hình thức ký</label><div class="hva-sign-options"><label class="hva-sign-choice"><b>Ký điện tử</b><input type="radio" name="a51SignMethod" value="ELECTRONIC" checked></label><label class="hva-sign-choice"><b>Ký tay</b><input type="radio" name="a51SignMethod" value="PAPER"></label></div></div><div class="identity-card" id="a51Electronic"><div class="identity-col"><div class="identity-section-title">CHỮ KÝ CÁ NHÂN (TÙY CHỌN HIỂN THỊ)</div><div class="signature-preview" id="a51SignaturePreview">Thầy/Cô vui lòng tải hình ảnh chữ ký.</div><input id="a51SignatureFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="signature-actions"><button type="button" id="a51Upload">↑ Tải chữ ký</button><button type="button" id="a51Remove" disabled>Xóa</button></div></div><div class="identity-col"><div class="identity-section-title">XÁC THỰC &amp; KÝ XÁC NHẬN HVA (CCCD)</div><label for="a51CccdInput" style="margin-top:0;font-size:13px">Số CCCD của người lập đơn *</label><input id="a51CccdInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Nhập số CCCD để xác thực"><div class="signer-status" id="a51SignerStatus">Chưa xác thực người ký.</div><div class="signer-buttons"><button type="button" id="a51Verify" class="sign-ready">Xác thực người ký</button></div></div></div><div id="a51Paper" class="paper-note" hidden>Xem trước A4, in đơn để ký tay và bấm <b>GỬI BAN GIÁM HIỆU</b> (hệ thống ghi nhận trạng thái <b>CHỜ BẢN KÝ TAY</b>).</div></div><div class="row"><button class="primary" id="previewButton" type="submit">XEM TRƯỚC A4</button></div></form></section><section id="preview" hidden><h2>XEM TRƯỚC A4</h2><p class="warn" id="previewWarn">Bản dự thảo chưa gửi. Vui lòng rà soát kỹ trước khi gửi Ban Giám hiệu.</p><article class="paper" id="paper"></article><div id="a51ReviewBox" class="a51-review" role="group" aria-labelledby="a51ReviewTitle"><strong id="a51ReviewTitle"><span aria-hidden="true" style="color:#e5a900">⚠</span> LƯU Ý TRƯỚC KHI GỬI ĐƠN</strong><p>Đề nghị Thầy/Cô/Anh/Chị rà soát toàn bộ thông tin trong đơn và điều chỉnh, bổ sung (nếu có) trước khi ký và gửi đơn.</p><label class="a51-review-check"><input id="a51Reviewed" type="checkbox"> Tôi đã rà soát và xác nhận nội dung hồ sơ.</label></div><div id="a51SendResult" class="ok-box" hidden role="status"></div><div class="row"><button id="edit" type="button">CHỈNH SỬA</button><button id="print" type="button">IN / LƯU PDF</button><button id="a51PreviewSend" type="button" class="primary" disabled aria-describedby="a51SendStatus">GỬI BAN GIÁM HIỆU</button></div><p id="a51SendStatus" class="lookup-meta" role="status"></p></section><section id="lookup" hidden><h1>C.1 · TRA CỨU ĐƠN, ĐỀ NGHỊ VÀ CÔNG VỤ</h1><div class="row"><button type="button" id="lookupBackBtn">← Quay lại A.5.1</button><button type="button" id="lookupRefreshBtn" class="primary">Tải lại danh sách</button></div><label for="query">Tìm mã hồ sơ, tiêu đề</label><input id="query" placeholder="Nhập từ khóa tìm kiếm..."><label for="status">Trạng thái</label><select id="status"><option value="">Tất cả</option><option value="ĐÃ GỬI">Đã gửi</option><option value="CHỜ BẢN KÝ TAY">Chờ bản ký tay</option><option value="ĐÃ DUYỆT">Đã duyệt</option><option value="TRẢ LẠI">Trả lại</option></select><div id="lookupList"></div><p><a href="./NVS_TraCuu_CaNhan.html?view=files">← Hồ sơ của tôi</a></p></section></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
+const a51ApiUrl='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const titles=['Đơn xin phép nghỉ dạy','Đơn xin phép nghỉ làm việc','Đơn xin phép vắng mặt tại các hoạt động','Đơn đề nghị miễn thực hiện nhiệm vụ theo điều động','Đơn đề nghị điều chỉnh nhiệm vụ, gia hạn thời gian thực hiện','Đơn đề nghị tham gia học tập, bồi dưỡng','Đăng ký thực hiện công vụ ngoài trường','Đơn, đề nghị, báo cáo, giải trình và tờ trình khác'];
 titles.push('Đơn đề nghị hoán đổi ca coi kiểm tra');
 const other=['Xin phép ra ngoài','Xin phép đến muộn','Xin phép về sớm','Đề nghị cung cấp hồ sơ, tài liệu','Đề nghị xác nhận thông tin công tác','Đề nghị hỗ trợ giải quyết công việc','Bản giải trình về chuyên môn','Bản giải trình về nghiệp vụ, công tác','Tờ trình','Báo cáo sự việc phát sinh','Báo cáo khẩn','Đơn, đề nghị khác'];
 let user={};try{user=JSON.parse(sessionStorage.getItem('user')||localStorage.getItem('user')||'{}')||{}}catch(e){}
 const name=String(user.hoTen||user.fullName||user.name||''),role=String(user.chucVu||user.viTriViecLam||user.vaiTro||''),team=String(user.toBoPhan||user.tenTo||'');
 const employee=/^(NV|NHANVIEN)$/i.test(String(user.vaiTro||''))||/nhân viên/i.test(role);
-$('identity').textContent=[name||'Chưa có thông tin tài khoản',role,team,'Thông tin phiên trên thiết bị – chưa xác minh máy chủ'].filter(Boolean).join('\n');
+$('identity').textContent=[name||'Chưa có thông tin tài khoản',role,team].filter(Boolean).join('\n');
+
 let selected=-1;
+let a51SignerVerified=false;
+let a51VerifiedCccd='';
+let a51VerifiedSignerName='';
+let a51ClientRequestId='';
+let a51SubmittedRecord=null;
+let a51Submitting=false;
+let a51ImageUrl='';
+
+function a51Session(){return String(sessionStorage.getItem('hvaSessionToken')||localStorage.getItem('hvaSessionToken')||'').trim()}
+function a51GenClientReqId(){return 'CRQ-'+(crypto?.randomUUID?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,10))).toUpperCase()}
+function a51GetSignMethod(){return document.querySelector('input[name="a51SignMethod"]:checked')?.value==='PAPER'?'PAPER':'ELECTRONIC'}
+
+async function a51Post(payload){
+ const token=a51Session();
+ if(!token)throw Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn.');
+ const res=await fetch(a51ApiUrl,{
+  method:'POST',
+  headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify(Object.assign({},payload,{sessionToken:token}))
+ });
+ if(!res.ok)throw Error('Lỗi kết nối máy chủ (HTTP '+res.status+').');
+ const d=await res.json();
+ return d;
+}
+
+$('connection').textContent=a51Session()?'● TRỰC TUYẾN':'● CHƯA ĐĂNG NHẬP';
+
 function field(label,id,type='text',required=true,options=[]){const l=document.createElement('label');l.htmlFor=id;l.textContent=label+(required?' *':'');let el=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');el.id=id;el.required=required;if(type==='select'){for(const v of [''].concat(options)){const o=document.createElement('option');o.value=v;o.textContent=v||'Chọn';el.append(o)}}else if(type!=='textarea')el.type=type;$('fields').append(l,el);return el}
-function build(i,sub=''){selected=i;$('a51Assistant').open=false;$('a51Assistant').hidden=i===8;$('a51Reviewed').checked=false;$('landing').hidden=true;$('preview').hidden=true;$('editor').hidden=false;$('title').textContent=titles[i];$('fields').replaceChildren();if(i===7){const e=field('Loại hồ sơ','sub','select',true,other);e.value=sub;e.onchange=()=>build(7,e.value)}
-const urgent=i===7&&sub==='Báo cáo khẩn';$('sign').hidden=urgent;$('impactSection').hidden=urgent||i===8;$('impact').required=!urgent&&i!==8;$('previewButton').textContent=urgent?'XEM NỘI DUNG BÁO CÁO':'XEM TRƯỚC A4';
-field('Kính gửi','recipient','select',true,['Ban Giám hiệu','Hiệu trưởng','Phó Hiệu trưởng phụ trách','Tổ trưởng chuyên môn','Tổ trưởng Văn phòng']);if(i===8){$('recipient').value='Ban Giám hiệu';$('recipient').disabled=true;const shifts=['C01','C02','C03','C04','C05','C06'];const first=field('Ca coi kiểm tra được phân công','swapFrom','select',true,shifts);const org=field('Tổ chuyên môn của giáo viên đổi ca','swapTeam','select',true,['Toán – Tin','Ngữ văn','Tiếng Anh','Lịch sử – Địa lí – KT&PL','Vật lí – Công nghệ','Hóa học','Sinh – GDTC – QPAN']);const peer=field('Giáo viên đổi ca','swapPeer','select',true,[]);peer.disabled=true;a51LoadSwapPersonnel(org,peer);const second=field('Ca coi kiểm tra đề nghị đổi','swapTo','select',true,shifts);const note=document.createElement('p');note.className='';note.textContent='Chọn ca theo phân công của Thầy/Cô. BGH xem xét và điều chỉnh phân công sau khi chấp thuận. Chưa kết nối gửi hồ sơ.';$('fields').append(note);first.onchange=second.onchange=()=>second.setCustomValidity(first.value&&first.value===second.value?'Hai ca phải khác nhau.':'');}else{$('recipient').disabled=false;}if(i===0){field('Ngày nghỉ','date','date');field('Buổi','shift','select',true,['Sáng','Chiều']);field('Tiết, lớp, môn','schedule','textarea')}
-if(i===1||i===2||i===3||i===5||i===6||i===7&&['Xin phép ra ngoài','Xin phép đến muộn','Xin phép về sớm'].includes(sub)){field('Từ thời điểm','start','datetime-local');field('Đến thời điểm','end','datetime-local')}
-if(i===2){field('Hoạt động','activity','select',true,['Họp Hội đồng','Họp tổ/bộ phận','Hội trại','Lễ hội','Gặp mặt đầu năm/cuối năm','Hội nghị','Hoạt động khác']);field('Tên hoạt động','event')}
-if(i===3){field('Cơ quan điều động','agency');field('Căn cứ điều động','basis');field('Nhiệm vụ được điều động','duty','textarea')}
-if(i===4){field('Mã/tên nhiệm vụ gốc','task');field('Thời hạn hiện tại','old','datetime-local');field('Thời hạn đề nghị','new','datetime-local')}
-if(i===5){field('Chương trình học tập, bồi dưỡng','course');field('Đơn vị tổ chức','organizer')}
-if(i===6){field('Căn cứ công vụ','basis','select',true,['Theo phân công','Nhiệm vụ thường xuyên','Chủ động đề xuất']);field('Cơ quan, địa điểm đến','place')}
-if(i===7){if(sub==='Đơn, đề nghị khác'||sub==='Tờ trình')field('Tên hồ sơ / Về việc','subject');if(sub.includes('giải trình')){field('Yêu cầu/sự việc cần giải trình','request','textarea');field('Phương án khắc phục','remedy','textarea',false)}if(sub.includes('cung cấp hồ sơ'))field('Tên hồ sơ, tài liệu','documents','textarea');if(urgent){field('Địa điểm, thời gian sự việc','incident');field('Biện pháp đã thực hiện','measure','textarea',false)}}
-field(urgent?'Nội dung báo cáo khẩn':'Lý do, nội dung đề nghị','content','textarea');if(i===8){const l=document.createElement('label');l.className='a51-review-check';const c=document.createElement('input');c.type='checkbox';c.id='swapAgreed';c.required=true;l.append(c,document.createTextNode('Tôi đã thống nhất việc hoán đổi ca với giáo viên nêu trên.'));$('fields').append(l);}$('teaching').hidden=employee;window.scrollTo(0,0)}
-[0,1,2,3,4,5,6,8,7].forEach(i=>{const t=titles[i];if((i===0||i===8)&&employee)return;const b=document.createElement('button');b.type='button';const n=document.createElement('b');n.textContent=String(i===8?8:i===7?9:i+1).padStart(2,'0');const s=document.createElement('span');s.textContent=t;const arrow=document.createElement('i');arrow.textContent='›';b.append(n,s,arrow);b.onclick=()=>{$('form').reset();$('impactFields').hidden=true;build(i)};$('menu').append(b)});
-$('back').onclick=()=>{$('editor').hidden=true;$('preview').hidden=true;$('landing').hidden=false};
+
+function resetSignVerification(){
+ a51SignerVerified=false;
+ a51VerifiedCccd='';
+ a51VerifiedSignerName='';
+ const st=$('a51SignerStatus');
+ st.textContent='Chưa xác thực người ký.';
+ st.className='signer-status';
+ syncSendButtonState();
+}
+
+function syncSendButtonState(){
+ const btn=$('a51PreviewSend'),st=$('a51SendStatus');
+ if(a51SubmittedRecord){
+  btn.disabled=true;
+  st.textContent='Đã gửi thành công. Mã hồ sơ: '+a51SubmittedRecord.recordId;
+  return;
+ }
+ const method=a51GetSignMethod();
+ const reviewed=$('a51Reviewed').checked;
+ const needVerify=method==='ELECTRONIC'&&!a51SignerVerified;
+ btn.disabled=!reviewed||needVerify||a51Submitting;
+ if(a51Submitting){st.textContent='Đang gửi hồ sơ lên Ban Giám hiệu…';return}
+ if(needVerify){st.textContent='Bạn chọn Ký điện tử: vui lòng quay lại Chỉnh sửa để nhập CCCD và bấm Xác thực người ký.';return}
+ if(!reviewed){st.textContent='Vui lòng tích ô "Tôi đã rà soát và xác nhận nội dung hồ sơ" để mở khóa nút gửi.';return}
+ st.textContent=method==='PAPER'?'Sẵn sàng gửi hồ sơ với trạng thái CHỜ BẢN KÝ TAY.':'Đã xác thực CCCD. Sẵn sàng ký điện tử và gửi Ban Giám hiệu.';
+}
+
+$('a51Reviewed').addEventListener('change',syncSendButtonState);
+$('a51CccdInput').addEventListener('input',()=>{if(a51SignerVerified&&$('a51CccdInput').value.trim()!==a51VerifiedCccd)resetSignVerification()});
+
+$('a51Verify').onclick=async()=>{
+ const cccd=$('a51CccdInput').value.trim();
+ const st=$('a51SignerStatus');
+ if(!cccd||cccd.length<6){st.textContent='Vui lòng nhập đầy đủ số CCCD.';st.className='signer-status err';return}
+ $('a51Verify').disabled=true;
+ st.textContent='Đang xác thực CCCD với hệ thống…';
+ st.className='signer-status';
+ try{
+  const d=await a51Post({
+   action:'nvsA11VerifySigner',
+   username:user.username||user.userName||user.taiKhoan||'',
+   teacherKey:user.username||user.userName||user.taiKhoan||'',
+   cccd,
+   soCCCD:cccd
+  });
+  const ok=d&&(d.ok===true||d.success===true)&&d.verified!==false;
+  if(!ok)throw Error(d?.message||d?.thongBao||'Xác thực CCCD không thành công.');
+  a51SignerVerified=true;
+  a51VerifiedCccd=cccd;
+  a51VerifiedSignerName=String(d.hoTen||d.signerName||name);
+  st.textContent='✓ Đã xác thực người ký: '+a51VerifiedSignerName;
+  st.className='signer-status ok';
+ }catch(e){
+  a51SignerVerified=false;
+  st.textContent='✗ '+e.message;
+  st.className='signer-status err';
+ }finally{
+  $('a51Verify').disabled=false;
+  syncSendButtonState();
+ }
+};
+
+function collectAllFields(){
+ const out={};
+ out.recipient=$('recipient')?.value||'';
+ if($('sub')?.value)out.sub=$('sub').value;
+ for(const el of $('fields').querySelectorAll('input,textarea,select')){
+  if(!el.id||el.id==='recipient'||el.id==='sub'||el.id==='swapAgreed')continue;
+  if(el.value&&String(el.value).trim())out[el.id]=String(el.value).trim();
+ }
+ if(selected===8){
+  out.swapPeerName=$('swapPeer')?.selectedOptions?.[0]?.textContent||'';
+  out.swapAgreed=$('swapAgreed')?.checked?true:false;
+ }
+ if($('impactSection')&&!$('impactSection').hidden){
+  out.impact=$('impact').value||'';
+  if($('impact').value==='yes'){
+   for(const id of ['lessons','method','plan','work','substitute']){
+    if(!(employee&&['lessons','method','plan'].includes(id))&&$(id)?.value?.trim())out[id]=$(id).value.trim();
+   }
+  }
+ }
+ if($('evidence')?.value?.trim())out.evidence=$('evidence').value.trim();
+ out.nguoiLapDon=name;
+ out.chucVu=role;
+ out.toBoPhan=team;
+ return out;
+}
+
+function build(i,sub=''){
+ selected=i;
+ a51SubmittedRecord=null;
+ a51ClientRequestId=a51GenClientReqId();
+ $('a51SendResult').hidden=true;
+ $('a51Assistant').open=false;
+ $('a51Assistant').hidden=i===8;
+ $('a51Reviewed').checked=false;
+ $('landing').hidden=true;
+ $('lookup').hidden=true;
+ $('preview').hidden=true;
+ $('editor').hidden=false;
+ $('title').textContent=titles[i];
+ $('fields').replaceChildren();
+ if(i===7){const e=field('Loại hồ sơ','sub','select',true,other);e.value=sub;e.onchange=()=>build(7,e.value)}
+ const urgent=i===7&&sub==='Báo cáo khẩn';
+ $('sign').hidden=urgent;
+ $('impactSection').hidden=urgent||i===8;
+ $('impact').required=!urgent&&i!==8;
+ $('previewButton').textContent=urgent?'XEM NỘI DUNG BÁO CÁO':'XEM TRƯỚC A4';
+ field('Kính gửi','recipient','select',true,['Ban Giám hiệu','Hiệu trưởng','Phó Hiệu trưởng phụ trách','Tổ trưởng chuyên môn','Tổ trưởng Văn phòng']);
+ if(i===8){
+  $('recipient').value='Ban Giám hiệu';$('recipient').disabled=true;
+  const shifts=['C01','C02','C03','C04','C05','C06'];
+  const first=field('Ca coi kiểm tra được phân công','swapFrom','select',true,shifts);
+  const org=field('Tổ chuyên môn của giáo viên đổi ca','swapTeam','select',true,['Toán – Tin','Ngữ văn','Tiếng Anh','Lịch sử – Địa lí – KT&PL','Vật lí – Công nghệ','Hóa học','Sinh – GDTC – QPAN']);
+  const peer=field('Giáo viên đổi ca','swapPeer','select',true,[]);
+  peer.disabled=true;
+  a51LoadSwapPersonnel(org,peer);
+  const second=field('Ca coi kiểm tra đề nghị đổi','swapTo','select',true,shifts);
+  const note=document.createElement('p');
+  note.className='lookup-meta';
+  note.textContent='Chọn ca theo phân công của Thầy/Cô. BGH xem xét và điều chỉnh phân công sau khi chấp thuận.';
+  $('fields').append(note);
+  first.onchange=second.onchange=()=>second.setCustomValidity(first.value&&first.value===second.value?'Hai ca phải khác nhau.':'');
+ }else{$('recipient').disabled=false;}
+ if(i===0){field('Ngày nghỉ','date','date');field('Buổi','shift','select',true,['Sáng','Chiều']);field('Tiết, lớp, môn','schedule','textarea')}
+ if(i===1||i===2||i===3||i===5||i===6||i===7&&['Xin phép ra ngoài','Xin phép đến muộn','Xin phép về sớm'].includes(sub)){field('Từ thời điểm','start','datetime-local');field('Đến thời điểm','end','datetime-local')}
+ if(i===2){field('Hoạt động','activity','select',true,['Họp Hội đồng','Họp tổ/bộ phận','Hội trại','Lễ hội','Gặp mặt đầu năm/cuối năm','Hội nghị','Hoạt động khác']);field('Tên hoạt động','event')}
+ if(i===3){field('Cơ quan điều động','agency');field('Căn cứ điều động','basis');field('Nhiệm vụ được điều động','duty','textarea')}
+ if(i===4){field('Mã/tên nhiệm vụ gốc','task');field('Thời hạn hiện tại','old','datetime-local');field('Thời hạn đề nghị','new','datetime-local')}
+ if(i===5){field('Chương trình học tập, bồi dưỡng','course');field('Đơn vị tổ chức','organizer')}
+ if(i===6){field('Căn cứ công vụ','basis','select',true,['Theo phân công','Nhiệm vụ thường xuyên','Chủ động đề xuất']);field('Cơ quan, địa điểm đến','place')}
+ if(i===7){if(sub==='Đơn, đề nghị khác'||sub==='Tờ trình')field('Tên hồ sơ / Về việc','subject');if(sub.includes('giải trình')){field('Yêu cầu/sự việc cần giải trình','request','textarea');field('Phương án khắc phục','remedy','textarea',false)}if(sub.includes('cung cấp hồ sơ'))field('Tên hồ sơ, tài liệu','documents','textarea');if(urgent){field('Địa điểm, thời gian sự việc','incident');field('Biện pháp đã thực hiện','measure','textarea',false)}}
+ field(urgent?'Nội dung báo cáo khẩn':'Lý do, nội dung đề nghị','content','textarea');
+ if(i===8){const l=document.createElement('label');l.className='a51-review-check';const c=document.createElement('input');c.type='checkbox';c.id='swapAgreed';c.required=true;l.append(c,document.createTextNode('Tôi đã thống nhất việc hoán đổi ca với giáo viên nêu trên.'));$('fields').append(l);}
+ $('teaching').hidden=employee;
+ window.scrollTo(0,0);
+}
+
+[0,1,2,3,4,5,6,8,7].forEach(i=>{
+ const t=titles[i];if((i===0||i===8)&&employee)return;
+ const b=document.createElement('button');b.type='button';
+ const n=document.createElement('b');n.textContent=String(i===8?8:i===7?9:i+1).padStart(2,'0');
+ const s=document.createElement('span');s.textContent=t;
+ const arrow=document.createElement('i');arrow.textContent='›';
+ b.append(n,s,arrow);
+ b.onclick=()=>{$('form').reset();$('impactFields').hidden=true;resetSignVerification();clearA51Signature();syncA51Sign();build(i)};
+ $('menu').append(b);
+});
+
+$('back').onclick=()=>{$('editor').hidden=true;$('preview').hidden=true;$('lookup').hidden=true;$('landing').hidden=false};
 $('impact').onchange=()=>{$('impactFields').hidden=$('impact').value!=='yes'};
 function text(tag,value,cls=''){const el=document.createElement(tag);el.textContent=value;el.className=cls;$('paper').append(el)}
-$('form').onsubmit=e=>{e.preventDefault();const sub=$('sub')?.value||'',urgent=sub==='Báo cáo khẩn';if(selected===8&&(!$('swapPeer').value||!$('swapAgreed').checked||$('swapFrom').value===$('swapTo').value)){alert('Chọn đủ hai ca khác nhau, giáo viên và xác nhận đã thống nhất.');return}if(!name){alert('Chưa có thông tin người viết từ tài khoản EDOS.');return}if($('start')&&$('end')&&$('end').value<$('start').value){alert('Thời điểm kết thúc không được trước thời điểm bắt đầu.');return}if(selected!==8&&!urgent&&$('impact').value==='yes'){if($('work').value.trim()&&!$('substitute').value.trim()){alert('Cần xác định người làm việc thay.');return}if(!employee&&$('lessons').value.trim()&&!$('method').value){alert('Cần chọn phương án tiết dạy.');return}if((employee||!$('lessons').value.trim())&&!$('work').value.trim()){alert('Cần khai báo nhiệm vụ bị ảnh hưởng.');return}}
-$('a51Reviewed').checked=false;$('a51PreviewSend').hidden=selected!==8;$('a51SendStatus').hidden=selected!==8;$('a51ReviewBox').hidden=urgent;$('paper').replaceChildren();$('paper').insertAdjacentHTML('beforeend',"<div class=\"official-head\">\n        <div class=\"agency\">\n          <div class=\"agency-parent\">SỞ GIÁO DỤC VÀ ĐÀO TẠO ĐÀ NẴNG</div>\n          <div class=\"agency-unit\">TRƯỜNG THPT HÒA VANG</div>\n          <div class=\"agency-line\"></div>\n        </div>\n\n        <div class=\"nation\">\n          <div class=\"nation-title\">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>\n          <div class=\"nation-motto\">Độc lập - Tự do - Hạnh phúc</div>\n          <div class=\"nation-line\"></div>\n        </div>\n      </div>");if(selected===8){text('h2','ĐƠN ĐỀ NGHỊ','official-title');text('div','Hoán đổi ca coi kiểm tra giữa hai giáo viên','official-subtitle');}else{text('h2',(sub||titles[selected]).toUpperCase(),'official-title');}const line=document.createElement('div');line.className='title-decor-line';$('paper').append(line);const body=document.createElement('div');body.className='report-body';$('paper').append(body);const para=(value,cls='')=>{const p=document.createElement('p');p.textContent=value;p.className=cls;body.append(p);};para('Kính gửi: '+$('recipient').value,'to-line');para('Họ và tên: '+name+'\nChức vụ/Vị trí việc làm: '+role+'\nTổ/Bộ phận: '+team);if(selected===8){para('Tôi làm đơn này kính đề nghị Ban Giám hiệu xem xét cho phép hoán đổi ca coi kiểm tra như sau:');para('Ca coi kiểm tra được phân công: '+$('swapFrom').value+'\nGiáo viên đổi ca: '+$('swapPeer').selectedOptions[0].textContent+'\nTổ chuyên môn: '+$('swapTeam').value+'\nCa coi kiểm tra đề nghị đổi: '+$('swapTo').value);para('Lý do: '+$('content').value);para('Tôi xác nhận đã thống nhất việc hoán đổi ca với giáo viên nêu trên và chỉ thực hiện sau khi được Ban Giám hiệu chấp thuận.');para('Kính đề nghị Ban Giám hiệu xem xét, giải quyết.');}else{for(const el of $('fields').querySelectorAll('input,textarea,select')){if(['recipient','sub','swapAgreed'].includes(el.id)||!el.value)continue;para(el.previousElementSibling.textContent.replace(/ \\*$/,'')+': '+(el.type==='datetime-local'?el.value.replace('T',' '):el.value));}if(!urgent&&$('impact').value==='yes'){for(const id of ['lessons','method','plan','work','substitute'])if(!(employee&&['lessons','method','plan'].includes(id))&&$(id).value)para($(id).previousElementSibling.textContent+': '+$(id).value);}}if($('evidence').value)para('Minh chứng: '+$('evidence').value);const sign=document.createElement('div');sign.className='official-sign';$('paper').append(sign);const parts=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date());const part=k=>parts.find(p=>p.type===k)?.value||'';for(const [cls,val] of [['sign-date','Cẩm Lệ, ngày '+part('day')+' tháng '+part('month')+' năm '+part('year')],['sign-role','NGƯỜI LẬP ĐƠN'],['sign-guide','(Ký, ghi rõ họ tên – chưa ký)'],['signature-on-paper',''],['sign-name',name]]){const el=document.createElement('div');el.className=cls;el.textContent=val;sign.append(el);}text('p','BẢN DỰ THẢO – CHƯA GỬI','draft-status');$('editor').hidden=true;$('preview').hidden=false;window.scrollTo(0,0)};
-$('edit').onclick=()=>{$('a51Reviewed').checked=false;$('preview').hidden=true;$('editor').hidden=false};$('print').onclick=()=>window.print();
-let a51ImageUrl='';
+
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const sub=$('sub')?.value||'',urgent=sub==='Báo cáo khẩn';
+ if(selected===8&&(!$('swapPeer').value||!$('swapAgreed').checked||$('swapFrom').value===$('swapTo').value)){alert('Chọn đủ hai ca khác nhau, giáo viên và xác nhận đã thống nhất.');return}
+ if(!name){alert('Chưa có thông tin người viết từ tài khoản EDOS.');return}
+ if($('start')&&$('end')&&$('end').value<$('start').value){alert('Thời điểm kết thúc không được trước thời điểm bắt đầu.');return}
+ if(selected!==8&&!urgent&&$('impact').value==='yes'){
+  if($('work').value.trim()&&!$('substitute').value.trim()){alert('Cần xác định người làm việc thay.');return}
+  if(!employee&&$('lessons').value.trim()&&!$('method').value){alert('Cần chọn phương án tiết dạy.');return}
+  if((employee||!$('lessons').value.trim())&&!$('work').value.trim()){alert('Cần khai báo nhiệm vụ bị ảnh hưởng.');return}
+ }
+ a51SubmittedRecord=null;
+ $('a51SendResult').hidden=true;
+ $('a51Reviewed').checked=false;
+ $('a51PreviewSend').hidden=urgent;
+ $('a51SendStatus').hidden=urgent;
+ $('a51ReviewBox').hidden=urgent;
+ $('previewWarn').textContent='Bản dự thảo chưa gửi. Vui lòng rà soát kỹ trước khi gửi Ban Giám hiệu.';
+
+ $('paper').replaceChildren();
+ $('paper').insertAdjacentHTML('beforeend',"<div class=\"official-head\"><div class=\"agency\"><div class=\"agency-parent\">SỞ GIÁO DỤC VÀ ĐÀO TẠO ĐÀ NẴNG</div><div class=\"agency-unit\">TRƯỜNG THPT HÒA VANG</div><div class=\"agency-line\"></div></div><div class=\"nation\"><div class=\"nation-title\">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class=\"nation-motto\">Độc lập - Tự do - Hạnh phúc</div><div class=\"nation-line\"></div></div></div>");
+ if(selected===8){text('h2','ĐƠN ĐỀ NGHỊ','official-title');text('div','Hoán đổi ca coi kiểm tra giữa hai giáo viên','official-subtitle');}
+ else{text('h2',(sub||titles[selected]).toUpperCase(),'official-title');}
+ const line=document.createElement('div');line.className='title-decor-line';$('paper').append(line);
+ const body=document.createElement('div');body.className='report-body';$('paper').append(body);
+ const para=(value,cls='')=>{const p=document.createElement('p');p.textContent=value;p.className=cls;body.append(p);};
+ para('Kính gửi: '+$('recipient').value,'to-line');
+ para('Họ và tên: '+name+'\nChức vụ/Vị trí việc làm: '+role+'\nTổ/Bộ phận: '+team);
+ if(selected===8){
+  para('Tôi làm đơn này kính đề nghị Ban Giám hiệu xem xét cho phép hoán đổi ca coi kiểm tra như sau:');
+  para('Ca coi kiểm tra được phân công: '+$('swapFrom').value+'\nGiáo viên đổi ca: '+$('swapPeer').selectedOptions[0].textContent+'\nTổ chuyên môn: '+$('swapTeam').value+'\nCa coi kiểm tra đề nghị đổi: '+$('swapTo').value);
+  para('Lý do: '+$('content').value);
+  para('Tôi xác nhận đã thống nhất việc hoán đổi ca với giáo viên nêu trên và chỉ thực hiện sau khi được Ban Giám hiệu chấp thuận.');
+  para('Kính đề nghị Ban Giám hiệu xem xét, giải quyết.');
+ }else{
+  for(const el of $('fields').querySelectorAll('input,textarea,select')){if(['recipient','sub','swapAgreed'].includes(el.id)||!el.value)continue;para(el.previousElementSibling.textContent.replace(/ \*$/,'')+': '+(el.type==='datetime-local'?el.value.replace('T',' '):el.value));}
+  if(!urgent&&$('impact').value==='yes'){for(const id of ['lessons','method','plan','work','substitute'])if(!(employee&&['lessons','method','plan'].includes(id))&&$(id).value)para($(id).previousElementSibling.textContent+': '+$(id).value);}
+ }
+ if($('evidence').value)para('Minh chứng: '+$('evidence').value);
+ const sign=document.createElement('div');sign.className='official-sign';$('paper').append(sign);
+ const parts=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date());
+ const part=k=>parts.find(p=>p.type===k)?.value||'';
+ const method=a51GetSignMethod();
+ const guideText=method==='PAPER'?'(In và ký tay ghi rõ họ tên)':(a51SignerVerified?'(Đã xác thực điện tử CCCD)':'(Ký, ghi rõ họ tên – chưa xác thực)');
+ for(const [cls,val] of [['sign-date','Cẩm Lệ, ngày '+part('day')+' tháng '+part('month')+' năm '+part('year')],['sign-role','NGƯỜI LẬP ĐƠN'],['sign-guide',guideText],['signature-on-paper',''],['sign-name',name]]){
+  const el=document.createElement('div');el.className=cls;
+  if(cls==='signature-on-paper'&&method==='ELECTRONIC'&&a51ImageUrl){const im=document.createElement('img');im.src=a51ImageUrl;im.alt='Chữ ký cá nhân';el.append(im);}else{el.textContent=val;}
+  sign.append(el);
+ }
+ text('p','BẢN DỰ THẢO – CHƯA GỬI','draft-status');
+ $('editor').hidden=true;$('preview').hidden=false;
+ syncSendButtonState();
+ window.scrollTo(0,0);
+};
+
+$('a51PreviewSend').onclick=async()=>{
+ if(a51Submitting||a51SubmittedRecord)return;
+ const method=a51GetSignMethod();
+ if(!$('a51Reviewed').checked){alert('Vui lòng xác nhận đã rà soát nội dung hồ sơ.');return}
+ if(method==='ELECTRONIC'&&!a51SignerVerified){alert('Vui lòng xác thực CCCD trước khi gửi hồ sơ ký điện tử.');return}
+ if(!confirm(method==='PAPER'?'Xác nhận gửi hồ sơ với trạng thái CHỜ BẢN KÝ TAY?':'Xác nhận ký điện tử và gửi hồ sơ lên Ban Giám hiệu?'))return;
+
+ a51Submitting=true;
+ syncSendButtonState();
+ const sub=$('sub')?.value||'';
+ const title=selected===8?'Đơn đề nghị hoán đổi ca coi kiểm tra':(sub||titles[selected]);
+ const fields=collectAllFields();
+
+ try{
+  const d=await a51Post({
+   action:'nvA51Submit',
+   formType:selected,
+   title:title,
+   signingMethod:method,
+   cccd:method==='ELECTRONIC'?a51VerifiedCccd:'',
+   soCCCD:method==='ELECTRONIC'?a51VerifiedCccd:'',
+   clientRequestId:a51ClientRequestId,
+   fields:fields
+  });
+  if(!d||d.ok!==true)throw Error(d?.message||'Không gửi được hồ sơ.');
+  a51SubmittedRecord=d;
+  const ds=$('paper').querySelector('.draft-status');
+  if(ds)ds.textContent='MÃ HỒ SƠ: '+d.recordId+' · MÃ PHÁT HÀNH: '+(d.maPhatHanh||'')+' · '+d.status;
+  $('previewWarn').textContent='Hồ sơ đã được tiếp nhận trên hệ thống HVA–EDOS.';
+  const box=$('a51SendResult');
+  box.hidden=false;
+  box.textContent='✓ '+d.message+'\nMã hồ sơ: '+d.recordId+'\nMã phát hành: '+(d.maPhatHanh||'')+'\nTrạng thái: '+d.status+' ('+(d.trangThaiTiepNhan||'')+')';
+ }catch(e){
+  alert('Gửi chưa thành công: '+e.message);
+ }finally{
+  a51Submitting=false;
+  syncSendButtonState();
+ }
+};
+
+$('edit').onclick=()=>{$('a51Reviewed').checked=false;$('preview').hidden=true;$('editor').hidden=false};
+$('print').onclick=()=>window.print();
+
 function clearA51Signature(){if(a51ImageUrl)URL.revokeObjectURL(a51ImageUrl);a51ImageUrl='';$('a51SignatureFile').value='';$('a51SignaturePreview').textContent='Thầy/Cô vui lòng tải hình ảnh chữ ký.';$('a51Remove').disabled=true}
-function syncA51Sign(){const electronic=document.querySelector('input[name="a51SignMethod"]:checked')?.value==='ELECTRONIC';$('a51Electronic').hidden=!electronic;$('a51Paper').hidden=electronic;if(!electronic)clearA51Signature()}
+function syncA51Sign(){const electronic=a51GetSignMethod()==='ELECTRONIC';$('a51Electronic').hidden=!electronic;$('a51Paper').hidden=electronic;if(!electronic){clearA51Signature();resetSignVerification();}syncSendButtonState();}
 document.querySelectorAll('input[name="a51SignMethod"]').forEach(x=>x.addEventListener('change',syncA51Sign));
 $('a51Upload').onclick=()=>$('a51SignatureFile').click();
 $('a51Remove').onclick=clearA51Signature;
 $('a51SignatureFile').onchange=()=>{const f=$('a51SignatureFile').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5*1024*1024){clearA51Signature();alert('Chọn ảnh PNG, JPEG hoặc WEBP tối đa 5 MB.');return}if(a51ImageUrl)URL.revokeObjectURL(a51ImageUrl);a51ImageUrl=URL.createObjectURL(f);const img=document.createElement('img');img.alt='Ảnh chữ ký xem thử';img.onload=()=>{$('a51Remove').disabled=false};img.onerror=()=>{clearA51Signature();alert('Không đọc được ảnh chữ ký.');};img.src=a51ImageUrl;$('a51SignaturePreview').replaceChildren(img)};
-document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',()=>{clearA51Signature();syncA51Sign()}));
 $('back').addEventListener('click',clearA51Signature);
 window.addEventListener('pagehide',clearA51Signature);
-const a51ApiUrl='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
+
 let a51PersonnelCache=null;
 async function a51LoadSwapPersonnel(org,peer){
  const token=a51Session();
  const reset=(msg)=>{peer.replaceChildren(new Option(msg,''));peer.disabled=true;};
  reset('Đang tải nhân sự…');org.disabled=true;
  try{
- if(!token)throw Error('Phiên đăng nhập không hợp lệ');
- if(!a51PersonnelCache||a51PersonnelCache.token!==token){
- const people=await new Promise((resolve,reject)=>{
- const cb='a51Personnel_'+Date.now()+'_'+Math.random().toString(36).slice(2);
- const script=document.createElement('script');let done=false;
- const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];err?reject(err):resolve(data);};
- const timer=setTimeout(()=>finish(Error('Hết thời gian tải nhân sự')),15000);
- window[cb]=d=>d&&d.success===true&&Array.isArray(d.people)?finish(null,d.people):finish(Error(d?.message||'Nguồn nhân sự không hợp lệ'));
- const url=new URL(a51ApiUrl);url.searchParams.set('action','getPersonnelDirectory');url.searchParams.set('sessionToken',token);url.searchParams.set('callback',cb);url.searchParams.set('_',String(Date.now()));script.referrerPolicy='no-referrer';script.onerror=()=>finish(Error('Không kết nối được nguồn nhân sự'));script.src=url.href;document.head.append(script);
- });
- if(a51Session()!==token)throw Error('Phiên đã thay đổi');
- const own=String(user.username||user.userName||user.taiKhoan||'').trim().toLowerCase();
- const filtered=people.filter(p=>p.username&&p.hoTen&&p.tenTo&&String(p.username).trim().toLowerCase()!==own&&String(p.hoTen).trim()!==name.trim()&&(/^(GV|TTCM|TPCM)$/i.test(String(p.vaiTro||'').trim())||/giáo viên/i.test(String(p.viTriViecLam||''))));
- a51PersonnelCache={token,people:filtered.map(p=>({username:p.username,hoTen:p.hoTen,tenTo:p.tenTo}))};
- }
- if(!org.isConnected||selected!==8)return;
- const people=a51PersonnelCache.people;
- const teams=[...new Set(people.map(p=>p.tenTo))].sort((a,b)=>a.localeCompare(b,'vi'));
- org.replaceChildren(new Option('Chọn tổ chuyên môn',''),...teams.map(t=>new Option(t,t)));org.disabled=false;
- org.onchange=()=>{reset('Chọn giáo viên');if(!org.value)return;const list=people.filter(p=>p.tenTo===org.value).sort((a,b)=>a.hoTen.localeCompare(b.hoTen,'vi'));peer.replaceChildren(new Option(list.length?'Chọn giáo viên':'Không có giáo viên',''),...list.map(p=>new Option(p.hoTen,p.username)));peer.disabled=!list.length;};
- reset('Chọn tổ trước');
+  if(!token)throw Error('Phiên đăng nhập không hợp lệ');
+  if(!a51PersonnelCache||a51PersonnelCache.token!==token){
+   const people=await new Promise((resolve,reject)=>{
+    const cb='a51Personnel_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    const script=document.createElement('script');let done=false;
+    const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];err?reject(err):resolve(data);};
+    const timer=setTimeout(()=>finish(Error('Hết thời gian tải nhân sự')),15000);
+    window[cb]=d=>d&&d.success===true&&Array.isArray(d.people)?finish(null,d.people):finish(Error(d?.message||'Nguồn nhân sự không hợp lệ'));
+    const url=new URL(a51ApiUrl);url.searchParams.set('action','getPersonnelDirectory');url.searchParams.set('sessionToken',token);url.searchParams.set('callback',cb);url.searchParams.set('_',String(Date.now()));script.referrerPolicy='no-referrer';script.onerror=()=>finish(Error('Không kết nối được nguồn nhân sự'));script.src=url.href;document.head.append(script);
+   });
+   if(a51Session()!==token)throw Error('Phiên đã thay đổi');
+   const own=String(user.username||user.userName||user.taiKhoan||'').trim().toLowerCase();
+   const filtered=people.filter(p=>p.username&&p.hoTen&&p.tenTo&&String(p.username).trim().toLowerCase()!==own&&String(p.hoTen).trim()!==name.trim()&&(/^(GV|TTCM|TPCM)$/i.test(String(p.vaiTro||'').trim())||/giáo viên/i.test(String(p.viTriViecLam||''))));
+   a51PersonnelCache={token,people:filtered.map(p=>({username:p.username,hoTen:p.hoTen,tenTo:p.tenTo}))};
+  }
+  if(!org.isConnected||selected!==8)return;
+  const people=a51PersonnelCache.people;
+  const teams=[...new Set(people.map(p=>p.tenTo))].sort((a,b)=>a.localeCompare(b,'vi'));
+  org.replaceChildren(new Option('Chọn tổ chuyên môn',''),...teams.map(t=>new Option(t,t)));org.disabled=false;
+  org.onchange=()=>{reset('Chọn giáo viên');if(!org.value)return;const list=people.filter(p=>p.tenTo===org.value).sort((a,b)=>a.hoTen.localeCompare(b.hoTen,'vi'));peer.replaceChildren(new Option(list.length?'Chọn giáo viên':'Không có giáo viên',''),...list.map(p=>new Option(p.hoTen,p.username)));peer.disabled=!list.length;};
+  reset('Chọn tổ trước');
  }catch(e){if(org.isConnected){org.disabled=true;reset('Lỗi: '+e.message);}}
 }
+
 let a51Draft=null,a51Busy=false;
-function a51Session(){return String(sessionStorage.getItem('hvaSessionToken')||localStorage.getItem('hvaSessionToken')||'')}
 function a51AiReset(){a51Draft=null;$('a51AiResult').hidden=true;$('a51AiStatus').textContent='';$('a51AiConsent').checked=false}
-async function a51Read(file){if(!file||a51Busy)return;const token=a51Session(),type=selected,sub=$('sub')?.value||'';if(!$('a51AiConsent').checked){alert('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}if(!token){alert('Phiên đăng nhập không hợp lệ.');return}if(!['image/png','image/jpeg','image/webp','application/pdf'].includes(file.type)||file.size>5*1024*1024){alert('Chọn ảnh PNG, JPEG, WEBP hoặc PDF tối đa 5 MB.');return}a51Busy=true;a51Draft=null;$('a51AiResult').hidden=true;$('a51AiStatus').textContent='Đang đọc tài liệu…';try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});const res=await fetch(a51ApiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nvA51ReadImage',sessionToken:token,formType:type,mimeType:file.type,data,consent:true})});if(!res.ok)throw Error('HTTP '+res.status);const d=await res.json();if(d.ok!==true||d.draft!==true)throw Error(d.message||'AI chưa xác nhận kết quả.');if(selected!==type||($('sub')?.value||'')!==sub||a51Session()!==token)return;a51Draft={type,sub,token,fields:d.fields||{}};$('a51AiPreview').textContent=Object.entries(a51Draft.fields).map(([k,v])=>($ (k)?.previousElementSibling?.textContent||k)+': '+v).join('\n')+'\n'+(d.warnings||[]).join('\n');$('a51AiResult').hidden=false;$('a51AiStatus').textContent='Dữ liệu dự thảo. Vui lòng rà soát trước khi áp dụng.'}catch(e){$('a51AiStatus').textContent='Chưa đọc được tài liệu: '+e.message}finally{a51Busy=false;$('a51CameraInput').value='';$('a51FileInput').value=''}}
+async function a51Read(file){
+ if(!file||a51Busy)return;
+ const token=a51Session(),type=selected,sub=$('sub')?.value||'';
+ if(!$('a51AiConsent').checked){alert('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}
+ if(!token){alert('Phiên đăng nhập không hợp lệ.');return}
+ if(!['image/png','image/jpeg','image/webp','application/pdf'].includes(file.type)||file.size>5*1024*1024){alert('Chọn ảnh PNG, JPEG, WEBP hoặc PDF tối đa 5 MB.');return}
+ a51Busy=true;a51Draft=null;$('a51AiResult').hidden=true;$('a51AiStatus').textContent='Đang đọc tài liệu…';
+ try{
+  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});
+  const d=await a51Post({action:'nvA51ReadImage',formType:type,mimeType:file.type,data,consent:true});
+  if(d.ok!==true||d.draft!==true)throw Error(d.message||'AI chưa xác nhận kết quả.');
+  if(selected!==type||($('sub')?.value||'')!==sub||a51Session()!==token)return;
+  a51Draft={type,sub,token,fields:d.fields||{}};
+  $('a51AiPreview').textContent=Object.entries(a51Draft.fields).map(([k,v])=>($(k)?.previousElementSibling?.textContent||k)+': '+v).join('\n')+'\n'+(d.warnings||[]).join('\n');
+  $('a51AiResult').hidden=false;$('a51AiStatus').textContent='Dữ liệu dự thảo. Vui lòng rà soát trước khi áp dụng.';
+ }catch(e){$('a51AiStatus').textContent='Chưa đọc được tài liệu: '+e.message}
+ finally{a51Busy=false;$('a51CameraInput').value='';$('a51FileInput').value=''}
+}
 for(const [b,i] of [['a51Camera','a51CameraInput'],['a51File','a51FileInput']]){$(b).onclick=()=>{if(!$('a51AiConsent').checked){alert('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}$(i).click()};$(i).onchange=()=>a51Read($(i).files[0])}
 $('a51AiApply').onclick=()=>{if(!a51Draft||a51Draft.type!==selected||a51Draft.sub!==($('sub')?.value||'')||a51Draft.token!==a51Session())return;if(!confirm('Áp dụng các trường AI đọc được? Các trường đã nhập tương ứng có thể thay đổi.'))return;const allowed='content date start end shift schedule activity event agency basis duty task old new course organizer place subject request remedy documents incident measure lessons method plan work'.split(' ');for(const k of allowed){const el=$(k),v=a51Draft.fields[k];if(!el||typeof v!=='string'||!v)continue;if(['lessons','method','plan','work'].includes(k)){$('impact').value='yes';$('impact').dispatchEvent(new Event('change'));if(employee&&k!=='work')continue}if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}$('a51Reviewed').checked=false;$('a51AiStatus').textContent='Đã điền dữ liệu dự thảo. Đề nghị rà soát, bổ sung trước khi gửi.'};
 document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',a51AiReset));$('back').addEventListener('click',a51AiReset);
-if(new URLSearchParams(location.search).get('view')==='lookup'){$('landing').hidden=true;$('lookup').hidden=false}
+
+// TRA CỨU C.1
+let a51LookupCache=[];
+function renderLookup(){
+ const q=$('query').value.trim().toLowerCase();
+ const st=$('status').value;
+ const list=a51LookupCache.filter(r=>{
+  const matchQ=!q||(r.recordId||'').toLowerCase().includes(q)||(r.title||'').toLowerCase().includes(q)||(r.maPhatHanh||'').toLowerCase().includes(q);
+  const matchSt=!st||r.status===st||r.trangThaiTiepNhan===st;
+  return matchQ&&matchSt;
+ });
+ const box=$('lookupList');box.replaceChildren();
+ if(!list.length){const p=document.createElement('p');p.className='lookup-meta';p.textContent='Chưa có hồ sơ phù hợp.';box.append(p);return}
+ list.forEach(r=>{
+  const item=document.createElement('div');item.className='lookup-item';
+  const h=document.createElement('strong');h.textContent=r.title||'(Không có tiêu đề)';
+  const m1=document.createElement('div');m1.className='lookup-meta';m1.textContent='Mã hồ sơ: '+r.recordId+' · Phát hành: '+(r.maPhatHanh||'—');
+  const m2=document.createElement('div');m2.className='lookup-meta';m2.textContent='Trạng thái: '+r.status+' · Hình thức: '+(r.signingMethod==='PAPER'?'Ký tay':'Ký điện tử');
+  item.append(h,m1,m2);
+  if(r.reviewNote){const m3=document.createElement('div');m3.className='lookup-meta';m3.textContent='Ý kiến BGH: '+r.reviewNote;item.append(m3)}
+  box.append(item);
+ });
+}
+async function loadLookup(){
+ const box=$('lookupList');box.replaceChildren();
+ const p=document.createElement('p');p.className='lookup-meta';p.textContent='Đang tải danh sách hồ sơ…';box.append(p);
+ try{
+  const d=await a51Post({action:'nvA51ListMine'});
+  if(!d||d.ok!==true)throw Error(d?.message||'Không tải được danh sách.');
+  a51LookupCache=Array.isArray(d.records)?d.records:[];
+  renderLookup();
+ }catch(e){
+  box.replaceChildren();const err=document.createElement('p');err.className='warn';err.textContent='Lỗi: '+e.message;box.append(err);
+ }
+}
+$('openLookupBtn').onclick=()=>{$('landing').hidden=true;$('editor').hidden=true;$('preview').hidden=true;$('lookup').hidden=false;loadLookup()};
+$('lookupBackBtn').onclick=()=>{$('lookup').hidden=true;$('landing').hidden=false};
+$('lookupRefreshBtn').onclick=loadLookup;
+$('query').addEventListener('input',renderLookup);
+$('status').addEventListener('change',renderLookup);
+
+if(new URLSearchParams(location.search).get('view')==='lookup'){$('landing').hidden=true;$('lookup').hidden=false;loadLookup()}
 </script></body></html>
