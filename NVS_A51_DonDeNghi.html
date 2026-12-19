@@ -222,13 +222,13 @@ function text(tag,value,cls=''){const el=document.createElement(tag);el.textCont
 $('form').onsubmit=e=>{
  e.preventDefault();
  const sub=$('sub')?.value||'',urgent=sub==='Báo cáo khẩn';
- if(selected===8&&(!$('swapPeer').value||!$('swapAgreed').checked||$('swapFrom').value===$('swapTo').value)){alert('Chọn đủ hai ca khác nhau, giáo viên và xác nhận đã thống nhất.');return}
- if(!name){alert('Chưa có thông tin người viết từ tài khoản EDOS.');return}
- if($('start')&&$('end')&&$('end').value<$('start').value){alert('Thời điểm kết thúc không được trước thời điểm bắt đầu.');return}
+ if(selected===8&&(!$('swapPeer').value||!$('swapAgreed').checked||$('swapFrom').value===$('swapTo').value)){a51Notice('Chọn đủ hai ca khác nhau, giáo viên và xác nhận đã thống nhất.');return}
+ if(!name){a51Notice('Chưa có thông tin người viết từ tài khoản EDOS.');return}
+ if($('start')&&$('end')&&$('end').value<$('start').value){a51Notice('Thời điểm kết thúc không được trước thời điểm bắt đầu.');return}
  if(selected!==8&&!urgent&&$('impact').value==='yes'){
-  if($('work').value.trim()&&!$('substitute').value.trim()){alert('Cần xác định người làm việc thay.');return}
-  if(!employee&&$('lessons').value.trim()&&!$('method').value){alert('Cần chọn phương án tiết dạy.');return}
-  if((employee||!$('lessons').value.trim())&&!$('work').value.trim()){alert('Cần khai báo nhiệm vụ bị ảnh hưởng.');return}
+  if($('work').value.trim()&&!$('substitute').value.trim()){a51Notice('Cần xác định người làm việc thay.');return}
+  if(!employee&&$('lessons').value.trim()&&!$('method').value){a51Notice('Cần chọn phương án tiết dạy.');return}
+  if((employee||!$('lessons').value.trim())&&!$('work').value.trim()){a51Notice('Cần khai báo nhiệm vụ bị ảnh hưởng.');return}
  }
  a51SubmittedRecord=null;
  $('a51SendResult').hidden=true;
@@ -277,9 +277,9 @@ $('form').onsubmit=e=>{
 $('a51PreviewSend').onclick=async()=>{
  if(a51Submitting||a51SubmittedRecord)return;
  const method=a51GetSignMethod();
- if(!$('a51Reviewed').checked){alert('Vui lòng xác nhận đã rà soát nội dung hồ sơ.');return}
- if(method==='ELECTRONIC'&&!a51SignerVerified){alert('Vui lòng xác thực CCCD trước khi gửi hồ sơ ký điện tử.');return}
- if(!confirm(method==='PAPER'?'Xác nhận gửi hồ sơ với trạng thái CHỜ BẢN KÝ TAY?':'Xác nhận ký điện tử và gửi hồ sơ lên Ban Giám hiệu?'))return;
+ if(!$('a51Reviewed').checked){a51Notice('Vui lòng xác nhận đã rà soát nội dung hồ sơ.');return}
+ if(method==='ELECTRONIC'&&!a51SignerVerified){a51Notice('Vui lòng xác thực CCCD trước khi gửi hồ sơ ký điện tử.');return}
+ if(!await a51Confirm(method==='PAPER'?'Xác nhận gửi hồ sơ với trạng thái CHỜ BẢN KÝ TAY?':'Xác nhận ký điện tử và gửi hồ sơ lên Ban Giám hiệu?'))return;
 
  a51Submitting=true;
  syncSendButtonState();
@@ -307,7 +307,7 @@ $('a51PreviewSend').onclick=async()=>{
   box.hidden=false;
   box.textContent='✓ '+d.message+'\nMã hồ sơ: '+d.recordId+'\nMã phát hành: '+(d.maPhatHanh||'')+'\nTrạng thái: '+d.status+' ('+(d.trangThaiTiepNhan||'')+')';
  }catch(e){
-  alert('Gửi chưa thành công: '+e.message);
+  a51Notice('Gửi chưa thành công: '+e.message);
  }finally{
   a51Submitting=false;
   syncSendButtonState();
@@ -322,7 +322,7 @@ function syncA51Sign(){const electronic=a51GetSignMethod()==='ELECTRONIC';$('a51
 document.querySelectorAll('input[name="a51SignMethod"]').forEach(x=>x.addEventListener('change',syncA51Sign));
 $('a51Upload').onclick=()=>$('a51SignatureFile').click();
 $('a51Remove').onclick=clearA51Signature;
-$('a51SignatureFile').onchange=()=>{const f=$('a51SignatureFile').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5*1024*1024){clearA51Signature();alert('Chọn ảnh PNG, JPEG hoặc WEBP tối đa 5 MB.');return}if(a51ImageUrl)URL.revokeObjectURL(a51ImageUrl);a51ImageUrl=URL.createObjectURL(f);const img=document.createElement('img');img.alt='Ảnh chữ ký xem thử';img.onload=()=>{$('a51Remove').disabled=false};img.onerror=()=>{clearA51Signature();alert('Không đọc được ảnh chữ ký.');};img.src=a51ImageUrl;$('a51SignaturePreview').replaceChildren(img)};
+$('a51SignatureFile').onchange=()=>{const f=$('a51SignatureFile').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5*1024*1024){clearA51Signature();a51Notice('Chọn ảnh PNG, JPEG hoặc WEBP tối đa 5 MB.');return}if(a51ImageUrl)URL.revokeObjectURL(a51ImageUrl);a51ImageUrl=URL.createObjectURL(f);const img=document.createElement('img');img.alt='Ảnh chữ ký xem thử';img.onload=()=>{$('a51Remove').disabled=false};img.onerror=()=>{clearA51Signature();a51Notice('Không đọc được ảnh chữ ký.');};img.src=a51ImageUrl;$('a51SignaturePreview').replaceChildren(img)};
 $('back').addEventListener('click',clearA51Signature);
 window.addEventListener('pagehide',clearA51Signature);
 
@@ -361,9 +361,9 @@ function a51AiReset(){a51Draft=null;$('a51AiResult').hidden=true;$('a51AiStatus'
 async function a51Read(file){
  if(!file||a51Busy)return;
  const token=a51Session(),type=selected,sub=$('sub')?.value||'';
- if(!$('a51AiConsent').checked){alert('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}
- if(!token){alert('Phiên đăng nhập không hợp lệ.');return}
- if(!['image/png','image/jpeg','image/webp','application/pdf'].includes(file.type)||file.size>5*1024*1024){alert('Chọn ảnh PNG, JPEG, WEBP hoặc PDF tối đa 5 MB.');return}
+ if(!$('a51AiConsent').checked){a51Notice('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}
+ if(!token){a51Notice('Phiên đăng nhập không hợp lệ.');return}
+ if(!['image/png','image/jpeg','image/webp','application/pdf'].includes(file.type)||file.size>5*1024*1024){a51Notice('Chọn ảnh PNG, JPEG, WEBP hoặc PDF tối đa 5 MB.');return}
  a51Busy=true;a51Draft=null;$('a51AiResult').hidden=true;$('a51AiStatus').textContent='Đang đọc tài liệu…';
  try{
   const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});
@@ -376,8 +376,8 @@ async function a51Read(file){
  }catch(e){$('a51AiStatus').textContent='Chưa đọc được tài liệu: '+e.message}
  finally{a51Busy=false;$('a51CameraInput').value='';$('a51FileInput').value=''}
 }
-for(const [b,i] of [['a51Camera','a51CameraInput'],['a51File','a51FileInput']]){$(b).onclick=()=>{if(!$('a51AiConsent').checked){alert('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}$(i).click()};$(i).onchange=()=>a51Read($(i).files[0])}
-$('a51AiApply').onclick=()=>{if(!a51Draft||a51Draft.type!==selected||a51Draft.sub!==($('sub')?.value||'')||a51Draft.token!==a51Session())return;if(!confirm('Áp dụng các trường AI đọc được? Các trường đã nhập tương ứng có thể thay đổi.'))return;const allowed='content date start end shift schedule activity event agency basis duty task old new course organizer place subject request remedy documents incident measure lessons method plan work'.split(' ');for(const k of allowed){const el=$(k),v=a51Draft.fields[k];if(!el||typeof v!=='string'||!v)continue;if(['lessons','method','plan','work'].includes(k)){$('impact').value='yes';$('impact').dispatchEvent(new Event('change'));if(employee&&k!=='work')continue}if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}$('a51Reviewed').checked=false;$('a51AiStatus').textContent='Đã điền dữ liệu dự thảo. Đề nghị rà soát, bổ sung trước khi gửi.'};
+for(const [b,i] of [['a51Camera','a51CameraInput'],['a51File','a51FileInput']]){$(b).onclick=()=>{if(!$('a51AiConsent').checked){a51Notice('Vui lòng xác nhận đồng ý xử lý tài liệu bằng AI.');return}$(i).click()};$(i).onchange=()=>a51Read($(i).files[0])}
+$('a51AiApply').onclick=async()=>{if(!a51Draft||a51Draft.type!==selected||a51Draft.sub!==($('sub')?.value||'')||a51Draft.token!==a51Session())return;if(!await a51Confirm('Áp dụng các trường AI đọc được? Các trường đã nhập tương ứng có thể thay đổi.'))return;const allowed='content date start end shift schedule activity event agency basis duty task old new course organizer place subject request remedy documents incident measure lessons method plan work'.split(' ');for(const k of allowed){const el=$(k),v=a51Draft.fields[k];if(!el||typeof v!=='string'||!v)continue;if(['lessons','method','plan','work'].includes(k)){$('impact').value='yes';$('impact').dispatchEvent(new Event('change'));if(employee&&k!=='work')continue}if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}$('a51Reviewed').checked=false;$('a51AiStatus').textContent='Đã điền dữ liệu dự thảo. Đề nghị rà soát, bổ sung trước khi gửi.'};
 document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',a51AiReset));$('back').addEventListener('click',a51AiReset);
 
 // TRA CỨU C.1
@@ -421,4 +421,19 @@ $('query').addEventListener('input',renderLookup);
 $('status').addEventListener('change',renderLookup);
 
 if(new URLSearchParams(location.search).get('view')==='lookup'){$('landing').hidden=true;$('lookup').hidden=false;loadLookup()}
+
+function a51Dialog(message,confirmMode=false){
+ return new Promise(resolve=>{
+ const d=document.createElement('dialog');d.setAttribute('aria-label','Thông báo HVA–EDOS');d.style.cssText='border:0;border-radius:14px;padding:0;width:min(420px,calc(100% - 32px));max-width:calc(100% - 32px);box-shadow:0 12px 48px #0004;color:#17324d;background:white;font:16px system-ui';
+ const h=document.createElement('div');h.style.cssText='background:#1C6BFF;color:white;padding:16px 20px;font-weight:700';h.textContent='HVA–EDOS | '+(confirmMode?'Xác nhận':'Thông báo');
+ const p=document.createElement('div');p.style.cssText='padding:20px;white-space:pre-wrap;overflow-wrap:anywhere';p.textContent=String(message);
+ const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end;gap:10px;padding:0 20px 20px';
+ function done(v){d.close();d.remove();resolve(v)}
+ function btn(label,primary,v){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:10px 18px;border-radius:8px;border:1px solid #1C6BFF;font-weight:600;background:'+(primary?'#1C6BFF':'white')+';color:'+(primary?'white':'#1C6BFF');b.onclick=()=>done(v);row.append(b)}
+ if(confirmMode)btn('Hủy',false,false);btn(confirmMode?'Xác nhận':'Đóng',true,true);
+ d.append(h,p,row);document.body.append(d);d.addEventListener('cancel',e=>{e.preventDefault();done(false)});d.showModal();
+ });
+}
+function a51Notice(message){return a51Dialog(message,false)}
+function a51Confirm(message){return a51Dialog(message,true)}
 </script></body></html>
