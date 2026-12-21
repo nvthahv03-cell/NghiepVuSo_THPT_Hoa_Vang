@@ -24,14 +24,17 @@
 @media screen and (max-width:600px){#paper{padding:12px 2px;font-size:14px}#paper .official-head{gap:6px;margin-bottom:16px}#paper .agency-parent,#paper .nation-title{font-size:10px}#paper .agency-unit,#paper .nation-motto{font-size:11px}#paper .official-title,#paper .official-subtitle{font-size:16px}#paper .official-sign{width:62%}#paper .sign-date{font-size:12px}#paper .sign-role,#paper .sign-name{font-size:14px}}
 @media print{@page{size:A4 portrait;margin:20mm 15mm 20mm 25mm}html,body{background:white!important}body{margin:0!important}body .hva-report-head{display:none!important}main,#preview{margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important;background:#fff!important}#paper{max-width:none!important;padding:0!important;margin:0!important;font-size:14pt!important}#paper .official-head{break-inside:avoid}#paper .official-sign{break-inside:avoid}#paper .report-body p{orphans:2;widows:2}#preview .actions{display:none!important}}
 #paper{white-space:normal;min-height:0}#paper .draft-status{text-align:center;font-size:11pt;margin-top:16px}#paper .to-line{text-align:center}#paper .official-sign p{margin:0} @media print{#paper{width:auto!important;min-height:0!important}#preview>h2,#preview>.warn,#preview>.row{display:none!important}}#paper .official-head .agency-parent,#paper .official-head .agency-unit,#paper .official-head .nation-title,#paper .official-head .nation-motto{white-space:nowrap} @media screen and (max-width:600px){#paper .official-head{container-type:inline-size}#paper .official-head .agency-parent,#paper .official-head .nation-title{font-size:2.15cqw}#paper .official-head .agency-unit,#paper .official-head .nation-motto{font-size:2.4cqw}} @media print{#paper .official-head .agency-parent,#paper .official-head .nation-title{font-size:9pt}#paper .official-head .agency-unit,#paper .official-head .nation-motto{font-size:10pt}}</style><style>
-.proposal-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:center;gap:8px;margin:10px 0}
-.proposal-row>*{min-width:0;margin:0}
-.proposal-row button{color:#963220}
-#addPerson{color:#1555bb}
+.proposal-row{padding:12px;margin:10px 0;background:#f5f9ff;border:1px solid #c9dcf5;border-radius:12px}
+.proposal-row button{font-size:14px;padding:8px;margin:4px 6px 4px 0;color:#1555bb}
+.proposal-row button:last-child{color:#903821}
+.duty-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:6px;align-items:center;margin:10px 0}
+.duty-line>*{min-width:0;margin:0}
+#addPerson{background:#1555bb;color:white}
+#staffStatus{margin:8px 0;color:#174574}
 #paper .proposal-line{white-space:pre-line;overflow-wrap:anywhere;break-inside:avoid}
-@media(max-width:620px){.proposal-row{grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid #ccddee;padding-bottom:10px}.proposal-row input{grid-row:2;grid-column:1/-1}}
+@media(max-width:700px){.duty-line{grid-template-columns:minmax(0,1fr) auto;border-top:1px solid #ccddee;padding-top:8px}.duty-line input{grid-row:2;grid-column:1/-1}}
 @media print{#a51ReviewBox,#a51SendStatus{display:none!important}}
-</style></head><body><header><nav><a href="./NghiepVu.html" aria-label="Quay lại">←</a> <a href="./index.html" aria-label="Trang chủ">⌂</a></nav><strong>HVA-<em>EDOS</em></strong><small id="connection">● ĐANG KẾT NỐI</small></header><main><section id="landing"><h1>A.5.1 · ĐƠN VÀ ĐỀ NGHỊ CÁ NHÂN</h1><p class="ok-box" id="landingNotice" hidden></p><div class="menu" id="menu"></div><div class="row"><button type="button" id="openLookupBtn">Tra cứu đơn đã gửi (C.1)</button></div></section><section id="editor" hidden><button id="back" type="button">← Danh mục</button><h2 id="title"></h2><div id="identity"></div><details id="a51Assistant" class="a51-assistant"><summary><span class="a51-ai-icon" aria-hidden="true">✦</span><span><strong>TRỢ LÝ AI HVA-<em>EDOS</em></strong><small>Hỗ trợ lập hồ sơ</small></span><span class="a51-chevron" aria-hidden="true">⌄</span></summary><div class="a51-ai-body"><div class="a51-ai-tools"><button type="button" id="a51Camera">Chụp ảnh đơn</button><button type="button" id="a51File">Tải ảnh/PDF</button><input hidden id="a51CameraInput" type="file" accept="image/*" capture="environment"><input hidden id="a51FileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" disabled>Đọc nội dung bằng giọng nói</button><button type="button" disabled>Nhập yêu cầu AI</button></div><p class="warn">Chỉ tải tài liệu được phép xử lý qua Gemini; che thông tin không cần thiết, chữ ký và dữ liệu nhạy cảm trước khi tải.</p><label class="a51-review-check"><input type="checkbox" id="a51AiConsent"> Tôi đồng ý gửi tài liệu đã rà soát đến dịch vụ AI để trích xuất dự thảo.</label><p id="a51AiStatus" role="status" aria-live="polite"></p><div id="a51AiResult" hidden><pre id="a51AiPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button type="button" id="a51AiApply">ÁP DỤNG VÀO BIỂU MẪU</button></div></div></details><form id="form"><div id="fields"></div><div id="impactSection"><label for="impact">Có ảnh hưởng đến nhiệm vụ tại trường?</label><select id="impact" required><option value="">Chọn</option><option value="no">Không</option><option value="yes">Có</option></select><div id="impactFields" hidden><div id="teaching"><label for="lessons">Tiết dạy bị ảnh hưởng</label><textarea id="lessons"></textarea><label for="method">Phương án tiết dạy</label><select id="method"><option value="">Không có tiết dạy bị ảnh hưởng</option><option>Dạy bù trước</option><option>Dạy bù sau</option><option>Đề xuất giáo viên dạy thay</option><option>Đề nghị TTCM bố trí dạy thay</option></select><label for="plan">Chi tiết phương án (ngày, buổi, tiết, người dự kiến)</label><textarea id="plan"></textarea></div><label for="work">Công việc cần bàn giao (nếu có)</label><textarea id="work"></textarea><label for="substitute">Người làm việc thay (bắt buộc nếu có công việc bàn giao)</label><input id="substitute"></div></div><label for="evidence">Liên kết minh chứng (nếu có)</label><input id="evidence" type="url"><div id="sign"><div class="hva-sign-method" role="group" aria-labelledby="a51SignTitle"><label id="a51SignTitle" style="margin-top:0">Hình thức ký</label><div class="hva-sign-options"><label class="hva-sign-choice"><b>Ký điện tử</b><input type="radio" name="a51SignMethod" value="ELECTRONIC" checked></label><label class="hva-sign-choice"><b>Ký tay</b><input type="radio" name="a51SignMethod" value="PAPER"></label></div></div><div class="identity-card" id="a51Electronic"><div class="identity-col"><div class="identity-section-title">CHỮ KÝ CÁ NHÂN (TÙY CHỌN HIỂN THỊ)</div><div class="signature-preview" id="a51SignaturePreview">Thầy/Cô vui lòng tải hình ảnh chữ ký.</div><input id="a51SignatureFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="signature-actions"><button type="button" id="a51Upload">↑ Tải chữ ký</button><button type="button" id="a51Remove" disabled>Xóa</button></div></div><div class="identity-col"><div class="identity-section-title">XÁC THỰC &amp; KÝ XÁC NHẬN HVA (CCCD)</div><label for="a51CccdInput" style="margin-top:0;font-size:13px">Số CCCD của người lập đơn *</label><input id="a51CccdInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Nhập số CCCD để xác thực"><div class="signer-status" id="a51SignerStatus">Chưa xác thực người ký.</div><div class="signer-buttons"><button type="button" id="a51Verify" class="sign-ready">Xác thực người ký</button></div></div></div><div id="a51Paper" class="paper-note" hidden>Xem trước A4, in đơn để ký tay và bấm <b>GỬI BAN GIÁM HIỆU</b> (hệ thống ghi nhận trạng thái <b>CHỜ BẢN KÝ TAY</b>).</div></div><div class="row"><button class="primary" id="previewButton" type="submit">XEM TRƯỚC A4</button></div></form></section><section id="preview" hidden><h2>XEM TRƯỚC A4</h2><p class="warn" id="previewWarn">Bản dự thảo chưa gửi. Vui lòng rà soát kỹ trước khi gửi Ban Giám hiệu.</p><article class="paper" id="paper"></article><div id="a51ReviewBox" class="a51-review" role="group" aria-labelledby="a51ReviewTitle"><strong id="a51ReviewTitle"><span aria-hidden="true" style="color:#e5a900">⚠</span> LƯU Ý TRƯỚC KHI GỬI ĐƠN</strong><p>Đề nghị Thầy/Cô/Anh/Chị rà soát toàn bộ thông tin trong đơn và điều chỉnh, bổ sung (nếu có) trước khi ký và gửi đơn.</p><label class="a51-review-check"><input id="a51Reviewed" type="checkbox"> Tôi đã rà soát và xác nhận nội dung hồ sơ.</label></div><div id="a51SendResult" class="ok-box" hidden role="status"></div><div class="row"><button id="edit" type="button">CHỈNH SỬA</button><button id="print" type="button">IN / LƯU PDF</button><button id="a51PreviewSend" type="button" class="primary" disabled aria-describedby="a51SendStatus">GỬI BAN GIÁM HIỆU</button></div><p id="a51SendStatus" class="lookup-meta" role="status"></p></section><section id="lookup" hidden><h1>C.1 · TRA CỨU ĐƠN, ĐỀ NGHỊ VÀ CÔNG VỤ</h1><div class="row"><button type="button" id="lookupBackBtn">← Quay lại A.5.1</button><button type="button" id="lookupRefreshBtn" class="primary">Tải lại danh sách</button></div><label for="query">Tìm mã hồ sơ, tiêu đề</label><input id="query" placeholder="Nhập từ khóa tìm kiếm..."><label for="status">Trạng thái</label><select id="status"><option value="">Tất cả</option><option value="ĐÃ GỬI">Đã gửi</option><option value="CHỜ BẢN KÝ TAY">Chờ bản ký tay</option><option value="ĐÃ DUYỆT">Đã duyệt</option><option value="TRẢ LẠI">Trả lại</option></select><div id="lookupList"></div><p><a href="./NVS_TraCuu_CaNhan.html?view=files">← Hồ sơ của tôi</a></p></section></main><script src="./NVS_A53_NhanSu.js?v=20261221"></script><script>
+</style></head><body><header><nav><a href="./NghiepVu.html" aria-label="Quay lại">←</a> <a href="./index.html" aria-label="Trang chủ">⌂</a></nav><strong>HVA-<em>EDOS</em></strong><small id="connection">● ĐANG KẾT NỐI</small></header><main><section id="landing"><h1>A.5.1 · ĐƠN VÀ ĐỀ NGHỊ CÁ NHÂN</h1><p class="ok-box" id="landingNotice" hidden></p><div class="menu" id="menu"></div><div class="row"><button type="button" id="openLookupBtn">Tra cứu đơn đã gửi (C.1)</button></div></section><section id="editor" hidden><button id="back" type="button">← Danh mục</button><h2 id="title"></h2><div id="identity"></div><details id="a51Assistant" class="a51-assistant"><summary><span class="a51-ai-icon" aria-hidden="true">✦</span><span><strong>TRỢ LÝ AI HVA-<em>EDOS</em></strong><small>Hỗ trợ lập hồ sơ</small></span><span class="a51-chevron" aria-hidden="true">⌄</span></summary><div class="a51-ai-body"><div class="a51-ai-tools"><button type="button" id="a51Camera">Chụp ảnh đơn</button><button type="button" id="a51File">Tải ảnh/PDF</button><input hidden id="a51CameraInput" type="file" accept="image/*" capture="environment"><input hidden id="a51FileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" disabled>Đọc nội dung bằng giọng nói</button><button type="button" disabled>Nhập yêu cầu AI</button></div><p class="warn">Chỉ tải tài liệu được phép xử lý qua Gemini; che thông tin không cần thiết, chữ ký và dữ liệu nhạy cảm trước khi tải.</p><label class="a51-review-check"><input type="checkbox" id="a51AiConsent"> Tôi đồng ý gửi tài liệu đã rà soát đến dịch vụ AI để trích xuất dự thảo.</label><p id="a51AiStatus" role="status" aria-live="polite"></p><div id="a51AiResult" hidden><pre id="a51AiPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button type="button" id="a51AiApply">ÁP DỤNG VÀO BIỂU MẪU</button></div></div></details><form id="form"><div id="fields"></div><div id="impactSection"><label for="impact">Có ảnh hưởng đến nhiệm vụ tại trường?</label><select id="impact" required><option value="">Chọn</option><option value="no">Không</option><option value="yes">Có</option></select><div id="impactFields" hidden><div id="teaching"><label for="lessons">Tiết dạy bị ảnh hưởng</label><textarea id="lessons"></textarea><label for="method">Phương án tiết dạy</label><select id="method"><option value="">Không có tiết dạy bị ảnh hưởng</option><option>Dạy bù trước</option><option>Dạy bù sau</option><option>Đề xuất giáo viên dạy thay</option><option>Đề nghị TTCM bố trí dạy thay</option></select><label for="plan">Chi tiết phương án (ngày, buổi, tiết, người dự kiến)</label><textarea id="plan"></textarea></div><label for="work">Công việc cần bàn giao (nếu có)</label><textarea id="work"></textarea><label for="substitute">Người làm việc thay (bắt buộc nếu có công việc bàn giao)</label><input id="substitute"></div></div><label for="evidence">Liên kết minh chứng (nếu có)</label><input id="evidence" type="url"><div id="sign"><div class="hva-sign-method" role="group" aria-labelledby="a51SignTitle"><label id="a51SignTitle" style="margin-top:0">Hình thức ký</label><div class="hva-sign-options"><label class="hva-sign-choice"><b>Ký điện tử</b><input type="radio" name="a51SignMethod" value="ELECTRONIC" checked></label><label class="hva-sign-choice"><b>Ký tay</b><input type="radio" name="a51SignMethod" value="PAPER"></label></div></div><div class="identity-card" id="a51Electronic"><div class="identity-col"><div class="identity-section-title">CHỮ KÝ CÁ NHÂN (TÙY CHỌN HIỂN THỊ)</div><div class="signature-preview" id="a51SignaturePreview">Thầy/Cô vui lòng tải hình ảnh chữ ký.</div><input id="a51SignatureFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="signature-actions"><button type="button" id="a51Upload">↑ Tải chữ ký</button><button type="button" id="a51Remove" disabled>Xóa</button></div></div><div class="identity-col"><div class="identity-section-title">XÁC THỰC &amp; KÝ XÁC NHẬN HVA (CCCD)</div><label for="a51CccdInput" style="margin-top:0;font-size:13px">Số CCCD của người lập đơn *</label><input id="a51CccdInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Nhập số CCCD để xác thực"><div class="signer-status" id="a51SignerStatus">Chưa xác thực người ký.</div><div class="signer-buttons"><button type="button" id="a51Verify" class="sign-ready">Xác thực người ký</button></div></div></div><div id="a51Paper" class="paper-note" hidden>Xem trước A4, in đơn để ký tay và bấm <b>GỬI BAN GIÁM HIỆU</b> (hệ thống ghi nhận trạng thái <b>CHỜ BẢN KÝ TAY</b>).</div></div><div class="row"><button class="primary" id="previewButton" type="submit">XEM TRƯỚC A4</button></div></form></section><section id="preview" hidden><h2>XEM TRƯỚC A4</h2><p class="warn" id="previewWarn">Bản dự thảo chưa gửi. Vui lòng rà soát kỹ trước khi gửi Ban Giám hiệu.</p><article class="paper" id="paper"></article><div id="a51ReviewBox" class="a51-review" role="group" aria-labelledby="a51ReviewTitle"><strong id="a51ReviewTitle"><span aria-hidden="true" style="color:#e5a900">⚠</span> LƯU Ý TRƯỚC KHI GỬI ĐƠN</strong><p>Đề nghị Thầy/Cô/Anh/Chị rà soát toàn bộ thông tin trong đơn và điều chỉnh, bổ sung (nếu có) trước khi ký và gửi đơn.</p><label class="a51-review-check"><input id="a51Reviewed" type="checkbox"> Tôi đã rà soát và xác nhận nội dung hồ sơ.</label></div><div id="a51SendResult" class="ok-box" hidden role="status"></div><div class="row"><button id="edit" type="button">CHỈNH SỬA</button><button id="print" type="button">IN / LƯU PDF</button><button id="a51PreviewSend" type="button" class="primary" disabled aria-describedby="a51SendStatus">GỬI BAN GIÁM HIỆU</button></div><p id="a51SendStatus" class="lookup-meta" role="status"></p></section><section id="lookup" hidden><h1>C.1 · TRA CỨU ĐƠN, ĐỀ NGHỊ VÀ CÔNG VỤ</h1><div class="row"><button type="button" id="lookupBackBtn">← Quay lại A.5.1</button><button type="button" id="lookupRefreshBtn" class="primary">Tải lại danh sách</button></div><label for="query">Tìm mã hồ sơ, tiêu đề</label><input id="query" placeholder="Nhập từ khóa tìm kiếm..."><label for="status">Trạng thái</label><select id="status"><option value="">Tất cả</option><option value="ĐÃ GỬI">Đã gửi</option><option value="CHỜ BẢN KÝ TAY">Chờ bản ký tay</option><option value="ĐÃ DUYỆT">Đã duyệt</option><option value="TRẢ LẠI">Trả lại</option></select><div id="lookupList"></div><p><a href="./NVS_TraCuu_CaNhan.html?view=files">← Hồ sơ của tôi</a></p></section></main><script src="./HVA_Personnel.js"></script><script src="./NVS_A53_NhanSu.js?v=20261221"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const a51ApiUrl='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
@@ -39,7 +42,7 @@ const titles=['Đơn xin phép nghỉ dạy','Đơn xin phép nghỉ làm việc
 titles.push('Đơn đề nghị hoán đổi ca coi kiểm tra');
 const other=['Xin phép ra ngoài','Xin phép đến muộn','Xin phép về sớm','Đề nghị cung cấp hồ sơ, tài liệu','Đề nghị xác nhận thông tin công tác','Đề nghị hỗ trợ giải quyết công việc','Bản giải trình về chuyên môn','Bản giải trình về nghiệp vụ, công tác','Tờ trình','Báo cáo sự việc phát sinh','Báo cáo khẩn','Đơn, đề nghị khác'];
 let user={};try{user=JSON.parse(sessionStorage.getItem('user')||localStorage.getItem('user')||'{}')||{}}catch(e){}
-const name=String(user.hoTen||user.fullName||user.name||''),role=String(user.chucVu||user.viTriViecLam||user.vaiTro||''),team=String(user.toBoPhan||user.tenTo||'');
+const name=String(user.hoTen||user.fullName||user.name||''),role=String(user.chucVu||user.viTriViecLam||user.vaiTro||''),team=String(user.toBoPhan||user.tenTo||user.to||'');
 const employee=/^(NV|NHANVIEN)$/i.test(String(user.vaiTro||''))||/nhân viên/i.test(role);
 $('identity').textContent=[name||'Chưa có thông tin tài khoản',role,team].filter(Boolean).join('\n');
 
@@ -178,24 +181,42 @@ const proposalMode = new URLSearchParams(location.search).get('view')==='a53';
 const proposalToken = proposalMode ? a51Session() : '';
 const proposalTitle = 'Đề xuất nhân sự thực hiện nhiệm vụ';
 const proposalRoles = window.hvaProposalAccess?.(user);
-const teamKey = s=>String(s||'').toLowerCase().replace(/^tổ\s+/,'').replace(/[^\p{L}\d]/gu,'');
+const teamKey = s=>{
+ const unit=String(s||'').trim().replace(/^tổ\s+/i,'').replace(/vật lý/i,'Vật lí');
+ return window.HVAPersonnel?.unitKey?.(unit)||unit.toLowerCase().replace(/[^\p{L}\d]/gu,'');
+};
 let proposalPeople = [], proposalSnapshot;
 function proposalAllowed(){
  return proposalRoles && proposalToken && proposalToken===a51Session() && name && (proposalRoles==='school'||teamKey(team));
 }
+const categories=['Hướng dẫn thực tập sư phạm','Tham gia hội nghị, hội thảo','Sinh hoạt chuyên môn','Tập huấn, bồi dưỡng',
+ 'Tham gia hội thi, cuộc thi','Bồi dưỡng học sinh giỏi','Hướng dẫn học sinh nghiên cứu KHKT',
+ 'Tham gia ban, hội đồng, tổ công tác','Biên soạn, phản biện đề kiểm tra','Báo cáo chuyên đề, dạy minh họa','Chuyển đổi số','Nhiệm vụ khác'];
+function proposalButton(label,click){
+ const button=document.createElement('button');
+ button.type='button';button.textContent=label;button.onclick=click;return button;
+}
+function addDuty(list){
+ const line=document.createElement('div'),kind=document.createElement('select'),detail=document.createElement('input');
+ line.className='duty-line';
+ kind.required=detail.required=true;
+ kind.setAttribute('aria-label','Loại nhiệm vụ');
+ kind.append(new Option('Loại nhiệm vụ',''),...categories.map(c=>new Option(c,c)));
+ detail.maxLength=250;detail.placeholder='Nội dung nhiệm vụ';detail.setAttribute('aria-label',detail.placeholder);
+ const sync=()=>{for(const child of list.children)child.lastChild.disabled=list.children.length===1};
+ line.append(kind,detail,proposalButton('Xóa nhiệm vụ',()=>{line.remove();sync()}));
+ list.append(line);sync();
+}
 function proposalRow(){
- const row=document.createElement('div');
+ const row=document.createElement('div'),person=document.createElement('select'),list=document.createElement('div');
  row.className='proposal-row';
- const person=document.createElement('select'), duty=document.createElement('input'), remove=document.createElement('button');
- person.required=duty.required=true;
- person.setAttribute('aria-label','Giáo viên');
+ person.required=true;person.setAttribute('aria-label','Giáo viên');
  person.append(new Option('Chọn giáo viên',''));
- for(const p of proposalPeople)person.append(new Option(p.hoTen,p.username));
- duty.placeholder='Nhiệm vụ dự kiến';duty.setAttribute('aria-label',duty.placeholder);
- duty.maxLength=250;
- remove.type='button';remove.textContent='Xóa';remove.onclick=()=>{row.remove();syncRows()};
+ for(const p of proposalPeople)person.append(new Option(p.hoTen+(proposalRoles==='school'?' · '+p.tenTo:''),p.username));
  person.onchange=syncRows;
- row.append(person,duty,remove);$('peopleRows').append(row);syncRows();
+ addDuty(list);
+ row.append(person,list,proposalButton('+ Thêm nhiệm vụ',()=>addDuty(list)),proposalButton('Xóa giáo viên',()=>{row.remove();syncRows()}));
+ $('peopleRows').append(row);syncRows();
 }
 function syncRows(){
  const rows=[...$('peopleRows').children];
@@ -207,30 +228,49 @@ function syncRows(){
  }
  $('addPerson').disabled=rows.length>=proposalPeople.length;
 }
+function eligibleStaff(people){
+ const unique=new Map();
+ for(const p of people){
+  const username=String(p.username||p.maGV||'').trim(),hoTen=String(p.hoTen||p.fullName||'').trim();
+  const tenTo=String(p.tenTo||p.toBoPhan||p.to||'').trim();
+  if(!username||!hoTen||!teamKey(tenTo))continue;
+  if(proposalRoles!=='school'&&teamKey(team)!==teamKey(tenTo))continue;
+  const roles=[p.vaiTro,p.chucVu,p.viTriViecLam].join(' ');
+  if(!/\b(GV|TTCM|TPCM)\b|giáo viên|tổ (trưởng|phó) chuyên môn/i.test(roles))continue;
+  unique.set(username.toLowerCase(),{username,hoTen,tenTo});
+ }
+ return [...unique.values()].sort((a,b)=>a.tenTo.localeCompare(b.tenTo,'vi')||a.hoTen.localeCompare(b.hoTen,'vi'));
+}
+async function groupStaff(){
+ const api=window.HVAPersonnel;
+ if(!api?.buildGroups)return [];
+ if(api.ensureAuth().withAuthBody({}).sessionToken!==proposalToken)throw Error('Phiên đăng nhập không khớp.');
+ const groups=await api.buildGroups();
+ const teams=groups.filter(g=>g.kind==='TEAM'||/^team:/i.test(g.groupKey));
+ return eligibleStaff((teams.length?teams:groups).flatMap(g=>g.members.map(m=>{
+  const raw=m.raw||m;
+  return {...raw,username:m.username||m.maGV,hoTen:m.hoTen,
+    tenTo:teams.length?g.tenTo:m.tenTo,chucVu:raw.chucVu||raw.vaiTro||raw.viTriViecLam};
+ })));
+}
 async function loadProposalPeople(){
  $('addPerson').disabled=true;
  $('staffStatus').textContent='Đang tải danh sách giáo viên…';
  try{
-  const people=await directoryPeople(proposalToken);
+  let staff=[];
+  try{staff=await groupStaff()}catch(e){
+   if(!proposalAllowed()||/phiên|session|unauthorized|forbidden/i.test(e.message))throw e;
+  }
+  if(!staff.length&&proposalAllowed())staff=eligibleStaff(await directoryPeople(proposalToken));
   if(!proposalAllowed())throw Error('Phiên đã thay đổi. Vui lòng đăng nhập lại.');
-  const eligible=people.filter(p=>p.username&&p.hoTen&&p.tenTo&&
-    (/^(GV|TTCM|TPCM)$/i.test(String(p.vaiTro||'').trim())||/giáo viên/i.test(p.viTriViecLam||''))&&
-    (proposalRoles==='school'||teamKey(team)===teamKey(p.tenTo)));
-  const teams=[...new Set(eligible.map(p=>p.tenTo))].sort((a,b)=>a.localeCompare(b,'vi'));
-  if(!teams.length)throw Error('Không tìm thấy giáo viên thuộc tổ. Vui lòng kiểm tra thông tin tổ trên EDOS.');
-  const org=$('proposalTeam');
-  org.replaceChildren(new Option('Chọn tổ',''),...teams.map(t=>new Option(t,t)));
-  org.disabled=teams.length===1;
-  org.onchange=()=>{
-   $('peopleRows').replaceChildren();
-   proposalPeople=eligible.filter(p=>p.tenTo===org.value).sort((a,b)=>a.hoTen.localeCompare(b.hoTen,'vi'));
-   if(proposalPeople.length)proposalRow();else syncRows();
-  };
-  $('staffStatus').textContent='';
-  if(teams.length===1){org.value=teams[0];org.onchange()}
+  if(!staff.length)throw Error('Không tìm thấy giáo viên trong danh bạ'+(team?' cho tổ '+team:'')+'.');
+  proposalPeople=staff;
+  $('peopleRows').replaceChildren();
+  $('staffStatus').textContent=(proposalRoles==='school'?'Toàn trường':team)+' · '+staff.length+' giáo viên';
+  proposalRow();
  }catch(e){
   $('staffStatus').textContent=e.message+' ';
-  const retry=document.createElement('button');retry.type='button';retry.textContent='Thử lại';retry.onclick=loadProposalPeople;$('staffStatus').append(retry);
+  $('staffStatus').append(proposalButton('Thử lại',loadProposalPeople));
  }
 }
 function setupProposal(){
@@ -238,16 +278,11 @@ function setupProposal(){
  $('title').textContent='A.5.3 · '+proposalTitle;
  $('back').textContent='← Nghiệp vụ';$('back').onclick=()=>location.href='./NghiepVu.html';
  $('recipient').value='Ban Giám hiệu';$('recipient').disabled=true;
- field('Loại nhiệm vụ','category','select',true,[
- 'Hướng dẫn thực tập sư phạm','Tham gia hội nghị, hội thảo','Sinh hoạt chuyên môn','Tập huấn, bồi dưỡng',
- 'Tham gia hội thi, cuộc thi','Bồi dưỡng học sinh giỏi','Hướng dẫn học sinh nghiên cứu KHKT',
- 'Tham gia ban, hội đồng, tổ công tác','Biên soạn, phản biện đề kiểm tra','Báo cáo chuyên đề, dạy minh họa','Chuyển đổi số','Nhiệm vụ khác']);
- field('Tên nhiệm vụ','subject').maxLength=200;
+ field('Tên đợt hoặc nội dung đề xuất','subject').maxLength=200;
  field('Văn bản căn cứ','basis','text',false);
  field('Từ ngày','start','date',false);field('Đến ngày','end','date',false);
  field('Buổi, giờ thực hiện','hours','text',false);
  field('Địa điểm','location','text',false);
- field('Tổ chuyên môn','proposalTeam','select').disabled=true;
  $('fields').insertAdjacentHTML('beforeend','<label>Giáo viên và nhiệm vụ dự kiến *</label><div id="staffStatus" role="status"></div><div id="peopleRows"></div><button type="button" id="addPerson" disabled>+ Thêm giáo viên</button>');
  $('addPerson').onclick=proposalRow;
  field('Lý do đề xuất','reason','textarea',false);
@@ -256,21 +291,30 @@ function setupProposal(){
 function proposalFields(){
  if(!proposalAllowed())throw Error('Vui lòng đăng nhập lại bằng tài khoản được phân quyền.');
  const subject=$('subject').value.trim();
- if(!subject)throw Error('Vui lòng nhập tên nhiệm vụ.');
+ if(!subject)throw Error('Vui lòng nhập nội dung đề xuất.');
  const rows=[...$('peopleRows').children].map(row=>{
   const p=proposalPeople.find(p=>p.username===row.firstChild.value);
-  const duty=row.children[1].value.trim();
-  if(!p||!duty)throw Error('Vui lòng chọn giáo viên và nhập nhiệm vụ của từng người.');
-  return {username:p.username,hoTen:p.hoTen,duty};
+  const tasks=[...row.children[1].children].map(line=>{
+   const category=line.firstChild.value,detail=line.children[1].value.trim();
+   if(!category||!detail)throw Error('Chọn loại và nhập nội dung cho từng nhiệm vụ.');
+   return {category,detail};
+  });
+  if(!p||!tasks.length)throw Error('Chọn giáo viên và ít nhất một nhiệm vụ.');
+  const keys=tasks.map(t=>(t.category+' '+t.detail).toLowerCase().replace(/\s+/g,' '));
+  if(new Set(keys).size!==keys.length)throw Error('Nhiệm vụ bị trùng cho '+p.hoTen+'.');
+  return {...p,tasks,duty:tasks.map(t=>t.category+' – '+t.detail).join('; ')};
  });
- if(!rows.length||new Set(rows.map(p=>p.username)).size!==rows.length)throw Error('Chọn ít nhất một giáo viên và không chọn trùng người.');
- const lines=['Loại nhiệm vụ: '+$('category').value];
+ if(!rows.length||new Set(rows.map(p=>p.username)).size!==rows.length)throw Error('Mỗi giáo viên chỉ chọn một lần. Bấm + Thêm nhiệm vụ để bổ sung.');
+ const lines=[];
  for(const id of ['basis','start','end','hours','location']){
   const el=$(id);
   if(el.value.trim())lines.push(el.labels[0].textContent+': '+(el.type==='date'?el.value.split('-').reverse().join('/'):el.value.trim()));
  }
- lines.push('Danh sách đề xuất của tổ '+$('proposalTeam').value+' ('+rows.length+' giáo viên)');
- rows.forEach((p,i)=>lines.push((i+1)+'. '+p.hoTen+' – '+p.duty));
+ lines.push('Danh sách đề xuất ('+rows.length+' giáo viên, '+rows.reduce((n,p)=>n+p.tasks.length,0)+' nhiệm vụ)');
+ rows.forEach((p,i)=>{
+  lines.push((i+1)+'. '+p.hoTen+' – '+p.tenTo);
+  p.tasks.forEach((task,j)=>lines.push((i+1)+'.'+(j+1)+'. '+task.category+' – '+task.detail));
+ });
  if($('reason').value.trim())lines.push('Lý do đề xuất: '+$('reason').value.trim());
  lines.push('Kính đề nghị Ban Giám hiệu xem xét, quyết định.');
  // Keep a complete readable copy in the standard A.5.1 Tờ trình fields.
