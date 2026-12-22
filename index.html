@@ -119,14 +119,10 @@
 .portal-action i{font-size:16px;transition:transform .2s}
 .portal-card:hover .portal-action i{transform:translateX(4px)}
 
-/* Đăng nhập lần đầu: tiền tố cố định, mật khẩu riêng giữ nguyên. */
-.edos-pass-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
-.edos-pass-mode{min-height:40px;padding:6px 8px;border-radius:10px;border:1px solid #b7cee4;background:#f5f9fe;color:#315778;font-size:12px;font-weight:800}
-.edos-mode-status{font-size:12px;font-weight:700;color:#07578e;margin:7px 0 9px;line-height:1.5}
-.edos-pass-modes[hidden],#edosLoginPasswordWrap[hidden]{display:none!important}
-.edos-pass-mode.is-active{background:#e4f4ff;border-color:#087fc4;color:#07578e;box-shadow:inset 0 0 0 1px #087fc4}
-.edos-fixed-password-prefix{font-size:16px;font-weight:900;white-space:nowrap;color:#07578e;margin-left:8px;padding:0 8px 0 3px;border-right:1px solid #c5d6e7}
-.edos-fixed-password-prefix[hidden]{display:none!important}
+/* Đăng nhập nhanh: một ô mật khẩu, một yêu cầu xác thực. */
+#dthtAuth .edos-login-hint{margin:6px 0 0;font-size:12px;line-height:1.4;color:#526d83;text-align:left}
+#dthtAuth .dtht-auth-btn:disabled{opacity:.78;cursor:wait}
+#dthtAuth input:focus-visible,#dthtAuth button:focus-visible{outline:2px solid #1C6BFF;outline-offset:2px}
 /* MODAL ĐĂNG NHẬP */
 .dtht-auth{position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 18% 15%,rgba(255,255,255,.95),transparent 35%),radial-gradient(ellipse at 85% 78%,rgba(116,238,255,.75),transparent 38%),linear-gradient(125deg,#d9f3ff 0%,#83d6ff 43%,#b5f5ff 100%);display:flex;align-items:center;justify-content:center;padding:18px}
 .dtht-auth::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.58;background:linear-gradient(60deg,transparent 49.4%,rgba(7,112,184,.22) 50%,transparent 50.6%) 0 0/112px 92px,linear-gradient(120deg,transparent 49.4%,rgba(0,150,202,.20) 50%,transparent 50.6%) 0 0/144px 105px,radial-gradient(circle at 20% 27%,#ffffff 0 3px,transparent 4px),radial-gradient(circle at 77% 64%,#ffffff 0 3px,transparent 4px)}
@@ -141,7 +137,7 @@
 .dtht-input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px;pointer-events:none}
 .dtht-auth-box input{display:block;width:100%;height:50px;margin:0;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;color:#1e293b;font-size:16px;font-weight:600;outline:none;box-sizing:border-box}
 #dthtLoginUser{padding:0 14px 0 42px}
-#dthtLoginPass{padding:0 46px 0 90px}
+#dthtLoginPass{padding:0 46px 0 42px}
 .dtht-pass-prefix{position:absolute;left:42px;top:50%;transform:translateY(-50%);color:#334155;font-size:14px;font-weight:900;pointer-events:none}
 .dtht-pass-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#075cad;font-size:18px;cursor:pointer;border-radius:8px}
 .dtht-auth-btn{width:100%;height:48px;margin-top:5px;border:0;border-radius:12px;background:linear-gradient(100deg,#075296 0%,#0A68BD 58%,#0B8FD0 100%);color:#fff;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px rgba(10,102,194,.22)}
@@ -779,11 +775,9 @@ body .nvs-quick>.nvs-quick-calendar>.nvs-quick-icon i{color:#1f64d1}
 #dthtAuth .edos-login-copyright strong{display:block;color:#fff!important;font-size:clamp(9px,1vw,11px);font-weight:800;letter-spacing:.012em;overflow-wrap:anywhere}
 #dthtAuth .dtht-auth-title{color:#075cad!important;text-shadow:none;font-weight:900}
 #dthtAuth .dtht-auth-title span{color:#ff992e!important;text-shadow:0 1px 3px #14314f}
-</style><style id="nvs-legacy-prefix-restored-20261122">
-#dthtAuth .dtht-pass-prefix{display:block!important;position:absolute;left:clamp(38px,5vw,46px);top:50%;transform:translateY(-50%);font-weight:900;color:#35445c;z-index:2;pointer-events:none}
-#dthtAuth .dtht-pass-prefix[hidden]{display:none!important}
-#dthtAuth #dthtLoginPass{padding-left:clamp(92px,11vw,100px)!important}
-@media(max-width:480px){}
+</style><style id="nvs-login-fast-input-20261222">
+#dthtAuth #dthtLoginPass{padding-left:45px!important}
+#dthtAuth #dthtLoginBtn{background:#1C6BFF}
 </style>
 
 
@@ -943,31 +937,31 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {bord
   <div class="dtht-auth-box">
     <div class="hva-login-logo"><img src="assets/nvs-image-05.png" alt="Logo chính thức Trường THPT Hòa Vang"></div><div class="dtht-auth-title">HVA-<span style="color:#e89426">EDOS</span></div><div class="edos-login-en">Hoa Vang Education Data &amp; Operations System</div><div class="edos-login-vi">HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</div>
 
-    <div class="dtht-auth-field">
-      <label for="dthtLoginUser">Tên đăng nhập</label>
-      <div class="dtht-input-wrap">
-        <span class="dtht-input-icon"><i class="bi bi-person"></i></span>
-        <input id="dthtLoginUser" autocomplete="username" placeholder="Nhập tên đăng nhập (ví dụ: thanv)" oninput="edosSchedulePasswordMode()" onblur="edosDetectPasswordMode()">
+    <form id="edosLoginForm" method="post" novalidate onsubmit="event.preventDefault();dthtStandaloneLogin()">
+      <div class="dtht-auth-field">
+        <label for="dthtLoginUser">Tên đăng nhập</label>
+        <div class="dtht-input-wrap">
+          <span class="dtht-input-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
+          <input id="dthtLoginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Nhập tên đăng nhập" required>
+        </div>
       </div>
-    </div>
-
-    <div class="dtht-auth-field">
-      <label for="dthtLoginPass">Mật khẩu</label>
-      <div id="edosPasswordModeStatus" class="edos-mode-status" role="status" aria-live="polite">Nhập tên đăng nhập để EDOS nhận diện mật khẩu.</div>
-      <div class="dtht-input-wrap" id="edosLoginPasswordWrap" hidden>
-        <span class="dtht-input-icon"><i class="bi bi-key"></i></span>
-        <span id="edosFixedPasswordPrefix" class="edos-fixed-password-prefix" aria-hidden="true">HVA@</span>
-        <input id="dthtLoginPass" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}"
-               autocomplete="current-password" placeholder="4 chữ số được cấp"
-               onkeydown="if(event.key==='Enter') dthtStandaloneLogin()">
-        <button type="button" class="dtht-pass-eye" onclick="dthtTogglePassword()" aria-label="Hiện/ẩn mật khẩu">
-          <i id="dthtPassEyeIcon" class="bi bi-eye"></i>
-        </button>
+      <div class="dtht-auth-field">
+        <label for="dthtLoginPass">Mật khẩu</label>
+        <div class="dtht-input-wrap" id="edosLoginPasswordWrap">
+          <span class="dtht-input-icon" aria-hidden="true"><i class="bi bi-key"></i></span>
+          <input id="dthtLoginPass" name="password" type="password" maxlength="24" autocomplete="current-password" placeholder="Nhập mật khẩu" required aria-describedby="edosLoginHint">
+          <button type="button" class="dtht-pass-eye" onclick="dthtTogglePassword()" aria-label="Hiện mật khẩu" aria-pressed="false">
+            <i id="dthtPassEyeIcon" class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p id="edosLoginHint" class="edos-login-hint">Lần đầu được cấp 4 số: chỉ cần nhập 4 số.</p>
       </div>
-    </div>
-    
-
-    <div class="edos-login-recovery edos-recovery-pro"><button type="button" id="edosForgotPassword" class="edos-forgot-link"><i class="bi bi-key" aria-hidden="true"></i> Quên mật khẩu?</button></div>
+      <div class="edos-login-recovery edos-recovery-pro"><button type="button" id="edosForgotPassword" class="edos-forgot-link"><i class="bi bi-key" aria-hidden="true"></i> Quên mật khẩu?</button></div>
+      <button id="dthtLoginBtn" type="submit" class="dtht-auth-btn">
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> <span id="dthtLoginBtnText">ĐĂNG NHẬP</span>
+      </button>
+    </form>
+    <div id="dthtAuthMsg" class="dtht-auth-msg" role="status" aria-live="polite"></div>
     <dialog id="edosRecoveryDialog" aria-labelledby="edosRecoveryTitle">
       <div class="edos-recovery-head"><h2 id="edosRecoveryTitle">KHÔI PHỤC MẬT KHẨU</h2><button type="button" id="edosRecoveryClose" aria-label="Đóng">×</button></div>
       <p>Để bảo đảm an toàn tài khoản, việc cấp lại mật khẩu cần được quản trị hệ thống xác minh.</p>
@@ -980,11 +974,7 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {bord
       </form>
       <button type="button" id="edosRecoveryBack" class="edos-recovery-back">Quay lại đăng nhập</button>
     </dialog>
-
-    <button id="dthtLoginBtn" type="button" class="dtht-auth-btn" onclick="dthtStandaloneLogin()">
-      <i class="bi bi-box-arrow-in-right"></i> <span id="dthtLoginBtnText">ĐĂNG NHẬP</span>
-    </button>
-    <div id="dthtAuthMsg" class="dtht-auth-msg"></div><details id="edosIosInstallLogin" class="edos-ios-guide" hidden><summary>📲 Hướng dẫn cài HVA–EDOS trên iPhone/iPad</summary><ol><li>Mở trang EDOS bằng Safari (nếu đang ở Zalo hoặc trình duyệt trong ứng dụng, hãy mở bằng Safari).</li><li>Nhấn nút Chia sẻ (biểu tượng ô vuông có mũi tên hướng lên; có thể nằm trong menu dấu ba chấm).</li><li>Chọn Thêm vào MH chính / Thêm vào màn hình chính (Add to Home Screen). Nếu có tùy chọn Mở dưới dạng ứng dụng web, hãy bật.</li><li>Nhấn Thêm. Sau đó mở biểu tượng EDOS trên màn hình chính.</li></ol>Không cần tải từ App Store.</details>
+    <details id="edosIosInstallLogin" class="edos-ios-guide" hidden><summary>📲 Hướng dẫn cài HVA–EDOS trên iPhone/iPad</summary><ol><li>Mở trang EDOS bằng Safari (nếu đang ở Zalo hoặc trình duyệt trong ứng dụng, hãy mở bằng Safari).</li><li>Nhấn nút Chia sẻ (biểu tượng ô vuông có mũi tên hướng lên; có thể nằm trong menu dấu ba chấm).</li><li>Chọn Thêm vào MH chính / Thêm vào màn hình chính (Add to Home Screen). Nếu có tùy chọn Mở dưới dạng ứng dụng web, hãy bật.</li><li>Nhấn Thêm. Sau đó mở biểu tượng EDOS trên màn hình chính.</li></ol>Không cần tải từ App Store.</details>
   </div>
   <footer class="edos-login-copyright" aria-label="Thông tin HVA-EDOS">
     <div>© 2026 HVA-EDOS – Trường THPT Hòa Vang</div>
@@ -1444,67 +1434,22 @@ function authToken(){
   return token;
 }
 
-let edosLoginPasswordMode='initial',edosPasswordModeVerifiedFor='',edosPasswordModeRequest=0,edosPasswordModeTimer=null,edosPasswordModePending=null;
-function edosSetLoginPasswordMode(mode,options={}){
- const first=mode!=='personal',chosen=first?'initial':'personal';
- const input=document.getElementById('dthtLoginPass');
- if(!input)return;
- if(edosLoginPasswordMode!==chosen&&!options.preserveInput)input.value='';
- edosLoginPasswordMode=chosen;
- input.maxLength=first?4:24;input.inputMode=first?'numeric':'text';
- input.placeholder=first?'4 chữ số được cấp':'Nhập mật khẩu cá nhân đã đổi';
- if(first)input.setAttribute('pattern','[0-9]{4}');else input.removeAttribute('pattern');
- document.getElementById('edosFixedPasswordPrefix').hidden=!first;
- document.getElementById('edosLoginPasswordWrap').hidden=false;
- if(!options.silent)document.getElementById('dthtAuthMsg').textContent='';
-}
-function edosSchedulePasswordMode(){
- clearTimeout(edosPasswordModeTimer);
- edosPasswordModeVerifiedFor='';edosPasswordModeRequest++;
- const username=String(document.getElementById('dthtLoginUser').value||'').trim().toLowerCase();
- document.getElementById('dthtLoginPass').value='';
- document.getElementById('edosLoginPasswordWrap').hidden=true;
- document.getElementById('dthtLoginBtn').disabled=true;
- document.getElementById('edosPasswordModeStatus').textContent=username?'Đang nhận diện tài khoản...':'Nhập tên đăng nhập để nhận diện mật khẩu.';
- if(username.length>=2)edosPasswordModeTimer=setTimeout(()=>edosDetectPasswordMode(),500);
-}
-async function edosDetectPasswordMode(){
- clearTimeout(edosPasswordModeTimer);
- const userField=document.getElementById('dthtLoginUser');
- const username=String(userField.value||'').trim().toLowerCase();
- const status=document.getElementById('edosPasswordModeStatus');
- if(!username){status.textContent='Nhập tên đăng nhập trước.';return false}
- if(edosPasswordModeVerifiedFor===username)return true;
- if(edosPasswordModePending?.username===username)return edosPasswordModePending.promise;
- const req=++edosPasswordModeRequest,ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),8000);
- status.textContent='Đang nhận diện hình thức mật khẩu...';
- const promise=(async()=>{
-  try{
-   const response=await fetch(DTHT_STANDALONE_BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'getLoginPasswordMode',username}),signal:ctrl.signal});
-   if(!response.ok)throw Error('Không kết nối được máy chủ');
-   const result=await response.json();
-   if(result?.success!==true||!['INITIAL','PERSONAL'].includes(result.mode))throw Error('Tuyến nhận diện chưa sẵn sàng');
-   if(req!==edosPasswordModeRequest||String(userField.value||'').trim().toLowerCase()!==username)return false;
-   edosSetLoginPasswordMode(result.mode==='PERSONAL'?'personal':'initial',{silent:true});
-   edosPasswordModeVerifiedFor=username;document.getElementById('dthtLoginBtn').disabled=false;
-   status.textContent=result.mode==='PERSONAL'?'Đã đổi mật khẩu: nhập mật khẩu cá nhân.':'Đăng nhập lần đầu: HVA@ cố định, chỉ nhập 4 chữ số.';
-   return true;
-  }catch(err){
-   if(req!==edosPasswordModeRequest)return false;
-   edosPasswordModeVerifiedFor='';
-   document.getElementById('edosLoginPasswordWrap').hidden=true;
-   document.getElementById('dthtLoginBtn').disabled=true;
-   status.textContent='Không nhận diện được trạng thái tài khoản. Vui lòng kiểm tra kết nối Backend V5 hoặc liên hệ quản trị viên.';
-   return false;
-  }finally{clearTimeout(timeout);if(edosPasswordModePending?.username===username)edosPasswordModePending=null}
- })();
- edosPasswordModePending={username,promise};return promise;
+// Không gọi getLoginPasswordMode trước đăng nhập.
+// Quy ước 4 chữ số chỉ tương ứng với mật khẩu cấp lần đầu (HVA@ + 4 số).
+// Backend V5 vẫn kiểm tra thông tin xác thực và quyết định trạng thái tài khoản.
+let edosLoginSubmitting=false;
+function edosNormalizePassword(value){
+  const raw=String(value??'');
+  return /^[0-9]{4}$/.test(raw)?'HVA@'+raw:raw;
 }
 function dthtTogglePassword(){
   const input = $('dthtLoginPass'), icon = $('dthtPassEyeIcon');
   const show = input.type === 'password';
   input.type = show ? 'text' : 'password';
   icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+  const button=icon.closest('button');
+  button?.setAttribute('aria-pressed',String(show));
+  button?.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');
 }
 
 function logoutHVA(){
@@ -1525,36 +1470,31 @@ async function confirmLogoutHVA(){
 }
 
 async function dthtStandaloneLogin(){
+  if(edosLoginSubmitting) return;
   const userInput = $('dthtLoginUser'), passInput = $('dthtLoginPass');
   const btn = $('dthtLoginBtn'), btnText = $('dthtLoginBtnText'), msg = $('dthtAuthMsg');
-  const username = (userInput.value || '').trim();
-  const normalizedUsername = username.toLowerCase();
-  // Compare with the normalized username verified by getLoginPasswordMode.
-  if(normalizedUsername && edosPasswordModeVerifiedFor!==normalizedUsername)await edosDetectPasswordMode();
-  if(!normalizedUsername||edosPasswordModeVerifiedFor!==normalizedUsername||String(userInput.value||'').trim().toLowerCase()!==normalizedUsername){
-    msg.textContent='EDOS chưa xác thực trạng thái tài khoản. Không thể chọn kiểu mật khẩu thay cho hệ thống.';
-    return;
-  }
-  const rawPassword = (passInput.value || '').trim();
+  const username = String(userInput.value||'').trim();
+  const password = edosNormalizePassword(passInput.value);
+  msg.style.color = '#be123c';
 
-  if(!username || !rawPassword){
+  if(!username || !password){
     msg.textContent = 'Vui lòng nhập tên đăng nhập và mật khẩu.';
+    (!username?userInput:passInput).focus();
     return;
   }
-  const isFirstLogin = edosLoginPasswordMode === 'initial';
-  if(isFirstLogin && !/^[0-9]{4}$/.test(rawPassword)){
-    msg.textContent='Mật khẩu lần đầu gồm đúng 4 chữ số sau tiền tố HVA@.';
-    return;
-  }
-  if(!isFirstLogin && (rawPassword.length<6||rawPassword.length>24)){
-    msg.textContent='Mật khẩu cá nhân phải từ 6–24 ký tự.';
+  if(password.length<6 || password.length>24){
+    msg.textContent = 'Nhập mật khẩu từ 6–24 ký tự hoặc 4 số được cấp lần đầu.';
+    passInput.focus();
     return;
   }
 
+  edosLoginSubmitting = true;
   btn.disabled = true;
-  btnText.textContent = 'ĐANG XÁC THỰC...';
+  userInput.readOnly = passInput.readOnly = true;
+  $('edosForgotPassword').disabled = true;
+  btnText.textContent = 'ĐANG ĐĂNG NHẬP…';
   msg.style.color = '#075cad';
-  msg.textContent = 'Đang kết nối máy chủ HVA...';
+  msg.textContent = 'Đang xác thực…';
 
   const loginController = new AbortController();
   const loginStartedAt = performance.now();
@@ -1572,8 +1512,9 @@ async function dthtStandaloneLogin(){
       body: JSON.stringify({
         action: 'login',
         tenDangNhap: username,
-        matKhau: isFirstLogin ? ('HVA@'+rawPassword) : rawPassword
+        matKhau: password
       }),
+      cache: 'no-store',
       signal: loginController.signal
     });
     if (!r.ok) throw new Error('Máy chủ EDOS phản hồi HTTP ' + r.status + '.');
@@ -1581,17 +1522,24 @@ async function dthtStandaloneLogin(){
     if (loginController.signal.aborted) throw new DOMException('Login timeout', 'AbortError');
 
     if(!data || data.ok !== true || !data.nguoiDung){
-      throw new Error((data && (data.thongBao || data.message)) || 'Đăng nhập không thành công.');
+      throw new Error('Không đăng nhập được. Kiểm tra tài khoản, mật khẩu hoặc liên hệ quản trị viên.');
+    }
+    if(typeof data.sessionToken!=='string'||!data.sessionToken.trim()||
+       !Number.isFinite(Number(data.hetHanLuc))||Number(data.hetHanLuc)<=Date.now()){
+      throw new Error('Máy chủ chưa cấp phiên đăng nhập hợp lệ. Vui lòng thử lại.');
     }
 
-    // QT42: temporary credential uses the personal-password input, not the 4-digit initial mode.
-    if(!isFirstLogin && data.nguoiDung.mustChangePassword===true) data.nguoiDung.qt42TemporaryPassword=true;
+    // Chỉ dùng trạng thái tài khoản do Backend trả về, không suy đoán từ cách nhập mật khẩu.
     NVS_localStore.setItem('user', JSON.stringify(data.nguoiDung));
     NVS_localStore.setItem('hvaSessionToken', String(data.sessionToken));
     NVS_localStore.setItem('hvaSessionExpiresAt', String(data.hetHanLuc));
     NVS_localStore.setItem('hvaLastUsername', String(data.nguoiDung.tenDangNhap || username));
 
+    passInput.value='';
+    if(passInput.type==='text')dthtTogglePassword();
+    msg.textContent='';
     $('dthtAuth').classList.add('hidden');
+    console.info('[EDOS Login] success',Math.round(performance.now()-loginStartedAt)+'ms');
     initPortal();
     window.dispatchEvent(new Event("nvs:login-success"));
     window.NVS_refreshRoleQuickSlot?.();
@@ -1606,6 +1554,9 @@ async function dthtStandaloneLogin(){
   } finally {
     clearTimeout(loginSlowNotice);
     clearTimeout(loginTimeout);
+    edosLoginSubmitting = false;
+    userInput.readOnly = passInput.readOnly = false;
+    $('edosForgotPassword').disabled = false;
     btn.disabled = false;
     btnText.textContent = 'ĐĂNG NHẬP';
   }
@@ -1720,7 +1671,7 @@ async function initPortal(){
   if(!token || !username){
     $('dthtAuth').classList.remove('hidden');
     const lastUser = NVS_localStore.getItem('hvaLastUsername') || '';
-    if(lastUser){ $('dthtLoginUser').value = lastUser; edosSchedulePasswordMode(); }
+    if(lastUser&&!$('dthtLoginUser').value){ $('dthtLoginUser').value = lastUser; }
     return;
   }
 
@@ -4317,9 +4268,9 @@ html body .hva-pro-header-inner>.hva-pro-tools .hva-pro-online-dot{
 <div id="nvs-pwd-modal" hidden><section id="nvs-pwd-box" role="dialog" aria-modal="true" aria-labelledby="nvs-pwd-heading"><h2 id="nvs-pwd-heading">🔐 Đổi mật khẩu HVA-EDOS</h2><p>Nhập mật khẩu hiện tại và đặt mật khẩu mới.</p>
 <form id="nvs-pwd-form">
 <label for="nvs-pwd-old">Mật khẩu hiện tại</label>
-<div class="nvs-pwd-old-wrap"><div class="edos-pwd-eye-wrap" id="edosPwdOldField"><span id="edosPwdOldPrefix" hidden aria-hidden="true">HVA@</span><input id="nvs-pwd-old" type="password" maxlength="24" autocomplete="current-password" placeholder="4 số ban đầu hoặc mật khẩu đang dùng" required><button type="button" class="edos-pwd-eye" data-pwd-target="nvs-pwd-old" aria-label="Hiện mật khẩu" aria-controls="nvs-pwd-old" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="edos-eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
+<div class="nvs-pwd-old-wrap"><div class="edos-pwd-eye-wrap" id="edosPwdOldField"><input id="nvs-pwd-old" type="password" maxlength="24" autocomplete="current-password" placeholder="4 số ban đầu hoặc mật khẩu đang dùng" required><button type="button" class="edos-pwd-eye" data-pwd-target="nvs-pwd-old" aria-label="Hiện mật khẩu" aria-controls="nvs-pwd-old" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="edos-eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
 
-<p class="nvs-pwd-legacy-hint" id="nvs-pwd-mode-hint">Nhập 4 số ban đầu hoặc mật khẩu đang dùng. Không cần nhập thêm tiền tố.</p>
+<p class="nvs-pwd-legacy-hint" id="nvs-pwd-mode-hint">Nếu dùng mật khẩu được cấp lần đầu, có thể nhập 4 số. Mật khẩu đã đổi hoặc mật khẩu tạm: nhập đầy đủ.</p>
 <label for="nvs-pwd-new">Mật khẩu mới</label><div class="edos-pwd-eye-wrap"><input id="nvs-pwd-new" type="password" autocomplete="new-password" minlength="6" maxlength="24" required><button type="button" class="edos-pwd-eye" data-pwd-target="nvs-pwd-new" aria-label="Hiện mật khẩu" aria-controls="nvs-pwd-new" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="edos-eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></div>
 <label for="nvs-pwd-confirm">Xác nhận mật khẩu mới</label><div class="edos-pwd-eye-wrap"><input id="nvs-pwd-confirm" type="password" autocomplete="new-password" minlength="6" maxlength="24" required><button type="button" class="edos-pwd-eye" data-pwd-target="nvs-pwd-confirm" aria-label="Hiện mật khẩu" aria-controls="nvs-pwd-confirm" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="edos-eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></div>
 <div class="help">Mật khẩu mới phải có <b>ít nhất 6 ký tự</b>, gồm <b>chữ hoa</b>, <b>chữ số</b> và <b>@</b> hoặc <b>!</b>.<br>Không dùng lại mật khẩu mặc định. Nếu quên, liên hệ quản trị để cấp mật khẩu tạm.</div>
@@ -4332,17 +4283,15 @@ function resetEyes(){form.querySelectorAll('.edos-pwd-eye').forEach(b=>setEye(b,
 form.querySelectorAll('.edos-pwd-eye').forEach(b=>b.addEventListener('click',()=>setEye(b,$(b.dataset.pwdTarget).type==='password')));
 function tk(){return typeof authToken==='function'?authToken():''}
 function u(){try{return JSON.parse(NVS_localStore.getItem('user')||NVS_sessionStore.getItem('user')||'{}')}catch{return {}}}
-function refresh(){const x=u();notice.hidden=!tk()||x.passwordChanged===true||x.mustChangePassword===false||x.daDoiMatKhau===true}
-let legacyOld=false;
-function configureOld(){const x=u(),field=$('nvs-pwd-old');legacyOld=x.qt42TemporaryPassword!==true&&x.passwordChanged!==true&&x.daDoiMatKhau!==true&&x.mustChangePassword!==false&&(x.passwordChanged===false||x.mustChangePassword===true);$('edosPwdOldPrefix').hidden=!legacyOld;$('edosPwdOldField').classList.toggle('edos-legacy-old',legacyOld);field.maxLength=legacyOld?4:24;field.inputMode=legacyOld?'numeric':'text';if(legacyOld)field.setAttribute('pattern','[0-9]{4}');else field.removeAttribute('pattern');field.placeholder=legacyOld?'Nhập 4 chữ số':'Nhập mật khẩu hiện tại';$('nvs-pwd-mode-hint').textContent=legacyOld?'HVA@ đã cố định. Thầy/Cô chỉ nhập 4 chữ số được cấp.':'Nhập đầy đủ mật khẩu hiện tại.';}
-function open(){if(!tk())return;resetEyes();configureOld();m.hidden=false;$('nvs-pwd-old').focus()}
+function refresh(){const x=u();notice.hidden=!tk()||(x.mustChangePassword!==true&&x.qt42TemporaryPassword!==true&&(x.passwordChanged===true||x.mustChangePassword===false||x.daDoiMatKhau===true))}
+function open(){if(!tk())return;resetEyes();m.hidden=false;$('nvs-pwd-old').focus()}
 function close(){if(busy)return;m.hidden=true;form.reset();resetEyes();status.textContent=''}
 $('nvs-pwd-now')?.addEventListener('click',open);$('nvs-pwd-close')?.addEventListener('click',close);
 m?.addEventListener('click',e=>{if(e.target===m)close()});
-window.addEventListener('nvs:login-success',()=>{refresh();if(u().qt42TemporaryPassword===true)open();});
+window.addEventListener('nvs:login-success',()=>{refresh();if(u().mustChangePassword===true||u().qt42TemporaryPassword===true)open();});
 form?.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
-const oldEntered=$('nvs-pwd-old').value,old=legacyOld?'HVA@'+oldEntered:oldEntered,pwd=$('nvs-pwd-new').value,repeat=$('nvs-pwd-confirm').value;
-if(legacyOld?!/^[0-9]{4}$/.test(oldEntered):(oldEntered.length<6||oldEntered.length>24)){status.textContent=legacyOld?'Vui lòng nhập đúng 4 chữ số được cấp.':'Mật khẩu hiện tại không hợp lệ.';return}
+const old=edosNormalizePassword($('nvs-pwd-old').value),pwd=$('nvs-pwd-new').value,repeat=$('nvs-pwd-confirm').value;
+if(old.length<6||old.length>24){status.textContent='Nhập đầy đủ mật khẩu hiện tại hoặc 4 số được cấp lần đầu.';return}
 if(!(pwd.length>=6&&pwd.length<=24&&/[A-Z]/.test(pwd)&&/[0-9]/.test(pwd)&&/[@!]/.test(pwd))){status.textContent='Mật khẩu cần từ 6–24 ký tự, có chữ hoa, chữ số và @ hoặc !.';return}
 if(pwd!==repeat){status.textContent='Xác nhận mật khẩu không khớp.';return}
 if(pwd===old){status.textContent='Mật khẩu mới phải khác mật khẩu cũ.';return}
@@ -4763,9 +4712,6 @@ html body main.shell .nvs-quick .nvs-quick-card>strong,html body main.shell .nvs
 </style>
 <style id="edos-ios-install-and-password-eyes">
 #nvs-pwd-box .edos-pwd-eye-wrap{position:relative;width:100%}
-#nvs-pwd-box #edosPwdOldPrefix[hidden]{display:none!important}
-#nvs-pwd-box #edosPwdOldPrefix{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;font-weight:800;color:#173651;pointer-events:none;z-index:1}
-html body #nvs-pwd-box #edosPwdOldField.edos-legacy-old #nvs-pwd-old{padding-left:68px!important}
 #nvs-pwd-box .edos-pwd-eye-wrap input{padding-right:52px!important;min-height:46px;font-size:16px}
 #nvs-pwd-box .edos-pwd-eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;background:transparent;border:0;padding:0;color:#1265a4;border-radius:8px;cursor:pointer}
 #nvs-pwd-box .edos-pwd-eye:focus-visible{outline:2px solid #1265a4}
