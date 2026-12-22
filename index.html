@@ -4405,6 +4405,7 @@ window.NVS_PasswordUI={open,refresh};setTimeout(refresh,500);
 <div id="nvsPersonalHub" hidden role="presentation"><section class="nvs-personal-panel" role="dialog" aria-modal="true" aria-labelledby="nvsPersonalTitle"><header class="nvs-personal-top"><h2 id="nvsPersonalTitle"><i class="bi bi-person-circle"></i> Cá nhân</h2><button class="nvs-personal-close" id="nvsPersonalClose" type="button">Đóng</button></header><div class="nvs-personal-grid">
 <button class="nvs-personal-choice" id="nvsPersonalNotes" type="button"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Ghi chú cá nhân<small>Sổ tay, nhật ký và việc cần nhớ</small></span></button>
 <button class="nvs-personal-choice" id="nvsPersonalChange" type="button"><i class="bi bi-shield-lock"></i><span>Đổi mật khẩu<small>Thay mật khẩu tài khoản HVA-EDOS</small></span></button>
+<button class="nvs-personal-choice" id="edosPasskeySetupChoice" type="button" hidden><i class="bi bi-fingerprint"></i><span>Đăng nhập nhanh<small>Đăng ký hoặc thu hồi Passkey (thử nghiệm)</small></span></button>
 <button class="nvs-personal-choice" id="nvsPersonalFeedback" type="button"><i class="bi bi-chat-left-text"></i><span>Góp ý EDOS<small>Gửi ý kiến, báo lỗi đến Quản trị</small></span></button>
 <a class="nvs-personal-choice" href="./NVS_A51_GuiLai.html"><i class="bi bi-file-earmark-arrow-up"></i><span>Đề nghị gửi lại hồ sơ<small>Gửi lý do và tra cứu phản hồi của BGH</small></span></a>
 <button class="nvs-personal-choice" id="nvsPersonalWork" type="button"><i class="bi bi-search"></i><span>Tra cứu nhanh<small>Nhân sự, hồ sơ và kết quả cá nhân</small></span></button>
@@ -5050,5 +5051,26 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
   #dthtAuth #edosLoginForm input,#dthtAuth #dthtLoginBtn{transition:none}
 }
 </style>
+<style>
+#edosPasskeySetupChoice[hidden]{display:none!important}
+#edosPasskeySetup{width:min(420px,calc(100% - 28px));box-sizing:border-box;border:1px solid #c8d9ed;border-radius:16px;padding:20px;color:#163656;background:white;font:14px/1.5 Arial}
+#edosPasskeySetup::backdrop{background:#092d5288}
+#edosPasskeySetup h2{font-size:20px;margin:0 0 12px}
+#edosPasskeySetup input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #a9c4dd;border-radius:8px;margin:8px 0 12px}
+#edosPasskeySetup button{padding:10px;border:1px solid #b9d3ea;border-radius:8px;margin:4px;cursor:pointer;color:#123f70;background:#f3f8ff;font-weight:600}
+#edosPasskeyCreate{background:#1C6BFF!important;color:white!important}
+#edosPasskeySetupMsg{min-height:20px;color:#145a8c}
+</style>
+<dialog id="edosPasskeySetup" aria-labelledby="edosPasskeyTitle">
+<h2 id="edosPasskeyTitle">Đăng nhập nhanh – Passkey</h2>
+<p>Chỉ đăng ký trên thiết bị cá nhân. Điện thoại hoặc máy tính quyết định cách xác thực: vân tay, khuôn mặt, mẫu hình hoặc PIN. EDOS không lưu dữ liệu khóa màn hình.</p>
+<label for="edosPasskeyPassword">Xác nhận mật khẩu hiện tại</label>
+<input id="edosPasskeyPassword" type="password" autocomplete="current-password" maxlength="24">
+<div id="edosPasskeySetupMsg" role="status" aria-live="polite"></div>
+<button id="edosPasskeyCreate" type="button">Đăng ký Passkey</button>
+<button id="edosPasskeyRevoke" type="button">Thu hồi toàn bộ</button>
+<button id="edosPasskeyClose" type="button">Đóng</button>
+</dialog>
+<script>if(new URLSearchParams(location.search).get("passkey_pilot")==="1"){const s=document.createElement("script");s.src="./EDOS_Passkey_Pilot.js?v=20261222r1";document.body.appendChild(s);}</script>
 </body>
 </html>
