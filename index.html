@@ -936,7 +936,7 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {bord
 <div id="dthtAuth" class="dtht-auth hidden">
   <div class="dtht-auth-box">
     <div class="edos-login-brand">
-      <div class="hva-login-logo"><img src="assets/nvs-image-05.png" alt="Logo chính thức Trường THPT Hòa Vang" width="86" height="86"></div>
+      <div class="hva-login-logo"><img src="assets/nvs-image-05.png" alt="Logo chính thức Trường THPT Hòa Vang" width="116" height="116"></div>
       <div class="edos-brand-copy">
         <div class="dtht-auth-title">HVA-<span>EDOS</span></div>
         <div class="edos-login-vi">HỆ THỐNG QUẢN TRỊ GIÁO DỤC<br>TRƯỜNG THPT HÒA VANG</div>
@@ -4912,8 +4912,9 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
   box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
   overscroll-behavior:contain;
   padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))!important;
-  background:radial-gradient(ellipse at 82% 8%,#1c6bff3d,transparent 56%),
-    radial-gradient(ellipse at 8% 94%,#248ac12e,transparent 48%),linear-gradient(145deg,#071c45,#12376d 62%,#124b91)!important;
+  background-image:linear-gradient(90deg,rgba(0,34,96,.13),rgba(0,60,135,.06)),url("assets/nvs-image-06.jpg")!important;
+  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+  background-color:#0753a5!important;
   color:#18324b;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
 }
 #dthtAuth.dtht-auth::before,#dthtAuth.dtht-auth::after{display:none!important}
@@ -4927,29 +4928,30 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
   overflow:hidden;box-sizing:border-box!important
 }
 #dthtAuth .edos-login-brand{
-  min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;
-  padding:38px 32px 45px;text-align:left;color:#fff;
-  background:linear-gradient(155deg,#092e69f5 8%,#114a9ae6 58%,#092850b3),url("assets/nvs-image-06.jpg") center/cover no-repeat;
+  min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  padding:38px 24px;text-align:center;color:#123a70;
+  background:linear-gradient(160deg,#ffffff,#f0f6ff);
+  border-right:1px solid #dce7f6;
 }
 #dthtAuth .edos-login-brand .hva-login-logo{
-  flex:none;width:86px;height:86px;padding:7px;margin:0!important;
-  background:#fff!important;border:1px solid #dbeafe!important;border-radius:50%;
-  box-shadow:0 8px 22px #001f4f45!important;box-sizing:border-box
+  flex:none;width:116px;height:116px;padding:0;margin:0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;box-sizing:border-box
 }
 #dthtAuth .edos-login-brand .hva-login-logo img{display:block;width:100%!important;height:100%!important;object-fit:contain!important}
 #dthtAuth .edos-brand-copy{min-width:0}
 #dthtAuth .edos-login-brand .dtht-auth-title{
-  text-align:left!important;color:#fff!important;font-size:clamp(30px,4.2vw,44px)!important;
+  text-align:center!important;color:#1C6BFF!important;font-size:clamp(30px,4.2vw,44px)!important;
   font-weight:820!important;line-height:1.1;letter-spacing:-.035em!important;text-shadow:none!important;
 }
 #dthtAuth .edos-login-brand .dtht-auth-title span{color:#FF9B25!important;text-shadow:none!important}
 #dthtAuth .edos-login-brand .edos-login-vi{
-  color:#fff!important;text-align:left!important;font-size:clamp(13px,1.6vw,17px);
-  line-height:1.45;font-weight:720;letter-spacing:.02em;margin:12px 0 0;
+  color:#203d61!important;text-align:center!important;font-size:clamp(13px,1.6vw,16px);
+  line-height:1.5;font-weight:720;letter-spacing:.015em;margin:12px 0 0;
 }
 #dthtAuth .edos-login-brand .edos-login-en{
-  color:#e1edff!important;text-align:left!important;font-size:13px;line-height:1.5;
-  font-weight:450;margin:5px 0 0;
+  color:#496785!important;text-align:center!important;font-size:12px;line-height:1.5;
+  font-weight:500;margin:7px 0 0;
 }
 #dthtAuth .edos-login-main{min-width:0;box-sizing:border-box;padding:32px 36px 27px;background:#fff}
 #dthtAuth .edos-login-heading{margin:0 0 18px;color:#12335d;font-size:27px;line-height:1.18;font-weight:780;letter-spacing:-.025em}
@@ -5014,29 +5016,31 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
 #dthtAuth>.edos-login-copyright{
   flex:none;width:min(900px,100%)!important;max-width:100%!important;
   margin:0 auto auto!important;padding:0 5px!important;color:#e4eeff!important;
-  text-shadow:none!important;font-size:11px!important;font-weight:500!important;line-height:1.5;
+  text-shadow:0 1px 5px #002458,0 1px 2px #002458!important;font-size:11px!important;font-weight:650!important;line-height:1.5;
   text-align:center;box-sizing:border-box;
 }
 @media(max-width:720px){
   #dthtAuth.dtht-auth:not(.hidden){
     gap:10px!important;padding:max(11px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))!important;
+    background-position:54% center!important;
   }
   #dthtAuth>.dtht-auth-box{display:flex!important;flex-direction:column;width:min(440px,100%)!important;border-radius:21px!important}
   #dthtAuth .edos-login-brand{
-    flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:18px 20px 15px;
-    background:#f3f7ff!important;border-bottom:1px solid #e0e9f7;
+    flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:15px 18px 12px;
+    background:linear-gradient(180deg,#fff,#f5f9ff)!important;
+    border-right:0;border-bottom:1px solid #e0e9f7;
   }
-  #dthtAuth .edos-login-brand .hva-login-logo{width:61px;height:61px;padding:3px;box-shadow:0 3px 11px #0e326b1d!important}
-  #dthtAuth .edos-login-brand .dtht-auth-title{font-size:28px!important;color:#1556cb!important;letter-spacing:-.025em!important}
-  #dthtAuth .edos-login-brand .edos-login-vi{color:#24436a!important;font-size:11px;letter-spacing:0;margin-top:4px;line-height:1.35}
-  #dthtAuth .edos-login-brand .edos-login-en{color:#506a88!important;font-size:10.5px;line-height:1.35;margin-top:3px}
+  #dthtAuth .edos-login-brand .hva-login-logo{width:76px;height:76px;padding:0;box-shadow:none!important}
+  #dthtAuth .edos-login-brand .dtht-auth-title{font-size:27px!important;color:#1C6BFF!important;letter-spacing:-.025em!important}
+  #dthtAuth .edos-login-brand .edos-login-vi{color:#203d61!important;font-size:11px;letter-spacing:0;margin-top:4px;line-height:1.4}
+  #dthtAuth .edos-login-brand .edos-login-en{color:#496785!important;font-size:10.5px;line-height:1.35;margin-top:3px}
   #dthtAuth .edos-login-main{padding:17px 20px 20px}
   #dthtAuth .edos-login-heading{font-size:22px;margin-bottom:14px}
   #dthtAuth .edos-login-alternatives{margin-top:15px}
 }
 @media(max-width:360px){
-  #dthtAuth .edos-login-brand{padding:15px 14px 13px;gap:9px}
-  #dthtAuth .edos-login-brand .hva-login-logo{width:54px;height:54px}
+  #dthtAuth .edos-login-brand{padding:13px 14px 10px;gap:7px}
+  #dthtAuth .edos-login-brand .hva-login-logo{width:66px;height:66px}
   #dthtAuth .edos-login-brand .dtht-auth-title{font-size:26px!important}
   #dthtAuth .edos-login-main{padding:15px 14px 16px}
   #dthtAuth .edos-login-method{grid-template-columns:32px minmax(0,1fr) auto;gap:7px;padding-inline:7px}
