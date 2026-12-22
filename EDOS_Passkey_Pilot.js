@@ -2,7 +2,9 @@
    Server also enforces administrator-approved pilot accounts. */
 (function(){
   'use strict';
-  if(new URLSearchParams(location.search).get('passkey_pilot')!=='1')return;
+  const explicit=window.EDOS_PASSKEY_PILOT_EXPLICIT===true||new URLSearchParams(location.search).get('passkey_pilot')==='1';
+  if(!explicit&&window.EDOS_PASSKEY_PILOT_REQUESTED!==true)return;
+  const eligible=u=>explicit||u==='thanv';
   const $=id=>document.getElementById(id);
   const supported=window.isSecureContext&&typeof PublicKeyCredential==='function'&&navigator.credentials;
   const methods=[$('edosBiometricLoginBtn'),$('edosDeviceLoginBtn')];
@@ -10,7 +12,7 @@
   const userField=$('dthtLoginUser'),passField=$('dthtLoginPass'),msg=$('dthtAuthMsg');
   const setup=$('edosPasskeySetupChoice'),dialog=$('edosPasskeySetup'),setupMsg=$('edosPasskeySetupMsg'),setupPw=$('edosPasskeyPassword');
   if(!userField||!passField||!msg||!setup||!dialog||methods.some(x=>!x)||status.some(x=>!x))return;
-  let enabledFor='',pendingCheck=0,pilotBusy=false;
+  let enabledFor='',pendingCheck=0,checkingFor='',pilotBusy=false,settingsCheck=null,settingsReady=null;
   const userName=()=>String(userField.value||'').trim().toLowerCase();
   const currentName=()=>String(currentUser().username||currentUser().tenDangNhap||'').trim().toLowerCase();
   const b64ToBuf=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),x=>x.charCodeAt(0));
@@ -49,20 +51,44 @@
     status.forEach(s=>s.textContent=text);
   }
   async function refreshLogin(){
-    const u=userName();if(enabledFor===u&&u)return;const seq=++pendingCheck;enabledFor='';markMethods(false,'Sắp có');
-    if(!supported||!u||authToken())return;
+    const u=userName();
+    if((enabledFor===u||checkingFor===u)&&u)return;
+    const seq=++pendingCheck;enabledFor='';checkingFor='';markMethods(false,'Sắp có');
+    if(!supported||!u||!eligible(u)||authToken())return;
+    checkingFor=u;markMethods(false,'Đang kiểm tra');
     try{
-      const data=await api('passkeyStatus',{username:u},8000);
-      if(seq!==pendingCheck||userName()!==u||pilotBusy)return;
+      const data=await api('passkeyStatus',{username:u},30000);
+      if(seq!==pendingCheck||userName()!==u||pilotBusy||authToken())return;
       if(data.enabled===true){enabledFor=u;markMethods(true,'Thử nghiệm');}
-    }catch(_){}
+      else markMethods(false,'Sắp có');
+    }catch(_){if(seq===pendingCheck&&userName()===u)markMethods(false,'Thử lại tên TK');}
+    finally{if(seq===pendingCheck)checkingFor='';}
+  }
+  const setupHint=setup.querySelector?.('small');
+  function paintSetup(shown,on,hint){
+    setup.hidden=!shown;setup.disabled=!on;if(setupHint)setupHint.textContent=hint;
   }
   async function refreshSettings(){
-    setup.hidden=true;const u=currentName();
-    if(!supported||!authToken()||!u||currentUser().mustChangePassword===true)return;
-    try{const d=await api('passkeyStatus',{username:u},8000);if(u===currentName()&&authToken()&&d.enabled===true)setup.hidden=false;}catch(_){}
+    const u=currentName(),token=authToken(),key={u,token};
+    const same=k=>k&&k.u===u&&k.token===token;
+    if(!token||!u||!eligible(u)||currentUser().mustChangePassword===true){
+      settingsReady=null;settingsCheck=null;paintSetup(false,false,'');return;
+    }
+    if(same(settingsReady))return;
+    if(same(settingsCheck))return;
+    settingsReady=null;settingsCheck=key;paintSetup(true,false,'Đang kiểm tra quyền thử nghiệm…');
+    try{
+      const d=await api('passkeyStatus',{username:u},30000);
+      if(settingsCheck!==key||currentName()!==u||authToken()!==token)return;
+      if(d.enabled===true){
+        settingsReady=key;
+        paintSetup(true,!!supported,supported?'Đăng ký hoặc thu hồi Passkey (thử nghiệm)':'Trình duyệt này chưa hỗ trợ Passkey');
+      }else paintSetup(false,false,'');
+    }catch(_){
+      if(settingsCheck===key&&currentName()===u&&authToken()===token)paintSetup(true,false,'Chưa kiểm tra được. Mở lại Cá nhân để thử lại.');
+    }finally{if(settingsCheck===key)settingsCheck=null;}
   }
-  const errMsg=e=>e?.name==='NotAllowedError'?'Đã hủy hoặc thiết bị chưa có Passkey. Hãy đăng nhập bằng tài khoản.':e?.name==='AbortError'?'Máy chủ chậm phản hồi. Hãy dùng đăng nhập bằng tài khoản.':String(e?.message||'Không xác thực được Passkey.');
+  const errMsg=e=>e?.name==='InvalidStateError'?'Passkey đã được đăng ký trên thiết bị này. Hãy đóng và thử đăng nhập nhanh.':e?.name==='NotAllowedError'?'Đã hủy hoặc thiết bị chưa có Passkey. Hãy đăng nhập bằng tài khoản.':e?.name==='AbortError'?'Máy chủ chậm phản hồi. Hãy dùng đăng nhập bằng tài khoản.':String(e?.message||'Không xác thực được Passkey.');
   async function quickLogin(){
     if(pilotBusy||edosLoginSubmitting||enabledFor!==userName())return;
     const username=userName();pilotBusy=true;edosLoginSubmitting=true;markMethods(false,'Đang xác thực');
@@ -89,7 +115,7 @@
   }
   let setupBusy=false;
   function setupLock(on){setupBusy=on;$('edosPasskeyCreate').disabled=on;$('edosPasskeyRevoke').disabled=on;setupPw.readOnly=on;}
-  setup.addEventListener('click',()=>{setupPw.value='';setupMsg.textContent='';dialog.showModal();setupPw.focus();});
+  setup.addEventListener('click',()=>{if(setup.disabled||!authToken())return;setupPw.value='';setupMsg.textContent='';dialog.showModal();setupPw.focus();});
   $('edosPasskeyClose').addEventListener('click',()=>{if(!setupBusy){setupPw.value='';dialog.close();}});
   dialog.addEventListener('cancel',e=>{if(setupBusy)e.preventDefault();else setupPw.value='';});
   async function setupAction(revoke){
@@ -112,8 +138,10 @@
   $('edosPasskeyCreate').addEventListener('click',()=>setupAction(false));
   $('edosPasskeyRevoke').addEventListener('click',()=>setupAction(true));
   methods.forEach(b=>b.addEventListener('click',quickLogin));
-  userField.addEventListener('input',()=>{++pendingCheck;enabledFor='';markMethods(false,'Sắp có');});
+  userField.addEventListener('input',()=>{++pendingCheck;enabledFor='';checkingFor='';markMethods(false,'Sắp có');if(eligible(userName()))refreshLogin();});
   userField.addEventListener('blur',refreshLogin);
+  userField.addEventListener('focus',refreshLogin);
   window.addEventListener('nvs:login-success',refreshSettings);
+  $('nvsPasswordAccountButton')?.addEventListener('click',refreshSettings);
   setTimeout(()=>{refreshLogin();refreshSettings();},500);
 })();
