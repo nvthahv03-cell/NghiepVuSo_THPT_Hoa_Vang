@@ -5071,6 +5071,33 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
 <button id="edosPasskeyRevoke" type="button">Thu hồi toàn bộ</button>
 <button id="edosPasskeyClose" type="button">Đóng</button>
 </dialog>
-<script>if(new URLSearchParams(location.search).get("passkey_pilot")==="1"){const s=document.createElement("script");s.src="./EDOS_Passkey_Pilot.js?v=20261222r1";document.body.appendChild(s);}</script>
+<script id="edos-passkey-pilot-loader">
+(function(){
+  const explicit=new URLSearchParams(location.search).get('passkey_pilot')==='1';
+  const norm=v=>String(v||'').trim().toLowerCase();
+  const field=document.getElementById('dthtLoginUser');
+  let loaded=false;
+  function maybeLoad(){
+    // The username is only a UI trigger. The backend independently checks pilot authorization.
+    const user=currentUser();
+    const name=authToken()?norm(user.username||user.tenDangNhap):norm(field?.value);
+    if(loaded||(!explicit&&name!=='thanv'))return;
+    loaded=true;
+    window.EDOS_PASSKEY_PILOT_REQUESTED=true;
+    window.EDOS_PASSKEY_PILOT_EXPLICIT=explicit;
+    const script=document.createElement('script');
+    script.src='./EDOS_Passkey_Pilot.js?v=20261222r2';
+    script.onerror=()=>{loaded=false;script.remove();};
+    document.body.appendChild(script);
+  }
+  field?.addEventListener('input',maybeLoad);
+  field?.addEventListener('focus',maybeLoad);
+  window.addEventListener('nvs:login-success',maybeLoad);
+  document.getElementById('nvsPasswordAccountButton')?.addEventListener('click',maybeLoad);
+  document.addEventListener('DOMContentLoaded',maybeLoad,{once:true});
+  window.addEventListener('pageshow',maybeLoad);
+  maybeLoad();
+})();
+</script>
 </body>
 </html>
