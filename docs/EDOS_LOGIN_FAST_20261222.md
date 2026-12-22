@@ -17,7 +17,7 @@ Chạy `node tests/edos_login_fast.test.cjs` tại thư mục gốc. Bộ kiểm
 
 ## Giai đoạn đăng nhập nhanh bằng thiết bị
 
-Chưa bật nút sinh trắc học/mẫu hình trên trang sản xuất. Cần tích hợp và nghiệm thu WebAuthn/Passkey phía máy chủ trước. PWA có thể yêu cầu xác minh người dùng, còn hệ điều hành/trình duyệt quyết định phương thức mở khóa sẵn có (vân tay, khuôn mặt, PIN, mẫu hình). Không giả định trình duyệt cho phép ép riêng một phương thức.
+Giao diện hiển thị sẵn hai lựa chọn sinh trắc học và mẫu hình/PIN với trạng thái “Sắp có”. Cả hai nút đều bị vô hiệu hóa trên trang sản xuất. Cần tích hợp và nghiệm thu WebAuthn/Passkey phía máy chủ trước. PWA có thể yêu cầu xác minh người dùng, còn hệ điều hành/trình duyệt quyết định phương thức mở khóa sẵn có (vân tay, khuôn mặt, PIN, mẫu hình). Không giả định trình duyệt cho phép ép riêng một phương thức.
 
 Thiết kế cần có:
 

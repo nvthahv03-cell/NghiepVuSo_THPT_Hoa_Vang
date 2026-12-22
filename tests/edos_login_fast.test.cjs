@@ -6,6 +6,12 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replac
 assert.match(html,/<form id="edosLoginForm" method="post"/);
 assert.match(html,/<div class="dtht-input-wrap" id="edosLoginPasswordWrap">/);
 assert(!/edosDetectPasswordMode|edosSchedulePasswordMode|action:\s*['"]getLoginPasswordMode/.test(html));
+// The two planned device methods must remain non-submitting until a verified backend enables them.
+for(const id of ['edosBiometricLoginBtn','edosDeviceLoginBtn']){
+ const tag=html.match(new RegExp('<button[^>]*id="'+id+'"[^>]*>'))?.[0];
+ assert(tag&&/\btype="button"/.test(tag)&&/\bdisabled\b/.test(tag)&&!/\bonclick=/.test(tag));
+}
+assert.match(html,/<style id="edos-login-modern-20261222">/);
 const login=html.slice(html.indexOf('let edosLoginSubmitting=false;'),html.indexOf('function logoutHVA(){'))+
  html.slice(html.indexOf('async function dthtStandaloneLogin(){'),html.indexOf('\n}',html.indexOf('async function dthtStandaloneLogin(){'))+2);
 const pwd=html.match(/<script id="nvs-pwd-script">([\s\S]*?)<\/script>/)[1];
