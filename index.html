@@ -972,16 +972,24 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {bord
     <div id="dthtAuthMsg" class="dtht-auth-msg" role="status" aria-live="polite"></div>
       <section class="edos-login-alternatives" aria-label="Các phương thức đăng nhập khác">
         <div class="edos-login-divider"><span>Đăng nhập nhanh</span></div>
-        <button type="button" id="edosBiometricLoginBtn" class="edos-login-method edos-login-method--biometric" disabled aria-describedby="edosBiometricState">
-          <span class="edos-method-icon" aria-hidden="true"><i class="bi bi-fingerprint"></i></span>
-          <span class="edos-method-copy"><strong>Sinh trắc học</strong><span>Vân tay / Khuôn mặt</span></span>
-          <span class="edos-method-state" id="edosBiometricState">Sắp có</span>
-        </button>
-        <button type="button" id="edosDeviceLoginBtn" class="edos-login-method edos-login-method--device" disabled aria-describedby="edosDeviceState">
-          <span class="edos-method-icon" aria-hidden="true"><i class="bi bi-grid-3x3-gap"></i></span>
-          <span class="edos-method-copy"><strong>Mẫu hình / PIN</strong><span>Khóa màn hình thiết bị</span></span>
-          <span class="edos-method-state" id="edosDeviceState">Sắp có</span>
-        </button>
+        <div class="edos-method-grid">
+          <button type="button" id="edosFaceLoginBtn" class="edos-login-method edos-login-method--face" disabled aria-describedby="edosFaceState">
+            <span class="edos-method-icon" aria-hidden="true"><i class="bi bi-person-bounding-box"></i></span>
+            <span class="edos-method-copy"><strong>Khuôn mặt</strong></span>
+            <span class="edos-method-state" id="edosFaceState">Sắp có</span>
+          </button>
+          <button type="button" id="edosBiometricLoginBtn" class="edos-login-method edos-login-method--biometric" disabled aria-describedby="edosBiometricState">
+            <span class="edos-method-icon" aria-hidden="true"><i class="bi bi-fingerprint"></i></span>
+            <span class="edos-method-copy"><strong>Vân tay</strong></span>
+            <span class="edos-method-state" id="edosBiometricState">Sắp có</span>
+          </button>
+          <button type="button" id="edosDeviceLoginBtn" class="edos-login-method edos-login-method--device" disabled aria-describedby="edosDeviceState">
+            <span class="edos-method-icon" aria-hidden="true"><i class="bi bi-grid-3x3-gap"></i></span>
+            <span class="edos-method-copy"><strong>Mẫu hình / PIN</strong></span>
+            <span class="edos-method-state" id="edosDeviceState">Sắp có</span>
+          </button>
+        </div>
+        <p class="edos-method-note">Phương thức xác thực thực tế do thiết bị quyết định.</p>
       </section>
     <dialog id="edosRecoveryDialog" aria-labelledby="edosRecoveryTitle">
       <div class="edos-recovery-head"><h2 id="edosRecoveryTitle">KHÔI PHỤC MẬT KHẨU</h2><button type="button" id="edosRecoveryClose" aria-label="Đóng">×</button></div>
@@ -5052,25 +5060,79 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
 }
 </style>
 <style>
+#dthtAuth .edos-method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dthtAuth .edos-method-grid .edos-login-method{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:100px;padding:9px 4px;border-radius:12px}
+#dthtAuth .edos-method-grid .edos-method-copy{min-height:32px;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#dthtAuth .edos-method-grid .edos-method-copy strong{font-size:12px;line-height:1.25}
+#dthtAuth .edos-method-grid .edos-method-state{white-space:normal;min-height:13px;text-align:center;font-size:10px}
+#dthtAuth .edos-login-method--face{border:1px solid #b5d2fb;background:#f0f6ff;color:#1456b7}
+#dthtAuth .edos-login-method--face .edos-method-icon{background:#dceaff;color:#1c6bff}
+#dthtAuth .edos-method-note{font-size:11px;color:#64778d;font-weight:500;text-align:center;line-height:1.4;margin:0}
+#dthtAuth .edos-method-grid .edos-login-method:not(:disabled):hover{filter:brightness(.97);box-shadow:0 2px 7px #153a6520}
+#dthtAuth .edos-method-grid .edos-login-method:focus-visible{outline:3px solid #1c6bff;outline-offset:2px}
+@media(max-width:360px){#dthtAuth .edos-method-grid{gap:5px}#dthtAuth .edos-method-grid .edos-login-method{padding:8px 3px}#dthtAuth .edos-method-grid .edos-method-copy strong{font-size:11px}}
 #edosPasskeySetupChoice[hidden]{display:none!important}
-#edosPasskeySetup{width:min(420px,calc(100% - 28px));box-sizing:border-box;border:1px solid #c8d9ed;border-radius:16px;padding:20px;color:#163656;background:white;font:14px/1.5 Arial}
-#edosPasskeySetup::backdrop{background:#092d5288}
-#edosPasskeySetup h2{font-size:20px;margin:0 0 12px}
-#edosPasskeySetup input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #a9c4dd;border-radius:8px;margin:8px 0 12px}
-#edosPasskeySetup button{padding:10px;border:1px solid #b9d3ea;border-radius:8px;margin:4px;cursor:pointer;color:#123f70;background:#f3f8ff;font-weight:600}
-#edosPasskeyCreate{background:#1C6BFF!important;color:white!important}
-#edosPasskeySetupMsg{min-height:20px;color:#145a8c}
+#edosPasskeySetup,#edosPasskeyNotice{position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;border:1px solid #c9daee;border-radius:20px;padding:0;color:#153758;background:#fff;box-shadow:0 20px 60px #05295744;font:14px/1.5 Arial,sans-serif}
+#edosPasskeySetup::backdrop,#edosPasskeyNotice::backdrop{background:#092c548c;backdrop-filter:blur(2px)}
+.edos-pk-header{background:#f1f6ff;border-bottom:1px solid #dbe7f8;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.edos-pk-header-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;background:#e0edff;color:#1C6BFF;font-size:23px}
+.edos-pk-brand{font-size:12px;color:#1C6BFF;font-weight:800;letter-spacing:.035em;line-height:1.3}
+.edos-pk-brand span{color:#FF9B25}
+.edos-pk-header h2{font-size:19px;line-height:1.3;margin:3px 0 0;color:#163656;font-weight:750}
+.edos-pk-body{padding:20px}
+.edos-pk-body p{margin:0 0 12px;color:#385470;line-height:1.55}
+.edos-pk-panel{border:1px solid #d2e2f6;background:#f6f9ff;border-radius:12px;color:#20466d;padding:11px 12px;line-height:1.5;font-size:13px;margin:12px 0}
+.edos-pk-panel:empty{display:none}
+.edos-pk-panel[data-tone=error]{border-color:#f3c4c4;background:#fff5f5;color:#a52835}
+.edos-pk-panel[data-tone=success]{border-color:#b8e2d3;background:#effaf5;color:#126345}
+.edos-pk-panel[data-tone=warning]{border-color:#f5d8b3;background:#fff8ec;color:#875316}
+.edos-pk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.edos-pk-actions button{flex:1 1 130px;min-height:43px;padding:10px 13px;border:1px solid #c5d7ee;border-radius:10px;cursor:pointer;color:#155095;background:#f4f8ff;font-weight:700;font-size:13px}
+.edos-pk-actions button:disabled{opacity:.55;cursor:wait}
+#edosPasskeyCreate,#edosPasskeyContinue{background:#1C6BFF!important;color:#fff!important;border-color:#1C6BFF!important}
+#edosPasskeyRevoke{background:#fff8ed;color:#975c17;border-color:#f1d7b8}
+#edosPasskeySetup input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #afc8e2;border-radius:10px;margin:8px 0 0;font:inherit;color:#153758}
+#edosPasskeySetup label{font-weight:700}
+#edosPasskeyNotice[data-method=face] .edos-pk-header-icon{background:#e0edff;color:#1c6bff}
+#edosPasskeyNotice[data-method=finger] .edos-pk-header-icon{background:#dcf3e8;color:#087955}
+#edosPasskeyNotice[data-method=pattern] .edos-pk-header-icon{background:#ffebd3;color:#a45e15}
+#edosPasskeySuccessToast{position:fixed;z-index:12000;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom,24px));width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;border:1px solid #b9e3d5;border-radius:12px;background:#f0fbf5;color:#146044;box-shadow:0 8px 28px #0c395830;padding:12px 16px;font:700 14px/1.4 Arial,sans-serif}
+#edosPasskeySuccessToast[hidden]{display:none!important}
+@media(max-width:400px){.edos-pk-header{padding:15px}.edos-pk-body{padding:15px}.edos-pk-actions button{flex-basis:110px}}
 </style>
 <dialog id="edosPasskeySetup" aria-labelledby="edosPasskeyTitle">
-<h2 id="edosPasskeyTitle">Đăng nhập nhanh – Passkey</h2>
-<p>Đăng ký Passkey một lần trên thiết bị cá nhân. Thêm vân tay hoặc khuôn mặt trong Cài đặt của thiết bị; nếu được hỗ trợ, thiết bị sẽ dùng sinh trắc học hoặc mẫu hình/PIN. EDOS không thu ảnh khuôn mặt, vân tay hay mã khóa màn hình.</p>
-<label for="edosPasskeyPassword">Xác nhận mật khẩu hiện tại</label>
-<input id="edosPasskeyPassword" type="password" autocomplete="current-password" maxlength="24">
-<div id="edosPasskeySetupMsg" role="status" aria-live="polite"></div>
-<button id="edosPasskeyCreate" type="button">Đăng ký Passkey</button>
-<button id="edosPasskeyRevoke" type="button">Thu hồi toàn bộ</button>
-<button id="edosPasskeyClose" type="button">Đóng</button>
+  <div class="edos-pk-header">
+    <div class="edos-pk-header-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></div>
+    <div><div class="edos-pk-brand">HVA-<span>EDOS</span></div><h2 id="edosPasskeyTitle">Đăng nhập nhanh</h2></div>
+  </div>
+  <div class="edos-pk-body">
+    <p>Đăng ký Passkey một lần trên thiết bị cá nhân. Thêm vân tay hoặc khuôn mặt trong Cài đặt thiết bị; không cần đăng ký lại riêng từng phương thức.</p>
+    <div class="edos-pk-panel">Thiết bị quyết định dùng khuôn mặt, vân tay hay mẫu hình/PIN. EDOS không thu dữ liệu sinh trắc học hoặc mã khóa màn hình.</div>
+    <label for="edosPasskeyPassword">Xác nhận mật khẩu hiện tại</label>
+    <input id="edosPasskeyPassword" type="password" autocomplete="current-password" maxlength="24">
+    <div id="edosPasskeySetupMsg" class="edos-pk-panel" role="status" aria-live="polite"></div>
+    <div class="edos-pk-actions">
+      <button id="edosPasskeyCreate" type="button"><i class="bi bi-key"></i> Đăng ký Passkey</button>
+      <button id="edosPasskeyRevoke" type="button">Thu hồi toàn bộ</button>
+      <button id="edosPasskeyClose" type="button">Đóng</button>
+    </div>
+  </div>
 </dialog>
+<dialog id="edosPasskeyNotice" aria-labelledby="edosPasskeyNoticeTitle">
+  <div class="edos-pk-header">
+    <div class="edos-pk-header-icon" aria-hidden="true"><i id="edosPasskeyNoticeIcon" class="bi bi-shield-lock"></i></div>
+    <div><div class="edos-pk-brand">HVA-<span>EDOS</span></div><h2 id="edosPasskeyNoticeTitle">Đăng nhập nhanh</h2></div>
+  </div>
+  <div class="edos-pk-body">
+    <p id="edosPasskeyNoticeGuide"></p>
+    <div class="edos-pk-panel" id="edosPasskeyNoticeStatus" role="status" aria-live="polite"></div>
+    <div class="edos-pk-actions">
+      <button id="edosPasskeyContinue" type="button">Tiếp tục</button>
+      <button id="edosPasskeyUsePassword" type="button">Dùng mật khẩu</button>
+    </div>
+  </div>
+</dialog>
+<div id="edosPasskeySuccessToast" hidden role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Đăng nhập EDOS thành công</div>
 <script id="edos-passkey-pilot-loader">
 (function(){
   const explicit=new URLSearchParams(location.search).get('passkey_pilot')==='1';
@@ -5086,7 +5148,7 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
     window.EDOS_PASSKEY_PILOT_REQUESTED=true;
     window.EDOS_PASSKEY_PILOT_EXPLICIT=explicit;
     const script=document.createElement('script');
-    script.src='./EDOS_Passkey_Pilot.js?v=20261223r3';
+    script.src='./EDOS_Passkey_Pilot_R4.js?v=20261223r4';
     script.onerror=()=>{loaded=false;script.remove();};
     document.body.appendChild(script);
   }
