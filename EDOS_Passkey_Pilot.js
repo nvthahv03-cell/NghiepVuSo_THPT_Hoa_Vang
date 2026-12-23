@@ -12,7 +12,12 @@
   const userField=$('dthtLoginUser'),passField=$('dthtLoginPass'),msg=$('dthtAuthMsg');
   const setup=$('edosPasskeySetupChoice'),dialog=$('edosPasskeySetup'),setupMsg=$('edosPasskeySetupMsg'),setupPw=$('edosPasskeyPassword');
   if(!userField||!passField||!msg||!setup||!dialog||methods.some(x=>!x)||status.some(x=>!x))return;
-  let enabledFor='',pendingCheck=0,checkingFor='',pilotBusy=false,settingsCheck=null,settingsReady=null;
+  let pendingCheck=0,checkingFor='',prepared=null,pilotBusy=false,settingsCheck=null,settingsReady=null;
+  // The challenge is public, short-lived, held only in memory and used once.
+  // The server still verifies account, current credential, challenge, origin and user verification.
+  const PREPARED_LIFETIME=25000;
+  const fresh=u=>prepared&&prepared.user===u&&Date.now()-prepared.receivedAt<PREPARED_LIFETIME;
+  const canRetry=u=>u==='thanv';
   const userName=()=>String(userField.value||'').trim().toLowerCase();
   const currentName=()=>String(currentUser().username||currentUser().tenDangNhap||'').trim().toLowerCase();
   const b64ToBuf=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),x=>x.charCodeAt(0));
@@ -52,17 +57,19 @@
   }
   async function refreshLogin(){
     const u=userName();
-    if((enabledFor===u||checkingFor===u)&&u)return;
-    const seq=++pendingCheck;enabledFor='';checkingFor='';markMethods(false,'Sắp có');
+    if(pilotBusy||checkingFor===u&&u||fresh(u))return;
+    const seq=++pendingCheck;prepared=null;checkingFor='';markMethods(false,'Sắp có');
     if(!supported||!u||!eligible(u)||authToken())return;
-    checkingFor=u;markMethods(false,'Đang kiểm tra');
+    checkingFor=u;markMethods(false,'Đang chuẩn bị');
     try{
-      const data=await api('passkeyStatus',{username:u},30000);
+      // Begin already performs the backend's pilot/credential checks: no extra status call.
+      const data=await api('passkeyLoginBegin',{username:u},65000);
       if(seq!==pendingCheck||userName()!==u||pilotBusy||authToken())return;
-      if(data.enabled===true){enabledFor=u;markMethods(true,'Thử nghiệm');}
-      else markMethods(false,'Sắp có');
-    }catch(_){if(seq===pendingCheck&&userName()===u)markMethods(false,'Thử lại tên TK');}
-    finally{if(seq===pendingCheck)checkingFor='';}
+      if(!data.challenge||!data.options)throw Error('Chưa nhận được yêu cầu xác thực.');
+      prepared={user:u,data,receivedAt:Date.now()};markMethods(true,'Sẵn sàng');
+    }catch(_){
+      if(seq===pendingCheck&&userName()===u&&!authToken())markMethods(canRetry(u),canRetry(u)?'Thử lại':'Sắp có');
+    }finally{if(seq===pendingCheck)checkingFor='';}
   }
   const setupHint=setup.querySelector?.('small');
   function paintSetup(shown,on,hint){
@@ -90,14 +97,18 @@
   }
   const errMsg=e=>e?.name==='InvalidStateError'?'Passkey đã được đăng ký trên thiết bị này. Hãy đóng và thử đăng nhập nhanh.':e?.name==='NotAllowedError'?'Đã hủy hoặc thiết bị chưa có Passkey. Hãy đăng nhập bằng tài khoản.':e?.name==='AbortError'?'Máy chủ chậm phản hồi. Hãy dùng đăng nhập bằng tài khoản.':String(e?.message||'Không xác thực được Passkey.');
   async function quickLogin(){
-    if(pilotBusy||edosLoginSubmitting||enabledFor!==userName())return;
-    const username=userName();pilotBusy=true;edosLoginSubmitting=true;markMethods(false,'Đang xác thực');
+    const username=userName();
+    if(pilotBusy||edosLoginSubmitting||authToken()||!supported||!eligible(username)||!username)return;
+    // Slow/expired preparation never disables ordinary password login. Another tap
+    // after preparation preserves the browser's user gesture for the native prompt.
+    if(!fresh(username)){await refreshLogin();return;}
+    const d=prepared.data;prepared=null;pilotBusy=true;edosLoginSubmitting=true;markMethods(false,'Đang xác thực');
     $('dthtLoginBtn').disabled=true;$('edosForgotPassword').disabled=true;userField.readOnly=passField.readOnly=true;
-    msg.style.color='#075cad';msg.textContent='Đang kết nối đăng nhập nhanh…';
+    msg.style.color='#075cad';msg.textContent='Xác thực bằng khóa màn hình của thiết bị…';
+    let phase='device';
     try{
-      const d=await api('passkeyLoginBegin',{username});
-      msg.textContent='Mở khóa thiết bị theo hướng dẫn của điện thoại hoặc máy tính…';
       const c=await navigator.credentials.get({publicKey:decode(d.options,false)});
+      phase='server';msg.textContent='Thiết bị đã phản hồi. Đang hoàn tất đăng nhập…';
       const result=await api('passkeyLoginFinish',{challenge:d.challenge,response:encode(c,false)});
       if(!result.nguoiDung||typeof result.sessionToken!=='string'||!result.sessionToken||!Number.isFinite(Number(result.hetHanLuc))||Number(result.hetHanLuc)<=Date.now())throw Error('Máy chủ chưa cấp phiên hợp lệ.');
       const resultName=String(result.nguoiDung.username||result.nguoiDung.tenDangNhap||'').trim().toLowerCase();
@@ -110,8 +121,13 @@
       msg.textContent='';$('dthtAuth').classList.add('hidden');
       initPortal();window.dispatchEvent(new Event('nvs:login-success'));
       window.NVS_refreshRoleQuickSlot?.();window.HVA_refreshDieuHanhGate?.();window.NVS_refreshNotifications?.();
-    }catch(e){msg.style.color='#be123c';msg.textContent=errMsg(e);}
-    finally{pilotBusy=false;edosLoginSubmitting=false;userField.readOnly=passField.readOnly=false;$('dthtLoginBtn').disabled=false;$('edosForgotPassword').disabled=false;markMethods(enabledFor===userName(),'Thử nghiệm');}
+    }catch(e){msg.style.color='#be123c';msg.textContent=phase==='server'?'Chưa hoàn tất xác thực với máy chủ. Thử lại hoặc dùng tài khoản.':errMsg(e);}
+    finally{
+      pilotBusy=false;edosLoginSubmitting=false;userField.readOnly=passField.readOnly=false;
+      $('dthtLoginBtn').disabled=false;$('edosForgotPassword').disabled=false;
+      if(!authToken()&&userName()===username&&eligible(username)){markMethods(true,'Thử lại');refreshLogin();}
+      else markMethods(false,'Sắp có');
+    }
   }
   let setupBusy=false;
   function setupLock(on){setupBusy=on;$('edosPasskeyCreate').disabled=on;$('edosPasskeyRevoke').disabled=on;setupPw.readOnly=on;}
@@ -138,10 +154,10 @@
   $('edosPasskeyCreate').addEventListener('click',()=>setupAction(false));
   $('edosPasskeyRevoke').addEventListener('click',()=>setupAction(true));
   methods.forEach(b=>b.addEventListener('click',quickLogin));
-  userField.addEventListener('input',()=>{++pendingCheck;enabledFor='';checkingFor='';markMethods(false,'Sắp có');if(eligible(userName()))refreshLogin();});
+  userField.addEventListener('input',()=>{++pendingCheck;prepared=null;checkingFor='';markMethods(false,'Sắp có');if(eligible(userName()))refreshLogin();});
   userField.addEventListener('blur',refreshLogin);
   userField.addEventListener('focus',refreshLogin);
-  window.addEventListener('nvs:login-success',refreshSettings);
+  window.addEventListener('nvs:login-success',()=>{++pendingCheck;prepared=null;checkingFor='';refreshSettings();});
   $('nvsPasswordAccountButton')?.addEventListener('click',refreshSettings);
-  setTimeout(()=>{refreshLogin();refreshSettings();},500);
+  refreshLogin();refreshSettings();
 })();
