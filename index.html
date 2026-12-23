@@ -5063,7 +5063,7 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
 </style>
 <dialog id="edosPasskeySetup" aria-labelledby="edosPasskeyTitle">
 <h2 id="edosPasskeyTitle">Đăng nhập nhanh – Passkey</h2>
-<p>Chỉ đăng ký trên thiết bị cá nhân. Điện thoại hoặc máy tính quyết định cách xác thực: vân tay, khuôn mặt, mẫu hình hoặc PIN. EDOS không lưu dữ liệu khóa màn hình.</p>
+<p>Đăng ký Passkey một lần trên thiết bị cá nhân. Thêm vân tay hoặc khuôn mặt trong Cài đặt của thiết bị; nếu được hỗ trợ, thiết bị sẽ dùng sinh trắc học hoặc mẫu hình/PIN. EDOS không thu ảnh khuôn mặt, vân tay hay mã khóa màn hình.</p>
 <label for="edosPasskeyPassword">Xác nhận mật khẩu hiện tại</label>
 <input id="edosPasskeyPassword" type="password" autocomplete="current-password" maxlength="24">
 <div id="edosPasskeySetupMsg" role="status" aria-live="polite"></div>
@@ -5086,7 +5086,7 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
     window.EDOS_PASSKEY_PILOT_REQUESTED=true;
     window.EDOS_PASSKEY_PILOT_EXPLICIT=explicit;
     const script=document.createElement('script');
-    script.src='./EDOS_Passkey_Pilot.js?v=20261222r2';
+    script.src='./EDOS_Passkey_Pilot.js?v=20261223r3';
     script.onerror=()=>{loaded=false;script.remove();};
     document.body.appendChild(script);
   }
