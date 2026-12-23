@@ -595,6 +595,204 @@ const bad=rows.filter(x=>!x.room||!x.roomType);warn.textContent='Cảnh báo ('+
 }catch(e){if(n===epoch)status.textContent=String(e.message||e)}finally{if(n===epoch)reload.disabled=false}}
 load();
 };
+</script><style id="qc-poll-admin-style">
+#qtCenter .qc-poll-admin{color:#183454}
+#qtCenter .qc-poll-admin>input,#qtCenter .qc-poll-admin>select{display:block;width:100%;box-sizing:border-box;margin:8px 0}
+#qtCenter .qc-poll-admin select{min-width:0;min-height:42px;padding:8px;border:1px solid #bdd5f4;border-radius:8px;background:white;color:#183454;font:inherit}
+#qtCenter .qc-poll-admin button:disabled{opacity:.5;cursor:not-allowed}
+#qtCenter .qc-poll-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+#qtCenter .qc-poll-card{border:1px solid #cbdcf5;border-radius:10px;background:#f8fbff;text-align:center;padding:12px 4px;overflow-wrap:anywhere}
+#qtCenter .qc-poll-card span{display:block;font-size:13px}#qtCenter .qc-poll-card strong{display:block;color:#1c6bff;font-size:clamp(19px,2vw,26px);margin-top:4px}
+#qtCenter .qc-poll-card.good strong{color:#18794e}#qtCenter .qc-poll-card.warn strong{color:#b42332}
+#qtCenter .qc-poll-info{border:1px solid #cbdcf5;border-radius:9px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}#qtCenter .qc-poll-info p{margin:5px 0;font-size:13px}
+#qtCenter .qc-poll-warning{color:#b42332;font-weight:600}
+#qtCenter .qc-poll-tablewrap{overflow-x:auto;margin:8px 0 12px}
+#qtCenter .qc-poll-tablewrap table{width:100%;border-collapse:collapse;font-size:13px;min-width:550px}
+#qtCenter .qc-poll-tablewrap th{background:#1c6bff;color:white;padding:8px;text-align:left}
+#qtCenter .qc-poll-tablewrap td{border-bottom:1px solid #dbe5f4;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}
+#qtCenter .qc-poll-tablewrap button{min-height:32px;padding:4px 10px;text-decoration:underline}
+#qtCenter .qc-poll-meter{height:6px;border-radius:5px;background:#e6eefb;margin-top:5px;min-width:65px}#qtCenter .qc-poll-meter span{display:block;height:100%;background:#1c6bff;border-radius:5px}
+#qtCenter .qc-poll-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;margin:8px 0}
+#qtCenter .qc-poll-filters input{box-sizing:border-box}
+@media(max-width:720px){#qtCenter .qc-poll-cards{grid-template-columns:repeat(2,minmax(0,1fr))}#qtCenter .qc-poll-filters{grid-template-columns:1fr}#qtCenter .qc-poll-admin select{width:100%}}
+</style><script id="qc-poll-admin-r1">
+(() => {
+'use strict';
+const username = v => String(v ?? '').trim().toLowerCase();
+const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+const integer = v => Number.isSafeInteger(v) && v >= 0;
+const percent = (n,d) => d ? (100*n/d).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%' : '—';
+const date = value => { const d=new Date(value); return value&&Number.isFinite(+d)?d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false}):'—'; };
+function parsePoll(p) {
+  if(!p||typeof p.pollId!=='string'||!p.pollId||!integer(p.totalRecipients)||!integer(p.totalVoted)||p.totalVoted>p.totalRecipients||!Array.isArray(p.options))throw Error('Số liệu bình chọn không hợp lệ.');
+  const total=p.totalRecipients,voted=p.totalVoted,anonymous=p.anonymous!==false;
+  const options=p.options.map((o,i)=>{
+    if(!o||o.index!==i||!integer(o.count)||o.count>voted)throw Error('Số liệu phương án không hợp lệ.');
+    return {index:i,label:String(o.label??''),count:o.count};
+  });
+  if(!options.length)throw Error('Chưa có phương án bình chọn.');
+  const countSum=options.reduce((s,o)=>s+o.count,0);
+  if(countSum<voted||(p.selection==='single'&&countSum!==voted))throw Error('Tổng số lượt chọn không nhất quán.');
+  let people=null,voters=null;
+  // Không lưu, hiển thị hoặc xuất bất kỳ thông tin cá nhân nào của bình chọn ẩn danh.
+  if(!anonymous&&Array.isArray(p.people)){
+    const ids=new Set(), rows=[];let valid=p.people.length===total;
+    for(const r of p.people){
+      if(!r||!username(r.username)||ids.has(username(r.username))||typeof r.voted!=='boolean'){valid=false;break;}
+      const id=username(r.username);ids.add(id);
+      rows.push({id,name:String(r.name||r.username),team:String(r.team||'Chưa xác định tổ').trim()||'Chưa xác định tổ',voted:r.voted});
+    }
+    if(valid&&rows.filter(r=>r.voted).length===voted)people=rows;
+    if(people&&Array.isArray(p.voters)){
+      const submitted=new Set(people.filter(r=>r.voted).map(r=>r.id)),m=new Map(),counts=options.map(()=>0);
+      let validVotes=p.voters.length===voted;
+      for(const v of p.voters){
+        const id=username(v?.username),sel=v?.selections;
+        if(!submitted.has(id)||m.has(id)||!Array.isArray(sel)||!sel.length||new Set(sel).size!==sel.length||sel.some(i=>!integer(i)||i>=options.length)||(p.selection==='single'&&sel.length!==1)){validVotes=false;break;}
+        m.set(id,sel.slice());sel.forEach(i=>counts[i]++);
+      }
+      if(validVotes&&counts.every((n,i)=>n===options[i].count))voters=m;
+    }
+  }
+  const closed=p.closed===true||!Number.isFinite(Date.parse(p.deadline))||Date.parse(p.deadline)<=Date.now()||(p.status!=null&&p.status!=='ĐÃ PHÁT HÀNH');
+  return {id:p.pollId,title:String(p.title||'Bình chọn'),content:String(p.content||''),deadline:p.deadline,closed,anonymous,selection:p.selection==='multi'?'multi':'single',options,total,voted,people,voters,invalid:integer(p.invalidVotes)?p.invalidVotes:0,duplicate:integer(p.duplicateVotes)?p.duplicateVotes:0};
+}
+function groups(p){
+  const m=new Map();
+  for(const r of p.people||[]){if(!m.has(r.team))m.set(r.team,{name:r.team,total:0,voted:0});const g=m.get(r.team);g.total++;if(r.voted)g.voted++;}
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+}
+function sorted(rows){return rows.slice().sort((a,b)=>a.team.localeCompare(b.team,'vi')||a.name.localeCompare(b.name,'vi'));}
+function chosen(p,r){return !r.voted?'—':p.voters?(p.voters.get(r.id)||[]).map(i=>p.options[i].label).join('\n'):'Chưa có dữ liệu chi tiết';}
+function report(p,generated){
+  const sections=[{title:'Tổng quan',rows:[['Chỉ tiêu','Giá trị'],['Cuộc bình chọn',p.title],['Hạn kết thúc',date(p.deadline)],['Trạng thái',p.closed?'Đã kết thúc':'Đang diễn ra'],['Hình thức',p.selection==='multi'?'Chọn nhiều phương án':'Chọn một phương án'],['Ẩn danh',p.anonymous?'Có':'Không'],['Được giao',p.total],['Đã tham gia',p.voted],['Chưa tham gia',p.total-p.voted],['Tỷ lệ tham gia',percent(p.voted,p.total)],['Phiếu không hợp lệ (nếu có)',p.invalid],['Phiếu trùng (nếu có)',p.duplicate],['Thời điểm dữ liệu',generated||'—']]},
+    {title:'Kết quả theo phương án',rows:[['STT','Phương án','Số lượt chọn','Tỷ lệ trên số người đã tham gia'],...p.options.map(o=>[o.index+1,o.label,o.count,percent(o.count,p.voted)])]}];
+  if(p.anonymous)sections[0].rows.push(['Phạm vi','Bình chọn ẩn danh – chỉ có số liệu tổng hợp.']);
+  else if(!p.people)sections[0].rows.push(['Phạm vi','Chưa đối soát được danh sách nhân sự; chỉ xuất số liệu tổng hợp.']);
+  else {
+    sections.push({title:'Thống kê theo tổ / bộ phận',rows:[['Tổ / bộ phận','Được giao','Đã tham gia','Chưa tham gia','Tỷ lệ'],...groups(p).map(g=>[g.name,g.total,g.voted,g.total-g.voted,percent(g.voted,g.total)])]});
+    sections.push({title:'Tiến độ từng người',rows:[['STT','Họ và tên','Tổ / bộ phận','Trạng thái','Phương án đã chọn'],...sorted(p.people).map((r,i)=>[i+1,r.name,r.team,r.voted?'Đã tham gia':'Chưa tham gia',chosen(p,r)])]});
+    if(p.voters){
+      const rows=[['STT phương án','Phương án','Họ và tên','Tổ / bộ phận']];
+      for(const o of p.options){const matches=sorted(p.people.filter(r=>p.voters.get(r.id)?.includes(o.index)));if(!matches.length)rows.push([o.index+1,o.label,'Chưa có người chọn','']);else for(const r of matches)rows.push([o.index+1,o.label,r.name,r.team]);}
+      sections.push({title:'Danh sách theo phương án',rows});
+    }else sections[0].rows.push(['Chi tiết lựa chọn','Máy chủ chưa trả đủ dữ liệu để đối soát từng phương án; không suy diễn danh sách.']);
+  }
+  return sections;
+}
+function mount(host){
+  const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(cls)e.className=cls;return e;};
+  const btn=(txt,fn)=>{const b=el('button',txt);b.type='button';b.onclick=fn;return b;};
+  const option=(s,v,label)=>{const o=el('option',label);o.value=String(v);s.append(o);};
+  const root=el('section',null,'qc-poll-admin');root.id='qcPollAdmin';host.append(root);
+  const tools=el('div',null,'qc-toolbar'),status=el('p');status.setAttribute('role','status');
+  const choose=el('select');choose.setAttribute('aria-label','Cuộc bình chọn');
+  const search=el('input');search.type='search';search.placeholder='Tìm cuộc bình chọn…';search.setAttribute('aria-label','Tìm cuộc bình chọn');search.dataset.hvaVoiceSearch='off';
+  const content=el('div'), reload=btn('Làm mới',load),excel=btn('Xuất Excel',exportExcel),pdf=btn('Xem trước / In PDF',exportPdf);
+  excel.title=pdf.title='Xuất toàn bộ cuộc bình chọn đang chọn, không giới hạn theo bộ lọc danh sách.';
+  const reopen=el('a','Đề nghị mở lại','qc-link');reopen.href='./QuanTri.html?view=poll-reopen';
+  tools.append(reload,excel,pdf,reopen);excel.disabled=pdf.disabled=true;
+  root.append(tools,status,search,choose,content);
+  let list=[],owner='',generated='',epoch=0,selectedId='';
+  const endpoint='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
+  function auth(){
+    const a=window.HVAPersonnel?.ensureAuth?.();
+    if(!root.isConnected||!window.HVA_QUANTRI_ACCESS?.viewer()||!a?.getSessionState?.().validLocal)throw Error('Phiên Quản trị không hợp lệ.');
+    const token=a.withAuthBody({}).sessionToken;if(!token)throw Error('Phiên đăng nhập hết hạn.');
+    return {a,token};
+  }
+  function clear(){list=[];owner='';generated='';content.replaceChildren();choose.replaceChildren();excel.disabled=pdf.disabled=true;}
+  function current(){try{return owner&&auth().token===owner?list.find(p=>p.id===choose.value):null;}catch(_){return null;}}
+  function ensure(){const p=current();if(!p){clear();throw Error('Chưa có dữ liệu hoặc phiên đăng nhập đã thay đổi.');}return p;}
+  function makeTable(head,rows){
+    const wrap=el('div',null,'qc-poll-tablewrap'), table=el('table'),thead=el('thead'),h=el('tr');head.forEach(x=>h.append(el('th',x)));thead.append(h);const body=el('tbody');
+    for(const cells of rows){const tr=el('tr');for(const c of cells){const td=el('td');if(c&&typeof c==='object'&&c.nodeType)td.append(c);else td.textContent=String(c??'');tr.append(td);}body.append(tr);}
+    if(!rows.length){const tr=el('tr'),td=el('td','Không có bản ghi phù hợp.');td.colSpan=head.length;tr.append(td);body.append(tr);}
+    table.append(thead,body);wrap.append(table);return wrap;
+  }
+  function updateChoices(){
+    if(!owner)return;
+    try{if(auth().token!==owner)throw Error('Phiên đã thay đổi.');}catch(e){clear();status.textContent=e.message;return;}
+    const old=selectedId||choose.value, q=norm(search.value.trim()), filtered=list.filter(p=>norm(p.title).includes(q));
+    choose.replaceChildren();for(const p of filtered)option(choose,p.id,p.title);
+    if(filtered.some(p=>p.id===old))choose.value=old;else if(filtered.length)choose.value=filtered[0].id;
+    selectedId=choose.value;render();
+  }
+  function render(){
+    content.replaceChildren();const p=current();excel.disabled=pdf.disabled=!p;
+    if(!p){content.append(el('p','Không có bình chọn phù hợp.','qc-muted'));return;}
+    const summary=el('div',null,'qc-poll-cards');
+    for(const [key,value,cls] of [['Được giao',p.total,''],['Đã tham gia',p.voted,'good'],['Chưa tham gia',p.total-p.voted,'warn'],['Tỷ lệ tham gia',percent(p.voted,p.total),'']]){
+      const card=el('div',null,'qc-poll-card '+cls);card.append(el('span',key),el('strong',value));summary.append(card);
+    }
+    const info=el('div',null,'qc-poll-info');info.append(el('strong',p.title),el('p',(p.closed?'Đã kết thúc':'Đang diễn ra')+' · Hạn: '+date(p.deadline)+' · '+(p.selection==='multi'?'Chọn nhiều phương án':'Chọn một phương án')+(p.anonymous?' · Ẩn danh':'')),el('p',p.content));
+    content.append(summary,info);
+    if(p.invalid||p.duplicate)content.append(el('p','Cần rà soát: '+p.invalid+' phiếu không hợp lệ, '+p.duplicate+' phiếu trùng. Số liệu do Backend đã loại các phiếu này.','qc-poll-warning'));
+    const optionSection=el('details');optionSection.open=true;optionSection.append(el('summary','KẾT QUẢ THEO PHƯƠNG ÁN'));
+    const t=el('p','Tỷ lệ tính trên số người đã tham gia. Với bình chọn nhiều lựa chọn, tổng tỷ lệ có thể vượt 100%.','qc-muted');optionSection.append(t);
+    const q=el('input');q.type='search';q.placeholder='Tìm họ tên hoặc tổ…';q.setAttribute('aria-label','Tìm người tham gia');q.dataset.hvaVoiceSearch='off';
+    const team=el('select'),stage=el('select'),choice=el('select');team.setAttribute('aria-label','Tổ / bộ phận');stage.setAttribute('aria-label','Trạng thái tham gia');choice.setAttribute('aria-label','Phương án được chọn');
+    option(team,'','Tất cả tổ / bộ phận');groups(p).forEach(g=>option(team,g.name,g.name));
+    option(stage,'','Tất cả tiến độ');option(stage,'yes','Đã tham gia');option(stage,'no','Chưa tham gia');
+    option(choice,'','Tất cả phương án');p.options.forEach(o=>option(choice,String(o.index),o.label));choice.disabled=!p.voters;
+    const details=el('details');details.open=true;details.append(el('summary','DANH SÁCH TIẾN ĐỘ / ĐĂNG KÝ'));const filters=el('div',null,'qc-poll-filters'),detailInfo=el('p',null,'qc-muted'),records=el('div');filters.append(q,team,stage,choice);details.append(filters,detailInfo,records);
+    function paint(){
+      if(current()!==p){content.replaceChildren();excel.disabled=pdf.disabled=true;return;}
+      let rows=(p.people||[]).filter(r=>(!team.value||r.team===team.value)&&(!stage.value||r.voted===(stage.value==='yes'))&&norm(r.name+' '+r.team).includes(norm(q.value.trim()))&&(choice.value===''||p.voters?.get(r.id)?.includes(Number(choice.value))));
+      rows=sorted(rows);detailInfo.textContent='Hiển thị '+rows.length+' / '+p.total+' người'+(choice.value!==''?' · '+p.options[Number(choice.value)].label:'');
+      records.replaceChildren(makeTable(['STT','Họ và tên','Tổ / bộ phận','Trạng thái','Phương án đã chọn'],rows.map((r,i)=>[i+1,r.name,r.team,r.voted?'Đã tham gia':'Chưa tham gia',chosen(p,r)])));
+    }
+    q.oninput=team.onchange=stage.onchange=choice.onchange=paint;
+    const jump=(g,s,c)=>{q.value='';team.value=g;stage.value=s;choice.value=c;details.open=true;paint();details.scrollIntoView({block:'start',behavior:'smooth'});};
+    const allOptions=p.options.map(o=>{
+      const count=p.voters?btn(String(o.count),()=>jump('','yes',String(o.index))):String(o.count);
+      if(p.voters)count.setAttribute('aria-label','Xem '+o.count+' người chọn '+o.label);
+      const meter=el('div',null,'qc-poll-meter');const fill=el('span');fill.style.width=(p.voted?100*o.count/p.voted:0)+'%';meter.append(fill);
+      const val=el('div',percent(o.count,p.voted));val.append(meter);
+      return [o.index+1,o.label,count,val];
+    });
+    optionSection.append(makeTable(['STT','Phương án','Lượt chọn','Tỷ lệ'],allOptions));content.append(optionSection);
+    if(p.anonymous){content.append(el('p','Bình chọn ẩn danh: không hiển thị họ tên, thống kê theo tổ hoặc danh sách theo phương án. Excel/PDF chỉ xuất số liệu tổng hợp.','qc-muted'));return;}
+    if(!p.people){content.append(el('p','Máy chủ chưa trả danh sách nhân sự đầy đủ để đối soát. Không hiển thị hoặc xuất danh sách thiếu căn cứ.','qc-poll-warning'));return;}
+    if(!p.voters)content.append(el('p','Chưa đối soát được chi tiết lựa chọn của từng người. Vẫn có thể theo dõi tiến độ; không suy diễn ai đã chọn phương án nào.','qc-poll-warning'));
+    const byTeam=el('details');byTeam.open=true;byTeam.append(el('summary','THỐNG KÊ THEO TỔ / BỘ PHẬN'));
+    const clickCount=(v,g,s)=>btn(String(v),()=>jump(g,s,''));
+    byTeam.append(makeTable(['Tổ / bộ phận','Được giao','Đã tham gia','Chưa tham gia','Tỷ lệ'],groups(p).map(g=>[g.name,clickCount(g.total,g.name,''),clickCount(g.voted,g.name,'yes'),clickCount(g.total-g.voted,g.name,'no'),percent(g.voted,g.total)])));
+    const nav=el('div',null,'qc-toolbar');nav.append(btn('Đã tham gia ('+p.voted+')',()=>jump('','yes','')),btn('Chưa tham gia ('+(p.total-p.voted)+')',()=>jump('','no','')),btn('Tất cả ('+p.total+')',()=>jump('','','')));
+    content.append(byTeam,nav,details);paint();
+  }
+  choose.onchange=()=>{selectedId=choose.value;render();};search.oninput=updateChoices;
+  async function load(){
+    const n=++epoch;selectedId=choose.value||selectedId;clear();reload.disabled=true;status.textContent='Đang tải kết quả bình chọn…';
+    try{
+      const x=auth(),r=await x.a.postJson(endpoint,{action:'adminPollDashboard'},{cache:'no-store'});
+      if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();
+      if(n!==epoch||!root.isConnected||auth().token!==x.token)return;
+      if(d?.ok!==true||!Array.isArray(d.polls))throw Error(String(d?.message||'Máy chủ chưa xác nhận dữ liệu.'));
+      let bad=0;const ids=new Set(),safe=[];for(const raw of d.polls){try{const p=parsePoll(raw);if(ids.has(p.id))throw Error('Trùng mã bình chọn');ids.add(p.id);safe.push(p);}catch(_){bad++;}}
+      list=safe;owner=x.token;generated=date(d.generatedAt||new Date().toISOString());
+      status.textContent='Đã tải '+list.length+' bình chọn · '+generated+(bad?' · '+bad+' bản ghi cần đối soát, chưa hiển thị.':'');
+      updateChoices();
+    }catch(e){if(n===epoch&&root.isConnected){clear();status.textContent='Chưa tải được: '+e.message;}}
+    finally{if(n===epoch)reload.disabled=false;}
+  }
+  function exportExcel(){
+    try{const p=ensure(),sections=report(p,generated),rows=[['TRƯỜNG THPT HÒA VANG – HVA–EDOS'],['QUẢN TRỊ BÌNH CHỌN'],...sections.flatMap(s=>[[],[s.title],...s.rows])];
+      const bytes=window.HVA_ADMIN_LOOKUP_EXPORT.buildXlsx(rows);
+      const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=el('a');a.href=url;a.download='HVA_EDOS_QUAN_TRI_BINH_CHON.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+    }catch(e){status.textContent='Chưa xuất được Excel: '+e.message;}
+  }
+  function exportPdf(){
+    try{const p=ensure(),sections=report(p,generated),w=window.open('','_blank');if(!w)throw Error('Trình duyệt chặn cửa sổ xem trước.');w.opener=null;const d=w.document;d.title='HVA_EDOS_QUAN_TRI_BINH_CHON';
+      const css=d.createElement('style');css.textContent='@page{size:A4 landscape;margin:12mm}body{font:10pt Arial,sans-serif;color:#15283b}h1{text-align:center;font-size:15pt}h2{font-size:12pt;margin:16px 0 6px}table{border-collapse:collapse;width:100%;margin-bottom:12px}thead{display:table-header-group}th,td{border:1px solid #a5b2c4;padding:5px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}th{background:#eaf3ff}tr{break-inside:avoid}@media print{button{display:none}}';d.head.append(css);
+      const h=d.createElement('h1');h.textContent='TRƯỜNG THPT HÒA VANG – KẾT QUẢ BÌNH CHỌN';const print=d.createElement('button');print.textContent='In / Lưu PDF';print.onclick=()=>w.print();d.body.append(print,h);
+      for(const s of sections){const h2=d.createElement('h2');h2.textContent=s.title;const t=d.createElement('table'),head=d.createElement('thead'),body=d.createElement('tbody');s.rows.forEach((row,i)=>{const tr=d.createElement('tr');row.forEach(v=>{const c=d.createElement(i?'td':'th');c.textContent=String(v??'');tr.append(c);});(i?body:head).append(tr);});t.append(head,body);d.body.append(h2,t);}
+    }catch(e){status.textContent='Chưa xuất được PDF: '+e.message;}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(root.isConnected)load();},{once:true});else load();
+}
+window.HVA_QT_POLL_MOUNT=mount;
+})();
 </script><script id="qt-ks-admin-r1">
 window.HVA_QT_KS_MOUNT=function(host){
  const root=document.createElement('section');root.style.cssText='color:#183454;font-size:14px;line-height:1.6';host.append(root);
@@ -997,7 +1195,7 @@ const groups=[
 ['II. QUẢN TRỊ ĐIỀU HÀNH',[
 ['Chỉ đạo – Điều phối',[['QT5.5 – Theo dõi triển khai văn bản','#qt55Monitor'],['Theo dõi giao việc','./NVS_GiaoViec_TheoDoi.html'],['Phân công – Điều phối','#dpAdmin'],['Sổ tiếp nhận hồ sơ trực tiếp','#directReceiptAdmin'],['Nhật ký công tác','./NVS_NhatKyCongTac.html'],['Nhật ký trực lãnh đạo','./NVS_NhatKyTrucLanhDao.html']]],
 ['Điều hành chuyên môn',[['Phân công chuyên môn',''],['Lịch – TKB','']]],
-['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn','#nvReopenHub'],['EDOS_CHAT','#qt56Chat']]],
+['Thông tin – Lấy ý kiến',[['Khảo sát – Góp ý','#ksAdmin'],['Bình chọn','#pollAdmin'],['EDOS_CHAT','#qt56Chat']]],
 ['Kiểm tra và thi',[['Tiến độ đăng ký kiểm tra KT01','#kt01Admin'],['Hồ sơ xác nhận của tổ',''],['Lịch kiểm tra toàn trường','']]],
 ['Quản trị học sinh',[['Quản lý nề nếp học sinh','./NVS_NeNepQuanTri.html'],['Hồ sơ học sinh','']]],
 ['Hoạt động giáo dục – Đoàn TN – Văn phòng',[['Sổ văn thư điện tử',''],['Hoạt động Đoàn','']]],
@@ -1022,6 +1220,7 @@ function select(leaf,path,button){
  by('qcTitle').textContent=leaf[0];by('qcPath').textContent=path;
  if(leaf[1]==='#kt01Admin'){window.HVA_QT_KT01_MOUNT(pane);return;}
  if(leaf[1]==='#ksAdmin'){window.HVA_QT_KS_MOUNT(pane);return;}
+ if(leaf[1]==='#pollAdmin'){window.HVA_QT_POLL_MOUNT(pane);return;}
  if(leaf[1]==='#directReceiptAdmin'){
   const heading=node('h3','SỔ TIẾP NHẬN HỒ SƠ TRỰC TIẾP');heading.style.color='#1C6BFF';
   const status=node('p','Chưa tải dữ liệu.');status.setAttribute('role','status');
@@ -1088,7 +1287,7 @@ function render(){
  if(Array.isArray(leaf[2])&&leaf[2].length){const branch=node('details'),heading=node('summary',leaf[0]);branch.className='qc-subbranch';branch.append(heading);let childCount=0;leaf[2].forEach(item=>{childCount+=appendLeaf(branch,item,path);});if(!childCount)return 0;branch.open=!!search;parent.append(branch);return childCount;}
  if(search&&!norm(path).includes(search))return 0;
  const b=node('button',leaf[0]);b.type='button';b.className='qc-leaf';if(!leaf[1]){b.classList.add('qc-pending');b.title='Chưa kết nối tuyến truy xuất';}
- if(leaf[0]==='Bình chọn'&&leaf[1]==='#nvReopenHub')b.dataset.qcRoute='poll-reopen';if(leaf[1]==='#ksAdmin')b.dataset.qcRoute='ks-admin';if(leaf[0]==='Biên bản họp tổ chuyên môn')b.dataset.qcRoute='a13-hop';if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);parent.append(b);count++;return 1;
+ if(leaf[1]==='#pollAdmin')b.dataset.qcRoute='poll-admin';if(leaf[1]==='#nvReopenHub')b.dataset.qcRoute='poll-reopen';if(leaf[1]==='#ksAdmin')b.dataset.qcRoute='ks-admin';if(leaf[0]==='Biên bản họp tổ chuyên môn')b.dataset.qcRoute='a13-hop';if(leaf[0]==='Hồ sơ chờ phê duyệt KT01')b.dataset.qcRoute='kt01-approval';b.onclick=()=>select(leaf,path,b);parent.append(b);count++;return 1;
  }
  leaves.forEach(leaf=>{n+=appendLeaf(sd,leaf,title+' / '+sub);});
  if(n){sd.open=!!search;d.append(sd)}});
@@ -1098,7 +1297,7 @@ function render(){
 q.addEventListener('input',render);by('qcFind').onclick=render;
 by('qcMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){msg.textContent='Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Vui lòng nhập từ khóa.';return}try{const rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.onresult=e=>{q.value=e.results[0][0].transcript;render()};rec.onerror=()=>{msg.textContent='Không nhận được giọng nói hoặc chưa cấp quyền microphone.'};msg.textContent='Đang nghe...';rec.start()}catch(e){msg.textContent='Không thể mở microphone.'}};
 render();
-const requested=new URLSearchParams(location.search).get('view');if(['kt01-approval','ks-admin','a13-hop','poll-reopen'].includes(requested)){const b=tree.querySelector('[data-qc-route="'+requested+'"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
+const requested=new URLSearchParams(location.search).get('view');if(['kt01-approval','ks-admin','a13-hop','poll-admin','poll-reopen'].includes(requested)){const b=tree.querySelector('[data-qc-route="'+requested+'"]');if(b){for(let p=b.parentElement;p&&p!==tree;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;b.click();}}
 })();
 </script><script defer src="./HVA_Admin_Test.js?v=20261211-r1"></script>
 </body></html>
