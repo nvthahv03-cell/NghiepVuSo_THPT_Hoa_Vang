@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra – Đánh giá | HVA–EDOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#17324f;font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}a{color:#1054ba;text-underline-offset:3px}header{background:#113766;color:white}
+header div,main{width:min(1080px,100%);margin:auto;padding:16px 20px}header div,.actions,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;padding:8px 0}header b{margin-right:auto;font-size:20px}header b span{color:#ffb44d}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(21px,3vw,27px)}h2{font-size:18px}small,.note{color:#46627c;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+nav a,.actions a,button{display:inline-flex;justify-content:center;align-items:center;gap:7px;border-radius:10px;background:white;border:1px solid #b4ccef;color:#124ea6;text-decoration:none;font:600 15px/1.4 system-ui;min-height:46px;padding:11px 14px;text-align:center;cursor:pointer}
+nav a[aria-current],button.primary{background:#185fd1;color:white;border-color:#185fd1}button:disabled{background:#e2e9f2;color:#50617a;cursor:default;border-color:#cad7e7}
+button:enabled:hover,.actions a:hover{box-shadow:0 0 0 2px #86b5ff}section,details{background:white;padding:20px;border:1px solid #d6e2f2;border-radius:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wide{grid-column:1/-1}
+label{display:block;font-weight:600;min-width:0;font-size:15px}label b{color:#b41f27}
+input,select,textarea{display:block;min-width:0;width:100%;max-width:100%;font:400 16px/1.45 system-ui;padding:10px 12px;border-radius:8px;border:1px solid #9eb2cb;background:#fff;color:#17324f;margin-top:5px}
+textarea{resize:vertical;min-height:100px}input:focus,select:focus,textarea:focus{outline:3px solid #cde1ff;border-color:#1c6bff}
+#state,#message,#receipt{padding:11px 14px;border-radius:9px;background:#fff4df;border-left:4px solid #ff9b25;overflow-wrap:anywhere}
+#state.ready,#receipt{background:#e0f6ed;border-color:#148565;color:#155941}#message:empty{display:none}
+summary{cursor:pointer;font-weight:700;color:#174e94}details[open] summary{margin-bottom:14px}
+dialog{width:min(640px,95vw);border:0;border-radius:16px;color:inherit;padding:22px}dialog::backdrop{background:#09244988}
+#paper{white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0;font:inherit}
+#history p{border-bottom:1px solid #dbe4ee;padding:9px 0;overflow-wrap:anywhere}
+#identity{font-weight:600;color:#194d90}.actions{margin-top:12px}.top{border-top:4px solid #1c6bff}.row{justify-content:space-between}
+@media(max-width:650px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{font-size:14px;padding:8px 4px}main,header div{padding:12px}header a{font-size:14px}header b{font-size:17px}section,details{padding:14px}.grid{grid-template-columns:minmax(0,1fr)}.actions>*{flex:1 1 140px;max-width:100%}select{white-space:normal}dialog{padding:14px}}
+@media print{body{background:white}header,main,dialog .actions,dialog .note{display:none}dialog[open]{display:block;position:static;width:auto;height:auto;max-height:none;overflow:visible}dialog::backdrop{background:white}#paper{font:14pt/1.45 "Times New Roman",serif}}
+</style></head>
+<body><header><div><b>HVA–<span>EDOS</span></b><a href="./NghiepVu.html">← Nghiệp vụ</a><a href="./index.html">Trang chủ</a></div></header>
+<main><div class="row"><h1>A.3 · Kiểm tra – Đánh giá</h1><a href="./NVS_TraCuu_CaNhan.html?view=files">Tra cứu hồ sơ</a></div>
+<nav id="tabs" aria-label="Nghiệp vụ kiểm tra"></nav>
+<section class="top"><h2 id="heading"></h2><p id="purpose"></p>
+<div class="actions" id="links"><a id="schedule" href="./NVS_BieuMau_NghiepVu.html?code=A.2.1">KT01 · Đăng ký lịch</a><a id="assignment" href="./PhanCong_DeKiemTra.html">KT02 · Phân công ra đề</a></div></section>
+<p id="state" role="status">Đang xác nhận tài khoản và nơi nhận…</p>
+<div class="actions"><button id="retry" type="button">Kiểm tra kết nối</button><a id="legacy">Mở biểu mẫu trước đây ↗</a></div>
+<form id="form">
+<section><h2>1. Thông tin chung</h2><p id="identity"></p>
+<div class="grid"><label>Năm học <b>*</b><input id="schoolYear" maxlength="9" required pattern="[0-9]{4}[-–][0-9]{4}" placeholder="2026–2027"></label>
+<label>Ngày lập <b>*</b><input id="date" type="date" required></label>
+<label class="wide">Tiêu đề <b>*</b><input id="title" required maxlength="300"></label></div></section>
+<section><h2 id="topic"></h2><div class="grid" id="fields"></div>
+<details><summary>Thông tin bổ sung</summary><div class="grid"><label class="wide">Môn, lớp hoặc đối tượng liên quan<input id="subject" maxlength="250"></label><label>Căn cứ và ghi chú<textarea id="content" maxlength="12000"></textarea></label><label>Kết quả hoặc kiến nghị bổ sung<textarea id="result" maxlength="8000"></textarea></label></div></details>
+</section>
+<section><h2>3. Tài liệu và nơi nhận</h2>
+<p id="department" hidden>Đề do Sở GD&amp;ĐT cung cấp được tiếp nhận riêng. Không nộp lại đề tại đây.</p>
+<div class="grid" id="files"><label class="wide" id="methodBox">Hình thức ký của tài liệu đính kèm <b>*</b><select id="method"><option value="">Chọn tài liệu đã ký</option><option value="PAPER">Bản quét đã ký tay</option><option value="ELECTRONIC">Tệp đã ký điện tử</option></select><small>EDOS tiếp nhận liên kết. Người nhận kiểm tra chữ ký trên tài liệu gốc.</small></label>
+<label class="wide">Liên kết Google Drive hoặc Google Docs <b>*</b><input id="evidence" type="url" required maxlength="1500" placeholder="https://drive.google.com/…"><small>Chỉ cấp quyền cho người nhận có thẩm quyền. Không chia sẻ công khai đề hoặc thông tin học sinh.</small></label></div>
+<p id="targets" class="note"></p><div class="actions"><button class="primary" id="preview" type="submit">Xem trước và gửi</button><button type="button" id="draft">Lưu nháp trong phiên</button><button type="button" id="restore">Khôi phục nháp</button></div>
+<p id="message" role="status"></p><p id="receipt" role="status" hidden></p>
+<details><summary>Bản nháp trên thiết bị</summary><p class="note">Có thể chứa liên kết nội bộ. Chỉ lưu trên thiết bị cá nhân.</p><div class="actions"><button id="download" type="button">Tải bản nháp</button><button id="upload" type="button">Mở bản nháp</button><input type="file" id="file" hidden accept=".json"></div></details></section></form>
+<details><summary>Hồ sơ của tôi trong mục này</summary><div id="history">Chưa tải được danh sách.</div></details>
+</main>
+<dialog id="review" aria-labelledby="reviewTitle"><h2 id="reviewTitle">Phiếu kiểm tra trước khi nộp</h2><div id="paper"></div><p class="note" id="status" role="status"></p><div class="actions"><button id="edit">Quay lại</button><button id="print">In / lưu PDF</button><button class="primary" id="send" disabled>Xác nhận gửi</button></div></dialog>
+<script src="./NVS_A22_Definitions.js?v=20261117_A21v2"></script>
+<script src="./NVS_A3_KiemTra.js?v=20261225-1"></script></body></html>
