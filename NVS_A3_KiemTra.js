@@ -10,9 +10,12 @@ const code=visible.replace('A.3.','A.2.'),def=window.HVA_A22_DEFS[code],number=N
 const text=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
 ['Hồ sơ đợt','Bù / kiểm tra lại','Báo cáo chung','Sau kiểm tra'].forEach((name,i)=>{
  const id='A.3.'+(i+1),a=text('a',id+' · '+name);
- a.href='?code='+id;if(id===visible)a.setAttribute('aria-current','page');
+ a.href=i===2?'./NVS_A33.html':'?code='+id;if(id===visible)a.setAttribute('aria-current','page');
  $('tabs').append(a);
 });
+if(number===3&&new URLSearchParams(location.search).get('general')!=='1'){
+ location.replace('./NVS_A33.html');return;
+}
 $('links').hidden=number!==1;
 $('legacy').href='./NVS_BieuMau_NghiepVu.html?code='+code;
 $('heading').textContent=document.title=visible+' · '+def.title;
