@@ -899,6 +899,15 @@ html.hva-a31-compact .hva-report-legacy-header.hva-a-header,html.hva-a31-compact
  <div id="hvaA41GlobalMessage" class="hva-a41-status" role="status" aria-live="polite"></div>
  <p class="hva-a41-muted">Chỉ công nhận đã nộp khi máy chủ EDOS trả mã tiếp nhận. Mỗi hồ sơ có mã riêng; tiếp nhận không đồng nghĩa với phê duyệt.</p>
 </section>
+<script>
+if(new URLSearchParams(location.search).get('code')==='A.2.3'){
+ const shortcut=document.createElement('a');
+ shortcut.href='./NVS_A33.html';
+ shortcut.textContent='A.3.3 · Báo cáo kiểm tra tại lớp và kiểm tra tập trung ↗';
+ shortcut.style.cssText='display:block;padding:14px 18px;margin:12px 0;border-radius:10px;background:#185fdb;color:white;text-decoration:none;font:700 16px/1.45 system-ui';
+ document.currentScript.before(shortcut);
+}
+</script>
 <section class="panel hva-a-template-landing" id="a22TemplateLanding" aria-label="Quy trình tải mẫu và nộp liên kết">
  <div class="hva-a-kicker">BIỂU MẪU NGHIỆP VỤ</div>
  <h2 id="a22LandingTitle">Chọn nghiệp vụ</h2>
