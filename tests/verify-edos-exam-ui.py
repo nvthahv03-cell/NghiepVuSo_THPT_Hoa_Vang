@@ -26,7 +26,7 @@ with sync_playwright() as pw:
      if len(sent)>1:ack.update(recordId='A22-test',status='Chưa phê duyệt')
     r.fulfill(json=ack,headers={'Access-Control-Allow-Origin':'*'})
    p.route('**/*',route)
-   p.goto('https://edos.test/NVS_A3_KiemTra.html?code=A.3.'+str(i))
+   p.goto('https://edos.test/NVS_A3_KiemTra.html?code=A.3.'+str(i)+'&general=1')
    p.locator('#state.ready').wait_for()
    assert p.evaluate('document.documentElement.scrollWidth')<=width
    if i==1:
