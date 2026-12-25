@@ -1,0 +1,34 @@
+<!doctype html><html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A.3.3 · Tổ chức kiểm tra | HVA–EDOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#142e4b;font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}header{background:linear-gradient(110deg,#144193,#1c6bff);color:white}
+main,header div{max-width:1140px;margin:auto;padding:16px 22px}header div,.bar,.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}header a{color:white;text-decoration:none}header strong{margin-right:auto;font-size:21px}header span{color:#ffb54c}
+h1,h2,h3,p{margin:0 0 9px}h1{font-size:clamp(21px,3vw,29px);color:#104dba}h2{font-size:20px}h3{font-size:17px}
+a{color:#1359c6}small,.muted{font-size:14px;color:#526982}section,details,.panel{border-radius:13px;border:1px solid #cfdef0;background:white;padding:18px;margin:14px 0}
+.bar{justify-content:space-between}.bar label{flex:1 1 220px}summary{cursor:pointer;color:#154f9e;font-weight:700}details[open] summary{margin-bottom:12px}
+button,.link{color:#134d9b;background:white;cursor:pointer;border:1px solid #9bbbe7;border-radius:10px;padding:10px 14px;font:650 15px/1.4 system-ui;min-height:44px;text-decoration:none}
+button:hover,.link:hover{box-shadow:0 0 0 2px #b6d6ff}button:disabled{background:#e7eef7;color:#536883;cursor:default}
+.primary,button[aria-pressed=true]{background:#185fdb;color:white;border-color:#185fdb}
+button[aria-pressed=true] small{color:#f3f7ff}
+.grid,nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+nav button{text-align:left;padding:15px;font-size:17px}nav small{display:block;font-weight:450;margin-top:5px}
+label{display:block;min-width:0;font-weight:600;font-size:15px}
+input,select,textarea{display:block;font:400 16px/1.45 system-ui;color:#183453;background:white;width:100%;min-width:0;max-width:100%;border:1px solid #9aafca;border-radius:8px;padding:10px;margin-top:4px}
+textarea{min-height:90px;resize:vertical}input[type=checkbox]{display:inline-block;width:18px;height:18px;margin:5px;vertical-align:middle}label b{color:#bd3217}
+.wide{grid-column:1/-1}.actions{margin:14px 0 5px}.info,.warn,.ok,#status{border-radius:8px;padding:11px 14px;overflow-wrap:anywhere;background:#e6efff;border-left:4px solid #1c6bff;margin:12px 0}
+.warn,#status.warn{background:#fff3dd;color:#754307;border-color:#ff9b25}.ok,#status.ok{background:#e2f7ee;color:#085b43;border-color:#00a579}
+p{overflow-wrap:anywhere;white-space:pre-line}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cards button{text-align:left}.cards small{display:block}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:9px;text-align:left;border-bottom:1px solid #d2e1f2}th{background:#173f78;color:white}.scroll{overflow:auto}td{white-space:nowrap}
+@media(max-width:640px){.grid,nav{grid-template-columns:minmax(0,1fr)}section,details,.panel,main,header div{padding:12px}header strong{font-size:17px}header a{font-size:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.actions>*{flex:auto}nav button{padding:11px}select{white-space:normal}}
+@media print{header,nav,#status,#tools,#config,button,.actions,form{display:none!important}body{background:white;color:black}section{break-inside:avoid}main{padding:0}.scroll{overflow:visible}table{font-size:11px}td{white-space:normal}}
+</style></head><body>
+<header><div><strong>HVA–<span>EDOS</span></strong><a href="./NghiepVu.html">← Nghiệp vụ</a><a href="./index.html">Trang chủ</a></div></header>
+<main>
+<div class="bar"><h1>A.3.3 · Báo cáo tổ chức kiểm tra</h1><a href="./NVS_A3_KiemTra.html?code=A.3.3&amp;general=1">Báo cáo chung khác ↗</a></div>
+<nav aria-label="Hình thức tổ chức"><button id="classTab" aria-pressed="true">01 · Kiểm tra tại lớp<small>Giáo viên · Lịch KT01, đổi ca, học sinh vắng và kiểm tra bù</small></button><button id="centralTab" aria-pressed="false">02 · Kiểm tra tập trung<small>Thư ký Ban coi kiểm tra · Báo cáo Ca 01 đến Ca 06</small></button></nav>
+<div class="bar" id="tools"><label>Đợt kiểm tra<select id="event" disabled><option>Chưa kết nối</option></select></label><button id="reload">Tải lại</button><a class="link" href="./NVS_BieuMau_NghiepVu.html?code=A.2.1">Lịch KT01 ↗</a></div>
+<p id="status" role="status">Đang đối chiếu lịch được duyệt và phân quyền…</p>
+<div id="config"></div><div id="work"></div></main>
+<script src="./NVS_A33.js?v=20261225-1"></script></body></html>
