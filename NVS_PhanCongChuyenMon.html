@@ -30,6 +30,9 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-mark{text-align:center!im
 html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!important}
 @media(max-width:700px){html body.hva-ui-v1>header.header.hva-dh-head-v1{grid-template-columns:77px minmax(0,1fr) 77px!important}}
 @media(max-width:360px){html body.hva-ui-v1>header.header.hva-dh-head-v1{grid-template-columns:69px minmax(0,1fr) 69px!important}html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-mark{font-size:clamp(16px,5.4vw,20px)!important}}
+</style><style>
+.choose,.classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.choose select,.assign select{min-width:0;margin:5px 0 10px}.assign{font-weight:bold;color:#08549e}.assign select{border-color:#1775be}.guide{color:#315674;font-size:14px;margin-bottom:12px}.classes{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}.pick{display:block;width:100%;padding:13px;text-align:left;line-height:1.6}.pick:disabled{opacity:1}.pick b{font-size:16px}.pick span,.restore{display:block;color:#0861bc;margin-top:5px}.pick.selected{background:#e5f3ff;border-color:#126dcc}.restore{font-size:12px;padding:5px 9px}
+@media(max-width:700px){article nav{flex-wrap:wrap;gap:2px 10px;padding:6px 10px}article nav button{padding:7px 2px;font-size:13px}.stats{margin:10px 0;padding:9px 0;gap:5px}.stats .stat b{font-size:17px}main footer{gap:5px;padding:8px}main footer button{padding:10px 5px;font-size:13px}main footer .push{display:none}#team{max-width:100%}.choose select{padding:10px 5px}}
 </style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
@@ -41,7 +44,7 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!
 (()=>{const s=document.querySelector('.headright .online');function sync(){const ok=navigator.onLine;s.lastChild.textContent=ok?'Trực tuyến':'Mất mạng';s.firstElementChild.style.setProperty('background',ok?'#60f19b':'#ffae64','important')}sync();addEventListener('online',sync);addEventListener('offline',sync)})()
 </script><script defer src="./HVA_EDOS_Identity_Bar.js"></script>
 <main><div class="row"><h1>Phân công chuyên môn</h1><span class="badge">Học kỳ II · 2026–2027</span><span id="state" class="badge warn push"></span></div>
-<p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn giáo viên cho từng nhiệm vụ học kỳ II.</p>
+<p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
 <small class="note">PCCM HKII · 1.2.1 · 27.12.2026</small></main>
@@ -89,7 +92,7 @@ function download(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({period:'2026-2027-II',team:d.team,rows:d.rows,plan:d.plan})],{type:'application/json'}));a.download='HKII_'+d.team+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);dirty=false
 }
 const options=(list,v)=>list.map(x=>'<option '+(x===v?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('')
-function filter(k,v){if(k==='subject')subject=v;if(k==='grade')grade=v;if(k==='teacher')teacher=v;render()}
+function filter(k,v){if(k==='subject'){subject=v;teacher='';grade='';}if(k==='grade')grade=v;if(k==='teacher')teacher=v;render()}
 function picker(k,title,values,v){return '<select aria-label="'+title+'" onchange="filter(\''+k+'\',this.value)"><option value="">'+title+'</option>'+options(values,v)+'</select>'}
 function update(i,v){if(d.status!=='draft'||busy)return;d.plan[i]=v;dirty=true;notice('');let y=scrollY;render();window.scrollTo(0,y)}
 function review(){
@@ -99,6 +102,13 @@ function review(){
 }
 function act(op){if((op==='submit'||op==='approve')&&!review())return
  if(op==='save'||confirm({submit:'Trình BGH và khóa chỉnh sửa của tổ?',approve:'Duyệt và khóa phương án học kỳ II của tổ này?',reopen:'Trả lại cho tổ điều chỉnh?'}[op]))request(op)}
+function resetFilters(){subject=grade='';render()}
+function assignClass(i){
+ if(!teacher||busy||d.status!=='draft')return
+ const prev=d.plan[i],r=d.rows[i]
+ if(prev&&prev!==teacher&&!confirm('Chuyển '+r[1]+' '+r[2]+' từ '+prev+' sang '+teacher+'?'))return
+ update(i,prev===teacher?'':teacher)
+}
 function render(){
  let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
@@ -108,9 +118,14 @@ function render(){
  html+='<div class="scroll"><table><tr><th>Giáo viên</th><th>Tiết HKI</th><th>Tiết HKII</th><th>Chênh lệch</th></tr>'+people.map(n=>{let h=total(n,a.map(r=>r[4])),j=total(n,p);return '<tr><td>'+esc(n)+'</td><td>'+fmt(h)+'</td><td>'+fmt(j)+'</td><td>'+fmt(j-h)+'</td></tr>'}).join('')+'</table></div><p>Thay đổi so với HKI</p>'+a.map((r,i)=>r[4]===p[i]?'':'<small>'+esc(r[1]+' · '+r[2]+' · '+r[4]+' → '+(p[i]||'Chưa phân'))+'</small>').join('')
  }else{
  let b=a.filter(r=>r[0]===tab)
- html+='<div class="row filters">'+picker('subject','Tất cả môn',unique(b.map(r=>r[1])),subject)+picker('grade','Tất cả khối',unique(b.map(gradeOf)).sort(),grade)+picker('teacher','Giáo viên HKI',people,teacher)+'</div><div class="scroll"><table><tr><th>Lớp / Khối</th><th>Môn</th><th>Tiết</th><th>Giáo viên HKI</th><th>Giáo viên HKII</th></tr>'
- html+=b.filter(r=>(!subject||r[1]===subject)&&(!grade||gradeOf(r)===grade)&&(!teacher||teacher===r[4])).sort((r,q)=>r[2].localeCompare(q[2],'vi',{numeric:true})).map(r=>{let i=a.indexOf(r);return '<tr class="'+(p[i]!==r[4]?'changed':'')+'"><td>'+esc(r[2])+'</td><td>'+esc(r[1])+'</td><td>'+fmt(r[3])+'</td><td>'+esc(r[4])+'</td><td>'+(edit?'<select aria-label="HKII '+esc(r[1]+' '+r[2])+'" onchange="update('+i+',this.value)"><option value="">Chưa phân</option>'+options(people,p[i])+'</select>':esc(p[i]))+'</td></tr>'}).join('')||'<tr><td colspan="5">Không có nhiệm vụ phù hợp.</td></tr>'
- html+='</table></div>'
+ const list=b.filter(r=>(!subject||r[1]===subject)&&(!grade||gradeOf(r)===grade)).sort((r,q)=>r[2].localeCompare(q[2],'vi',{numeric:true}))
+ html+='<div class="choose">'+picker('subject','Tất cả môn',unique(b.map(r=>r[1])),subject)+picker('grade','Tất cả khối',unique(b.map(gradeOf)).sort(),grade)+'</div>'
+ if(edit)html+='<label class="assign">Giáo viên nhận lớp HKII'+picker('teacher','Chọn giáo viên',people,teacher)+'</label><p class="guide">'+(teacher?esc(teacher)+' · '+fmt(total(teacher,p))+' tiết/tuần trong tổ. Chạm vào lớp để giao hoặc bỏ chọn.':'Chọn giáo viên ở trên, sau đó chạm vào lớp muốn giao.')+'</p>'
+ html+='<div class="classes">'+list.map(r=>{
+ const i=a.indexOf(r),mine=!!teacher&&p[i]===teacher
+ return '<div class="unit"><button class="pick '+(mine?'selected':'')+'" '+(!edit||!teacher?'disabled':'')+' aria-pressed="'+mine+'" onclick="assignClass('+i+')"><b>'+esc(r[2])+' · '+esc(r[1])+'</b> · '+fmt(r[3])+' tiết<small>HKI · '+esc(r[4])+'</small><div>HKII · '+esc(p[i]||'Chưa phân')+'</div>'+(teacher&&edit?'<span>'+(mine?'✓ Đã chọn · Bỏ chọn':p[i]?'Chuyển lớp':'＋ Giao lớp')+'</span>':'')+'</button>'+(edit&&p[i]!==r[4]?'<button class="restore" onclick="update('+i+',d.rows['+i+'][4])">Khôi phục HKI</button>':'')+'</div>'
+ }).join('')+'</div>'
+ if(!list.length)html+=b.length?'<p>Không có lớp phù hợp. <button onclick="resetFilters()">Xóa lọc môn và khối</button></p>':'<p>Tổ này không có nhiệm vụ trong mục này.</p>'
  }
  $('app').innerHTML=html+'</section></article><footer style="position:sticky;bottom:0"><small role="status" id="feedback">'+(dirty?'Có thay đổi chưa lưu':'Số tiết kế thừa từ dữ liệu HKI')+'</small><div class="push"></div><button onclick="review()">Kiểm tra</button>'+(offline?'<button class="primary" onclick="download()">Tải bản nháp HKII</button>':edit?'<button onclick="act(\'save\')">Lưu nháp</button><button class="primary" onclick="act(\'submit\')">Trình BGH</button>':d.bgh&&d.status==='sent'?'<button onclick="act(\'reopen\')">Trả lại tổ</button><button class="primary" onclick="act(\'approve\')">Duyệt và khóa</button>':'')+'</footer>'
 }
