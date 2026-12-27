@@ -33,6 +33,12 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!
 </style><style>
 .choose,.classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.choose select,.assign select{min-width:0;margin:5px 0 10px}.assign{font-weight:bold;color:#08549e}.assign select{border-color:#1775be}.guide{color:#315674;font-size:14px;margin-bottom:12px}.classes{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}.pick{display:block;width:100%;padding:13px;text-align:left;line-height:1.6}.pick:disabled{opacity:1}.pick b{font-size:16px}.pick span,.restore{display:block;color:#0861bc;margin-top:5px}.pick.selected{background:#e5f3ff;border-color:#126dcc}.restore{font-size:12px;padding:5px 9px}
 @media(max-width:700px){article nav{flex-wrap:wrap;gap:2px 10px;padding:6px 10px}article nav button{padding:7px 2px;font-size:13px}.stats{margin:10px 0;padding:9px 0;gap:5px}.stats .stat b{font-size:17px}main footer{gap:5px;padding:8px}main footer button{padding:10px 5px;font-size:13px}main footer .push{display:none}#team{max-width:100%}.choose select{padding:10px 5px}}
+</style><style>
+#teamView{display:none}body.preview>:not(#teamView){display:none!important}body.preview #teamView{display:block;width:min(1320px,96%);margin:auto;padding:15px 0}
+#teamView .tools{display:flex;justify-content:space-between;gap:8px;position:sticky;top:0;background:#f3f7fc;padding:8px 0;z-index:5}
+#teamView h2{margin:20px 0 8px}#teamView table{background:white;font-size:14px}#teamView th{background:#0a528f;color:white;white-space:normal}#teamView td{vertical-align:top}#teamView td,#teamView th{padding:9px;border:1px solid #d8e3ef}#teamView .grand td{background:#e2f2ff;font-weight:bold}#teamView .delta{color:#075ba7;font-weight:bold}#teamView .line{display:block;margin:2px 0}#teamView .line+.line{border-top:1px dotted #bbb;padding-top:4px}
+@media screen and (max-width:760px){#teamView table,#teamView tbody,#teamView tr{display:block}#teamView thead{display:none}#teamView table{background:none}#teamView tr{background:white;margin:10px 0;border-radius:12px;overflow:hidden;border:1px solid #d8e3ef}#teamView td{display:grid;grid-template-columns:92px 1fr;gap:6px;border:0;border-bottom:1px solid #edf1f7;padding:7px}#teamView td:before{content:attr(data-title);color:#526682;font-size:13px}#teamView td:first-child{background:#e2f2ff;font-weight:bold}#teamView .tools button{padding:9px}#teamView h1{font-size:20px}}
+@media print{@page{size:A4 landscape;margin:10mm}body.preview{background:white;color:black}body.preview #teamView{width:100%;padding:0}#teamView .tools{display:none}#teamView table{font-size:10pt}#teamView th,#teamView td{color:black;padding:5px;border:1px solid #777}#teamView tr{break-inside:avoid}#teamView h2{break-after:avoid}#teamView h1{font-size:17pt}}
 </style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
@@ -43,7 +49,7 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!
 <div class="headright"><span class="online" role="status"><span class="dot"></span>Trực tuyến</span></div></header><script>
 (()=>{const s=document.querySelector('.headright .online');function sync(){const ok=navigator.onLine;s.lastChild.textContent=ok?'Trực tuyến':'Mất mạng';s.firstElementChild.style.setProperty('background',ok?'#60f19b':'#ffae64','important')}sync();addEventListener('online',sync);addEventListener('offline',sync)})()
 </script><script defer src="./HVA_EDOS_Identity_Bar.js"></script>
-<main><div class="row"><h1>Phân công chuyên môn</h1><span class="badge">Học kỳ II · 2026–2027</span><span id="state" class="badge warn push"></span></div>
+<section id="teamView" aria-label="Bảng phân công của tổ"></section><main><div class="row"><h1>Phân công chuyên môn</h1><span class="badge">Học kỳ II · 2026–2027</span><span id="state" class="badge warn push"></span></div>
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
@@ -109,11 +115,32 @@ function assignClass(i){
  if(prev&&prev!==teacher&&!confirm('Chuyển '+r[1]+' '+r[2]+' từ '+prev+' sang '+teacher+'?'))return
  update(i,prev===teacher?'':teacher)
 }
+let backY=0
+function teamReport(){
+ const a=d.rows,p=d.plan,old=a.map(r=>r[4]),names=unique(old).sort((x,y)=>x.localeCompare(y,'vi'))
+ const sum=rs=>rs.reduce((n,r)=>n+r[3],0),forName=(plan,n)=>a.filter((_,i)=>plan[i]===n)
+ const table=(titles,rows)=>'<table><thead><tr>'+titles.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row.grand?'grand':'')+'">'+row.map((v,i)=>'<td data-title="'+titles[i]+'"><div>'+v+'</div></td>').join('')+'</tr>').join('')+'</tbody></table>'
+ function tasks(rs,type){
+ const groups=new Map()
+ for(const r of rs.filter(r=>r[0]===type)){
+ const key=(r[1]===type?'':r[1]+' · ')+fmt(r[3])+' tiết'
+ if(!groups.has(key))groups.set(key,[])
+ groups.get(key).push(r[2].replace('KHOI_','Khối '))
+ }
+ return [...groups].map(([k,v])=>'<span class="line">'+esc(k)+(v.length>1?(type==='BD_HSG'?'/khối':'/lớp'):'')+'<br>'+esc(v.sort((x,y)=>x.localeCompare(y,'vi',{numeric:true})).join(', '))+'</span>').join('')||'—'
+ }
+ const types=['DAY_LOP','HDTN','GDDP','BD_HSG'],assigned=a.filter((r,i)=>p[i]),changes=a.map((r,i)=>[r,p[i]]).filter(([r,n])=>r[4]!==n)
+ let rows=names.map((n,i)=>{const rs=forName(p,n),h=sum(forName(old,n)),j=sum(rs);return [esc((i+1)+'. '+n),...types.map(t=>tasks(rs,t)),fmt(h),'<b>'+fmt(j)+'</b>',j===h?'0':'<span class="delta">'+(j>h?'+':'')+fmt(j-h)+'</span>']})
+ let total=['Tổng số tiết',...types.map(t=>fmt(sum(assigned.filter(r=>r[0]===t)))),fmt(sum(a)),fmt(sum(assigned)),fmt(sum(assigned)-sum(a))];total.grand=true;rows.push(total)
+ return '<div class="tools"><button onclick="closeTeam()">← Quay lại</button><button class="primary" onclick="window.print()">In / Lưu PDF</button></div><b>TRƯỜNG THPT HÒA VANG</b><h1>Bảng phân công chuyên môn học kỳ II</h1><p>Năm học 2026–2027 · '+esc(d.team)+' · '+(offline?'Nháp ngoại tuyến':st[d.status])+(dirty?' · Có thay đổi chưa lưu':'')+'</p><p>'+names.length+' giáo viên · '+assigned.length+'/'+a.length+' nhiệm vụ đã phân · '+(a.length-assigned.length)+' còn trống · Đơn vị tính: tiết/tuần</p><h2>Phân công theo giáo viên</h2>'+table(['Họ và tên','Môn và lớp','HĐTN','GDĐP','BD HSG','HKI','HKII','Tăng/giảm'],rows)+'<h2>Thay đổi so với HKI ('+changes.length+')</h2>'+(changes.length?table(['Nhiệm vụ','Lớp/khối','Tiết','GV HKI','GV HKII'],changes.map(([r,n])=>[esc(labels[r[0]]+' · '+r[1]),esc(r[2]),fmt(r[3]),esc(r[4]),n?esc(n):'<b class="orange">Chưa phân</b>'])):'<p>Giữ nguyên phân công học kỳ I.</p>')
+}
+function showTeam(){if(!d||busy)return;backY=scrollY;$('teamView').innerHTML=teamReport();document.body.classList.add('preview');window.scrollTo(0,0)}
+function closeTeam(){document.body.classList.remove('preview');$('teamView').innerHTML='';window.scrollTo(0,backY)}
 function render(){
  let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
  let html='<div class="row">'+(d.bgh?'<select aria-label="Tổ" id="team" onchange="let v=this.value;this.value=d.team;if(!dirty||confirm(\'Bỏ thay đổi chưa lưu?\'))request(\'read\',v)">'+options(d.teams,d.team)+'</select>':'<h2>Tổ '+esc(d.team)+'</h2>')+'</div>'
- html+='<div class="stats">'+[['Giáo viên',people.length],['Đã phân',(a.length-missing)+' / '+a.length],['Còn trống',missing],['Khác HKI',changed]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><article><nav>'+Object.entries(labels).map(([k,v])=>'<button class="'+(tab===k?'current':'')+'" onclick="tab=\''+k+'\';subject=grade=teacher=\'\';render()">'+v+'</button>').join('')+'</nav><section>'
+ html+='<button id="previewBtn" class="primary" style="margin-top:8px" onclick="showTeam()">Xem trước bảng phân công tổ</button><div class="stats">'+[['Giáo viên',people.length],['Đã phân',(a.length-missing)+' / '+a.length],['Còn trống',missing],['Khác HKI',changed]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><article><nav>'+Object.entries(labels).map(([k,v])=>'<button class="'+(tab===k?'current':'')+'" onclick="tab=\''+k+'\';subject=grade=teacher=\'\';render()">'+v+'</button>').join('')+'</nav><section>'
  if(tab==='ALL'){
  html+='<div class="scroll"><table><tr><th>Giáo viên</th><th>Tiết HKI</th><th>Tiết HKII</th><th>Chênh lệch</th></tr>'+people.map(n=>{let h=total(n,a.map(r=>r[4])),j=total(n,p);return '<tr><td>'+esc(n)+'</td><td>'+fmt(h)+'</td><td>'+fmt(j)+'</td><td>'+fmt(j-h)+'</td></tr>'}).join('')+'</table></div><p>Thay đổi so với HKI</p>'+a.map((r,i)=>r[4]===p[i]?'':'<small>'+esc(r[1]+' · '+r[2]+' · '+r[4]+' → '+(p[i]||'Chưa phân'))+'</small>').join('')
  }else{
