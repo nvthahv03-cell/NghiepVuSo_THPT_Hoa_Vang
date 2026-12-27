@@ -48,6 +48,9 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!
 #decision .content{padding:20px;overflow-wrap:anywhere}#decision h2{font-size:21px;margin:0 0 8px}#decision .pair{margin:14px 0;background:#f1f6fc;border:1px solid #d7e6f6;border-radius:12px}
 #decision .pair div{padding:10px 14px}#decision .pair div+div{border-top:1px solid #d7e6f6;color:#065fac}#decision .pair b{font-size:17px}
 #decision .buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}#decision .buttons button{min-height:44px;padding:9px 15px}
+</style><style>
+.balance{margin:8px 0 16px;border:1px solid #bfd9ed;background:#f6fbff;border-radius:12px;padding:14px}.balance h2{color:#075197}.balance .summary{margin:8px 0;font-weight:bold;color:#075197}.balance td,.balance th{padding:8px;font-size:14px}.balance table{background:white}.balance small{margin:6px 0}.balance details summary{cursor:pointer;color:#065daa;font-weight:bold;padding:8px 0}.balance input{max-width:100%;width:80px;padding:7px;border:1px solid #adc5df;border-radius:6px;font:inherit}.balance label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+@media(max-width:720px){.balance{padding:10px}.balance table,.balance tbody,.balance tr{display:block}.balance thead{display:none}.balance tr{padding:6px;margin-bottom:6px;border:1px solid #d5e5f1;border-radius:8px}.balance td{display:flex;justify-content:space-between;gap:6px;padding:4px}.balance td:before{content:attr(data-label);color:#526782}.balance td:first-child{color:#075197;font-weight:bold}}
 </style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
@@ -166,6 +169,27 @@ function teamReport(){
 }
 function showTeam(){if(!d||busy)return;backY=scrollY;$('teamView').innerHTML=teamReport();document.body.classList.add('preview');window.scrollTo(0,0)}
 function closeTeam(){document.body.classList.remove('preview');$('teamView').innerHTML='';window.scrollTo(0,backY)}
+
+function capacity(){
+ if(tab!=='DAY_LOP'||!subject)return ''
+ const all=d.rows,rs=all.filter(r=>r[0]==='DAY_LOP'&&r[1]===subject),sum=x=>x.reduce((n,r)=>n+r[3],0),need=sum(rs)
+ const base=d.norms||[],group=unique(rs.map(r=>r[4]).concat(base.filter(n=>n.subject===subject).map(n=>n.name),all.map((r,i)=>rs.includes(r)?d.plan[i]:'').filter(Boolean)))
+ const ref=group.map(name=>{let x=base.find(v=>v.name===name);return {name,role:x?.role||'',net:x?.net??null}})
+ const sample=d.scenario?.[subject]
+ const cases=sample
+ const assigned=n=>sum(all.filter((r,i)=>rs.includes(r)&&d.plan[i]===n))
+ const heads=['Giáo viên','Vai trò','Mức đầu','Giảm thêm','Còn phải dạy','Đã phân môn','Còn lại']
+ function panel(items){
+ let complete=group.every(n=>items.some(v=>v.name===n))&&items.length>0&&items.every(x=>Number.isFinite(x.net)&&x.net>=0),cap=items.reduce((z,x)=>z+(x.net||0),0),gap=cap-need
+ let html='<div class="summary">'+(complete?'Định mức sau giảm '+fmt(cap)+' − nhu cầu '+fmt(need)+' = '+(gap>0?'còn '+fmt(gap)+' tiết cần bố trí':gap<0?'thiếu '+fmt(-gap)+' tiết':'vừa đủ'):'Chưa đủ định mức để tính chênh lệch')+'</div>'
+ return html+'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+items.map(x=>{
+ let v=assigned(x.name),ok=Number.isFinite(x.net)
+ return '<tr>'+[x.name,x.role||'—',x.quota==null?'—':fmt(x.quota),x.cut==null?'—':fmt(x.cut),ok?fmt(x.net):'—',fmt(v),ok?fmt(x.net-v):'—'].map((t,i)=>'<td data-label="'+heads[i]+'">'+esc(t)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>'
+ }
+ if(!base.length&&!sample)return '<div class="balance"><h2>'+esc(subject)+' · '+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</h2><small>Cả ba khối · Chưa có dữ liệu định mức.</small></div>'
+ const reference=ref.map(x=>base.find(n=>n.name===x.name)||x)
+ return '<div class="balance"><h2>'+esc(subject)+' · '+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</h2><small>Cả ba khối · Tiết/tuần · Chưa trừ nhiệm vụ khác. Số âm là vượt định mức.</small>'+(sample?'<b>Phương án dự kiến HKII · Chưa áp dụng</b>'+panel(cases)+'<small>Giáo viên bổ sung chưa có trong danh sách phân công chỉ được tính thử.</small><details><summary>Đối chiếu định mức nguồn</summary>'+panel(reference)+'</details>':panel(reference))+'<small>Định mức nguồn dùng số phải dạy ở cột N. Cột L có thể đã tính giảm theo chức vụ.</small></div>'
+}
 function render(){
  let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
@@ -177,6 +201,7 @@ function render(){
  let b=a.filter(r=>r[0]===tab)
  const list=b.filter(r=>(!subject||r[1]===subject)&&(!grade||gradeOf(r)===grade)).sort((r,q)=>r[2].localeCompare(q[2],'vi',{numeric:true}))
  html+='<div class="choose">'+picker('subject','Tất cả môn',unique(b.map(r=>r[1])),subject)+picker('grade','Tất cả khối',unique(b.map(gradeOf)).sort(),grade)+'</div>'
+ html+=capacity()
  if(edit)html+='<label class="assign">Giáo viên nhận lớp HKII'+picker('teacher','Chọn giáo viên',people,teacher)+'</label><p class="guide">'+(teacher?esc(teacher)+' · '+fmt(total(teacher,p))+' tiết/tuần trong tổ. Chạm vào lớp để giao hoặc bỏ chọn.':'Chọn giáo viên ở trên, sau đó chạm vào lớp muốn giao.')+'</p>'
  html+='<div class="classes">'+list.map(r=>{
  const i=a.indexOf(r),mine=!!teacher&&p[i]===teacher
