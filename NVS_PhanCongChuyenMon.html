@@ -99,7 +99,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.5.0 · 28.12.2026</small></main>
+<small class="note">PCCM · 1.5.1 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -260,7 +260,7 @@ function edit8(){
  dlg.innerHTML='<h2>Kiêm nhiệm · HKII</h2><label>Giáo viên<select id="who8">'+options(names,teacher)+'</select></label><div id="fields8"></div><p id="result8"></p><small>Chỉ chọn nhiệm vụ đủ điều kiện giảm. CNTT áp dụng khi chưa bố trí nhân sự chuyên trách. Lưu sẽ thay toàn bộ kiêm nhiệm HKII của giáo viên này.</small><p role="alert" id="err8"></p><button id="exit8">Đóng</button> <button class="primary" id="save8"></button>'
  document.body.append(dlg);dlg.onclose=()=>dlg.remove()
  const who=$('who8'),box=$('fields8'),save=$('save8')
- let old,changed=false
+ let old
  function read(){
  return [...box.querySelectorAll('fieldset')].map(f=>{
  const kind=f.querySelector('select').value
@@ -271,10 +271,12 @@ function edit8(){
  function calc(){
  const tasks=read(),sum=tasks.reduce((n,t)=>n+Math.round(t.cut*100),0)
  $('result8').textContent=Number.isFinite(sum)?'Định mức 18 · Giảm '+fmt(sum/100)+' · Phải thực hiện '+fmt((1800-sum)/100)+' tiết/tuần':'Nhập số tiết giảm cho từng nhiệm vụ.'
- save.disabled=!old?.locked&&(!Number.isFinite(sum)||sum>1800||tasks.some(t=>!t.name)||!old&&!tasks.length&&!changed)
+ const confirm=$('confirm8')
+ if(confirm)$('caption8').textContent=tasks.length?'Xác nhận thông tin kiêm nhiệm và số tiết giảm':'Xác nhận không kiêm nhiệm'
+ save.disabled=!old?.locked&&(!confirm?.checked||!Number.isFinite(sum)||sum>1800||tasks.some(t=>!t.name))
  }
  function fill(){
- old=duty8(who.value);changed=false
+ old=duty8(who.value)
  const hr=suggestion9(who.value)
  const info=hr?[hr.role,hr.cl?'GVCN '+hr.cl:'',hr.warning].filter(Boolean).join(' · '):''
  const x=d.norms?.find(n=>n.name===who.value)
@@ -290,16 +292,20 @@ function edit8(){
  n.hidden=!other;n.value=init&&other?t.name:''
  v.readOnly=!other;v.value=other?(init?t.cut:''):(rates8[k.value]||0)
  }
- update8(!!t);k.onchange=()=>{changed=true;update8(false);calc()}
+ update8(!!t);k.onchange=()=>{update8(false)}
  }
- if(!old)box.insertAdjacentHTML('beforeend','<label><input type="checkbox" id="none8" '+(read().length?'disabled':'')+'> Xác nhận không kiêm nhiệm</label>')
- box.oninput=()=>{changed=!!$('none8')?.checked;calc()}
- box.onchange=()=>{if($('none8')){$('none8').disabled=read().length>0;if(read().length)$('none8').checked=false;changed=$('none8').checked}calc()}
+ if(!old?.locked)box.insertAdjacentHTML('beforeend','<label style="display:flex;align-items:center;gap:10px;min-height:48px;padding:8px;color:#074d8b;background:#edf6ff;border-radius:9px;cursor:pointer"><input type="checkbox" id="confirm8" style="width:21px;height:21px;flex:none;accent-color:#075ca7"><span id="caption8"></span></label>')
+ box.oninput=box.onchange=e=>{
+ const confirm=$('confirm8')
+ if(confirm&&e.target!==confirm)confirm.checked=false
+ calc()
+ }
  save.textContent=old?.locked?'Mở khóa':'Lưu và khóa';calc()
  }
  who.onchange=fill;fill();$('exit8').onclick=()=>dlg.close()
  dlg.oncancel=e=>{if(busy)e.preventDefault()}
  save.onclick=async()=>{
+ calc();if(save.disabled)return
  const token=get('hvaSessionToken'),op=old?.locked?'unlock8':'lock8'
  if(busy)return
  busy=true;dlg.inert=true;$('err8').textContent='Đang lưu…'
