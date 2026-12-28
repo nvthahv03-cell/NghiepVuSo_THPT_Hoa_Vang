@@ -99,7 +99,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.4.0 · 28.12.2026</small></main>
+<small class="note">PCCM HKII · 1.4.1 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -204,11 +204,20 @@ function closeTeam(){document.body.classList.remove('preview');$('teamView').inn
 
 const rates8={'TTCM':3,'TPCM':1,'GVCN':4,'Bí thư Đoàn':15.3,'Phó Bí thư Đoàn':9,'CNTT và chuyển đổi số':3}
 const duty8=n=>d.duties8?.find(x=>x.name===n)
+function suggestion9(name){
+ const hr=d.hr9?.find(x=>x.name===name)
+ if(!hr)return null
+ const tasks=[...hr.tasks]
+ const extra=d.scenario?.['GDQP-AN']?.find(x=>x.name===name&&x.role==='Bí thư Đoàn')
+ if(extra&&tasks.length<2)tasks.push({name:extra.role,kind:extra.role,cut:rates8[extra.role]})
+ return {...hr,tasks,auto:true}
+}
 function apply8(x){
- const e=duty8(x.name)
+ const e=duty8(x.name)||suggestion9(x.name)
+ if(e?.warning)return {...x,quota:18,role:e.warning,net:null,cut:null,detail:"",review:true}
  if(!e)return x
  const cut=e.tasks.reduce((s,t)=>s+Math.round(t.cut*100),0)/100
- return {...x,review:false,quota:18,cut,net:(1800-Math.round(cut*100))/100,role:e.locked?'Đã khóa':'Đang mở · mức đã lưu',detail:e.tasks.map(t=>t.name+' −'+fmt(t.cut)).join(' · ')||'Không kiêm nhiệm'}
+ return {...x,review:false,quota:18,cut,net:(1800-Math.round(cut*100))/100,role:e.auto?'Đề xuất · '+(e.cl?'CN '+e.cl:'Nhân sự'):e.locked?'Đã khóa':'Đang mở · mức đã lưu',detail:e.tasks.map(t=>t.name+' −'+fmt(t.cut)).join(' · ')||'Không kiêm nhiệm'}
 }
 function edit8(){
  if(dirty)return notice('Lưu nháp phân công trước khi chỉnh kiêm nhiệm.')
@@ -232,11 +241,13 @@ function edit8(){
  }
  function fill(){
  old=duty8(who.value);changed=false
+ const hr=suggestion9(who.value)
+ const info=hr?[hr.role,hr.cl?'GVCN '+hr.cl:'',hr.warning].filter(Boolean).join(' · '):''
  const x=d.norms?.find(n=>n.name===who.value)
  $('err8').textContent=''
- box.innerHTML='<small>'+(!old?'Chưa thiết lập · Nguồn tham khảo: '+esc(x?.role||'Chưa rõ')+'. Chọn đủ các nhiệm vụ hoặc xác nhận không kiêm nhiệm.':old.locked?'Đã khóa':'Đang mở')+'</small>'
+ box.innerHTML='<small>'+esc(old?(old.locked?'Đã khóa':'Đang mở'):hr?'Đề xuất HKII · Rà soát trước khi khóa':d.hr9===null?'Chưa đọc được nhân sự R9. Kiểm tra quyền và dữ liệu.':'Chưa đồng bộ R9 · '+(x?.role||''))+'</small>'+(info?'<p class="'+(hr.warning?'orange':'blue')+'">'+esc(info)+'</p>':'')
  for(let i=0;i<2;i++){
- const t=old?.tasks[i],f=document.createElement('fieldset')
+ const t=(old||hr)?.tasks[i],f=document.createElement('fieldset')
  f.innerHTML='<legend>Kiêm nhiệm '+(i+1)+'</legend><select aria-label="Nhiệm vụ '+(i+1)+'"><option value="">Không kiêm nhiệm</option>'+options([...Object.keys(rates8),'Khác'],t?.kind)+'</select><input class="name8" aria-label="Tên nhiệm vụ" maxlength="100" placeholder="Nhập tên nhiệm vụ"><label>Giảm (tiết/tuần)<input class="hours8" inputmode="decimal" placeholder="Ví dụ 1,5"></label>'
  f.disabled=!!old?.locked;box.append(f)
  const k=f.querySelector('select'),n=f.querySelector('.name8'),v=f.querySelector('.hours8')
@@ -247,7 +258,7 @@ function edit8(){
  }
  update8(!!t);k.onchange=()=>{changed=true;update8(false);calc()}
  }
- if(!old)box.insertAdjacentHTML('beforeend','<label><input type="checkbox" id="none8"> Xác nhận không kiêm nhiệm</label>')
+ if(!old)box.insertAdjacentHTML('beforeend','<label><input type="checkbox" id="none8" '+(read().length?'disabled':'')+'> Xác nhận không kiêm nhiệm</label>')
  box.oninput=()=>{changed=!!$('none8')?.checked;calc()}
  box.onchange=()=>{if($('none8')){$('none8').disabled=read().length>0;if(read().length)$('none8').checked=false;changed=$('none8').checked}calc()}
  save.textContent=old?.locked?'Mở khóa':'Lưu và khóa';calc()
@@ -297,7 +308,7 @@ function capacity(){
  for(let i=0;i<items.length;i++)items[i]=apply8(items[i])
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
  const head='<div class="balance"><h2>Cân đối '+esc(subject)+' · HKII</h2><small><b>Định mức theo TT99</b> · Thông tư 99/2026/TT-BGDĐT</small><small>Toàn khối 10–12 · Đơn vị tính: tiết/tuần</small>'
- if(!items.some(x=>duty8(x.name))&&(!base.length&&!sim||qp&&!sim))return head+'<b>'+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</b><small>Chờ kết nối bảng định mức HKII'+(qp?' R6':'')+'.</small></div>'
+ if(!items.some(x=>duty8(x.name)||suggestion9(x.name))&&(!base.length&&!sim||qp&&!sim))return head+'<b>'+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</b><small>Chờ kết nối bảng định mức HKII'+(qp?' R6':'')+'.</small></div>'
  const known=x=>Number.isFinite(x.net)&&x.net>=0,complete=items.every(known),cap=items.reduce((z,x)=>z+(x.net||0),0),gap=cap-need
  const val=n=>Number.isFinite(n)?fmt(n):'—',left=n=>n===0?'Đủ':(n>0?'Còn ':'Vượt ')+fmt(Math.abs(n))
  const titles=['Giáo viên','Định mức','Giảm do kiêm nhiệm','Phải thực hiện','HKI','HKII','Cân đối HKII']
