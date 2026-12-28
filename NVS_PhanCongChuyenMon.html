@@ -51,7 +51,38 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!
 </style><style>
 .balance{margin:8px 0 16px;border:1px solid #bfd9ed;background:#f6fbff;border-radius:12px;padding:14px}.balance h2{color:#075197}.balance .summary{margin:8px 0;font-weight:bold;color:#075197}.balance td,.balance th{padding:8px;font-size:14px}.balance table{background:white}.balance small{margin:6px 0}.balance details summary{cursor:pointer;color:#065daa;font-weight:bold;padding:8px 0}.balance input{max-width:100%;width:80px;padding:7px;border:1px solid #adc5df;border-radius:6px;font:inherit}.balance label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 @media(max-width:720px){.balance{padding:10px}.balance table,.balance tbody,.balance tr{display:block}.balance thead{display:none}.balance tr{padding:6px;margin-bottom:6px;border:1px solid #d5e5f1;border-radius:8px}.balance td{display:flex;justify-content:space-between;gap:6px;padding:4px}.balance td:before{content:attr(data-label);color:#526782}.balance td:first-child{color:#075197;font-weight:bold}}
-</style><style>.loadBand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.loadBand>div{background:white;border:1px solid #d6e6f4;border-radius:10px;padding:10px}.loadBand b{color:#075197;font-size:18px}.loadBand>div:last-child{background:#e2f5f3}.balance tbody tr:last-child{background:#e4effb;font-weight:bold}.balance td small{margin:0}.balance td:not(:first-child){text-align:center}@media(max-width:760px){.loadBand{grid-template-columns:1fr 1fr}.loadBand b{font-size:15px}.balance td div{text-align:right}}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
+</style><style>.loadBand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.loadBand>div{background:white;border:1px solid #d6e6f4;border-radius:10px;padding:10px}.loadBand b{color:#075197;font-size:18px}.loadBand>div:last-child{background:#e2f5f3}.balance tbody tr:last-child{background:#e4effb;font-weight:bold}.balance td small{margin:0}.balance td:not(:first-child){text-align:center}@media(max-width:760px){.loadBand{grid-template-columns:1fr 1fr}.loadBand b{font-size:15px}.balance td div{text-align:right}}</style><style>
+@media screen and (max-width:800px){
+main,#teamView,dialog{overflow-wrap:anywhere}
+main{width:calc(100% - 20px)}
+#app :is(select,button),#teamView button{min-width:0;max-width:100%;min-height:44px;white-space:normal}
+#app select{font-size:16px;text-overflow:ellipsis}
+#app>button{width:100%}
+#app nav{display:flex;flex-wrap:wrap;gap:0 10px;padding:4px 8px;justify-content:center}
+#app nav button{font-size:13px;padding:6px 2px}
+#app .scroll table{table-layout:fixed}
+#app .scroll :is(th,td){white-space:normal;padding:7px 3px;font-size:13px;text-align:center}
+#app .scroll tr>:first-child{width:38%;text-align:left}
+#app .balance th{white-space:normal}
+#app :is(.unit,.stat,.loadBand>div,.balance td>div){min-width:0}
+#app .balance td:before{flex-shrink:0;max-width:46%}
+#app footer{gap:5px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));z-index:4}
+#feedback{flex:0 0 100%;text-align:center;line-height:1.25}
+#app footer button{flex:1 1 0;padding:6px 2px;font-size:13px}
+#app footer .push{display:none}
+#teamView .tools{flex-wrap:wrap}
+#teamView .tools button{flex:1;padding:7px 4px}
+dialog{max-height:88dvh;padding:15px;overflow:auto}
+}
+@media screen and (max-width:480px){
+#app .choose{grid-template-columns:minmax(0,1fr);gap:0}
+#app .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app section{padding:10px}
+#app .loadBand>div{padding:7px}
+#teamView td{grid-template-columns:82px minmax(0,1fr)}
+}
+@media screen and (max-height:480px){#app footer,#teamView .tools{position:static!important}}
+</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
   <p class="edos-english">Hoa Vang Education Data &amp; Operations System</p>
@@ -68,7 +99,7 @@ html body.hva-ui-v1>header.hva-dh-head-v1 .brand .edos-system{text-align:center!
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.3.0 · 28.12.2026</small></main>
+<small class="note">PCCM HKII · 1.3.1 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
