@@ -82,7 +82,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 #teamView td{grid-template-columns:82px minmax(0,1fr)}
 }
 @media screen and (max-height:480px){#app footer,#teamView .tools{position:static!important}}
-</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>.balance th{white-space:normal}.balance td small{display:block}</style><style>#duty8{width:490px;max-height:90dvh;overflow:auto}#duty8 fieldset{min-width:0;border:1px solid #ccdfea;padding:10px;border-radius:12px;margin:10px 0}#duty8 legend,#result8{font-weight:bold;color:#075ca7}#duty8 input:not([type=checkbox]),#duty8 select{box-sizing:border-box;width:100%;font:16px Arial;padding:10px;margin:5px 0;border:1px solid #ccdfea;border-radius:8px}#duty8 input:read-only{background:#eef5fb}#duty8 button{min-height:44px}#err8{color:#945000}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
+</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>.balance th{white-space:normal}.balance td small{display:block}</style><style>#duty8{width:490px;max-height:90dvh;overflow:auto}#duty8 fieldset{min-width:0;border:1px solid #ccdfea;padding:10px;border-radius:12px;margin:10px 0}#duty8 legend,#result8{font-weight:bold;color:#075ca7}#duty8 input:not([type=checkbox]),#duty8 select{box-sizing:border-box;width:100%;font:16px Arial;padding:10px;margin:5px 0;border:1px solid #ccdfea;border-radius:8px}#duty8 input:read-only{background:#eef5fb}#duty8 button{min-height:44px}#err8{color:#945000}</style><style>#period10{display:flex;align-items:end;gap:12px;margin:12px 0;flex-wrap:wrap}#period10 label{font-weight:bold;color:#164676;min-width:155px}#period10 select{display:block;margin:3px 0 0}#period10 button,#period10 select{min-height:44px}#app>button{margin-right:7px}.record10{padding:12px;border-bottom:1px solid #d7e5f2;display:grid;grid-template-columns:1fr 1fr;gap:5px}#app .record10 small{display:block}#notice{overflow-wrap:anywhere}@media(max-width:560px){#period10{display:grid;grid-template-columns:1fr 1fr;gap:6px}#period10 label{min-width:0}#period10 select{padding:6px;font-size:16px}#period10 button{grid-column:1/-1}.record10{grid-template-columns:1fr}}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
   <p class="edos-english">Hoa Vang Education Data &amp; Operations System</p>
@@ -95,11 +95,11 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <section id="teamView" aria-label="Bảng phân công của tổ"></section><dialog id="decision" aria-labelledby="question" aria-describedby="details">
 <form method="dialog"><div class="ribbon"><b>HVA-<span>EDOS</span></b><small>Phân công chuyên môn</small><button type="button" aria-label="Đóng" onclick="this.closest('dialog').close('cancel')">×</button></div>
 <div class="content"><h2 id="question"></h2><div id="details"></div><div class="buttons"><button value="cancel" autofocus>Hủy</button><button value="yes" class="primary" id="agree"></button></div></div></form></dialog>
-<main><div class="row"><h1>Phân công chuyên môn</h1><span class="badge">Học kỳ II · 2026–2027</span><span id="state" class="badge warn push"></span></div>
-<p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
+<main><div class="row"><h1>Phân công chuyên môn</h1><span id="state" class="badge warn push"></span></div>
+<div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.4.1 · 28.12.2026</small></main>
+<small class="note">PCCM · 1.5.0 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -109,6 +109,27 @@ function identity(){
  return {bgh,team:u.toBoPhan||u.tenTo}
 }
 function notice(m){$('notice').textContent=m}
+let period10='2026-II',token10='',time10=0,cache10=new Map()
+const intro10=$('intro10').textContent
+function cacheSet10(x){cache10.set(x.team,JSON.stringify(x))}
+async function change10(refresh=false){
+ const key=$('year10').value+'-'+$('term10').value
+ const reset=()=>{[$('year10').value,$('term10').value]=period10.split('-')}
+ if(busy){reset();return}
+ if(dirty&&!await ask('Bỏ thay đổi chưa lưu?','Hãy quay lại lưu nháp nếu muốn giữ các thay đổi.','Bỏ thay đổi')){reset();return}
+ const team=d?.team
+ period10=key;cache10.clear();dirty=false;offline=false;d=null
+ $('app').innerHTML='';$('state').textContent='Đang tải'
+ $('intro10').textContent=key==='2026-II'?intro10:'Chế độ xem và đối chiếu · Dữ liệu riêng của kỳ đã chọn.'
+ await request('read',team)
+ if(!d)$('state').textContent='Chưa tải được'
+}
+function archive10(){
+ $('state').textContent='Chỉ xem'
+ const group=d.bgh?'<select aria-label="Tổ" id="team" onchange="switchTeam(this)">'+options(d.teams,d.team)+'</select>':esc(d.team)
+ $('app').innerHTML='<div class="row">'+group+'</div><article><section><h2>'+esc(d.team)+' · '+d.rows.length+' nhiệm vụ</h2><input id="find10" type="search" aria-label="Tìm giáo viên, lớp, môn" placeholder="Tìm giáo viên, lớp, môn" style="padding:12px;width:100%;font-size:16px">'+d.rows.map(r=>'<div class="record10"><b>'+esc(r[4])+'</b><div>'+esc(r[1])+' · '+esc(r[2])+'<small>'+esc(r[3])+' tiết · '+esc(labels[r[0]]||r[0])+'</small></div></div>').join('')+'</section></article>'
+ $('find10').oninput=e=>document.querySelectorAll('.record10').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim())?'':'none')
+}
 async function start(){
  try{identity()}catch(e){notice(e.message);return}
  await request('read')
@@ -116,17 +137,22 @@ async function start(){
 async function request(op,team=d?.team){
  if(busy)return
  let token=get('hvaSessionToken')
+ if(period10!=='2026-II'&&op!=='read')return
+ $('period10').inert=true
  busy=true;$('app').inert=true;$('offline').hidden=true;notice('Đang kết nối EDOS…')
  try{
  identity()
- let res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout(25000),body:JSON.stringify({action:'pccmHKII26',sessionToken:token,op,team,rev:d?.rev,source:d?.source,plan:op==='read'?undefined:d.plan})})
+ let res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout(25000),body:JSON.stringify({action:'pccmHKII26',sessionToken:token,period:period10,batch:op==='read',op,team,rev:d?.rev,source:d?.source,plan:op==='read'?undefined:d.plan})})
  let x=await res.json()
  if(x.module!=='pccmHKII26')throw Error()
- if(!x.ok){if(!d)$('offline').hidden=false;notice(x.message||'Không được phép thao tác.');return}
+ if(!x.ok){if(!d&&period10==='2026-II')$('offline').hidden=false;notice(x.message||'Không được phép thao tác.');return}
  if(get('hvaSessionToken')!==token){location.reload();return}
+ if(period10!=='2026-II'&&x.data.period!==period10){notice('Cần triển khai Backend R10 để xem kỳ này.');return}
+ if(op==='read'){cache10.clear();token10=token;time10=Date.now();if(x.data.bgh)for(const rec of x.bundle||[])cacheSet10(rec)}
+ cacheSet10(x.data)
  offline=false;setData(x.data);notice(op==='read'?'':'Máy chủ đã ghi nhận phiên bản '+d.rev+'.')
- }catch(e){notice(d?'Chưa xác nhận được với máy chủ. Kiểm tra lại trước khi tiếp tục.':'Chưa kết nối được dịch vụ PCCM học kỳ II. Chưa thể trình BGH trên EDOS.');if(!d){$('offline').hidden=false;$('state').textContent='Ngoại tuyến'}}
- finally{busy=false;$('app').inert=false}
+ }catch(e){notice(d?'Chưa xác nhận được với máy chủ. Kiểm tra lại trước khi tiếp tục.':'Chưa kết nối được dịch vụ PCCM học kỳ II. Chưa thể trình BGH trên EDOS.');if(!d&&period10==='2026-II'){$('offline').hidden=false;$('state').textContent='Ngoại tuyến'}}
+ finally{$('period10').inert=false;busy=false;$('app').inert=false}
 }
 function setData(x){d=x;dirty=false;tab='DAY_LOP';subject=grade=teacher='';render()}
 $('file').onchange=async e=>{
@@ -164,7 +190,15 @@ function ask(title,detail,label){
 }
 async function switchTeam(el){
  const v=el.value;el.value=d.team
- if(!dirty||await ask('Chuyển tổ chuyên môn?','Các thay đổi chưa lưu của tổ '+esc(d.team)+' sẽ bị mất khi chuyển sang '+esc(v)+'.','Bỏ thay đổi và chuyển'))request('read',v)
+ if(!dirty||await ask('Chuyển tổ chuyên môn?','Các thay đổi chưa lưu của tổ '+esc(d.team)+' sẽ bị mất khi chuyển sang '+esc(v)+'.','Bỏ thay đổi và chuyển')){
+ try{
+ const u=identity()
+ if(!offline&&u.bgh&&token10===get('hvaSessionToken')&&Date.now()-time10<120000&&cache10.has(v)){
+ setData(JSON.parse(cache10.get(v)));notice('Dữ liệu lúc '+new Date(time10).toLocaleTimeString('vi-VN')+' · Chọn “Tải lại dữ liệu” để xem thay đổi mới nhất.');return
+ }
+ }catch(e){notice(e.message);return}
+ await request('read',v)
+ }
 }
 async function act(op){if((op==='submit'||op==='approve')&&!review())return
  if(op==='save'||await ask({submit:'Xác nhận trình BGH',approve:'Xác nhận phê duyệt',reopen:'Trả lại phương án'}[op],'<b>'+esc(d.team)+'</b><br>'+({submit:'Trình BGH và khóa chỉnh sửa của tổ?',approve:'Duyệt và khóa phương án học kỳ II của tổ này?',reopen:'Trả lại cho tổ điều chỉnh?'}[op]),{submit:'Trình BGH',approve:'Duyệt và khóa',reopen:'Trả lại tổ'}[op]))request(op)}
@@ -274,7 +308,7 @@ function edit8(){
  const x=await res.json()
  if(token!==get('hvaSessionToken'))return location.reload()
  if(!x.ok||!x.data?.duties8){$('err8').textContent=x.message||'Không lưu được.';return}
- d=x.data;render();fill();$('err8').textContent=old.locked?'Đã lưu và khóa.':'Đã mở khóa. Chỉnh xong cần khóa lại.'
+ d=x.data;cacheSet10(d);render();fill();$('err8').textContent=old.locked?'Đã lưu và khóa.':'Đã mở khóa. Chỉnh xong cần khóa lại.'
  }catch(e){$('err8').textContent='Chưa xác nhận được. Mở lại trang để kiểm tra.'}
  finally{busy=false;dlg.inert=false}
  }
@@ -364,6 +398,7 @@ function receiver(){
  return '<label class="assign">Giáo viên '+esc(subject)+' nhận lớp HKII'+picker('teacher','Chọn giáo viên',names,teacher)+'</label><div class="receivers">'+names.map((n,i)=>'<button type="button" data-teacher="'+esc(n)+'" aria-pressed="'+(n===teacher)+'" onclick="filter(\'teacher\',this.dataset.teacher)">'+(n===teacher?'✓ ':'')+esc(n)+'<small>'+counts[i]+'</small></button>').join('')+'</div><p class="guide">'+(teacher?'Chạm lớp để giao cho '+esc(teacher)+' hoặc bỏ chọn.':'Chạm tên giáo viên rồi chạm lớp cần giao.')+'</p>'
 }
 function render(){
+ if(d.period)return archive10()
  let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
  let html='<div class="row">'+(d.bgh?'<select aria-label="Tổ" id="team" onchange="switchTeam(this)">'+options(d.teams,d.team)+'</select>':'<h2>Tổ '+esc(d.team)+'</h2>')+'</div>'
