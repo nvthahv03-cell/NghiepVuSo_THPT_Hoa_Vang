@@ -99,7 +99,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.3.2 · 28.12.2026</small></main>
+<small class="note">PCCM HKII · 1.3.3 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -202,6 +202,17 @@ function teamReport(){
 function showTeam(){if(!d||busy)return;backY=scrollY;$('teamView').innerHTML=teamReport();document.body.classList.add('preview');window.scrollTo(0,0)}
 function closeTeam(){document.body.classList.remove('preview');$('teamView').innerHTML='';window.scrollTo(0,backY)}
 
+function weekly99(x){
+ const role=(x.role||'').trim().toLowerCase()
+ if(d.team==='Ban giám hiệu'||/\b(ht|pht|bgh)\b|hiệu trưởng/.test(role))return x
+ const check=()=>({...x,quota:18,cut:null,net:null,review:true})
+ if(!role||!Number.isFinite(x.quota)||!Number.isFinite(x.cut)||x.cut<0||!Number.isFinite(x.net)||Math.abs(x.quota-x.cut-x.net)>0.001)return check()
+ const codes=role.split(/\s*[,;]\s*/).map(v=>/^(ttcm|tổ trưởng( chuyên môn)?)$/.test(v)?3:/^(tpcm|tổ phó( chuyên môn)?|phó tổ trưởng( chuyên môn)?)$/.test(v)?1:/^(gvcn|giáo viên chủ nhiệm|chủ nhiệm)(\s+lớp)?(\s+\d+\/\d+)?$/.test(v)?4:/^(gv|giáo viên)$/.test(v)?0:null)
+ if(codes.includes(null))return check()
+ const reduction=[...new Set(codes)].reduce((a,b)=>a+b,0)
+ if(x.quota<17-reduction||x.quota>18||x.cut>reduction)return check()
+ return {...x,quota:18,cut:reduction,net:18-reduction}
+}
 function capacity(){
  if(tab!=='DAY_LOP'||!subject)return ''
  const all=d.rows,rs=all.filter(r=>r[0]==='DAY_LOP'&&r[1]===subject),sum=x=>x.reduce((n,r)=>n+r[3],0),need=sum(rs)
@@ -211,22 +222,22 @@ function capacity(){
  const cases=sample
  const assigned=n=>sum(all.filter((r,i)=>rs.includes(r)&&d.plan[i]===n))
  const qp=subject==='GDQP-AN',sim=qp&&d.balanceVersion===6&&sample
- const items=sim?[...sample]:ref.map(x=>base.find(n=>n.name===x.name)||x)
+ const items=sim?[...sample]:ref.map(x=>weekly99(base.find(n=>n.name===x.name)||x))
  if(sim)for(const n of group)if(!items.some(x=>x.name===n))items.push({name:n,net:null})
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
- const head='<div class="balance"><h2>Cân đối '+esc(subject)+' · HKII</h2><small>Toàn khối 10–12 · Đơn vị tính: tiết/tuần</small>'
+ const head='<div class="balance"><h2>Cân đối '+esc(subject)+' · HKII</h2><small><b>Định mức theo TT99</b> · Thông tư 99/2026/TT-BGDĐT</small><small>Toàn khối 10–12 · Đơn vị tính: tiết/tuần</small>'
  if(!base.length&&!sim||qp&&!sim)return head+'<b>'+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</b><small>Chờ kết nối bảng định mức HKII'+(qp?' R6':'')+'.</small></div>'
  const known=x=>Number.isFinite(x.net)&&x.net>=0,complete=items.every(known),cap=items.reduce((z,x)=>z+(x.net||0),0),gap=cap-need
  const val=n=>Number.isFinite(n)?fmt(n):'—',left=n=>n===0?'Đủ':(n>0?'Còn ':'Vượt ')+fmt(Math.abs(n))
- const titles=['Giáo viên','Mức đầu','Giảm thêm','Phải dạy','HKI','HKII','Cân đối HKII']
+ const titles=['Giáo viên','Định mức','Giảm kiêm nhiệm','Phải dạy','HKI','HKII','Cân đối HKII']
  const row=cells=>'<tr>'+cells.map((v,i)=>'<td data-label="'+titles[i]+'"><div>'+v+'</div></td>').join('')+'</tr>'
  const count=n=>sum(rs.filter(r=>r[4]===n)),used=sum(rs.filter(r=>d.plan[all.indexOf(r)]))
  const total=k=>items.every(x=>Number.isFinite(x[k]))?fmt(items.reduce((n,x)=>n+x[k],0)):'—'
- return head+'<div class="loadBand">'+metric('Nhu cầu',fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp')+metric('Sau giảm',complete?fmt(cap)+' tiết':'Chưa đủ dữ liệu')+metric('Đã giao HKII',fmt(used)+' tiết')+metric('So với nhu cầu',complete?(gap>0?'Dư ':gap<0?'Thiếu ':'Đủ ')+fmt(Math.abs(gap))+' tiết':'—')+'</div>'+
- (sim?'<small>HKI theo PCCM ngành · Định mức HKII theo phương án dự kiến của BGH.</small>':'<small>Định mức nguồn theo cột N. Mức đầu ở cột L có thể đã giảm theo chức vụ.</small>')+
+ return head+'<div class="loadBand">'+metric('Nhu cầu',fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp')+metric('Sau giảm',complete?fmt(cap)+' tiết':'Chưa đủ dữ liệu')+metric('Đã giao HKII',fmt(used)+' tiết')+metric('So với nhu cầu',complete?(gap>0?'Dư ':gap<0?'Thiếu ':'Đủ ')+fmt(Math.abs(gap))+' tiết':'Cần đối chiếu')+'</div>'+
+ (sim?'<small>HKI theo PCCM ngành · Mức giảm kiêm nhiệm HKII theo phương án dự kiến của BGH.</small>':'<small>GV THPT 18 tiết/tuần. TTCM giảm 3, TPCM giảm 1, GVCN giảm 4. Ban giám hiệu theo định mức riêng.</small>')+
  '<table><thead><tr>'+titles.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+items.map(x=>{
  let v=assigned(x.name),diff=x.net-v
- return row(['<b>'+esc(x.name)+'</b><small>'+esc(x.role||'')+'</small>',val(x.quota),val(x.cut),val(x.net),fmt(count(x.name)),'<b>'+fmt(v)+'</b>',known(x)?'<b class="'+(diff<0?'orange':'blue')+'">'+left(diff)+'</b>':'—'])
+ return row(['<b>'+esc(x.name)+'</b><small>'+esc(x.role||'')+'</small>'+(x.review?'<small class="orange">Cần đối chiếu kiêm nhiệm</small>':''),val(x.quota),val(x.cut),val(x.net),fmt(count(x.name)),'<b>'+fmt(v)+'</b>',known(x)?'<b class="'+(diff<0?'orange':'blue')+'">'+left(diff)+'</b>':'—'])
  }).join('')+row(['Tổng',total('quota'),total('cut'),complete?fmt(cap):'—',fmt(need),fmt(used),complete?left(cap-used):'—'])+'</tbody></table>'+
  '<small>Chỉ tính môn đang chọn, chưa trừ nhiệm vụ khác. '+(sim?'10/4 tuần lẻ, 10/3 tuần chẵn theo TKB chuẩn hóa. Mỗi lớp bình quân 1 tiết/tuần.':'Không cộng dồn định mức của cùng giáo viên giữa các môn.')+'</small></div>'
 }
