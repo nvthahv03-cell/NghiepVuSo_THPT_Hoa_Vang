@@ -82,7 +82,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 #teamView td{grid-template-columns:82px minmax(0,1fr)}
 }
 @media screen and (max-height:480px){#app footer,#teamView .tools{position:static!important}}
-</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>.balance th{white-space:normal}.balance td small{display:block}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
+</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>.balance th{white-space:normal}.balance td small{display:block}</style><style>#duty8{width:490px;max-height:90dvh;overflow:auto}#duty8 fieldset{min-width:0;border:1px solid #ccdfea;padding:10px;border-radius:12px;margin:10px 0}#duty8 legend,#result8{font-weight:bold;color:#075ca7}#duty8 input:not([type=checkbox]),#duty8 select{box-sizing:border-box;width:100%;font:16px Arial;padding:10px;margin:5px 0;border:1px solid #ccdfea;border-radius:8px}#duty8 input:read-only{background:#eef5fb}#duty8 button{min-height:44px}#err8{color:#945000}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
   <p class="edos-english">Hoa Vang Education Data &amp; Operations System</p>
@@ -99,7 +99,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.3.4 · 28.12.2026</small></main>
+<small class="note">PCCM HKII · 1.4.0 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -202,6 +202,73 @@ function teamReport(){
 function showTeam(){if(!d||busy)return;backY=scrollY;$('teamView').innerHTML=teamReport();document.body.classList.add('preview');window.scrollTo(0,0)}
 function closeTeam(){document.body.classList.remove('preview');$('teamView').innerHTML='';window.scrollTo(0,backY)}
 
+const rates8={'TTCM':3,'TPCM':1,'GVCN':4,'Bí thư Đoàn':15.3,'Phó Bí thư Đoàn':9,'CNTT và chuyển đổi số':3}
+const duty8=n=>d.duties8?.find(x=>x.name===n)
+function apply8(x){
+ const e=duty8(x.name)
+ if(!e)return x
+ const cut=e.tasks.reduce((s,t)=>s+Math.round(t.cut*100),0)/100
+ return {...x,review:false,quota:18,cut,net:(1800-Math.round(cut*100))/100,role:e.locked?'Đã khóa':'Đang mở · mức đã lưu',detail:e.tasks.map(t=>t.name+' −'+fmt(t.cut)).join(' · ')||'Không kiêm nhiệm'}
+}
+function edit8(){
+ if(dirty)return notice('Lưu nháp phân công trước khi chỉnh kiêm nhiệm.')
+ const names=unique(d.rows.map(r=>r[4])).sort((a,b)=>a.localeCompare(b,'vi'))
+ const dlg=document.createElement('dialog');dlg.id='duty8'
+ dlg.innerHTML='<h2>Kiêm nhiệm · HKII</h2><label>Giáo viên<select id="who8">'+options(names,teacher)+'</select></label><div id="fields8"></div><p id="result8"></p><small>Chỉ chọn nhiệm vụ đủ điều kiện giảm. CNTT áp dụng khi chưa bố trí nhân sự chuyên trách. Lưu sẽ thay toàn bộ kiêm nhiệm HKII của giáo viên này.</small><p role="alert" id="err8"></p><button id="exit8">Đóng</button> <button class="primary" id="save8"></button>'
+ document.body.append(dlg);dlg.onclose=()=>dlg.remove()
+ const who=$('who8'),box=$('fields8'),save=$('save8')
+ let old,changed=false
+ function read(){
+ return [...box.querySelectorAll('fieldset')].map(f=>{
+ const kind=f.querySelector('select').value
+ const raw=f.querySelector('.hours8').value.trim().replace(',','.')
+ return {kind,name:kind==='Khác'?f.querySelector('.name8').value.trim():kind,cut:/^\d+(\.\d{1,2})?$/.test(raw)?Number(raw):NaN}
+ }).filter(t=>t.kind)
+ }
+ function calc(){
+ const tasks=read(),sum=tasks.reduce((n,t)=>n+Math.round(t.cut*100),0)
+ $('result8').textContent=Number.isFinite(sum)?'Định mức 18 · Giảm '+fmt(sum/100)+' · Phải thực hiện '+fmt((1800-sum)/100)+' tiết/tuần':'Nhập số tiết giảm cho từng nhiệm vụ.'
+ save.disabled=!old?.locked&&(!Number.isFinite(sum)||sum>1800||tasks.some(t=>!t.name)||!old&&!tasks.length&&!changed)
+ }
+ function fill(){
+ old=duty8(who.value);changed=false
+ const x=d.norms?.find(n=>n.name===who.value)
+ $('err8').textContent=''
+ box.innerHTML='<small>'+(!old?'Chưa thiết lập · Nguồn tham khảo: '+esc(x?.role||'Chưa rõ')+'. Chọn đủ các nhiệm vụ hoặc xác nhận không kiêm nhiệm.':old.locked?'Đã khóa':'Đang mở')+'</small>'
+ for(let i=0;i<2;i++){
+ const t=old?.tasks[i],f=document.createElement('fieldset')
+ f.innerHTML='<legend>Kiêm nhiệm '+(i+1)+'</legend><select aria-label="Nhiệm vụ '+(i+1)+'"><option value="">Không kiêm nhiệm</option>'+options([...Object.keys(rates8),'Khác'],t?.kind)+'</select><input class="name8" aria-label="Tên nhiệm vụ" maxlength="100" placeholder="Nhập tên nhiệm vụ"><label>Giảm (tiết/tuần)<input class="hours8" inputmode="decimal" placeholder="Ví dụ 1,5"></label>'
+ f.disabled=!!old?.locked;box.append(f)
+ const k=f.querySelector('select'),n=f.querySelector('.name8'),v=f.querySelector('.hours8')
+ function update8(init){
+ const other=k.value==='Khác'
+ n.hidden=!other;n.value=init&&other?t.name:''
+ v.readOnly=!other;v.value=other?(init?t.cut:''):(rates8[k.value]||0)
+ }
+ update8(!!t);k.onchange=()=>{changed=true;update8(false);calc()}
+ }
+ if(!old)box.insertAdjacentHTML('beforeend','<label><input type="checkbox" id="none8"> Xác nhận không kiêm nhiệm</label>')
+ box.oninput=()=>{changed=!!$('none8')?.checked;calc()}
+ box.onchange=()=>{if($('none8')){$('none8').disabled=read().length>0;if(read().length)$('none8').checked=false;changed=$('none8').checked}calc()}
+ save.textContent=old?.locked?'Mở khóa':'Lưu và khóa';calc()
+ }
+ who.onchange=fill;fill();$('exit8').onclick=()=>dlg.close()
+ dlg.oncancel=e=>{if(busy)e.preventDefault()}
+ save.onclick=async()=>{
+ const token=get('hvaSessionToken'),op=old?.locked?'unlock8':'lock8'
+ if(busy)return
+ busy=true;dlg.inert=true;$('err8').textContent='Đang lưu…'
+ try{
+ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout(30000),body:JSON.stringify({action:'pccmHKII26',sessionToken:token,op,team:d.team,person:who.value,tasks:read(),source:d.source,rev:d.rev,version:old?.version||0})})
+ const x=await res.json()
+ if(token!==get('hvaSessionToken'))return location.reload()
+ if(!x.ok||!x.data?.duties8){$('err8').textContent=x.message||'Không lưu được.';return}
+ d=x.data;render();fill();$('err8').textContent=old.locked?'Đã lưu và khóa.':'Đã mở khóa. Chỉnh xong cần khóa lại.'
+ }catch(e){$('err8').textContent='Chưa xác nhận được. Mở lại trang để kiểm tra.'}
+ finally{busy=false;dlg.inert=false}
+ }
+ dlg.showModal()
+}
 function weekly99(x){
  const role=(x.role||'').trim().toLowerCase()
  if(d.team==='Ban giám hiệu'||/\b(ht|pht|bgh)\b|hiệu trưởng/.test(role))return x
@@ -225,11 +292,12 @@ function capacity(){
  const cases=sample
  const assigned=n=>sum(all.filter((r,i)=>rs.includes(r)&&d.plan[i]===n))
  const qp=subject==='GDQP-AN',sim=qp&&d.balanceVersion===6&&sample
- const items=sim?[...sample]:ref.map(x=>weekly99(base.find(n=>n.name===x.name)||x))
+ const items=sim?sample.map(x=>x.role==='Bí thư Đoàn'?{...x,cut:15.3,net:2.7}:x):ref.map(x=>weekly99(base.find(n=>n.name===x.name)||x))
  if(sim)for(const n of group)if(!items.some(x=>x.name===n))items.push({name:n,net:null})
+ for(let i=0;i<items.length;i++)items[i]=apply8(items[i])
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
  const head='<div class="balance"><h2>Cân đối '+esc(subject)+' · HKII</h2><small><b>Định mức theo TT99</b> · Thông tư 99/2026/TT-BGDĐT</small><small>Toàn khối 10–12 · Đơn vị tính: tiết/tuần</small>'
- if(!base.length&&!sim||qp&&!sim)return head+'<b>'+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</b><small>Chờ kết nối bảng định mức HKII'+(qp?' R6':'')+'.</small></div>'
+ if(!items.some(x=>duty8(x.name))&&(!base.length&&!sim||qp&&!sim))return head+'<b>'+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</b><small>Chờ kết nối bảng định mức HKII'+(qp?' R6':'')+'.</small></div>'
  const known=x=>Number.isFinite(x.net)&&x.net>=0,complete=items.every(known),cap=items.reduce((z,x)=>z+(x.net||0),0),gap=cap-need
  const val=n=>Number.isFinite(n)?fmt(n):'—',left=n=>n===0?'Đủ':(n>0?'Còn ':'Vượt ')+fmt(Math.abs(n))
  const titles=['Giáo viên','Định mức','Giảm do kiêm nhiệm','Phải thực hiện','HKI','HKII','Cân đối HKII']
@@ -288,6 +356,7 @@ function render(){
  let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
  let html='<div class="row">'+(d.bgh?'<select aria-label="Tổ" id="team" onchange="switchTeam(this)">'+options(d.teams,d.team)+'</select>':'<h2>Tổ '+esc(d.team)+'</h2>')+'</div>'
+ if(d.bgh&&!offline&&d.team!=='Ban giám hiệu'&&edit)html+=d.duties8?'<button style="margin-top:8px" onclick="edit8()">Thiết lập kiêm nhiệm HKII</button>':'<small>Thiết lập kiêm nhiệm cần Backend R8.</small>'
  html+='<button id="previewBtn" class="primary" style="margin-top:8px" onclick="showTeam()">Xem trước bảng phân công tổ</button>'+(d.bgh&&!offline&&d.industryVersion===7?'<button style="margin-top:8px" onclick="industry()">Đối chiếu và xuất CSDL ngành</button><section hidden id="auditPanel"></section>':'')+'<div class="stats">'+[['Giáo viên',people.length],['Đã phân',(a.length-missing)+' / '+a.length],['Còn trống',missing],['Khác HKI',changed]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><article><nav>'+Object.entries(labels).map(([k,v])=>'<button class="'+(tab===k?'current':'')+'" onclick="tab=\''+k+'\';subject=grade=teacher=\'\';render()">'+v+'</button>').join('')+'</nav><section>'
  if(tab==='ALL'){
  html+='<div class="scroll"><table><tr><th>Giáo viên</th><th>Tiết HKI</th><th>Tiết HKII</th><th>Chênh lệch</th></tr>'+people.map(n=>{let h=total(n,a.map(r=>r[4])),j=total(n,p);return '<tr><td>'+esc(n)+'</td><td>'+fmt(h)+'</td><td>'+fmt(j)+'</td><td>'+fmt(j-h)+'</td></tr>'}).join('')+'</table></div><p>Thay đổi so với HKI</p>'+a.map((r,i)=>r[4]===p[i]?'':'<small>'+esc(r[1]+' · '+r[2]+' · '+r[4]+' → '+(p[i]||'Chưa phân'))+'</small>').join('')
