@@ -82,7 +82,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 #teamView td{grid-template-columns:82px minmax(0,1fr)}
 }
 @media screen and (max-height:480px){#app footer,#teamView .tools{position:static!important}}
-</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
+</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
   <p class="edos-english">Hoa Vang Education Data &amp; Operations System</p>
@@ -99,7 +99,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.3.1 · 28.12.2026</small></main>
+<small class="note">PCCM HKII · 1.3.2 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -168,10 +168,11 @@ async function switchTeam(el){
 }
 async function act(op){if((op==='submit'||op==='approve')&&!review())return
  if(op==='save'||await ask({submit:'Xác nhận trình BGH',approve:'Xác nhận phê duyệt',reopen:'Trả lại phương án'}[op],'<b>'+esc(d.team)+'</b><br>'+({submit:'Trình BGH và khóa chỉnh sửa của tổ?',approve:'Duyệt và khóa phương án học kỳ II của tổ này?',reopen:'Trả lại cho tổ điều chỉnh?'}[op]),{submit:'Trình BGH',approve:'Duyệt và khóa',reopen:'Trả lại tổ'}[op]))request(op)}
-function resetFilters(){subject=grade='';render()}
+function resetFilters(){teacher=subject=grade='';render()}
 async function assignClass(i,restore=false){
  if((!teacher&&!restore)||busy||d.status!=='draft')return
  const prev=d.plan[i],r=d.rows[i]
+ if(!restore&&r[0]==='DAY_LOP'&&(subject!==r[1]||!subjectTeachers().includes(teacher)))return
  const next=restore?r[4]:prev===teacher?'':teacher
  if(prev===next)return
  const action=restore?'Khôi phục HKI':!next?'Bỏ phân công':prev?'Chuyển lớp':'Giao lớp'
@@ -252,6 +253,22 @@ async function industry(report){
  }catch(e){panel.textContent='Chưa nhận được kết quả. Vui lòng đối chiếu lại.'}
  finally{busy=false;$('app').inert=false}
 }
+function subjectTeachers(){
+ const matches=d.rows.filter(r=>r[0]==='DAY_LOP'&&r[1]===subject)
+ const eligible=new Set(matches.map(r=>r[4]))
+ for(const n of d.norms||[])if(n.subject===subject&&d.rows.some(r=>r[4]===n.name))eligible.add(n.name)
+ return [...eligible].filter(Boolean).sort((a,b)=>a.localeCompare(b,'vi'))
+}
+function receiver(){
+ if(!subject)return '<p class="guide">Chọn môn để xem giáo viên và giao lớp HKII.</p>'
+ const names=subjectTeachers()
+ if(!names.includes(teacher))teacher=''
+ const counts=names.map(n=>{
+ const rows=d.rows.filter((r,i)=>r[0]==='DAY_LOP'&&r[1]===subject&&d.plan[i]===n)
+ return unique(rows.map(r=>r[2])).length+' lớp · '+fmt(rows.reduce((s,r)=>s+r[3],0))+' tiết'
+ })
+ return '<label class="assign">Giáo viên '+esc(subject)+' nhận lớp HKII'+picker('teacher','Chọn giáo viên',names,teacher)+'</label><div class="receivers">'+names.map((n,i)=>'<button type="button" data-teacher="'+esc(n)+'" aria-pressed="'+(n===teacher)+'" onclick="filter(\'teacher\',this.dataset.teacher)">'+(n===teacher?'✓ ':'')+esc(n)+'<small>'+counts[i]+'</small></button>').join('')+'</div><p class="guide">'+(teacher?'Chạm lớp để giao cho '+esc(teacher)+' hoặc bỏ chọn.':'Chạm tên giáo viên rồi chạm lớp cần giao.')+'</p>'
+}
 function render(){
  let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
@@ -264,7 +281,8 @@ function render(){
  const list=b.filter(r=>(!subject||r[1]===subject)&&(!grade||gradeOf(r)===grade)).sort((r,q)=>r[2].localeCompare(q[2],'vi',{numeric:true}))
  html+='<div class="choose">'+picker('subject','Tất cả môn',unique(b.map(r=>r[1])),subject)+picker('grade','Tất cả khối',unique(b.map(gradeOf)).sort(),grade)+'</div>'
  html+=capacity()
- if(edit)html+='<label class="assign">Giáo viên nhận lớp HKII'+picker('teacher','Chọn giáo viên',people,teacher)+'</label><p class="guide">'+(teacher?esc(teacher)+' · '+fmt(total(teacher,p))+' tiết/tuần trong tổ. Chạm vào lớp để giao hoặc bỏ chọn.':'Chọn giáo viên ở trên, sau đó chạm vào lớp muốn giao.')+'</p>'
+ if(edit&&tab==='DAY_LOP')html+=receiver()
+ else if(edit)html+='<label class="assign">Giáo viên nhận lớp HKII'+picker('teacher','Chọn giáo viên',people,teacher)+'</label><p class="guide">'+(teacher?esc(teacher)+' · '+fmt(total(teacher,p))+' tiết/tuần trong tổ. Chạm vào lớp để giao hoặc bỏ chọn.':'Chọn giáo viên ở trên, sau đó chạm vào lớp muốn giao.')+'</p>'
  html+='<div class="classes">'+list.map(r=>{
  const i=a.indexOf(r),mine=!!teacher&&p[i]===teacher
  return '<div class="unit"><button class="pick '+(mine?'selected':'')+'" '+(!edit||!teacher?'disabled':'')+' aria-pressed="'+mine+'" onclick="assignClass('+i+')"><b>'+esc(r[2])+' · '+esc(r[1])+'</b> · '+fmt(r[3])+' tiết<small>HKI · '+esc(r[4])+'</small><div>HKII · '+esc(p[i]||'Chưa phân')+'</div>'+(teacher&&edit?'<span>'+(mine?'✓ Đã chọn · Bỏ chọn':p[i]?'Chuyển lớp':'＋ Giao lớp')+'</span>':'')+'</button>'+(edit&&p[i]!==r[4]?'<button class="restore" onclick="assignClass('+i+',true)">Khôi phục HKI</button>':'')+'</div>'
