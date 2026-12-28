@@ -82,7 +82,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 #teamView td{grid-template-columns:82px minmax(0,1fr)}
 }
 @media screen and (max-height:480px){#app footer,#teamView .tools{position:static!important}}
-</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
+</style><style>.receivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin-bottom:9px}.receivers button{padding:9px;text-align:left;line-height:1.4}.receivers small{display:block;font-weight:400;font-size:13px}.receivers button[aria-pressed=true]{background:#075ca7;color:white;border-color:#075ca7}.receivers button[aria-pressed=true] small{color:white}@media(max-width:480px){.receivers{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>.balance th{white-space:normal}.balance td small{display:block}</style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
   <p class="edos-english">Hoa Vang Education Data &amp; Operations System</p>
@@ -99,7 +99,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <p class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM HKII · 1.3.3 · 28.12.2026</small></main>
+<small class="note">PCCM HKII · 1.3.4 · 28.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -207,11 +207,14 @@ function weekly99(x){
  if(d.team==='Ban giám hiệu'||/\b(ht|pht|bgh)\b|hiệu trưởng/.test(role))return x
  const check=()=>({...x,quota:18,cut:null,net:null,review:true})
  if(!role||!Number.isFinite(x.quota)||!Number.isFinite(x.cut)||x.cut<0||!Number.isFinite(x.net)||Math.abs(x.quota-x.cut-x.net)>0.001)return check()
- const codes=role.split(/\s*[,;]\s*/).map(v=>/^(ttcm|tổ trưởng( chuyên môn)?)$/.test(v)?3:/^(tpcm|tổ phó( chuyên môn)?|phó tổ trưởng( chuyên môn)?)$/.test(v)?1:/^(gvcn|giáo viên chủ nhiệm|chủ nhiệm)(\s+lớp)?(\s+\d+\/\d+)?$/.test(v)?4:/^(gv|giáo viên)$/.test(v)?0:null)
+ const codes=role.split(/\s*[,;+&]\s*|\s+và\s+|\s+\/\s+/).map(v=>/^(ttcm|tổ trưởng( chuyên môn)?)$/.test(v)?3:/^(tpcm|tổ phó( chuyên môn)?|phó tổ trưởng( chuyên môn)?)$/.test(v)?1:/^(gvcn|giáo viên chủ nhiệm|chủ nhiệm)(\s+lớp)?(\s+\d+\/\d+)?$/.test(v)?4:/^(gv|giáo viên)$/.test(v)?0:null)
  if(codes.includes(null))return check()
- const reduction=[...new Set(codes)].reduce((a,b)=>a+b,0)
- if(x.quota<17-reduction||x.quota>18||x.cut>reduction)return check()
- return {...x,quota:18,cut:reduction,net:18-reduction}
+ const duties=codes.filter(Boolean)
+ if(duties.length>2||new Set(duties).size!==duties.length||duties.includes(3)&&duties.includes(1))return check()
+ const detail=duties.map(n=>({1:"TPCM",3:"TTCM",4:"GVCN"}[n])+" −"+n).join(" · ")
+ const reduction=duties.reduce((a,b)=>a+b,0)
+ if(x.quota>18||x.net<17-reduction||x.cut>reduction)return check()
+ return {...x,quota:18,cut:reduction,detail,net:18-reduction}
 }
 function capacity(){
  if(tab!=='DAY_LOP'||!subject)return ''
@@ -229,17 +232,18 @@ function capacity(){
  if(!base.length&&!sim||qp&&!sim)return head+'<b>'+fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp</b><small>Chờ kết nối bảng định mức HKII'+(qp?' R6':'')+'.</small></div>'
  const known=x=>Number.isFinite(x.net)&&x.net>=0,complete=items.every(known),cap=items.reduce((z,x)=>z+(x.net||0),0),gap=cap-need
  const val=n=>Number.isFinite(n)?fmt(n):'—',left=n=>n===0?'Đủ':(n>0?'Còn ':'Vượt ')+fmt(Math.abs(n))
- const titles=['Giáo viên','Định mức','Giảm kiêm nhiệm','Phải dạy','HKI','HKII','Cân đối HKII']
+ const titles=['Giáo viên','Định mức','Giảm do kiêm nhiệm','Phải thực hiện','HKI','HKII','Cân đối HKII']
  const row=cells=>'<tr>'+cells.map((v,i)=>'<td data-label="'+titles[i]+'"><div>'+v+'</div></td>').join('')+'</tr>'
  const count=n=>sum(rs.filter(r=>r[4]===n)),used=sum(rs.filter(r=>d.plan[all.indexOf(r)]))
  const total=k=>items.every(x=>Number.isFinite(x[k]))?fmt(items.reduce((n,x)=>n+x[k],0)):'—'
- return head+'<div class="loadBand">'+metric('Nhu cầu',fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp')+metric('Sau giảm',complete?fmt(cap)+' tiết':'Chưa đủ dữ liệu')+metric('Đã giao HKII',fmt(used)+' tiết')+metric('So với nhu cầu',complete?(gap>0?'Dư ':gap<0?'Thiếu ':'Đủ ')+fmt(Math.abs(gap))+' tiết':'Cần đối chiếu')+'</div>'+
+ return head+'<div class="loadBand">'+metric('Nhu cầu',fmt(need)+' tiết / '+unique(rs.map(r=>r[2])).length+' lớp')+metric('Phải thực hiện',complete?fmt(cap)+' tiết':'Chưa đủ dữ liệu')+metric('Đã giao HKII',fmt(used)+' tiết')+metric('So với nhu cầu',complete?(gap>0?'Dư ':gap<0?'Thiếu ':'Đủ ')+fmt(Math.abs(gap))+' tiết':'Cần đối chiếu')+'</div>'+
  (sim?'<small>HKI theo PCCM ngành · Mức giảm kiêm nhiệm HKII theo phương án dự kiến của BGH.</small>':'<small>GV THPT 18 tiết/tuần. TTCM giảm 3, TPCM giảm 1, GVCN giảm 4. Ban giám hiệu theo định mức riêng.</small>')+
+ '<small><b>Phải thực hiện</b> = Định mức − tổng số tiết giảm do kiêm nhiệm. Phần còn lại gồm dạy học hoặc nhiệm vụ phù hợp được quy đổi ra tiết theo quy định.</small>'+
  '<table><thead><tr>'+titles.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+items.map(x=>{
  let v=assigned(x.name),diff=x.net-v
- return row(['<b>'+esc(x.name)+'</b><small>'+esc(x.role||'')+'</small>'+(x.review?'<small class="orange">Cần đối chiếu kiêm nhiệm</small>':''),val(x.quota),val(x.cut),val(x.net),fmt(count(x.name)),'<b>'+fmt(v)+'</b>',known(x)?'<b class="'+(diff<0?'orange':'blue')+'">'+left(diff)+'</b>':'—'])
+ return row(['<b>'+esc(x.name)+'</b><small>'+esc(x.role||'')+'</small>'+(x.review?'<small class="orange">Cần đối chiếu kiêm nhiệm</small>':''),val(x.quota),val(x.cut)+(x.detail?'<small>'+esc(x.detail)+'</small>':''),val(x.net),fmt(count(x.name)),'<b>'+fmt(v)+'</b>',known(x)?'<b class="'+(diff<0?'orange':'blue')+'">'+left(diff)+'</b>':'—'])
  }).join('')+row(['Tổng',total('quota'),total('cut'),complete?fmt(cap):'—',fmt(need),fmt(used),complete?left(cap-used):'—'])+'</tbody></table>'+
- '<small>Chỉ tính môn đang chọn, chưa trừ nhiệm vụ khác. '+(sim?'10/4 tuần lẻ, 10/3 tuần chẵn theo TKB chuẩn hóa. Mỗi lớp bình quân 1 tiết/tuần.':'Không cộng dồn định mức của cùng giáo viên giữa các môn.')+'</small></div>'
+ '<small>Cân đối HKII chỉ tính môn đang chọn, chưa tính nhiệm vụ khác được quy đổi. '+(sim?'10/4 tuần lẻ, 10/3 tuần chẵn theo TKB chuẩn hóa. Mỗi lớp bình quân 1 tiết/tuần.':'Không cộng dồn định mức của cùng giáo viên giữa các môn.')+'</small></div>'
 }
 async function industry(report){
  if(busy||offline||!d.bgh)return
