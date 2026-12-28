@@ -216,7 +216,7 @@ async function industry(report){
  a.download='PCCM_HKII_2026-2027.xls';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  panel.textContent='Đã yêu cầu tải Excel. Chưa gửi lên CSDL ngành.';return
  }
- panel.innerHTML='<h2>Đối chiếu toàn trường · '+x.status.filter(r=>r[1]==='approved').length+'/8 nhóm đã duyệt</h2><p>Dữ liệu đã lưu · '+(x.ready?'Đủ điều kiện xuất':'Chưa đủ điều kiện xuất')+'</p>'+x.status.map(([t,s])=>esc(t)+' · '+({approved:'Đã duyệt',sent:'Chờ duyệt',draft:'Nháp'}[s]||'Chưa duyệt')).join('<br>')+'<p style="color:#a23710">'+x.issues.map(v=>esc(v)).join('<br>')+'</p><h3>'+x.diff.length+' khác biệt · HKI → HKII</h3>'+x.diff.map(([k,a,b])=>'<p><b>'+esc(k)+'</b> · '+esc(a)+' → '+esc(b)+'</p>').join('')+(x.ready?'<button class="primary">Tải Excel theo mẫu ngành</button>':'')
+ panel.innerHTML='<h2>Đối chiếu toàn trường · '+x.status.filter(r=>r[1]==='Đã duyệt').length+'/8 nhóm đã duyệt</h2><p>Dữ liệu đã lưu · '+(x.ready?'Đủ điều kiện xuất':'Chưa đủ điều kiện xuất')+'</p>'+x.status.map(([t,s])=>esc(t)+' · '+esc(s)).join('<br>')+'<p style="color:#a23710">'+x.issues.map(v=>esc(v)).join('<br>')+'</p><h3>'+x.diff.length+' khác biệt · HKI → HKII</h3>'+x.diff.map(([k,a,b])=>'<p><b>'+esc(k)+'</b> · '+esc(a)+' → '+esc(b)+'</p>').join('')+(x.ready?'<button class="primary">Tải Excel theo mẫu ngành</button>':'')
  if(x.ready)panel.querySelector('button').onclick=()=>industry(x)
  }catch(e){panel.textContent='Chưa nhận được kết quả. Vui lòng đối chiếu lại.'}
  finally{busy=false;$('app').inert=false}
