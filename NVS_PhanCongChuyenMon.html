@@ -116,7 +116,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Giữ nguyên phân công học kỳ I để đối chiếu. Chọn môn, khối và giáo viên HKII rồi chạm vào lớp.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.5.2 · 28.12.2026</small></main>
+<small class="note">PCCM · 1.5.3 · 29.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,tab='DAY_LOP',subject='',grade='',teacher='',dirty=false,busy=false,offline=false
@@ -155,6 +155,7 @@ async function request(op,team=d?.team){
  if(busy)return
  let token=get('hvaSessionToken')
  if(period10!=='2026-II'&&op!=='read')return
+ if(op!=='read'&&!offline&&d?.rosterVersion!==11)return notice('Cần Backend R11 để ghi dữ liệu an toàn.')
  $('period10').inert=true
  busy=true;$('app').inert=true;$('offline').hidden=true;notice('Đang kết nối EDOS…')
  try{
@@ -191,7 +192,7 @@ function filter(k,v){if(k==='subject'){subject=v;teacher='';grade='';}if(k==='gr
 function picker(k,title,values,v){return '<select aria-label="'+title+'" onchange="filter(\''+k+'\',this.value)"><option value="">'+title+'</option>'+options(values,v)+'</select>'}
 function update(i,v){if(d.status!=='draft'||busy)return;d.plan[i]=v;dirty=true;notice('');let y=scrollY;render();window.scrollTo(0,y)}
 function checkTeam15(){
- const rows=d.rows,people=unique([...rows.map(r=>r[4]),...d.plan,...(d.norms||[]).map(x=>x.name),...(d.duties8||[]).map(x=>x.name)].filter(Boolean)).sort((a,b)=>a.localeCompare(b,'vi'))
+ const rows=d.rows,people=reportNames11()
  const missing=[],changes=[],dups=[],possible=[],keys=new Map(),round=v=>Math.round(v*100)/100
  let demand=0,assigned=0
  rows.forEach((r,i)=>{
@@ -227,8 +228,10 @@ function checkTeam15(){
 function review(gate=false){
  if(!d||busy||d.period||$('check15'))return false
  const {missing,changes,dups,possible,stats,cap,demand,assigned}=checkTeam15()
- const open=stats.filter(v=>v.state==='Đang mở khóa'),unlocked=stats.filter(v=>v.state&&v.state!=='Đã khóa')
- const ok=!missing.length&&!open.length
+ const open=stats.filter(v=>v.state==='Đang mở khóa'&&rosterNames11().includes(v.name)),unlocked=stats.filter(v=>v.state&&v.state!=='Đã khóa')
+ const issues=d.rosterVersion===11?d.rows.map((r,i)=>({r,i,n:d.plan[i]})).filter(({r,n})=>n&&(!rosterNames11().includes(n)||(r[0]==='DAY_LOP'&&!(d.subjectTeachers?.[r[1]]||[]).includes(n)))):[]
+ const needsLock=d.team==='Ban giám hiệu'?[]:rosterNames11().filter(n=>!duty8(n)?.locked)
+ const ok=!missing.length&&!open.length&&!issues.length&&!needsLock.length&&(offline||d.rosterVersion===11)
  if(gate&&ok)return true
  const dialog=document.createElement('dialog')
  dialog.id='check15';dialog.setAttribute('aria-labelledby','checkTitle15')
@@ -247,7 +250,7 @@ function review(gate=false){
  '<p><b>'+stats.filter(v=>v.gap>0).length+' thiếu tiết · '+stats.filter(v=>v.gap<0).length+' vượt tiết · '+stats.filter(v=>v.gap===0).length+' đủ tiết · '+stats.filter(v=>v.gap===null).length+' cần xác minh</b></p>'+
  '<p><b>'+(missing.length?'Còn '+missing.length+' nhiệm vụ trống · '+esc(absent.join(', ')):'Đã có giáo viên cho mọi nhiệm vụ trong danh sách.')+'</b>'+(open.length?' BGH cần khóa lại định mức đang mở.':'')+'</p>'+
  '<small>Tính toàn tổ theo tiết/tuần, gồm môn dạy, HĐTN, GDĐP và BD HSG theo số tiết đã nhập. '+(unlocked.length?'Số liệu tạm tính khi chưa khóa định mức. ':'')+'Chưa tính nhiệm vụ ngoài danh sách, chưa kiểm tra trùng giờ TKB hoặc thiếu dòng so với chương trình.</small>'+
- group('Nhiệm vụ chưa phân',missing,task,true)+group('Trùng môn và lớp trong tổ',dups,a=>a.map(task).join(''),true)+
+ group('Nhiệm vụ chưa phân',missing,task,true)+group('Phân công không hợp lệ',issues,x=>task(x.i),true)+group('GV cần khóa định mức',needsLock,n=>'<p>'+esc(n)+'</p>',true)+group('Trùng môn và lớp trong tổ',dups,a=>a.map(task).join(''),true)+
  (possible.length?group('BD HSG cùng giáo viên và khối · cần đối chiếu',possible,a=>a.map(task).join('')):'')+
  group('Chưa xác định được định mức',stats.filter(v=>v.gap===null),person)+
  group('Giáo viên thiếu tiết',stats.filter(v=>v.gap>0),person,true)+
@@ -297,6 +300,7 @@ async function assignClass(i,restore=false){
  const prev=d.plan[i],r=d.rows[i]
  if(!restore&&r[0]==='DAY_LOP'&&(subject!==r[1]||!subjectTeachers().includes(teacher)))return
  const next=restore?r[4]:prev===teacher?'':teacher
+ if(next&&d.rosterVersion===11&&(!rosterNames11().includes(next)||(r[0]==='DAY_LOP'&&!(d.subjectTeachers?.[r[1]]||[]).includes(next))))return notice('Giáo viên không còn đủ điều kiện theo dữ liệu nhân sự.')
  if(prev===next)return
  const action=restore?'Khôi phục HKI':!next?'Bỏ phân công':prev?'Chuyển lớp':'Giao lớp'
  const pair=(caption,name)=>'<div><small>'+caption+'</small><b>'+esc(name||'Chưa phân công')+'</b></div>'
@@ -305,7 +309,7 @@ async function assignClass(i,restore=false){
 }
 let backY=0
 function teamReport(){
- const a=d.rows,p=d.plan,old=a.map(r=>r[4]),names=unique(old).sort((x,y)=>x.localeCompare(y,'vi'))
+ const a=d.rows,p=d.plan,old=a.map(r=>r[4]),names=reportNames11()
  const sum=rs=>rs.reduce((n,r)=>n+r[3],0),forName=(plan,n)=>a.filter((_,i)=>plan[i]===n)
  const table=(titles,rows)=>'<table><thead><tr>'+titles.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row.grand?'grand':'')+'">'+row.map((v,i)=>'<td data-title="'+titles[i]+'"><div>'+v+'</div></td>').join('')+'</tr>').join('')+'</tbody></table>'
  function tasks(rs,type){
@@ -344,7 +348,7 @@ function apply8(x){
 }
 function edit8(){
  if(dirty)return notice('Lưu nháp phân công trước khi chỉnh kiêm nhiệm.')
- const names=unique(d.rows.map(r=>r[4])).sort((a,b)=>a.localeCompare(b,'vi'))
+ const names=rosterNames11();if(d.rosterVersion!==11||!names.length)return notice('Chưa xác minh được nhân sự R11.')
  const dlg=document.createElement('dialog');dlg.id='duty8'
  dlg.innerHTML='<h2>Kiêm nhiệm · HKII</h2><label>Giáo viên<select id="who8">'+options(names,teacher)+'</select></label><div id="fields8"></div><p id="result8"></p><small>Chỉ chọn nhiệm vụ đủ điều kiện giảm. CNTT áp dụng khi chưa bố trí nhân sự chuyên trách. Lưu sẽ thay toàn bộ kiêm nhiệm HKII của giáo viên này.</small><p role="alert" id="err8"></p><button id="exit8">Đóng</button> <button class="primary" id="save8"></button>'
  document.body.append(dlg);dlg.onclose=()=>dlg.remove()
@@ -426,7 +430,7 @@ function weekly99(x){
 function capacity(){
  if(tab!=='DAY_LOP'||!subject)return ''
  const all=d.rows,rs=all.filter(r=>r[0]==='DAY_LOP'&&r[1]===subject),sum=x=>x.reduce((n,r)=>n+r[3],0),need=sum(rs)
- const base=d.norms||[],group=unique(rs.map(r=>r[4]).concat(base.filter(n=>n.subject===subject).map(n=>n.name),all.map((r,i)=>rs.includes(r)?d.plan[i]:'').filter(Boolean)))
+ const base=d.norms||[],group=unique(rs.map(r=>r[4]).concat(subjectTeachers(),all.map((r,i)=>rs.includes(r)?d.plan[i]:'').filter(Boolean)))
  const ref=group.map(name=>{let x=base.find(v=>v.name===name);return {name,role:x?.role||'',net:x?.net??null}})
  const sample=d.scenario?.[subject]
  const cases=sample
@@ -476,7 +480,10 @@ async function industry(report){
  }catch(e){panel.textContent='Chưa nhận được kết quả. Vui lòng đối chiếu lại.'}
  finally{busy=false;$('app').inert=false}
 }
+function rosterNames11(){return unique([...(d.roster||[]).map(x=>x.name),...((offline||d.rosterVersion!==11)?d.rows.map(r=>r[4]):[])]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'vi'))}
+function reportNames11(){return unique([...rosterNames11(),...d.rows.map(r=>r[4]),...d.plan]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'vi'))}
 function subjectTeachers(){
+ if(d.rosterVersion===11)return [...(d.subjectTeachers?.[subject]||[])].sort((a,b)=>a.localeCompare(b,'vi'))
  const matches=d.rows.filter(r=>r[0]==='DAY_LOP'&&r[1]===subject)
  const eligible=new Set(matches.map(r=>r[4]))
  for(const n of d.norms||[])if(n.subject===subject&&d.rows.some(r=>r[4]===n.name))eligible.add(n.name)
@@ -494,10 +501,10 @@ function receiver(){
 }
 function render(){
  if(d.period)return archive10()
- let a=d.rows,p=d.plan,people=unique(a.map(r=>r[4])).sort((x,y)=>x.localeCompare(y,'vi')),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft',gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
+ let a=d.rows,p=d.plan,people=reportNames11(),missing=p.filter(x=>!x).length,changed=p.filter((v,i)=>v!==a[i][4]).length,edit=d.status==='draft'&&(offline||d.rosterVersion===11),gradeOf=r=>r[2].replace('KHOI_','').split('/')[0],total=(n,plan)=>a.reduce((s,r,i)=>s+(plan[i]===n?r[3]:0),0)
  $('state').textContent=offline?'Nháp ngoại tuyến':st[d.status]
  let html='<div class="row">'+(d.bgh?'<select aria-label="Tổ" id="team" onchange="switchTeam(this)">'+options(d.teams,d.team)+'</select>':'<h2>Tổ '+esc(d.team)+'</h2>')+'</div>'
- if(d.bgh&&!offline&&d.team!=='Ban giám hiệu'&&edit)html+=d.duties8?'<button style="margin-top:8px" onclick="edit8()">Thiết lập kiêm nhiệm HKII</button>':'<small>Thiết lập kiêm nhiệm cần Backend R8.</small>'
+ if(d.bgh&&!offline&&d.team!=='Ban giám hiệu'&&edit&&d.rosterVersion===11)html+=d.duties8?'<button style="margin-top:8px" onclick="edit8()">Thiết lập kiêm nhiệm HKII</button>':'<small>Thiết lập kiêm nhiệm cần Backend R8.</small>'
  html+='<button id="previewBtn" class="primary" style="margin-top:8px" onclick="showTeam()">Xem trước bảng phân công tổ</button>'+(d.bgh&&!offline&&d.industryVersion===7?'<button style="margin-top:8px" onclick="industry()">Đối chiếu và xuất CSDL ngành</button><section hidden id="auditPanel"></section>':'')+'<div class="stats">'+[['Giáo viên',people.length],['Đã phân',(a.length-missing)+' / '+a.length],['Còn trống',missing],['Khác HKI',changed]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><article><nav>'+Object.entries(labels).map(([k,v])=>'<button class="'+(tab===k?'current':'')+'" onclick="tab=\''+k+'\';subject=grade=teacher=\'\';render()">'+v+'</button>').join('')+'</nav><section>'
  if(tab==='ALL'){
  html+='<div class="scroll"><table><tr><th>Giáo viên</th><th>Tiết HKI</th><th>Tiết HKII</th><th>Chênh lệch</th></tr>'+people.map(n=>{let h=total(n,a.map(r=>r[4])),j=total(n,p);return '<tr><td>'+esc(n)+'</td><td>'+fmt(h)+'</td><td>'+fmt(j)+'</td><td>'+fmt(j-h)+'</td></tr>'}).join('')+'</table></div><p>Thay đổi so với HKI</p>'+a.map((r,i)=>r[4]===p[i]?'':'<small>'+esc(r[1]+' · '+r[2]+' · '+r[4]+' → '+(p[i]||'Chưa phân'))+'</small>').join('')
@@ -506,17 +513,19 @@ function render(){
  const list=b.filter(r=>(!subject||r[1]===subject)&&(!grade||gradeOf(r)===grade)).sort((r,q)=>r[2].localeCompare(q[2],'vi',{numeric:true}))
  html+='<div class="choose">'+picker('subject','Tất cả môn',unique(b.map(r=>r[1])),subject)+picker('grade','Tất cả khối',unique(b.map(gradeOf)).sort(),grade)+'</div>'
  html+=capacity()
+ if(!offline&&d.rosterVersion!==11)html+='<p class="guide">Chỉ xem · cần Backend R11 trước khi lưu hoặc trình.</p>'
  if(edit&&tab==='DAY_LOP')html+=receiver()
- else if(edit)html+='<label class="assign">Giáo viên nhận lớp HKII'+picker('teacher','Chọn giáo viên',people,teacher)+'</label><p class="guide">'+(teacher?esc(teacher)+' · '+fmt(total(teacher,p))+' tiết/tuần trong tổ. Chạm vào lớp để giao hoặc bỏ chọn.':'Chọn giáo viên ở trên, sau đó chạm vào lớp muốn giao.')+'</p>'
+ else if(edit)html+='<label class="assign">Giáo viên nhận lớp HKII'+picker('teacher','Chọn giáo viên',rosterNames11(),teacher)+'</label><p class="guide">'+(teacher?esc(teacher)+' · '+fmt(total(teacher,p))+' tiết/tuần trong tổ. Chạm vào lớp để giao hoặc bỏ chọn.':'Chọn giáo viên ở trên, sau đó chạm vào lớp muốn giao.')+'</p>'
  html+='<div class="classes">'+list.map(r=>{
  const i=a.indexOf(r),mine=!!teacher&&p[i]===teacher
  return '<div class="unit" id="task15-'+i+'"><button class="pick '+(mine?'selected':'')+'" '+(!edit||!teacher?'disabled':'')+' aria-pressed="'+mine+'" onclick="assignClass('+i+')"><b>'+esc(r[2])+' · '+esc(r[1])+'</b> · '+fmt(r[3])+' tiết<small>HKI · '+esc(r[4])+'</small><div>HKII · '+esc(p[i]||'Chưa phân')+'</div>'+(teacher&&edit?'<span>'+(mine?'✓ Đã chọn · Bỏ chọn':p[i]?'Chuyển lớp':'＋ Giao lớp')+'</span>':'')+'</button>'+(edit&&p[i]!==r[4]?'<button class="restore" onclick="assignClass('+i+',true)">Khôi phục HKI</button>':'')+'</div>'
  }).join('')+'</div>'
  if(!list.length)html+=b.length?'<p>Không có lớp phù hợp. <button onclick="resetFilters()">Xóa lọc môn và khối</button></p>':'<p>Tổ này không có nhiệm vụ trong mục này.</p>'
  }
- $('app').innerHTML=html+'</section></article><footer style="position:sticky;bottom:0"><small role="status" id="feedback">'+(dirty?'Có thay đổi chưa lưu':'Số tiết kế thừa từ dữ liệu HKI')+'</small><div class="push"></div><button onclick="review()">Kiểm tra</button>'+(offline?'<button class="primary" onclick="download()">Tải bản nháp HKII</button>':edit?'<button onclick="act(\'save\')">Lưu nháp</button><button class="primary" onclick="act(\'submit\')">Trình BGH</button>':d.bgh&&d.status==='sent'?'<button onclick="act(\'reopen\')">Trả lại tổ</button><button class="primary" onclick="act(\'approve\')">Duyệt và khóa</button>':'')+'</footer>'
+ $('app').innerHTML=html+'</section></article><footer style="position:sticky;bottom:0"><small role="status" id="feedback">'+(dirty?'Có thay đổi chưa lưu':'Số tiết kế thừa từ dữ liệu HKI')+'</small><div class="push"></div><button onclick="review()">Kiểm tra</button>'+(offline?'<button class="primary" onclick="download()">Tải bản nháp HKII</button>':edit?'<button onclick="act(\'save\')">Lưu nháp</button><button class="primary" onclick="act(\'submit\')">Trình BGH</button>':d.bgh&&d.status==='sent'&&d.rosterVersion===11?'<button onclick="act(\'reopen\')">Trả lại tổ</button><button class="primary" onclick="act(\'approve\')">Duyệt và khóa</button>':'')+'</footer>'
 }
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
 window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken'].includes(e.key)){dirty=false;location.reload()}})
 start()
 </script></html>
+
