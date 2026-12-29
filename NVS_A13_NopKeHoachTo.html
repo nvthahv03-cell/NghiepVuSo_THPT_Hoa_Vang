@@ -8,19 +8,20 @@
 <main class="main"><div class="eyebrow">A.1.3 · HỒ SƠ TỔ CHUYÊN MÔN</div><h1 id="title">Kế hoạch giáo dục</h1>
 <div id="demoBanner" class="demo" hidden>DỮ LIỆU MINH HỌA · Không kết nối và không ghi dữ liệu nhà trường.</div>
 <section class="panel"><div class="ribbon" id="ribbon">KẾ HOẠCH GIÁO DỤC TỔ CHUYÊN MÔN</div><div class="grid"><div class="field"><label for="year">Năm học</label><select id="year"><option value="2026-2027">2026–2027</option><option value="2027-2028">2027–2028</option><option value="2028-2029">2028–2029</option><option value="2029-2030">2029–2030</option><option value="2030-2031">2030–2031</option></select></div><div class="field"><label for="semester">Học kỳ</label><select id="semester"><option value="1">Học kỳ I</option><option value="2" selected>Học kỳ II</option></select></div></div><div class="toolbar"><button id="reload" type="button">Tải lại dữ liệu</button><button id="backOverview" hidden type="button">← Tổng hợp toàn trường</button><span id="role" class="muted push"></span></div><div id="status" class="notice" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div></section>
-<section id="editor" class="panel" hidden><div id="team" class="team"></div><div class="statusline" id="recordState"></div>
+<section id="editor" class="panel" hidden><div id="team" class="team"></div><div class="statusline" id="recordState"></div><div id="detailEmpty" class="notice" hidden>Tổ chuyên môn chưa nộp hồ sơ KHGD–PPCT cho học kỳ này. BGH có thể quay lại bảng tổng hợp để theo dõi các tổ khác.</div><div id="detailBody">
 <label for="link">Đường dẫn kế hoạch giáo dục tổ chuyên môn</label><input id="link" type="url" placeholder="https://drive.google.com/..." autocomplete="off"><p class="muted">Một đường dẫn cho toàn tổ; cấp quyền xem cho BGH, không cần công khai.</p><div id="approvedLink"></div>
 <div class="sectionhead"><h2>Bảng tổng hợp phân phối số tiết</h2><button id="copyHki" type="button" class="subtle" hidden>Kế thừa PPCT HKI</button></div>
-<div class="row-cards" id="rows"></div><div class="toolbar"><button id="add" type="button">＋ Thêm môn học / khối lớp</button></div><div class="notice">HKII = Cả năm − kế hoạch HKI. Số tiết thực dạy HKI theo dõi riêng, không làm giảm hay tăng kế hoạch HKII. Chọn từng lớp nếu PPCT khác nhau; số tiết trong các giai đoạn phải khớp kế hoạch học kỳ.</div>
+<div class="row-cards" id="rows"></div><div class="toolbar"><button id="add" type="button">＋ Thêm môn học / khối lớp</button><button id="seedHki" type="button" hidden>Khởi tạo môn, lớp từ PCCM HKI</button></div><div class="notice">HKII = Cả năm − kế hoạch HKI. Số tiết thực dạy HKI theo dõi riêng, không làm giảm hay tăng kế hoạch HKII. Chọn từng lớp nếu PPCT khác nhau; số tiết trong các giai đoạn phải khớp kế hoạch học kỳ.</div>
 <div id="missing" class="notice" hidden></div><div id="coverageWrap" hidden><label for="coverage">Giải trình chênh lệch phạm vi so với nguồn PCCM HKI</label><textarea id="coverage" rows="2" placeholder="Nêu lý do thay đổi môn hoặc lớp..."></textarea></div>
-<div id="recordNote" class="notice" hidden></div><div class="toolbar"><button id="save">Lưu nháp</button><button class="primary" id="submit">TTCM xác nhận và gửi BGH</button><button class="primary" id="approve">Phê duyệt</button><button class="danger" id="return">Trả lại</button><button id="amend">Điều chỉnh kế hoạch đã duyệt</button></div></section>
+<div id="recordNote" class="notice" hidden></div><div class="toolbar"><button id="save">Lưu nháp</button><button class="primary" id="submit">TTCM xác nhận và gửi BGH</button><button class="primary" id="approve">Phê duyệt</button><button class="danger" id="return">Trả lại</button><button id="amend">Điều chỉnh kế hoạch đã duyệt</button></div></div></section>
 <section id="overview" class="panel" hidden><div class="stats" id="stats"></div><h2>I. Theo dõi hồ sơ các tổ chuyên môn</h2><div class="scroll"><table class="admin-table"><thead><tr><th>Tổ chuyên môn</th><th>KHGD</th><th>PPCT</th><th>Phê duyệt</th><th>Thao tác</th></tr></thead><tbody id="teamRows"></tbody></table></div><h2 style="margin-top:22px">II. Tổng hợp số tiết theo khối</h2><p class="muted">Chỉ tổng hợp phiên bản đã phê duyệt. Ô dữ liệu thể hiện số tiết/kỳ theo từng lớp; nếu khác nhau sẽ hiển thị từng nhóm lớp.</p><div class="scroll"><table><thead><tr><th>Môn học</th><th>Khối 10</th><th>Khối 11</th><th>Khối 12</th></tr></thead><tbody id="summaryRows"></tbody></table></div><div id="unmapped" class="notice" hidden></div><div class="toolbar"><button id="export" class="primary" type="button">Tải dữ liệu PPCT đã duyệt (JSON)</button></div></section>
-<div class="footer">HVA-EDOS · A.1.3 KHGD–PPCT · R1</div></main>
+<div class="footer">HVA-EDOS · A.1.3 KHGD–PPCT · R1.1</div></main>
 <dialog id="prompt"><header id="promptTitle"></header><section><label for="reason">Lý do</label><textarea id="reason" rows="3" maxlength="1000"></textarea><div class="toolbar"><button id="cancelPrompt" type="button">Hủy</button><button id="okPrompt" class="primary" type="button">Xác nhận</button></div></section></dialog>
 <script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
-const VER='A13_KHGD_PPCT_R1', $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), demo=qs.get('demo')==='1', adminMode=qs.get('view')==='qt';
+const VER='A13_KHGD_PPCT_R1', $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), demo=qs.get('demo')==='1';
+let adminMode=qs.get('view')==='qt';
 let session=null,model=null,working=[],overview=null,dirty=false,busy=false,sequence=0,teamDetail='',promptResolve=null,scopeScope='',demoHistory={};
 const states={draft:'Bản nháp',submitted:'Chờ BGH duyệt',approved:'Đã phê duyệt',returned:'Yêu cầu điều chỉnh'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,8 +65,16 @@ async function load(team=''){
  try{
   if(demo){$('demoBanner').hidden=false;session='demo'}
   else{session=auth();if(!session)throw Error('Vui lòng đăng nhập EDOS bằng tài khoản NTCM, TTCM hoặc BGH.')}
-  const result=await api(adminMode&&!team?'overview':'read',team?{team}:{});
+  let result=await api(adminMode&&!team?'overview':'read',team?{team}:{});
   if(seq!==sequence)return;
+  // BGH mở A.1.3 từ Nghiệp vụ hoặc Quản trị đều vào tổng hợp, không chọn tổ mặc định.
+  // Vai trò xác thực do Backend trả về, không suy đoán từ tên hoặc dữ liệu trên thiết bị.
+  if(!team&&!adminMode&&result.role==='BGH'){
+   adminMode=true;
+   result=await api('overview');
+   if(seq!==sequence)return;
+  }
+  $('back').href=adminMode?'./QuanTri.html':'./NghiepVu.html#space=GV';
   dirty=false;scopeScope=$('year').value+'|'+$('semester').value;
   if(adminMode&&!team){if(result.role!=='BGH')throw Error('Chỉ BGH được xem Quản trị toàn trường.');overview=result;model=null;teamDetail='';setMode('overview');renderOverview();$('role').textContent='Ban giám hiệu';}
   else{model=result;teamDetail=result.team;working=clone(result.record?.data?.rows||(demo&&!adminMode?[demoSeed]:[]));$('link').value=result.record?.data?.link||'';$('coverage').value=['save','submit'].includes(result.record?.event?.op)?result.record.event.note||'':'';setMode('editor');renderEditor();$('role').textContent=result.role;}
@@ -74,6 +83,18 @@ async function load(team=''){
  finally{if(seq===sequence){setupBusy(false);if(model)renderEditor()}}
 }
 function classesFor(grade){return (model?.classes||[]).filter(c=>c.startsWith(grade+'/'))}
+function sourceRows(){
+  return (model?.subjects||[]).flatMap(s=>[10,11,12].flatMap(g=>{
+   const classes=s.sourceClasses.filter(c=>c.startsWith(g+'/'));
+   return classes.length?[{subjectKey:s.key,subject:s.label,grade:g,classes,annual:null,hki:null,actualHki:null,hkii:null,phases:[{from:1,to:null,weekly:null}],note:''}]:[];
+  }));
+}
+function seedFromHki(){
+ if(!canEdit()||working.length)return;
+ const rows=sourceRows();if(!rows.length)return;
+ working=rows;dirty=true;renderEditor();
+ status('Đã lấy danh mục môn/lớp từ PCCM HKI. Nhập số tiết theo KHGD, PPCT được duyệt; chưa tự điền định mức.','');
+}
 function newRow(){const s=model.subjects[0];if(!s)return;const g=10;const classes=s.sourceClasses.filter(c=>c.startsWith(g+'/'));working.push({subjectKey:s.key,subject:s.label,grade:g,classes:classes.length?classes:[],annual:null,hki:null,actualHki:null,hkii:null,phases:[{from:1,to:null,weekly:null}],note:''});dirty=true;renderEditor()}
 function target(r){return r.annual!==null&&r.hki!==null&&Number.isInteger(r.annual)&&Number.isInteger(r.hki)&&r.annual>=r.hki&&r.hki>=0?($('semester').value==='1'?r.hki:r.annual-r.hki):null}
 function phaseTotal(r){return r.phases.reduce((n,p)=>n+(Number.isInteger(p.from)&&Number.isInteger(p.to)&&Number.isInteger(p.weekly)&&p.to>=p.from&&p.weekly>0?(p.to-p.from+1)*p.weekly:0),0)}
@@ -88,10 +109,12 @@ function safeLink(s){try{const u=new URL(s);return u.protocol==='https:'&&['driv
 function renderEditor(){
  if(!model)return;
  const edit=canEdit(),record=model.record,role=model.role,state=record?.state||'draft';
- $('team').textContent=model.team;$('recordState').innerHTML='<span class="pill '+esc(state)+'">'+esc(states[state]||state)+'</span> <span class="muted">Phiên bản '+(record?.rev||0)+'</span>'+(model.approved&&model.approved.rev!==record?.rev?'<span class="pill approved">Đang áp dụng bản đã duyệt v'+model.approved.rev+'</span>':'');
+ const emptyAdmin=role==='BGH'&&!record;
+ $('detailEmpty').hidden=!emptyAdmin;$('detailBody').hidden=emptyAdmin;
+ $('team').textContent=model.team;$('recordState').innerHTML=emptyAdmin?'<span class="pill">Chưa nộp hồ sơ</span>':'<span class="pill '+esc(state)+'">'+esc(states[state]||state)+'</span> <span class="muted">Phiên bản '+(record?.rev||0)+'</span>'+(model.approved&&model.approved.rev!==record?.rev?'<span class="pill approved">Đang áp dụng bản đã duyệt v'+model.approved.rev+'</span>':'');
  $('link').disabled=!edit;$('coverage').disabled=!edit;
  $('rows').innerHTML=working.map((r,i)=>rowMarkup(r,i,edit)).join('')||'<p class="muted">Chưa có dòng PPCT. '+(edit?'Bấm Thêm môn học / khối lớp để nhập.':'')+'</p>';
- $('add').hidden=!edit;$('add').disabled=!model.subjects.length;$('save').hidden=!edit;$('submit').hidden=!edit||role!=='TTCM';$('copyHki').hidden=!edit||!model.previous;
+ $('add').hidden=!edit;$('add').disabled=!model.subjects.length;$('seedHki').hidden=!edit||working.length>0||!sourceRows().length;$('save').hidden=!edit;$('submit').hidden=!edit||role!=='TTCM';$('copyHki').hidden=!edit||!model.previous;
  $('approve').hidden=role!=='BGH'||state!=='submitted';$('return').hidden=$('approve').hidden;$('amend').hidden=role!=='TTCM'||state!=='approved';
  $('recordNote').hidden=!record?.event?.note;$('recordNote').textContent=record?.event?.note||'';
  const l=safeLink(record?.data?.link||'');$('approvedLink').replaceChildren();if(l){const a=document.createElement('a');a.href=l;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Mở hồ sơ KHGD đã nộp';$('approvedLink').append(a)}
@@ -147,7 +170,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('year').onchange=$('semester').onchange=()=>{if(!confirmDiscard()){const [y,s]=scopeScope.split('|');$('year').value=y;$('semester').value=s;return}load(adminMode&&teamDetail?teamDetail:'')};
  $('reload').onclick=()=>{if(confirmDiscard())load(adminMode&&teamDetail?teamDetail:'')};$('backOverview').onclick=()=>{if(confirmDiscard())load()};
  $('link').oninput=$('coverage').oninput=()=>{dirty=true};
- $('add').onclick=newRow;
+ $('add').onclick=newRow;$('seedHki').onclick=seedFromHki;
  $('rows').oninput=e=>{if(!canEdit())return;const el=e.target,i=Number(el.dataset.i),r=working[i];if(!r)return;if(el.dataset.phase){const p=r.phases[Number(el.dataset.j)];p[el.dataset.phase]=toNum(el.value);if(el.dataset.phase==='weekly'&&p.to===null&&r.phases.length===1&&Number.isInteger(p.weekly)&&p.weekly>0&&Number.isInteger(target(r))&&target(r)>0&&target(r)%p.weekly===0&&target(r)/p.weekly<=30){p.from=p.from||1;const end=p.from+target(r)/p.weekly-1;if(end<=30){p.to=end;const input=$('rows').querySelector('[data-i="'+i+'"][data-j="'+el.dataset.j+'"][data-phase="to"]');if(input)input.value=end}}localChange();return}
  if(['annual','hki','actualHki'].includes(el.dataset.field)){r[el.dataset.field]=toNum(el.value);localChange()}else if(el.dataset.field==='note'){r.note=el.value;dirty=true}
  };
