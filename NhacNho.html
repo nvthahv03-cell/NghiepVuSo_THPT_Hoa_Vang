@@ -221,6 +221,7 @@ input,select,textarea{padding:9px 10px;border-radius:8px;min-width:0}.search-wra
 </header>
 <div class="shell">
 <div class="cv-title"><h1>THEO DÕI CÔNG VỤ</h1><div class="cv-user" id="headUser" aria-live="polite"><span class="head-user-dot" aria-hidden="true"></span><span id="headUserText">Đang xác thực người truy cập…</span></div></div>
+<section id="bdRemindPanel" style="margin:10px 0;padding:12px;background:#edf6ff;border:1px solid #bfd8f1;border-radius:12px"><h2 style="font-size:17px;margin:0 0 8px;color:#14528b">Bình dân học vụ số</h2><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a href="./NVS_BinhDanHocVuSo.html" class="btn outline">Quản lý BD</a><button class="btn primary" data-load type="button">Tải nhiệm vụ chưa hoàn thành</button><select aria-label="Khóa học BD"><option value="">Chọn khóa</option></select></div><p data-status role="status" style="margin:8px 0">Chỉ BGH được xem danh sách và tạo nhắc nhở.</p><div data-list style="max-height:240px;overflow:auto"></div><button type="button" class="btn outline" data-draft>Chuyển dự thảo nhắc nhở</button></section>
 <div class="layout">
 <section class="panel">
 <div class="workflow-steps" aria-label="Quy trình"><span><b>1</b> Chọn người nhận</span><span><b>2</b> Chọn mẫu</span><span><b>3</b> Chuyển phát hành</span></div>
@@ -794,4 +795,5 @@ selectMode(new URLSearchParams(location.search).has('qt55PublishId')?'other':'qu
 </script><script defer src="./HVA_VoiceSearch.js"></script>
 <script defer src="./HVA_DirectReceipt.js?v=20261214-receipt-simple"></script>
 <script defer src="./HVA_EDOS_Header_Connectivity.js?v=20261125-1"></script>
+<script defer src="./HVA_BD_Remind.js?v=20261229r1"></script>
 </body></html>

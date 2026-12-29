@@ -1,0 +1,6 @@
+    // BD R1 | Bình dân học vụ số – POST sau QT41/QT42.
+    if (action === "bdHocVuSoR1") {
+      if (typeof bdHocVuSoR1_ !== "function") return hvaJSON_({module:action,ok:false,success:false,message:"Chưa cài BD_HOC_VU_SO.gs."});
+      return bdHocVuSoR1_(payload);
+    }
+

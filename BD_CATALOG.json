@@ -1,0 +1,189 @@
+[
+  {
+    "id": "BD01",
+    "title": "Khóa II · CBQL, GV, NV, NLĐ",
+    "group": "STAFF",
+    "ref": "6948/SGDĐT-QLCL (10/12/2026)",
+    "deadline": "2026-12-29",
+    "reportDeadline": "2027-01-09",
+    "reportUrl": "https://byvn.net/TVkV",
+    "active": true,
+    "rev": 1,
+    "topics": [
+      {
+        "id": "CBCC_CD1",
+        "title": "Tiếp cận và khơi thông nguồn lực triển khai thành công Nghị quyết 57-NQ/TW của Bộ Chính trị"
+      },
+      {
+        "id": "CBCC_CD2",
+        "title": "Ứng dụng khoa học, công nghệ và đổi mới sáng tạo trong công tác quản lý nhà nước kỷ nguyên mới"
+      },
+      {
+        "id": "CBCC_CD3",
+        "title": "Hoạch định chiến lược chuyển đổi số trong quản lý nhà nước và cung ứng dịch vụ công"
+      },
+      {
+        "id": "CBCC_CD4",
+        "title": "Triển khai kế hoạch chuyển đổi số trong cơ quan nhà nước"
+      },
+      {
+        "id": "CBCC_CD5",
+        "title": "Hướng dẫn khai thác, phân tích, bảo vệ dữ liệu nâng cao chất lượng công tác thực thi công vụ"
+      },
+      {
+        "id": "CBCC_CD6",
+        "title": "Nền tảng CSDL chuyên ngành"
+      },
+      {
+        "id": "CBCC_CD7",
+        "title": "Ứng dụng trí tuệ nhân tạo (AI) trong hoạt động công vụ"
+      },
+      {
+        "id": "CBCC_CD8",
+        "title": "Blockchain - Nền tảng của sự minh bạch và phi tập trung"
+      }
+    ]
+  },
+  {
+    "id": "BD02",
+    "title": "Khóa II · Học sinh",
+    "group": "STUDENT",
+    "ref": "6948/SGDĐT-QLCL (10/12/2026)",
+    "deadline": "2027-02-04",
+    "reportDeadline": "2027-02-09",
+    "reportUrl": "https://byvn.net/sVOi",
+    "active": true,
+    "rev": 1,
+    "topics": [
+      {
+        "id": "HSSV_CD1",
+        "title": "AI cơ bản dành cho học sinh, sinh viên"
+      },
+      {
+        "id": "HSSV_CD2",
+        "title": "An toàn, bảo mật thông tin trên không gian mạng; kỹ năng xử lý tình huống, báo cáo sự cố và nhận diện hành vi vi phạm pháp luật trên môi trường mạng"
+      },
+      {
+        "id": "HSSV_CD3",
+        "title": "Hướng dẫn sử dụng dịch vụ, nền tảng số phục vụ chuyển đổi số"
+      }
+    ]
+  },
+  {
+    "id": "BD03",
+    "title": "Bồi dưỡng kiến thức, kỹ năng số · Tập 1",
+    "group": "STAFF",
+    "ref": "7405/SGDĐT-QLCL (28/12/2026)",
+    "deadline": "",
+    "reportDeadline": "2027-03-24",
+    "reportUrl": "https://byvn.net/T6ZY",
+    "active": true,
+    "rev": 1,
+    "topics": [
+      {
+        "id": "CBCC_QH_T1_CD1",
+        "title": "Kiến thức, kỹ năng cơ bản về chuyển đổi số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD2",
+        "title": "Kiến thức công nghệ số cơ bản"
+      },
+      {
+        "id": "CBCC_QH_T1_CD3",
+        "title": "Kiến thức, kỹ năng số về AI"
+      },
+      {
+        "id": "CBCC_QH_T1_CD4",
+        "title": "Sử dụng thiết bị số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD5",
+        "title": "Các phần mềm, ứng dụng phổ biến"
+      },
+      {
+        "id": "CBCC_QH_T1_CD6",
+        "title": "Kỹ năng tìm kiếm, kiểm chứng và quản lý thông tin số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD7",
+        "title": "Kiểm chứng và xác thực dữ liệu, thông tin và nội dung số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD8",
+        "title": "Quản lý dữ liệu, thông tin và nội dung số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD9",
+        "title": "Tương tác thông qua công nghệ số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD10",
+        "title": "Chia sẻ thông tin, nội dung số thông qua công nghệ số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD11",
+        "title": "Thực thi quyền và nghĩa vụ của công dân trên không gian số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD12",
+        "title": "Hợp tác thông qua sử dụng công nghệ số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD13",
+        "title": "Thực hiện Quy tắc ứng xử trên không gian mạng"
+      },
+      {
+        "id": "CBCC_QH_T1_CD14",
+        "title": "Quản lý danh tính số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD15",
+        "title": "Kết hợp và tái tạo nội dung số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD16",
+        "title": "Kỹ năng tích hợp và sáng tạo nội dung số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD17",
+        "title": "Tuân thủ quy định về bản quyền, giấy phép"
+      },
+      {
+        "id": "CBCC_QH_T1_CD18",
+        "title": "Lập trình cơ bản"
+      },
+      {
+        "id": "CBCC_QH_T1_CD19",
+        "title": "Bảo vệ thiết bị cá nhân"
+      },
+      {
+        "id": "CBCC_QH_T1_CD20",
+        "title": "Bảo vệ dữ liệu cá nhân và quyền riêng tư"
+      },
+      {
+        "id": "CBCC_QH_T1_CD21",
+        "title": "Bảo vệ sức khỏe thể chất, tinh thần khi sử dụng công nghệ số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD22",
+        "title": "Bảo vệ môi trường trong chuyển đổi số xanh"
+      },
+      {
+        "id": "CBCC_QH_T1_CD23",
+        "title": "Giải quyết các vấn đề kỹ thuật"
+      },
+      {
+        "id": "CBCC_QH_T1_CD24",
+        "title": "Xác định nhu cầu, lựa chọn giải pháp công nghệ"
+      },
+      {
+        "id": "CBCC_QH_T1_CD25",
+        "title": "Sử dụng sáng tạo công nghệ số"
+      },
+      {
+        "id": "CBCC_QH_T1_CD26",
+        "title": "Xác định khoảng cách về năng lực số"
+      }
+    ]
+  }
+]

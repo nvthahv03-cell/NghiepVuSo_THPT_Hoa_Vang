@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path');
+const root=path.join(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8');
+const idx=read('index.html'),page=read('NVS_BinhDanHocVuSo.html'),remind=read('NhacNho.html'),catalog=JSON.parse(read('BD_CATALOG.json'));
+let n=0;function t(name,f){f();n++;console.log('PASS',name)}
+t('home retains all four original pillars, inserts one BD gate, correct link',()=>{['nvsAdminGate','nvsWorkGate','nvsLearningGate','nvsDocumentGate','hvaBDGate'].forEach(k=>assert.equal((idx.match(new RegExp('id="'+k+'"','g'))||[]).length,1));assert.match(idx,/id="hvaBDGate" href="\.\/NVS_BinhDanHocVuSo\.html"/);assert.match(idx,/HVA_BD_Home\.css/);assert.match(idx,/HVA_BD_Home\.js/)});
+t('public catalog 37 unique codes, official URL and three report deadlines',()=>{assert.equal(catalog.flatMap(x=>x.topics).length,37);assert.equal(new Set(catalog.flatMap(x=>x.topics).map(t=>t.id)).size,37);assert.deepEqual(catalog.map(c=>c.reportDeadline),['2027-01-09','2027-02-09','2027-03-24']);assert.match(page,/https:\/\/danang\.binhdanhocvuso\.gov\.vn/)});
+t('module uses authenticated API, no local result storage or mock success',()=>{assert.match(page,/HVAPersonnel\.ensureAuth\(\)/);assert.match(page,/x\.module!=='bdHocVuSoR1'/);assert.match(page,/await api\('update'/);assert.doesNotMatch(page,/localStorage\.setItem/);assert.match(page,/state\.actor\.bgh|a\.bgh/)});
+t('reminder drafts only, no automatic send',()=>{assert.match(remind,/id="bdRemindPanel"/);const src=read('HVA_BD_Remind.js');assert.match(src,/p\.declared<p\.total/);assert.match(src,/TTDHS_CURRENT_DOC/);assert.match(src,/TTPhatHanh\.html/);assert.doesNotMatch(src,/action:'sendReminder'/)});
+t('responsive banner scoped styles, accessible link and hidden feature flag',()=>{const css=read('HVA_BD_Home.css');assert.match(css,/@media\(max-width:420px\)/);assert.match(css,/#hvaBDGate\[hidden\]/);assert.match(css,/grid-template-columns:minmax\(0,1fr\) auto/);assert.match(page,/@media\(max-width:640px\)/)});
+t('frontend scripts compile',()=>{[read('HVA_BD_Home.js'),read('HVA_BD_Remind.js'),...Array.from(page.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1])].forEach(s=>new vm.Script(s))});
+console.log(n+' frontend static/contract checks passed');
