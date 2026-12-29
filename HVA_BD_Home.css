@@ -1,4 +1,4 @@
-/* EDOS Home R7: center BDHVS between the four original gates. No role or data changes. */
+/* EDOS Home R8: gold ellipse around BDHVS between the four original gates. No role or data changes. */
 /* Keep a semantic section heading for assistive technology, without taking up space. */
 html body main.shell .nvs-chooser .hva-bd-sr-title {
   position:absolute!important;width:1px!important;height:1px!important;
@@ -18,12 +18,12 @@ html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate {
   box-sizing:border-box!important;grid-column:1/-1;justify-self:center;align-self:center;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   gap:10px!important;min-width:0;max-width:100%;min-height:48px!important;
-  padding:8px 12px!important;border:1px solid transparent!important;
-  border-radius:9px!important;background:transparent!important;
-  color:#fed48c!important;box-shadow:none!important;
+  padding:8px 22px!important;border:1px solid rgba(254,212,140,.86)!important;
+  border-radius:50%!important;background:transparent!important;
+  color:#fed48c!important;box-shadow:0 0 7px rgba(254,212,140,.20)!important;
   text-decoration:none!important;font:700 clamp(11px,2.8vw,14px)/1.16 Inter,"Segoe UI",Arial,sans-serif!important;
   letter-spacing:.025em!important;touch-action:manipulation;
-  transition:color .15s ease;
+  transition:color .15s ease,border-color .15s ease,box-shadow .15s ease;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate[hidden] {
   display:none!important;
@@ -43,7 +43,8 @@ html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate .hva-bd-center-lab
   font:inherit!important;text-shadow:none!important;text-align:left!important;white-space:nowrap!important;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate:hover {
-  background:transparent!important;border-color:transparent!important;color:#fff0c7!important;
+  background:transparent!important;border-color:#fff0c7!important;color:#fff0c7!important;
+  box-shadow:0 0 10px rgba(254,212,140,.32)!important;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate:focus-visible {
   outline:2px solid #fed48c;outline-offset:3px;
@@ -57,12 +58,12 @@ html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate:focus-visible {
   }
   html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate {
     grid-column:auto!important;min-height:52px!important;
-    padding:9px 12px!important;font-size:clamp(11px,1vw,14px)!important;
+    padding:9px 22px!important;font-size:clamp(11px,1vw,14px)!important;
   }
 }
 @media(max-width:340px) {
   html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate {
-    gap:7px!important;font-size:11px!important;padding:7px 10px!important;
+    gap:7px!important;font-size:11px!important;padding:7px 19px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
