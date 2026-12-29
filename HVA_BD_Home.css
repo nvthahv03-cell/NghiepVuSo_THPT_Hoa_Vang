@@ -1,17 +1,31 @@
-/* BD visual refinement R2 — no change to access, background or EDOS gates. */
+/* BD visual refinement R3 — refined portal identity; no change to access, background or EDOS gates. */
 html body .nvs-chooser .nvs-choose-heading {
   display:flex!important;align-items:center;justify-content:space-between;
   gap:clamp(8px,1.5vw,22px);text-align:left!important;
   padding-top:0!important;padding-bottom:7px!important;
 }
-html body .nvs-chooser .nvs-choose-heading .hva-bd-title {flex:1 1 auto;min-width:0}
+html body .nvs-chooser .nvs-choose-heading .hva-bd-title {
+  position:relative;flex:1 1 auto;min-width:0;padding-left:14px;box-sizing:border-box;
+}
+html body .nvs-chooser .nvs-choose-heading .hva-bd-title::before {
+  content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:4px;
+  background:linear-gradient(180deg,#ffe6ae,#cfa14f);box-shadow:0 0 7px #e4bf6544;
+}
 html body .nvs-chooser .nvs-choose-heading h2 {
-  text-align:left!important;font-size:clamp(15px,2.1vw,24px)!important;
-  line-height:1.14!important;letter-spacing:.025em!important;margin:0 0 3px!important;
+  text-align:left!important;font-size:clamp(19px,2.2vw,29px)!important;
+  color:#f6faff!important;font-weight:850!important;line-height:1.1!important;
+  letter-spacing:.014em!important;margin:0 0 4px!important;
+  text-shadow:0 2px 5px #00194266!important;
+}
+html body .nvs-chooser .nvs-choose-heading .hva-bd-title-accent {
+  color:#ffdda0;text-shadow:0 1px 5px #10264f88;font-weight:900;
+
 }
 html body .nvs-chooser .nvs-choose-heading .hva-school-under-portal {
-  text-align:left!important;font-size:clamp(10px,1.5vw,16px)!important;
-  line-height:1.2!important;letter-spacing:.045em!important;margin:0!important;
+  text-align:left!important;font-size:clamp(10px,1.3vw,14px)!important;
+  color:#e7f0ff!important;font-weight:650!important;
+  line-height:1.18!important;letter-spacing:.095em!important;margin:0!important;
+  text-shadow:0 1px 4px #00194280!important;
 }
 html body .nvs-chooser #hvaBDGate {
   box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
@@ -40,8 +54,10 @@ html body .nvs-chooser #hvaBDGate:hover {
 html body .nvs-chooser #hvaBDGate:focus-visible {outline:2px solid #fff2d1;outline-offset:3px}
 @media(max-width:600px){
   html body .nvs-chooser .nvs-choose-heading {gap:6px;padding-bottom:2px!important}
-  html body .nvs-chooser .nvs-choose-heading h2 {font-size:clamp(13px,3.35vw,18px)!important;letter-spacing:.006em!important}
-  html body .nvs-chooser .nvs-choose-heading .hva-school-under-portal {font-size:clamp(9px,2.55vw,12px)!important;letter-spacing:.015em!important}
+  html body .nvs-chooser .nvs-choose-heading .hva-bd-title {padding-left:7px}
+  html body .nvs-chooser .nvs-choose-heading .hva-bd-title::before {width:2px}
+  html body .nvs-chooser .nvs-choose-heading h2 {font-size:clamp(13px,3.65vw,20px)!important;line-height:1.13!important;margin-bottom:3px!important;letter-spacing:0!important}
+  html body .nvs-chooser .nvs-choose-heading .hva-school-under-portal {font-size:clamp(9px,2.6vw,12px)!important;letter-spacing:.045em!important}
   html body .nvs-chooser #hvaBDGate {gap:5px;padding:3px 7px 3px 4px;max-width:46%;height:40px;min-height:40px;position:relative;font-size:clamp(10px,2.6vw,12px);letter-spacing:0}
   html body .nvs-chooser #hvaBDGate .hva-bd-emblem {width:29px;height:29px;flex-basis:29px}
   html body .nvs-chooser #hvaBDGate .hva-bd-emblem .bi {font-size:18px}
