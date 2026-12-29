@@ -2,7 +2,7 @@
 html body .nvs-chooser .nvs-choose-heading {
   display:flex!important;align-items:center;justify-content:space-between;
   gap:clamp(8px,1.5vw,22px);text-align:left!important;
-  padding-top:0!important;padding-bottom:7px!important;
+  padding-top:0!important;padding-bottom:3px!important;
 }
 html body .nvs-chooser .nvs-choose-heading .hva-bd-title {
   position:relative;flex:1 1 auto;min-width:0;padding-left:14px;box-sizing:border-box;
