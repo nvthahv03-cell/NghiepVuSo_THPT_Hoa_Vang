@@ -59,6 +59,42 @@ body>header.edos-standard{background:linear-gradient(105deg,#064581,#0799bf);pos
  .ppct-row{padding:12px 0}.row-tools{margin-top:6px}.ppct-details-grid{grid-template-columns:1fr}.form-actions{flex-wrap:wrap}.form-actions button{min-width:130px}
  .grid{gap:8px}.grid select{padding:6px 8px}.row-details{padding:8px}.phase-row{grid-template-columns:1fr 1fr 1fr auto;gap:4px}.phase-row button{padding:5px 8px}
 }
+
+/* R1.3: a single compact numeric register. Nothing below a normal row. */
+.ppct-table{margin:12px 0;overflow-x:auto}
+.ppct-head,.ppct-main{grid-template-columns:minmax(110px,1.65fr) minmax(50px,.55fr) minmax(66px,1fr) minmax(66px,1fr) minmax(50px,.65fr) minmax(75px,1fr);gap:10px}
+.ppct-head{text-align:center;line-height:1.3;color:#304b66;padding:8px 0;background:#f1f6fc;border:0;border-bottom:1px solid #dce6f1}
+.ppct-head>span:first-child{text-align:left;padding-left:10px}
+.ppct-row{padding:5px 0;border-bottom:1px solid #e5eaf0}
+.ppct-main .cell{display:grid;align-items:center;justify-items:center;text-align:center}
+.ppct-main .cell:first-child{justify-items:start;text-align:left;padding-left:10px}
+.ppct-main .cell-label{display:none}
+.ppct-value{font-size:14px;font-weight:650;color:var(--ink);padding:3px 0;line-height:1.25;overflow-wrap:anywhere}
+.ppct-main input,.ppct-main select{border-radius:7px;height:34px;min-height:34px;font-size:14px;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums;max-width:120px}
+.ppct-main input::-webkit-outer-spin-button,.ppct-main input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ppct-main .result{height:34px}
+.ppct-main .cell:first-child select{max-width:none;text-align:left;background:#f8fafc;border-color:#dde5ed}
+.ppct-main .cell:nth-child(2) select{background:#f8fafc;border-color:#dde5ed}
+.ppct-main .cell:nth-child(2) select{max-width:70px}
+.ppct-row .exception-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:3px 4px 2px;font-size:12px}
+.exception-tools button{font:600 11px/1.25 "Segoe UI",Arial,sans-serif;padding:3px 6px;min-height:23px;background:transparent;border:0}
+.ppct-scope{display:block;color:var(--muted);font-size:10px;margin-top:1px;font-weight:400}
+.ppct-table .row-details{margin:4px 0}
+#add{margin:10px 0 0;min-height:38px;font-size:13px}
+@media(max-width:650px){
+ .ppct-head,.ppct-main{display:grid;grid-template-columns:minmax(65px,1.5fr) 29px minmax(42px,1fr) minmax(42px,1fr) 34px minmax(50px,1.12fr);gap:4px;min-width:290px;align-items:center}
+ .ppct-head{font-size:10px;padding:6px 0}
+ .ppct-head>span:first-child,.ppct-main .cell:first-child{padding-left:3px}
+ .ppct-main .cell-label{display:none}
+ .ppct-main .cell.calc{justify-items:center}
+ .ppct-main input,.ppct-main select{font-size:16px;padding:3px 2px;min-height:34px;height:34px;border-radius:5px}
+ .ppct-main .cell:first-child select{font-size:12px}
+ .ppct-value{font-size:12px;line-height:1.2}
+ .ppct-main .result{font-size:14px;padding:0;min-width:0}
+ .ppct-row{padding:6px 0}
+ .ppct-row .exception-tools{flex-wrap:wrap;justify-content:flex-end;font-size:11px}
+ .ppct-scope{font-size:9px}
+}
 </style><script defer src="./HVA_Personnel.js?v=20261120-backend-v5"></script><script defer src="./HVA_EDOS_Identity_Bar.js"></script></head>
 <body><header class="edos-standard"><div class="head"><nav class="nav"><a id="back" href="./NghiepVu.html#space=GV" aria-label="Quay lại" title="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a href="./index.html" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg></a></nav><div class="brand"><span class="wordmark">HVA-<b>EDOS</b></span><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC – TRƯỜNG THPT HÒA VANG</small></div><span class="net" id="network">Trực tuyến</span></div></header>
 <main class="main"><div class="eyebrow" id="contextLabel">A.1.3 · HỒ SƠ TỔ CHUYÊN MÔN</div><h1 id="title">Kế hoạch giáo dục</h1>
@@ -73,7 +109,7 @@ body>header.edos-standard{background:linear-gradient(105deg,#064581,#0799bf);pos
 <div class="sectionhead"><h2 style="margin:0">Bảng tổng hợp phân phối số tiết</h2><button id="copyHki" type="button" class="subtle" hidden>Dùng lại PPCT HKI</button></div>
 <div class="ppct-table" id="ppctTable"><div class="ppct-head"><span>Môn</span><span>Khối</span><span>Cả năm</span><span>HKI</span><span>HKII</span><span id="weeklyHead">Tiết/tuần HKII</span></div><div id="rows"></div></div>
 <button id="add" type="button">＋ Thêm môn học / khối lớp</button>
-<p class="form-hint">Hệ thống tự tính số tiết còn lại trong HKII. Người nhập xác định số tiết/tuần phù hợp với PPCT thực tế.</p>
+<p class="form-hint">Nhập số tiết cả năm, HKI và tiết/tuần. HKII được tự tính.</p>
 <details id="coverageWrap" hidden><summary id="missing"></summary><label for="coverage" class="muted">Giải trình thay đổi môn/lớp so với HKI</label><textarea id="coverage" rows="2" placeholder="Nêu lý do thay đổi môn hoặc lớp..."></textarea></details>
 <div id="recordNote" class="notice" hidden></div>
 <div class="form-actions"><button id="save">Lưu nháp</button><button class="primary" id="submit">Gửi BGH phê duyệt</button><button class="primary" id="approve">Phê duyệt</button><button class="danger" id="return">Trả lại</button><button id="amend">Điều chỉnh kế hoạch đã duyệt</button></div>
@@ -82,7 +118,7 @@ body>header.edos-standard{background:linear-gradient(105deg,#064581,#0799bf);pos
 <div class="toolbar" style="margin-top:12px"><button id="reload" type="button">Tải lại dữ liệu</button><button id="backOverview" hidden type="button">← Tổng hợp toàn trường</button><span id="role" class="muted push"></span></div>
 <div id="status" class="notice" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div></section>
 <section id="overview" class="panel" hidden><div class="stats" id="stats"></div><h2>I. Theo dõi hồ sơ các tổ chuyên môn</h2><div class="scroll"><table class="admin-table"><thead><tr><th>Tổ chuyên môn</th><th>KHGD</th><th>PPCT</th><th>Phê duyệt</th><th>Thao tác</th></tr></thead><tbody id="teamRows"></tbody></table></div><h2 style="margin-top:22px">II. Tổng hợp số tiết theo khối</h2><p class="muted">Chỉ tổng hợp phiên bản đã phê duyệt. Ô dữ liệu thể hiện số tiết/kỳ theo từng lớp; nếu khác nhau sẽ hiển thị từng nhóm lớp.</p><div class="scroll"><table><thead><tr><th>Môn học</th><th>Khối 10</th><th>Khối 11</th><th>Khối 12</th></tr></thead><tbody id="summaryRows"></tbody></table></div><div id="unmapped" class="notice" hidden></div><div class="toolbar"><button id="export" class="primary" type="button">Tải dữ liệu PPCT đã duyệt (JSON)</button></div></section>
-<div class="footer">HVA-EDOS · A.1.3 KHGD–PPCT · R1.2</div></main>
+<div class="footer">HVA-EDOS · A.1.3 KHGD–PPCT · R1.3</div></main>
 <dialog id="prompt"><header id="promptTitle"></header><section><label for="reason">Lý do</label><textarea id="reason" rows="3" maxlength="1000"></textarea><div class="toolbar"><button id="cancelPrompt" type="button">Hủy</button><button id="okPrompt" class="primary" type="button">Xác nhận</button></div></section></dialog>
 <script>
 'use strict';
@@ -176,7 +212,7 @@ function newRow(){
  const used=new Set(working.flatMap(r=>r.classes.map(c=>r.subjectKey+'|'+c)));
  const next=sourceRows().map(r=>({...r,classes:r.classes.filter(c=>!used.has(r.subjectKey+'|'+c))})).find(r=>r.classes.length);
  const first=model.subjects[0];if(!first)return;
- working.push(next||{subjectKey:first.key,subject:first.label,grade:10,classes:[],annual:null,hki:null,actualHki:null,hkii:null,phases:[],note:''});
+ working.push({...next||{subjectKey:first.key,subject:first.label,grade:10,classes:[],annual:null,hki:null,actualHki:null,hkii:null,phases:[],note:''},_manual:true});
  dirty=true;renderEditor();
 }
 function target(r){return r.annual!==null&&r.hki!==null&&Number.isInteger(r.annual)&&Number.isInteger(r.hki)&&r.annual>=r.hki&&r.hki>=0?($('semester').value==='1'?r.hki:r.annual-r.hki):null}
@@ -202,18 +238,30 @@ function syncSimpleTotal(r){
  // Existing detailed intervals are retained until the user explicitly edits them.
  const rate=simpleWeekly(r);if(rate!==null&&r.phases.length===1&&r.phases[0].from===1)applyWeekly(r,rate);
 }
+function scopeDiffers(r){
+ const source=model?.subjects.find(s=>s.key===r.subjectKey)?.sourceClasses.filter(c=>c.startsWith(r.grade+'/'))||[];
+ return source.length!==r.classes.length||source.some(c=>!r.classes.includes(c));
+}
+function needsException(r,i){
+ const t=target(r),p=phaseTotal(r);
+ return !!(openedRows.has(i)||r._manual||scopeDiffers(r)||r._weeklyInvalid&&t!==null||r.phases.length>1||r.phases.length===1&&r.phases[0].from!==1||r.phases.length&&t!==null&&p!==t||r.actualHki!==null&&r.actualHki!==undefined||r.note);
+}
 function rowMarkup(r,i,edit){
  const dis=edit?'':'disabled',g=r.grade,cs=classesFor(g),rate=simpleWeekly(r);
  const n=(name,value,max)=>'<input aria-label="'+esc(name==='annual'?'Cả năm':name==='hki'?'HKI':name==='actualHki'?'HKI thực hiện':'Tiết/tuần')+'" type="number" min="0" max="'+max+'" step="1" data-i="'+i+'" data-field="'+name+'" value="'+esc(value??'')+'" '+dis+'>';
  const cell=(label,html,extra='')=>'<div class="cell '+extra+'"><span class="cell-label">'+label+'</span>'+html+'</div>';
  const phase=r.phases.map((p,j)=>'<div class="phase-row"><div><label>Tuần từ</label><input type="number" min="1" max="30" step="1" data-i="'+i+'" data-j="'+j+'" data-phase="from" value="'+esc(p.from??'')+'" '+dis+'></div><div><label>Đến tuần</label><input type="number" min="1" max="30" step="1" data-i="'+i+'" data-j="'+j+'" data-phase="to" value="'+esc(p.to??'')+'" '+dis+'></div><div><label>Tiết/tuần</label><input type="number" min="1" max="40" step="1" data-i="'+i+'" data-j="'+j+'" data-phase="weekly" value="'+esc(p.weekly??'')+'" '+dis+'></div>'+(edit?'<button type="button" data-action="delPhase" data-i="'+i+'" data-j="'+j+'" aria-label="Xóa giai đoạn">×</button>':'<span></span>')+'</div>').join('');
  const complex=r.phases.length>1||r.phases.length===1&&r.phases[0].from!==1;
- const tools='<div class="row-tools"><span class="week-note" id="phaseStatus-'+i+'"></span><button type="button" data-action="details" data-i="'+i+'" aria-expanded="'+openedRows.has(i)+'">Lớp / giai đoạn'+(complex?' (riêng)':'')+' ▾</button>'+(edit?'<button type="button" class="danger" data-action="remove" data-i="'+i+'" aria-label="Xóa dòng">×</button>':'')+'</div>';
+ const val=x=>'<span class="ppct-value">'+esc(x??'—')+'</span>';
+ const manual=edit&&r._manual;
+ const subject=edit?'<select aria-label="Môn học" data-i="'+i+'" data-field="subjectKey">'+model.subjects.map(s=>opt(s.key,s.label,r.subjectKey)).join('')+'</select>':val(r.subject)+(scopeDiffers(r)&&r.classes.length?'<small class="ppct-scope">'+esc(r.classes.join(', '))+'</small>':'');
+ const grade=edit?'<select aria-label="Khối" data-i="'+i+'" data-field="grade">'+[10,11,12].map(n=>opt(n,n,r.grade)).join('')+'</select>':val(r.grade);
+ const numeric=(name,value,max)=>edit?n(name,value,max):val(value);
+ const tools='<div class="exception-tools" id="exception-'+i+'" '+(needsException(r,i)?'':'hidden')+'><span class="week-note" id="phaseStatus-'+i+'"></span><button type="button" data-action="details" data-i="'+i+'" aria-expanded="'+openedRows.has(i)+'">Chi tiết ngoại lệ ▾</button>'+(manual?'<button type="button" class="danger" data-action="remove" data-i="'+i+'" aria-label="Xóa dòng">Xóa dòng</button>':'')+'</div>';
  return '<article class="ppct-row" data-row="'+i+'"><div class="ppct-main">'+
- cell('Môn','<select aria-label="Môn học" data-i="'+i+'" data-field="subjectKey" '+dis+'>'+model.subjects.map(s=>opt(s.key,s.label,r.subjectKey)).join('')+'</select>')+
- cell('Khối','<select aria-label="Khối" data-i="'+i+'" data-field="grade" '+dis+'>'+[10,11,12].map(n=>opt(n,n,r.grade)).join('')+'</select>')+
- cell('Cả năm',n('annual',r.annual,500))+cell('HKI',n('hki',r.hki,500))+cell('HKII','<div class="result" id="hkii-'+i+'">—</div>','calc')+
- cell('Tiết/tuần HK'+($('semester').value==='1'?'I':'II'),n('weekly',rate,40))+'</div>'+tools+
+ cell('Môn',subject)+cell('Khối',grade)+
+ cell('Cả năm',numeric('annual',r.annual,500))+cell('HKI',numeric('hki',r.hki,500))+cell('HKII','<div class="result" id="hkii-'+i+'">—</div>','calc')+
+ cell('Tiết/tuần HK'+($('semester').value==='1'?'I':'II'),edit?n('weekly',rate,40):val(complex?'Theo giai đoạn':rate))+'</div>'+tools+
  '<div class="row-details" id="details-'+i+'" '+(openedRows.has(i)?'':'hidden')+'><label>Phạm vi lớp</label><div class="checks">'+cs.map(c=>'<label><input type="checkbox" data-i="'+i+'" data-class="'+esc(c)+'" '+(r.classes.includes(c)?'checked':'')+' '+dis+'>'+esc(c)+'</label>').join('')+'</div>'+(edit?'<div class="toolbar"><button type="button" class="subtle" data-action="all" data-i="'+i+'">Chọn toàn khối</button><button type="button" class="subtle" data-action="source" data-i="'+i+'">Chọn lớp theo HKI</button></div>':'')+
  '<div class="phase-title sectionhead"><strong>Phân phối tuần / giai đoạn HK'+($('semester').value==='1'?'I':'II')+'</strong>'+(edit?'<button type="button" class="subtle" data-action="addPhase" data-i="'+i+'">＋ Giai đoạn</button>':'')+'</div>'+phase+
  '<div class="ppct-details-grid"><div><label>HKI thực hiện (nếu có)</label>'+n('actualHki',r.actualHki,500)+'</div><div><label>Ghi chú</label><input data-i="'+i+'" data-field="note" maxlength="500" value="'+esc(r.note||'')+'" '+dis+'></div></div></div></article>';
@@ -238,11 +286,12 @@ function refreshSummary(){
   const valid=Number.isInteger(r.annual)&&Number.isInteger(r.hki)&&r.annual>=r.hki&&r.hki>=0;
   r.hkii=valid?r.annual-r.hki:null;$('hkii-'+i).textContent=r.hkii??'—';
   const t=target(r),p=phaseTotal(r),out=$('phaseStatus-'+i);
-  out.textContent=r._weeklyInvalid?'Cần chia giai đoạn (số tiết không khớp)':
+  out.textContent=r._weeklyInvalid&&t!==null?'Cần chia giai đoạn (số tiết không khớp)':
   t!==null&&p!==t&&r.phases.length?'Giai đoạn: '+p+' / '+t+' tiết':
-  t!==null&&p===t&&r.phases.length===1?r.phases[0].to-r.phases[0].from+1+' tuần':
-  r.phases.length>1?'Theo '+r.phases.length+' giai đoạn':'';
-  out.className='week-note '+(r._weeklyInvalid||t!==null&&r.phases.length&&p!==t?'bad':'');
+  r.phases.length>1?'Theo '+r.phases.length+' giai đoạn':
+  scopeDiffers(r)?'Phạm vi lớp khác PCCM HKI':'';
+  out.className='week-note '+(r._weeklyInvalid&&t!==null||t!==null&&r.phases.length&&p!==t?'bad':'');
+  $('exception-'+i).hidden=!needsException(r,i);
  });
  const m=missingScope();$('coverageWrap').hidden=!m.length||!model?.record&&!dirty;
  $('missing').textContent=m.length?'Rà soát: '+m.length+' phạm vi môn/lớp HKI chưa có trong bảng':'';
@@ -266,7 +315,7 @@ function completeData(strict=false){
  for(const [i,r] of out.entries()){
   if(!r.classes.length)throw Error('Dòng '+(i+1)+': chưa chọn lớp.');
   if(r._weeklyInvalid){openedRows.add(i);renderEditor();throw Error('Dòng '+(i+1)+': số tiết/tuần chưa khớp. Điều chỉnh số tiết/tuần hoặc khai báo giai đoạn.');}
-  delete r._weekly;delete r._weeklyInvalid;
+  delete r._weekly;delete r._weeklyInvalid;delete r._manual;
   if(!Number.isInteger(r.annual)||!Number.isInteger(r.hki)||r.annual<r.hki||r.hki<0||r.annual>500)throw Error('Dòng '+(i+1)+': kiểm tra số tiết cả năm và HKI.');
   if(r.actualHki!==null&&(!Number.isInteger(r.actualHki)||r.actualHki<0||r.actualHki>500))throw Error('Dòng '+(i+1)+': số tiết thực hiện HKI không hợp lệ.');
   r.phases=r.phases.filter(p=>p.weekly!==null||p.to!==null);
@@ -307,7 +356,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(el.dataset.class){r.classes=el.checked?[...new Set([...r.classes,el.dataset.class])]:r.classes.filter(c=>c!==el.dataset.class);dirty=true;openedRows.add(i);renderEditor();return}
   if(el.dataset.field==='subjectKey'||el.dataset.field==='grade'){
    if(el.dataset.field==='subjectKey'){r.subjectKey=el.value;r.subject=model.subjects.find(s=>s.key===el.value)?.label||''}else r.grade=Number(el.value);
-   r.classes=model.subjects.find(s=>s.key===r.subjectKey)?.sourceClasses.filter(c=>c.startsWith(r.grade+'/'))||[];dirty=true;renderEditor();
+   const used=new Set(working.flatMap((x,j)=>j===i?[]:x.classes.map(c=>x.subjectKey+'|'+c)));r.classes=model.subjects.find(s=>s.key===r.subjectKey)?.sourceClasses.filter(c=>c.startsWith(r.grade+'/')&&!used.has(r.subjectKey+'|'+c))||[];dirty=true;renderEditor();
   }
   // Numeric input never rebuilds the table on blur, so the next click/tab is not lost.
   if((el.dataset.field==='weekly'||['annual','hki'].includes(el.dataset.field))&&openedRows.has(i)){openedRows.delete(i);$('details-'+i).hidden=true;const b=$('rows').querySelector('[data-i="'+i+'"][data-action="details"]');if(b)b.setAttribute('aria-expanded','false')}
