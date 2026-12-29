@@ -144,8 +144,8 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 @media(max-width:900px){.matrixFilters{grid-template-columns:repeat(2,minmax(0,1fr))}.matrixScroll{max-height: min(60dvh,580px)}}
 @media(max-width:480px){.matrixFilters{gap:7px}.matrixFilters label:last-child{grid-column:1/-1}.matrixFilters label:first-child{grid-column:1/-1}.matrixFilters select{font-size:16px!important}.matrixTable th,.matrixTable td{min-width:105px;padding:5px}.matrixTable .classHead,.matrixTable .className{width:66px;min-width:66px;max-width:66px}.matrixSummary{padding:8px}.matrixTable input[type=checkbox]{width:21px;height:21px}.matrixScroll{scrollbar-gutter:auto}.matrixLegend{gap:5px 10px}}
 /* PCCM 1.7: workflow and horizontally scrollable teacher matrix */
-.p17scope{display:grid;grid-template-columns:minmax(0,280px) minmax(0,220px);gap:12px;align-items:end;margin:8px 0 14px}.p17scope label{min-width:0;color:#164676;font-size:13px;font-weight:700}.p17scope select,.p17scope #team,.p17teamfixed{display:block;width:100%;min-width:0;max-width:100%;margin:4px 0 0;min-height:44px;padding:9px 12px;border:1px solid #ccdbea;border-radius:10px;background:#fff;color:#173352;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:14px}.p17scope select{font-weight:600}.p17scope .p17teamfixed{display:flex;align-items:center}.matrixFilters.p17three{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:600px){.p17scope{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}.p17scope select,.p17scope #team,.p17teamfixed{padding:8px 6px;font-size:16px}.matrixFilters.p17three{grid-template-columns:repeat(2,minmax(0,1fr))}.matrixFilters.p17three label:first-child{grid-column:auto}.matrixFilters.p17three label:last-child{grid-column:1/-1}}
+.p17scope{display:grid;grid-template-columns:minmax(0,280px);gap:12px;align-items:end;margin:8px 0 14px}.p17scope label{min-width:0;color:#164676;font-size:13px;font-weight:700}.p17scope select,.p17scope #team,.p17teamfixed{display:block;width:100%;min-width:0;max-width:100%;margin:4px 0 0;min-height:44px;padding:9px 12px;border:1px solid #ccdbea;border-radius:10px;background:#fff;color:#173352;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:14px}.p17scope select{font-weight:600}.p17scope .p17teamfixed{display:flex;align-items:center}.matrixFilters.p17three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.p17scope{grid-template-columns:minmax(0,280px);gap:8px}.p17scope select,.p17scope #team,.p17teamfixed{padding:8px 6px;font-size:16px}.matrixFilters.p17three{grid-template-columns:repeat(2,minmax(0,1fr))}.matrixFilters.p17three label:first-child{grid-column:auto}.matrixFilters.p17three label:last-child{grid-column:1/-1}}
 
 .p17steps{display:grid;gap:8px;margin:12px 0}
 .p17steps button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:white;border:1px solid #dbe5ef;border-radius:12px;padding:12px 16px;color:#125278}
@@ -183,7 +183,7 @@ dialog{max-height:88dvh;padding:15px;overflow:auto}
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.7.1-rc · 29.12.2026</small></main>
+<small class="note">PCCM · 1.7.2-rc · 29.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 let d,step17=1,tab='DAY_LOP',teachingSubject17='',subject='',grade='',classFilter='',teacher='',dirty=false,busy=false,offline=false
@@ -211,7 +211,7 @@ async function change10(refresh=false){
 }
 function archive10(){
  $('state').textContent='Chỉ xem'
- const records=d.rows.filter(r=>!subject||r[0]==='DAY_LOP'&&r[1]===subject)
+ const records=d.rows
  $('app').innerHTML=scopeBar17()+'<article><section><h2>'+esc(d.team)+' · '+records.length+' nhiệm vụ</h2><input id="find10" type="search" aria-label="Tìm giáo viên, lớp, môn" placeholder="Tìm giáo viên, lớp, môn" style="padding:12px;width:100%;font-size:16px">'+records.map(r=>'<div class="record10"><b>'+esc(r[4])+'</b><div>'+esc(r[1])+' · '+esc(r[2])+'<small>'+esc(r[3])+' tiết · '+esc(labels[r[0]]||r[0])+'</small></div></div>').join('')+'</section></article>'
  $('find10').oninput=e=>document.querySelectorAll('.record10').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim())?'':'none')
 }
@@ -256,20 +256,11 @@ function download(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({period:'2026-2027-II',team:d.team,rows:d.rows,plan:d.plan})],{type:'application/json'}));a.download='HKII_'+d.team+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);dirty=false
 }
 const options=(list,v)=>list.map(x=>'<option '+(x===v?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('')
-function teamSubjects17(){return unique(d.rows.filter(r=>r[0]==='DAY_LOP').map(r=>r[1]).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'vi'))}
 function scopeBar17(){
- const mons=teamSubjects17(),selected=d.period?subject:step17===2?subject:teachingSubject17
  const group=d.bgh?'<select aria-label="Tổ" id="team" onchange="switchTeam(this)">'+options(d.teams,d.team)+'</select>':'<span class="p17teamfixed">'+esc(d.team)+'</span>'
- return '<div class="p17scope"><label><span>Tổ chuyên môn</span>'+group+'</label><label><span>Môn học</span><select aria-label="Môn học" id="subject17" onchange="selectSubject17(this)" '+(!mons.length?'disabled':'')+'><option value="">Tất cả môn</option>'+options(mons,mons.includes(selected)?selected:'')+'</select></label></div>'
+ return '<div class="p17scope"><label><span>Tổ chuyên môn</span>'+group+'</label></div>'
 }
-function selectSubject17(el){
- const next=el.value,previous=d.period?subject:step17===2?subject:teachingSubject17
- if(busy||dutyPending17.size||(next&&!teamSubjects17().includes(next))){el.value=previous;if(dutyPending17.size)notice('Hãy lưu hoặc bỏ chỉnh sửa kiêm nhiệm trước khi chuyển môn.');return}
- teachingSubject17=subject=next;grade=classFilter=teacher=''
- if(!d.period){step17=2;tab='DAY_LOP'}
- render()
-}
-function filter(k,v){if(k==='subject'){subject=v;if(step17===2)teachingSubject17=v;if(!matrixTab())teacher='';}if(k==='grade'){grade=v;classFilter=''}if(k==='class')classFilter=v;if(k==='teacher')teacher=v;render()}
+function filter(k,v){if(k==='subject'){if(v&&!matrixColumns().includes(v))return;subject=v;if(step17===2)teachingSubject17=v;grade=classFilter=teacher='';}if(k==='grade'){grade=v;classFilter=''}if(k==='class')classFilter=v;if(k==='teacher')teacher=v;render()}
 function picker(k,title,values,v){return '<select aria-label="'+title+'" onchange="filter(\''+k+'\',this.value)"><option value="">'+title+'</option>'+options(values,v)+'</select>'}
 function update(i,v){if(!canEdit17()||(v&&!matrixEligible(d.rows[i],v)))return;d.plan[i]=v;dirty=true;notice('');let y=scrollY;render();window.scrollTo(0,y)}
 function checkTeam15(){
@@ -655,7 +646,7 @@ function matrixView(){
  const people=teacher?scoped:names
  const pick=(k,title,all,vs,v)=>'<label>'+title+picker(k,all,vs,v)+'</label>'
  let out='<div class="p17title">MA TRẬN PHÂN CÔNG '+(tab==='DAY_LOP'?'GIẢNG DẠY':esc(labels[tab]).toUpperCase())+'<small>'+esc(d.team)+' · HKII 2026–2027</small></div>'
- out+='<div class="matrixFilters'+(step17===2?' p17three':'')+'">'+(step17===2?'':pick('subject','Môn / nhiệm vụ','Tất cả môn',columns,subject))+pick('grade','Khối','Tất cả khối',unique(classes.map(matrixGrade)),grade)+pick('class','Lớp','Tất cả lớp',gc,classFilter)+pick('teacher','Giáo viên','Tất cả giáo viên',names.map(v=>v.name),teacher)+'</div>'
+ out+='<div class="matrixFilters">'+pick('subject','Môn / nhiệm vụ','Tất cả môn',columns,subject)+pick('grade','Khối','Tất cả khối',unique(classes.map(matrixGrade)),grade)+pick('class','Lớp','Tất cả lớp',gc,classFilter)+pick('teacher','Giáo viên','Tất cả giáo viên',names.map(v=>v.name),teacher)+'</div>'
  out+='<div class="p17tools"><button onclick="reuseHki17()" class="primary" '+(!editable?'disabled':'')+'>Dùng lại PCCM HKI (toàn tổ)</button><button onclick="resetFilters()">Bỏ bộ lọc</button></div><p class="sub">Bấm số tiết để giao hoặc bỏ giao cho GV trên hàng. Ô xanh: đã giao; ô nhạt: có thể giao; —: không phù hợp. Số tiết lấy từ nguồn hiện có, không tự thay PPCT. “Tiết khác” là số tiết đã giao ngoài các cột đang xem.</p>'
  if(!cs.length)return out+'<p>Không có nhiệm vụ theo lớp trong bộ lọc.</p>'+otherRows17()
  const byClass=new Map(cs.map(c=>[c,visible.filter(({r})=>r[2]===c)]))
