@@ -1,4 +1,4 @@
-/* EDOS Home R6: center BDHVS between the four original gates. No role or data changes. */
+/* EDOS Home R7: center BDHVS between the four original gates. No role or data changes. */
 /* Keep a semantic section heading for assistive technology, without taking up space. */
 html body main.shell .nvs-chooser .hva-bd-sr-title {
   position:absolute!important;width:1px!important;height:1px!important;
@@ -18,12 +18,12 @@ html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate {
   box-sizing:border-box!important;grid-column:1/-1;justify-self:center;align-self:center;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   gap:10px!important;min-width:0;max-width:100%;min-height:48px!important;
-  padding:8px 12px!important;border:1px solid rgba(159,203,250,.26)!important;
-  border-radius:9px!important;background:linear-gradient(110deg,#16447c,#15396b)!important;
-  color:#fed48c!important;box-shadow:0 3px 12px rgba(0,19,57,.32)!important;
+  padding:8px 12px!important;border:1px solid transparent!important;
+  border-radius:9px!important;background:transparent!important;
+  color:#fed48c!important;box-shadow:none!important;
   text-decoration:none!important;font:700 clamp(11px,2.8vw,14px)/1.16 Inter,"Segoe UI",Arial,sans-serif!important;
   letter-spacing:.025em!important;touch-action:manipulation;
-  transition:background .15s ease,border-color .15s ease;
+  transition:color .15s ease;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate[hidden] {
   display:none!important;
@@ -43,7 +43,7 @@ html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate .hva-bd-center-lab
   font:inherit!important;text-shadow:none!important;text-align:left!important;white-space:nowrap!important;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate:hover {
-  background:#1b4d87!important;border-color:rgba(254,212,140,.7)!important;
+  background:transparent!important;border-color:transparent!important;color:#fff0c7!important;
 }
 html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate:focus-visible {
   outline:2px solid #fed48c;outline-offset:3px;
