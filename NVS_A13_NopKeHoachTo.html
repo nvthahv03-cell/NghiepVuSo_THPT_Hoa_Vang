@@ -73,7 +73,8 @@ body>header.edos-standard{background:linear-gradient(105deg,#064581,#0799bf);pos
 .ppct-main input,.ppct-main select{border-radius:7px;height:34px;min-height:34px;font-size:14px;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums;max-width:120px}
 .ppct-main input::-webkit-outer-spin-button,.ppct-main input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .ppct-main .result{height:34px}
-.ppct-main .cell:first-child select{max-width:none;text-align:left}
+.ppct-main .cell:first-child select{max-width:none;text-align:left;background:#f8fafc;border-color:#dde5ed}
+.ppct-main .cell:nth-child(2) select{background:#f8fafc;border-color:#dde5ed}
 .ppct-main .cell:nth-child(2) select{max-width:70px}
 .ppct-row .exception-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:3px 4px 2px;font-size:12px}
 .exception-tools button{font:600 11px/1.25 "Segoe UI",Arial,sans-serif;padding:3px 6px;min-height:23px;background:transparent;border:0}
@@ -253,8 +254,8 @@ function rowMarkup(r,i,edit){
  const complex=r.phases.length>1||r.phases.length===1&&r.phases[0].from!==1;
  const val=x=>'<span class="ppct-value">'+esc(x??'—')+'</span>';
  const manual=edit&&r._manual;
- const subject=manual?'<select aria-label="Môn học" data-i="'+i+'" data-field="subjectKey">'+model.subjects.map(s=>opt(s.key,s.label,r.subjectKey)).join('')+'</select>':val(r.subject)+(scopeDiffers(r)&&r.classes.length?'<small class="ppct-scope">'+esc(r.classes.join(', '))+'</small>':'');
- const grade=manual?'<select aria-label="Khối" data-i="'+i+'" data-field="grade">'+[10,11,12].map(n=>opt(n,n,r.grade)).join('')+'</select>':val(r.grade);
+ const subject=edit?'<select aria-label="Môn học" data-i="'+i+'" data-field="subjectKey">'+model.subjects.map(s=>opt(s.key,s.label,r.subjectKey)).join('')+'</select>':val(r.subject)+(scopeDiffers(r)&&r.classes.length?'<small class="ppct-scope">'+esc(r.classes.join(', '))+'</small>':'');
+ const grade=edit?'<select aria-label="Khối" data-i="'+i+'" data-field="grade">'+[10,11,12].map(n=>opt(n,n,r.grade)).join('')+'</select>':val(r.grade);
  const numeric=(name,value,max)=>edit?n(name,value,max):val(value);
  const tools='<div class="exception-tools" id="exception-'+i+'" '+(needsException(r,i)?'':'hidden')+'><span class="week-note" id="phaseStatus-'+i+'"></span><button type="button" data-action="details" data-i="'+i+'" aria-expanded="'+openedRows.has(i)+'">Chi tiết ngoại lệ ▾</button>'+(manual?'<button type="button" class="danger" data-action="remove" data-i="'+i+'" aria-label="Xóa dòng">Xóa dòng</button>':'')+'</div>';
  return '<article class="ppct-row" data-row="'+i+'"><div class="ppct-main">'+
