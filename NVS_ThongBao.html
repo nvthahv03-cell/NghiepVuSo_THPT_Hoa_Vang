@@ -1102,18 +1102,57 @@ async function bdAiGetPlan(source,request='',existingFields=null,metadata=null){
  }
  return p;
 }
-async function bdAiReadSource(){
- const text=$('bdAiText').value.trim(),file=$('bdAiFile').files?.[0];let source='',metadata=null;
- if(text)source=text;else if(file)source=await hvaVipReadFile(file);
- else if(hvaVipDocumentText&&!hvaVipDocumentError){source=hvaVipDocumentText;if(hvaKhoSource)metadata=noticeMetadata(hvaKhoSource);}
- else if(hvaKhoSource&&$('link').value.trim()===noticeEdosLink(hvaKhoSource.id)){
-  const doc=hvaKhoSource,d=await hvaKhoPost({purpose:'NOTICE_PDF',documentId:doc.id});if(d.document?.id!==doc.id||d.document?.url!==doc.url||typeof d.pdf?.base64!=='string')throw Error('Kho chưa trả tệp đã xác minh. Chọn bản PDF có chữ để đọc hoặc dán nội dung.');
-  const bytes=Uint8Array.from(atob(d.pdf.base64),x=>x.charCodeAt(0));source=await hvaVipReadFile(new File([bytes],String(d.pdf.name||'van-ban.pdf'),{type:'application/pdf'}));metadata=noticeMetadata(doc);
- }else if($('hvaAttachFile').files?.[0])source=await hvaVipReadFile($('hvaAttachFile').files[0]);
- else throw Error('Chưa có nội dung chữ đọc được. Chọn tệp nguồn hoặc dán nội dung văn bản vào ô trên.');
- if(metadata)source=noticeMetadataBlock(metadata)+'\n\n'+source;
- if(!String(source).trim())throw Error('Không đọc được nội dung chữ.');
+function noticeAttachedIds(){return kvbReleaseIds([$('link').value.trim(),...noticeLinks().map(x=>x.url)].join('\n'));}
+function noticeHasSource(){return Boolean(noticeAttachedIds().length||hvaKhoSource||hvaVipDocumentText||hvaVipDocumentName||$('hvaAttachFile').files?.[0]);}
+async function noticeReadSyncedPdf(doc){
+ const fileId=String(doc.url||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,150})\/view$/)?.[1];
+ if(!fileId||!['DEN','DI'].includes(doc.group))throw Error('Kho chưa hỗ trợ đọc AI văn bản nội bộ. Chọn tệp PDF có quyền đọc từ thiết bị để làm căn cứ.');
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
+ try{
+  const res=await noticeAuth().postJson(WEB_APP_URL,{action:'edosAutoReadSyncedPdf',fileId,group:doc.group,confirmed:true},{signal:ctrl.signal});
+  const d=await res.json();
+  if(!res.ok||d.success!==true||d.policy!=='EDOS_AUTO_SYNC_PDF_R05')throw Error('Chưa đọc được PDF từ Kho: '+(d.message||'Backend chưa xác nhận tuyến đọc PDF R05.')+' Có thể chọn bản PDF từ thiết bị làm nguồn đọc. Không phát hành để mở quyền đọc.');
+  if(d.fileId!==fileId||d.group!==doc.group||d.document?.url!==doc.url||d.document?.group!==doc.group||typeof d.pdf?.base64!=='string'||d.pdf.base64.length>11200000)throw Error('PDF trả về không khớp hồ sơ đã chọn.');
+  const raw=atob(d.pdf.base64);if(!raw.startsWith('%PDF-')||raw.length>8*1024*1024)throw Error('PDF không hợp lệ hoặc vượt 8 MB.');
+  return await hvaVipReadFile(new File([Uint8Array.from(raw,x=>x.charCodeAt(0))],'van-ban.pdf',{type:'application/pdf'}));
+ }catch(e){if(e.name==='AbortError')throw Error('Kho chưa trả PDF trong 60 giây. Chưa tạo dự thảo.');throw e;}finally{clearTimeout(timer);}
+}
+async function noticeReadAttachedSource(){
+ const ids=noticeAttachedIds(),parts=[];let metadata=null;
+ if(hvaKhoSource&&$('link').value.trim()===noticeEdosLink(hvaKhoSource.id)){
+  const doc=hvaKhoSource;metadata=noticeMetadata(doc);
+  if(hvaVipDocumentText&&!hvaVipDocumentError)parts.push(hvaVipDocumentText);
+  else{
+   const d=await hvaKhoPost({purpose:'NOTICE_PDF',documentId:doc.id});
+   if(d.document?.id!==doc.id||d.document?.url!==doc.url||typeof d.pdf?.base64!=='string'||d.pdf.base64.length>11200000)throw Error('Kho chưa trả tệp đúng hồ sơ.');
+   const raw=atob(d.pdf.base64);if(!raw.startsWith('%PDF-')||raw.length>8*1024*1024)throw Error('PDF không hợp lệ.');
+   parts.push(await hvaVipReadFile(new File([Uint8Array.from(raw,x=>x.charCodeAt(0))],'van-ban.pdf',{type:'application/pdf'})));
+  }
+ }
+ if(ids.length){
+  const catalog=await noticeAutoCatalog();
+  for(let i=0;i<ids.length;i++){
+   const id=ids[i],matches=catalog.filter(d=>d.url==='https://drive.google.com/file/d/'+id+'/view');
+   if(matches.length!==1)throw Error('Văn bản đính kèm không còn khớp danh mục Kho. Vui lòng chọn lại.');
+   status('Đang đọc PDF đính kèm '+(i+1)+'/'+ids.length+'…');parts.push(await noticeReadSyncedPdf(matches[0]));
+   if(parts.join('\n').length>22000)throw Error('Tổng văn bản vượt 22.000 ký tự. Chọn ít tài liệu hơn, không tự cắt nguồn.');
+  }
+ }
+ if(!parts.length){
+  if(hvaVipDocumentText&&!hvaVipDocumentError)parts.push(hvaVipDocumentText);
+  else if($('hvaAttachFile').files?.[0])parts.push(await hvaVipReadFile($('hvaAttachFile').files[0]));
+ }
+ if(!parts.length||parts.some(p=>!String(p||'').trim()))throw Error('Chưa đọc được chữ từ văn bản đã đính kèm. Không soạn từ tên tệp.');
+ let source=parts.map((p,i)=>'VĂN BẢN '+(i+1)+'\n'+String(p).trim()).join('\n\n');
+ if(metadata&&parts.length===1)source=noticeMetadataBlock(metadata)+'\n\n'+source;else metadata=null;
+ if(source.length>22000)throw Error('Tổng văn bản vượt 22.000 ký tự. Chọn ít tài liệu hơn.');
  return {source,metadata};
+}
+async function bdAiReadSource(){
+ const text=$('bdAiText').value.trim(),file=$('bdAiFile').files?.[0];
+ if(text)return {source:text,metadata:null};
+ if(file){const source=String(await hvaVipReadFile(file)||'').trim();if(!source)throw Error('Không đọc được nội dung chữ.');return {source,metadata:null};}
+ return noticeReadAttachedSource();
 }
 function bdAiChanged(plan){const current=String($('tieuDe').value||'')+'\n'+String($('noiDung').value||'');return !!current.trim()&&(current.trim()!==(plan.fields.tieuDe+'\n'+plan.fields.noiDung).trim())}
 async function bdAiApplyLinks(p){
@@ -1132,7 +1171,7 @@ async function bdAiApplyDialog(){const v=bdAiPlan;if(!v||noticeSending||v.seq!==
  $('bdAiApply').disabled=true;for(const [k,val] of Object.entries(v.p.fields)){const e=$(k);if(e&&['tieuDe','noiDung','han'].includes(k)){if(k==='han'&&!val)continue;e.value=val;}}noticeDeadlineDisplay();await bdAiApplyLinks(v.p);$('bdAiDialog').close();status('Đã điền dự thảo từ văn bản. Thầy kiểm tra, chọn người nhận và xác nhận để gửi. Chưa phát hành.');
 }
 function bdAiInit(){
- $('bdQuickAI').onclick=()=>{if(noticeSending||bdAiBusy||$('aiBtn').disabled)return;bdAiPlan=null;$('bdAiFile').value='';$('bdAiText').value='';$('bdAiPreview').hidden=true;$('bdAiApply').disabled=true;$('bdAiStatus').textContent='AI đọc nội dung văn bản, đề xuất thiết lập, không phát hành.';$('bdAiDialog').showModal();if(hvaVipDocumentText||hvaKhoSource||$('hvaAttachFile').files?.length)bdAiRunDialog()};
+ $('bdQuickAI').onclick=()=>{if(noticeSending||bdAiBusy||$('aiBtn').disabled)return;bdAiPlan=null;$('bdAiFile').value='';$('bdAiText').value='';$('bdAiPreview').hidden=true;$('bdAiApply').disabled=true;$('bdAiStatus').textContent='AI đọc nội dung văn bản, đề xuất thiết lập, không phát hành.';$('bdAiDialog').showModal();if(noticeHasSource())bdAiRunDialog()};
  $('bdAiAnalyze').onclick=bdAiRunDialog;$('bdAiClose').onclick=()=>$('bdAiDialog').close();$('bdAiApply').onclick=bdAiApplyDialog;$('bdAiDialog').addEventListener('close',()=>{bdAiRun++;bdAiPlan=null;$('bdAiApply').disabled=true;});
 }
 function collect(){const f=fields();if((noticeDirectMode()||noticeIsMessage())&&hvaKhoSource&&f.link===noticeEdosLink(hvaKhoSource.id)&&f.noiDung){const m=noticeMetadata(hvaKhoSource);if(![m.number,m.date,m.agency,m.subject].every(x=>f.noiDung.includes(x)))f.noiDung+='\n\n'+noticeMetadataBlock(m);}return {module:MOD,version:'20.3',noticeKind:noticeKind(),noticeMode:noticeModeValue(),fields:f,recipients:[...chosen.keys()],linked:bdNoticeOptions(f),questions:MOD==='KhaoSat'?questions():[],options:MOD==='BinhChon'?[...document.querySelectorAll('#pollOptions .opt')].map(x=>x.value.trim()).filter(Boolean):[],updatedAt:new Date().toISOString()}}
@@ -1362,7 +1401,7 @@ async function noticeCondenseSource(full,ask,progress){
 function noticeKind(){return document.body.dataset.noticeKind==='DEPLOY'?'DEPLOY':'MESSAGE';}
 function noticeIsMessage(){return noticeKind()==='MESSAGE';}
 function noticeSendLabel(){return noticeIsMessage()?'GỬI THÔNG BÁO':'GỬI TRIỂN KHAI';}
-function noticeKindUI(){const msg=noticeIsMessage();$('noticeSourceTitle').textContent=msg?'VĂN BẢN ĐÍNH KÈM (NẾU CÓ)':'VĂN BẢN TRIỂN KHAI';$('noticeKindMessage').setAttribute('aria-pressed',String(msg));$('noticeKindDeploy').setAttribute('aria-pressed',String(!msg));$('noticeContentHeading').textContent=msg?'NỘI DUNG THÔNG BÁO':'NỘI DUNG TRIỂN KHAI';$('noticeSendHeading').textContent=msg?'KIỂM TRA – GỬI THÔNG BÁO':'KIỂM TRA – GỬI TRIỂN KHAI';$('noticePreviewHeading').textContent=msg?'XEM TRƯỚC · THÔNG BÁO':'XEM TRƯỚC · TRIỂN KHAI VĂN BẢN';$('publishBtn').innerHTML='<i class="bi bi-send"></i> '+noticeSendLabel();$('aiPrompt').placeholder=msg?'Nhập nội dung hoặc yêu cầu soạn thông báo, ví dụ: Nhắc giáo viên hoàn thành nhập điểm trước 17 giờ thứ Sáu…':'Nhập yêu cầu bổ sung để triển khai văn bản đã chọn…';$('noticeAssistantPanel').querySelector('label[for="aiPrompt"]').textContent=msg?'Nội dung / yêu cầu soạn thông báo':'Yêu cầu bổ sung (nếu có)';$('noticeAssistantPanel').querySelector('.hva-assistant-input .hint').textContent=msg?'Có thể đính kèm văn bản nếu cần. Kiểm tra dự thảo trước khi gửi.':'Đính kèm văn bản làm căn cứ. Kiểm tra dự thảo trước khi điền form và gửi.';$('noticeAssistantPanel').querySelector('.hva-draft-label').textContent=msg?'DỰ THẢO THÔNG BÁO':'DỰ THẢO THÔNG BÁO TRIỂN KHAI';$('applyAI').innerHTML='<i class="bi bi-ui-checks-grid"></i> '+(msg?'ĐIỀN FORM THÔNG BÁO':'ĐIỀN FORM TRIỂN KHAI');$('tieuDe').placeholder=msg?'Nhập tiêu đề thông báo':'THÔNG BÁO TRIỂN KHAI VĂN BẢN SỐ…';$('noiDung').placeholder=msg?'Nhập nội dung thông báo gửi thầy cô, nhân viên…':'Kính gửi quý thầy cô…\nNhà trường triển khai văn bản…';noticeDirectUI();}
+function noticeKindUI(){const msg=noticeIsMessage();$('noticeSourceTitle').textContent=msg?'VĂN BẢN ĐÍNH KÈM (NẾU CÓ)':'VĂN BẢN TRIỂN KHAI';$('noticeKindMessage').setAttribute('aria-pressed',String(msg));$('noticeKindDeploy').setAttribute('aria-pressed',String(!msg));$('noticeContentHeading').textContent=msg?'NỘI DUNG THÔNG BÁO':'NỘI DUNG TRIỂN KHAI';$('noticeSendHeading').textContent=msg?'KIỂM TRA – GỬI THÔNG BÁO':'KIỂM TRA – GỬI TRIỂN KHAI';$('noticePreviewHeading').textContent=msg?'XEM TRƯỚC · THÔNG BÁO':'XEM TRƯỚC · TRIỂN KHAI VĂN BẢN';$('publishBtn').innerHTML='<i class="bi bi-send"></i> '+noticeSendLabel();$('aiPrompt').placeholder=msg?'Nhập nội dung hoặc yêu cầu soạn thông báo, ví dụ: Nhắc giáo viên hoàn thành nhập điểm trước 17 giờ thứ Sáu…':'Nhập yêu cầu bổ sung để triển khai văn bản đã chọn…';$('noticeAssistantPanel').querySelector('label[for="aiPrompt"]').textContent=msg?'Nội dung / yêu cầu soạn thông báo':'Yêu cầu bổ sung (nếu có)';$('noticeAssistantPanel').querySelector('.hva-assistant-input .hint').textContent=msg?'Có văn bản đính kèm: AI đọc văn bản để soạn thông báo. Thầy có thể để trống yêu cầu. Kiểm tra dự thảo trước khi gửi.':'Đính kèm văn bản làm căn cứ. Kiểm tra dự thảo trước khi điền form và gửi.';$('noticeAssistantPanel').querySelector('.hva-draft-label').textContent=msg?'DỰ THẢO THÔNG BÁO':'DỰ THẢO THÔNG BÁO TRIỂN KHAI';$('applyAI').innerHTML='<i class="bi bi-ui-checks-grid"></i> '+(msg?'ĐIỀN FORM THÔNG BÁO':'ĐIỀN FORM TRIỂN KHAI');$('tieuDe').placeholder=msg?'Nhập tiêu đề thông báo':'THÔNG BÁO TRIỂN KHAI VĂN BẢN SỐ…';$('noiDung').placeholder=msg?'Nhập nội dung thông báo gửi thầy cô, nhân viên…':'Kính gửi quý thầy cô…\nNhà trường triển khai văn bản…';noticeDirectUI();}
 function noticeSetKind(kind,force=false){if(noticeSending||!['MESSAGE','DEPLOY'].includes(kind))return false;if(kind===noticeKind()){noticeKindUI();return true;}const dirty=['tieuDe','noiDung','aiPrompt','hanVN','hanTimeVN','link'].some(id=>$(id).value.trim())||hvaKhoSource||hvaVipDocumentName||hvaAttachReading||$('noticeExtraLinks').children.length||proposal||$('xacNhan').checked||$('bdEnable').checked||$('bdPollEnable').checked;if(!force&&dirty&&!confirm('Chuyển chế độ sẽ xóa nội dung, thời hạn và văn bản đang soạn. Danh sách người nhận được giữ nguyên. Thầy/cô có muốn tiếp tục?'))return false;if(voiceWanted)voice();noticeModeSeq++;if($('hvaKhoDialog').open)$('hvaKhoDialog').close();$('hvaAttachMenu').hidden=true;$('hvaAttachToggle').setAttribute('aria-expanded','false');hvaAttachRemove();for(const id of defs[MOD]){const n=$(id);if(n.type==='checkbox')n.checked=false;else n.value='';}$('aiPrompt').value='';$('noticeExtraLinks').replaceChildren();noticeDeadlineDisplay();bdNoticeSync();proposal=null;$('applyAI').disabled=true;document.body.dataset.noticeKind=kind;noticeKindUI();status(noticeIsMessage()?'Soạn thông báo, đính kèm văn bản nếu cần.':'Chọn văn bản để triển khai.');return true;}
 function noticeModeValue(){const v=document.querySelector('input[name="noticeMode"]:checked')?.value;return ['DIRECT','SHORT','DETAIL'].includes(v)?v:'DIRECT';}
 function noticeDirectMode(){return !noticeIsMessage()&&noticeModeValue()==='DIRECT';}
@@ -1424,7 +1463,45 @@ function noticeAIContent(parsed){
  return parsed.noiDung.replace(/^Kính gửi[^\n]*\n+/iu,'').replace(/\n*\s*Trân trọng[!.]\s*$/iu,'').trim();
 }
 async function noticeMessageAI(){
- const prompt=$('aiPrompt').value.trim();if(!prompt)return status('Nhập nội dung hoặc yêu cầu để Trợ lý AI soạn thông báo.');if(!token())return status('Chưa có phiên đăng nhập EDOS; vui lòng đăng nhập lại.');const button=$('aiBtn');if(button.disabled)return;const seq=noticeModeSeq,session=token(),original=button.innerHTML;proposal=null;$('applyAI').disabled=true;$('hvaAdviceBlock').hidden=true;$('aiResult').textContent='Đang soạn thông báo…';button.disabled=true;button.innerHTML='<i class="bi bi-hourglass-split"></i> ĐANG SOẠN…';status('Trợ lý AI đang soạn thông báo độc lập…');try{const answer=await hvaVipAsk('Soạn thông báo hành chính của Nhà trường/Ban Giám hiệu THPT Hòa Vang dựa DUY NHẤT trên yêu cầu sau. Không cần văn bản làm căn cứ, không tự đặt số văn bản, ngày giờ, số liệu, nhiệm vụ, đối tượng hoặc đường dẫn; chỉ giữ thông tin được cung cấp. Không xưng em/tôi/chúng tôi. Trả văn bản thuần theo mẫu:\nTIÊU ĐỀ: ...\nNỘI DUNG:\nKính gửi ...!\n(nội dung ngắn gọn, rõ ràng)\nTrân trọng!\nHẾT DỰ THẢO\nYÊU CẦU:\n'+prompt);if(seq!==noticeModeSeq||!noticeIsMessage()||session!==token())return;const draft=noticeParseDraft(answer);const sourceCodes=new Set(noticeSourceCodes(prompt));if(noticeSourceCodes(draft.tieuDe+'\n'+draft.noiDung).some(x=>!sourceCodes.has(x)))throw Error('Dự thảo có số văn bản không có trong yêu cầu.');const issues=noticeSourceCheck(draft.tieuDe+'\n'+draft.noiDung,prompt);if(issues.length)throw Error(issues.join(' '));proposal={fields:{tieuDe:draft.tieuDe,noiDung:draft.noiDung},options:[],questions:[]};$('aiResult').textContent=draft.tieuDe+'\n\n'+draft.noiDung;$('applyAI').disabled=false;$('noticeFormHint').textContent='Đã có dự thảo. Thầy duyệt trước khi điền form.';status('Đã soạn dự thảo thông báo. Chưa gửi.');}catch(e){if(seq===noticeModeSeq&&noticeIsMessage()){$('aiResult').textContent='Chưa có dự thảo hợp lệ.';status('Trợ lý chưa soạn được thông báo: '+String(e.message||e));}}finally{button.disabled=false;button.innerHTML=original;}
+ const prompt=$('aiPrompt').value.trim(),attached=noticeHasSource();
+ if(!prompt&&!attached)return status('Nhập yêu cầu hoặc chọn văn bản để Trợ lý AI soạn thông báo.');
+ if(hvaAttachReading)return status('Đang đọc tài liệu. Chờ đọc xong.');
+ if(!token())return status('Chưa có phiên đăng nhập EDOS; vui lòng đăng nhập lại.');
+ const button=$('aiBtn');if(button.disabled||bdAiBusy)return;
+ const seq=noticeModeSeq,sourceSeq=hvaKhoReadSeq,session=token(),attachmentKey=noticeAttachedIds().join('|'),original=button.innerHTML;
+ const current=()=>seq===noticeModeSeq&&sourceSeq===hvaKhoReadSeq&&noticeIsMessage()&&session===token()&&attachmentKey===noticeAttachedIds().join('|');
+ proposal=null;$('applyAI').disabled=true;$('hvaAdviceBlock').hidden=true;$('aiResult').textContent='Đang soạn thông báo…';button.disabled=true;button.innerHTML='<i class="bi bi-hourglass-split"></i> ĐANG SOẠN…';
+ try{
+  if(attached){
+   status('Trợ lý đang đọc văn bản đính kèm…');
+   const {source,metadata}=await noticeReadAttachedSource();if(!current())return;
+   status('Đã đọc văn bản. Trợ lý đang soạn dự thảo, đối chiếu thời hạn và nhiệm vụ…');
+   let plan=null,lastError='';
+   for(let attempt=0;attempt<2;attempt++){
+    try{plan=await bdAiGetPlan(source,(prompt||'Soạn thông báo triển khai văn bản đính kèm.')+(attempt?'\nBản trước chưa đạt: '+lastError+'. Trả JSON đúng schema, tiêu đề và nội dung đầy đủ. Giữ đúng căn cứ từ văn bản.':''),null,metadata);}
+    catch(e){lastError=String(e.message||e);}
+    if(!current())return;
+    if(plan)break;
+    if(attempt===0)status('Đang chỉnh lại cấu trúc dự thảo theo quy chuẩn…');
+   }
+   if(!plan)throw Error(lastError||'AI chưa trả dự thảo đúng định dạng.');
+   proposal={fields:plan.fields,options:[],questions:[],linkedSuggestion:plan};
+   $('aiResult').textContent=bdAiPlanText(plan);
+  }else{
+   status('Trợ lý AI đang soạn thông báo độc lập…');
+   let draft=null,lastError='';
+   for(let attempt=0;attempt<2;attempt++){
+    const answer=await hvaVipAsk('Soạn thông báo hành chính danh nghĩa Nhà trường/Ban Giám hiệu THPT Hòa Vang dựa duy nhất trên yêu cầu. Không bịa số văn bản, ngày giờ, số liệu, nhiệm vụ, đối tượng hoặc đường dẫn. Không xưng em/tôi/chúng tôi. Trả JSON duy nhất gồm tieuDe và noiDung, trong đó noiDung mở đầu Kính gửi, có thân bài và kết thúc Trân trọng! mỗi phần trên dòng riêng.\nYÊU CẦU:\n'+prompt+(attempt?'\nBản trước chưa đạt: '+lastError+'. Soạn lại đúng cấu trúc.':''));
+    if(!current())return;
+    try{const d=noticeParseDraft(answer),codes=new Set(noticeSourceCodes(prompt));if(noticeSourceCodes(d.tieuDe+'\n'+d.noiDung).some(x=>!codes.has(x)))throw Error('Dự thảo có số văn bản không có trong yêu cầu.');const issues=noticeSourceCheck(d.tieuDe+'\n'+d.noiDung,prompt);if(issues.length)throw Error(issues.join(' '));draft=d;break;}catch(e){lastError=String(e.message||e);}
+   }
+   if(!draft)throw Error(lastError||'AI chưa trả dự thảo hợp lệ.');
+   proposal={fields:{tieuDe:draft.tieuDe,noiDung:draft.noiDung},options:[],questions:[]};$('aiResult').textContent=draft.tieuDe+'\n\n'+draft.noiDung;
+  }
+  if(!current())return;
+  $('applyAI').disabled=false;$('noticeFormHint').textContent='Đã có dự thảo. Thầy duyệt trước khi điền form.';status('Đã soạn dự thảo thông báo. Chưa gửi.');
+ }catch(e){if(current()){$('aiResult').textContent='Chưa có dự thảo hợp lệ.';$('noticeFormHint').textContent='Chưa điền form. Kiểm tra trạng thái xử lý.';status('Trợ lý chưa soạn được thông báo: '+String(e.message||e));}}
+ finally{button.disabled=false;button.innerHTML=original;}
 }
 async function ai(){
  if($('noticeAssistantPanel').hidden||noticeDirectMode())return;if(noticeIsMessage())return noticeMessageAI();
