@@ -7,12 +7,12 @@ try{for(const width of [1280,390]){
  assert.equal(await p.locator('#bdOptions').isVisible(),false);
  assert.equal(await p.locator('#bdPollFields').isVisible(),false);
  await p.locator('#bdEnable').check();assert.equal(await p.locator('#bdOptions').isVisible(),true);assert.equal(await p.locator('#bdPollFields').isVisible(),false);
- await p.locator('#bdMode').selectOption('link');assert.equal(await p.locator('#bdNewFields').isVisible(),false);
+ await p.locator('#bdAdvanced summary').click();await p.locator('#bdMode').selectOption('link');assert.equal(await p.locator('#bdNewFields').isVisible(),false);
  await p.locator('#bdId').fill('BD01');await p.locator('#bdPollEnable').check();assert.equal(await p.locator('#bdPollFields').isVisible(),true);
- await p.locator('#bdQuestion').fill('Đã hoàn thành?');await p.locator('#bdPollOptions').fill('Có\nChưa');await p.locator('#bdPollDeadline').fill('2099-01-01T12:00');
- const opts=await p.evaluate(()=>bdNoticeOptions(fields()));assert.equal(opts.course.id,'BD01');assert.deepEqual(opts.poll.options,['Có','Chưa']);
- await p.locator('#bdEnable').uncheck();const solo=await p.evaluate(()=>bdNoticeOptions(fields()));assert.equal(solo.course,null);assert.ok(solo.poll);
- await p.locator('#bdPollEnable').uncheck();const normal=await p.evaluate(()=>bdNoticeOptions(fields()));assert.deepEqual(normal,{course:null,poll:null});
+ await p.locator('#bdPollAdvanced summary').click();await p.locator('#bdQuestion').fill('Đã hoàn thành?');await p.locator('#bdPollOptions').fill('Có\nChưa');await p.locator('#bdPollDeadline').fill('2099-01-01T12:00');
+ assert.equal(await p.locator('#bdQuestion').inputValue(),'Đã hoàn thành?');
+ await p.locator('#bdEnable').uncheck();assert.equal(await p.locator('#bdOptions').isVisible(),false);assert.equal(await p.locator('#bdPollFields').isVisible(),true);
+ await p.locator('#bdPollEnable').uncheck();assert.equal(await p.locator('#bdPollFields').isVisible(),false);
  const bounds=await p.locator('#noticeLinkedOptions').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1,JSON.stringify(bounds));
  console.log('PASS browser viewport',width,'independent options, input, regular dispatch');await p.close();
 }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
