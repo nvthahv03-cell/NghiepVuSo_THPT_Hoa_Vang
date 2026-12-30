@@ -403,6 +403,16 @@ function showTeam(){if(!d||busy)return;backY=scrollY;$('teamView').innerHTML=tea
 function closeTeam(){document.body.classList.remove('preview');$('teamView').innerHTML='';window.scrollTo(0,backY)}
 
 const rates8={'TTCM':3,'TPCM':1,'GVCN':4,'Bí thư Đoàn':15.3,'Phó Bí thư Đoàn':9,'CNTT và chuyển đổi số':3}
+// Named room duties retain the existing Backend contract (kind: 'Khác'); no reduction is assumed.
+const roomDuties17=['Phòng bộ môn Vật lí','Phòng bộ môn Hóa học','Phòng bộ môn Sinh học','Phòng thiết bị','Phòng STEM']
+const dutyMenu17=[...Object.keys(rates8),...roomDuties17,'Khác']
+const roomDuty17=k=>roomDuties17.includes(k)
+const manualDuty17=k=>k==='Khác'||roomDuty17(k)
+const dutyMenuValue17=t=>t?.kind==='Khác'&&roomDuty17(t.name)?t.name:t?.kind||''
+function dutyField17(t,i,disabled){
+ const choice=dutyMenuValue17(t),other=choice==='Khác',manual=manualDuty17(choice),attr=disabled?'disabled ':''
+ return '<div class="p17dutyfield"><select class="kind17" aria-label="Kiêm nhiệm '+i+'" '+attr+'onchange="dutyEdit17(this,true)"><option value="">Không</option>'+options(dutyMenu17,choice)+'</select><input class="name17" maxlength="100" aria-label="Tên kiêm nhiệm" placeholder="Tên nhiệm vụ" '+(other?'':'hidden ')+attr+'value="'+esc(other?t.name:'')+'" oninput="dutyEdit17(this)"><input class="cut17" inputmode="decimal" aria-label="Số tiết giảm" placeholder="Số tiết giảm" '+(manual?'':'hidden ')+attr+'value="'+esc(Number.isFinite(t?.cut)?t.cut:'')+'" oninput="dutyEdit17(this)"></div>'
+}
 const duty8=n=>d.duties8?.find(x=>x.name===n)
 function suggestion9(name){
  const hr=d.hr9?.find(x=>x.name===name)
@@ -430,7 +440,7 @@ function dutyValid17(tasks){
 function dutyTable17(){
  const names=rosterNames11(),locked=names.filter(n=>duty8(n)?.locked).length,reviewed=names.filter(n=>duty8(n)?.reviewed).length,can=dutyView17(),stats=new Map(checkTeam15().stats.map(v=>[v.name,v.x]))
  let totalQ=0,totalC=0,totalN=0,known=true
- const taskField=(n,t,i,disabled)=>'<div class="p17dutyfield"><select class="kind17" aria-label="Kiêm nhiệm '+i+'" '+(disabled?'disabled':'')+' onchange="dutyEdit17(this,true)"><option value="">Không</option>'+options([...Object.keys(rates8),'Khác'],t?.kind)+'</select><input class="name17" maxlength="100" aria-label="Tên kiêm nhiệm" placeholder="Tên nhiệm vụ" '+(t?.kind==='Khác'?'':'hidden ') +(disabled?'disabled ':'')+'value="'+esc(t?.kind==='Khác'?t.name:'')+'" oninput="dutyEdit17(this)"><input class="cut17" inputmode="decimal" aria-label="Số tiết giảm" '+(t?.kind==='Khác'?'':'hidden ') +(disabled?'disabled ':'')+'value="'+esc(t?.cut??0)+'" oninput="dutyEdit17(this)"></div>'
+ const taskField=(n,t,i,disabled)=>dutyField17(t,i,disabled)
  let out='<div class="p17title">THIẾT LẬP ĐỊNH MỨC VÀ KIÊM NHIỆM<small>'+esc(d.team)+' · HKII 2026–2027</small></div><div class="stats">'+[['Nhân sự',names.length],['Chờ BGH',reviewed],['Đã khóa',locked],['Chưa rà soát',names.length-locked-reviewed]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'
  if(!can)out+='<p class="sub">'+(dirty?'Lưu nháp phân công trước khi thiết lập kiêm nhiệm.':'Chỉ xem. Backend R11 hiện yêu cầu BGH xác nhận và khóa định mức. Không cấp quyền ghi cho TTCM từ giao diện.')+'</p>'
  out+='<div class="p17scroll"><table class="p17table p17duties" id="duties17"><thead><tr>'+['Giáo viên','Định mức','Kiêm nhiệm 1','Kiêm nhiệm 2','Giảm tiết','Phải dạy','Xác nhận'].map((k,i)=>'<th class="'+(i===0?'p17name':'')+'">'+k+'</th>').join('')+'</tr></thead><tbody>'
@@ -444,15 +454,18 @@ function dutyTable17(){
  }).join('')
  out+=items+'<tr class="p17sum"><th class="p17name">Tổng</th><td id="dutyQ17">'+val17(known?totalQ:null)+'</td><td colspan="2"> </td><td id="dutyC17">'+val17(known?totalC:null)+'</td><td id="dutyN17">'+val17(known?totalN:null)+'</td><td></td></tr></tbody></table></div>'
  if(can)out+='<label class="p17checkall"><input type="checkbox" onchange="dutyAll17(this.checked)"> Xác nhận đã rà soát toàn bộ các dòng chưa khóa (dữ liệu và mức giảm phải hợp lệ)</label><div class="p17tools"><button class="primary" onclick="saveDuties17()">'+(d.bgh?'Lưu và khóa các dòng đã xác nhận':'Gửi BGH các dòng đã rà soát')+'</button><button onclick="discardDuties17()">Bỏ chỉnh sửa chưa lưu</button></div>'
- return out+'<p class="sub">Dữ liệu kiêm nhiệm kế thừa từ hồ sơ nhân sự và mức đã lưu. Mức giảm cố định giữ nguyên bảng quy tắc Backend R11; nhiệm vụ khác phải có căn cứ được phê duyệt. Không coi dữ liệu chưa xác minh là 0 tiết giảm.</p>'
+ return out+'<p class="sub">Dữ liệu kiêm nhiệm kế thừa từ hồ sơ nhân sự và mức đã lưu. Mức giảm cố định giữ nguyên. Với phòng bộ môn, phòng thiết bị, phòng STEM và nhiệm vụ khác, nhập số tiết giảm theo căn cứ được phê duyệt. Không coi dữ liệu chưa xác minh là 0 tiết giảm.</p>'
 }
 function readDuty17(row){
- return [...row.querySelectorAll('.p17dutyfield')].map(f=>{const kind=f.querySelector('.kind17').value,raw=f.querySelector('.cut17').value.trim().replace(',','.');return {kind,name:kind==='Khác'?f.querySelector('.name17').value.trim():kind,cut:kind==='Khác'?(/^\d+(\.\d{1,2})?$/.test(raw)?Number(raw):NaN):rates8[kind]}}).filter(t=>t.kind)
+ return [...row.querySelectorAll('.p17dutyfield')].map(f=>{
+  const choice=f.querySelector('.kind17').value,raw=f.querySelector('.cut17').value.trim().replace(',','.'),manual=manualDuty17(choice)
+  return {kind:manual?'Khác':choice,name:choice==='Khác'?f.querySelector('.name17').value.trim():choice,cut:manual?(/^\d+(\.\d{1,2})?$/.test(raw)?Number(raw):NaN):rates8[choice]}
+ }).filter(t=>t.kind)
 }
 function dutyEdit17(el,kindChanged=false){
  const row=el.closest('tr'),n=row.dataset.dutyPerson,check=row.querySelector('.check17')
  if(!dutyCan17()||duty8(n)?.locked||(d.bgh&&duty8(n)?.reviewed&&el!==check))return
- if(kindChanged){const field=el.closest('.p17dutyfield'),other=el.value==='Khác';for(const e of field.querySelectorAll('input')){e.hidden=!other;e.value=''}}
+ if(kindChanged){const field=el.closest('.p17dutyfield'),name=field.querySelector('.name17'),cut=field.querySelector('.cut17');name.hidden=el.value!=='Khác';cut.hidden=!manualDuty17(el.value);name.value='';cut.value=''}
  if(el!==check)check.checked=false
  const tasks=readDuty17(row),valid=dutyValid17(tasks)
  if(!valid)check.checked=false
