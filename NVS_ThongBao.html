@@ -1102,7 +1102,8 @@ async function bdAiGetPlan(source,request='',existingFields=null,metadata=null){
  }
  return p;
 }
-function noticeAttachedIds(){return kvbReleaseIds([$('link').value.trim(),...noticeLinks().map(x=>x.url)].join('\n'));}
+function noticeAttachmentKey(){return [$('link').value.trim(),...noticeLinks().map(x=>x.url)].join('\n');}
+function noticeAttachedIds(){return kvbReleaseIds(noticeAttachmentKey());}
 function noticeHasSource(){return Boolean(noticeAttachedIds().length||hvaKhoSource||hvaVipDocumentText||hvaVipDocumentName||$('hvaAttachFile').files?.[0]);}
 async function noticeReadSyncedPdf(doc){
  const fileId=String(doc.url||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,150})\/view$/)?.[1];
@@ -1119,6 +1120,7 @@ async function noticeReadSyncedPdf(doc){
 }
 async function noticeReadAttachedSource(){
  const ids=noticeAttachedIds(),parts=[];let metadata=null;
+ if(hvaKhoSource&&$('link').value.trim()!==noticeEdosLink(hvaKhoSource.id))throw Error('Liên kết không khớp hồ sơ đã chọn. Chọn lại văn bản.');
  if(hvaKhoSource&&$('link').value.trim()===noticeEdosLink(hvaKhoSource.id)){
   const doc=hvaKhoSource;metadata=noticeMetadata(doc);
   if(hvaVipDocumentText&&!hvaVipDocumentError)parts.push(hvaVipDocumentText);
@@ -1468,8 +1470,8 @@ async function noticeMessageAI(){
  if(hvaAttachReading)return status('Đang đọc tài liệu. Chờ đọc xong.');
  if(!token())return status('Chưa có phiên đăng nhập EDOS; vui lòng đăng nhập lại.');
  const button=$('aiBtn');if(button.disabled||bdAiBusy)return;
- const seq=noticeModeSeq,sourceSeq=hvaKhoReadSeq,session=token(),attachmentKey=noticeAttachedIds().join('|'),original=button.innerHTML;
- const current=()=>seq===noticeModeSeq&&sourceSeq===hvaKhoReadSeq&&noticeIsMessage()&&session===token()&&attachmentKey===noticeAttachedIds().join('|');
+ const seq=noticeModeSeq,sourceSeq=hvaKhoReadSeq,session=token(),attachmentKey=noticeAttachmentKey(),original=button.innerHTML;
+ const current=()=>seq===noticeModeSeq&&sourceSeq===hvaKhoReadSeq&&noticeIsMessage()&&session===token()&&attachmentKey===noticeAttachmentKey();
  proposal=null;$('applyAI').disabled=true;$('hvaAdviceBlock').hidden=true;$('aiResult').textContent='Đang soạn thông báo…';button.disabled=true;button.innerHTML='<i class="bi bi-hourglass-split"></i> ĐANG SOẠN…';
  try{
   if(attached){
