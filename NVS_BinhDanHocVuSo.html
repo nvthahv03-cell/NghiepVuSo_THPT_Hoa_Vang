@@ -24,6 +24,10 @@ main{width:min(1050px,calc(100% - 24px))}
 .intro{flex-wrap:nowrap;align-items:flex-start}.intro>div{min-width:0;flex:1}.intro #helpOpen{flex:none;min-height:42px;white-space:nowrap;font-size:14px;color:#1454a0}
 #helpDialog{width:min(640px,calc(100% - 24px));max-height:90dvh;overflow:auto}#helpDialog label{display:block;margin:10px 0}#helpDialog textarea{min-height:100px}#helpDialog .help-note{font-size:13px;color:#536d82}.help-ticket{border:1px solid #d4e1ed;border-radius:12px;padding:12px;margin:10px 0}.help-ticket p{white-space:pre-wrap;overflow-wrap:anywhere}.help-ticket .reply{background:#ebf5ff;padding:10px;border-radius:8px}.help-ticket .pending{color:#98550d;font-size:13px;font-weight:bold}.help-ticket small{color:#526c81}.help-ticket textarea{width:100%;resize:vertical}
 @media(max-width:380px){.intro{gap:5px}.intro #helpOpen{padding:5px 7px;font-size:12px}.intro h1{font-size:22px}.course-status{font-size:11px;padding:5px 8px}}
+.help-add-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.help-add-row button{font-size:14px;min-height:40px;background:#edf5ff;border-color:#a9c9ed}.help-add-row small{font-size:12px;color:#536d82;font-weight:normal}
+.help-image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.help-image-grid:empty{display:none}.help-image-preview{position:relative;min-width:0;border:1px solid #d4e1ed;border-radius:10px;padding:4px;background:#f6f9fd}.help-image-preview img{width:100%;height:92px;object-fit:contain;border-radius:6px;display:block}.help-image-preview small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;margin:4px 2px}.help-image-preview button{position:absolute;top:4px;right:4px;min-height:28px;width:28px;padding:0;border-radius:50%;background:#fff;color:#a52727;box-shadow:0 1px 3px #0002}
+.help-image-links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.help-image-links button{min-height:36px;font-size:13px;max-width:100%;overflow-wrap:anywhere}.help-image-view{width:min(860px,calc(100% - 24px));max-height:92dvh;overflow:auto}.help-image-view img{width:100%;height:auto;max-height:68dvh;object-fit:contain;background:#f2f5f9;display:block;border-radius:8px}.help-image-view .bar a{display:inline-flex;text-decoration:none;border-radius:9px;padding:10px 14px;color:white;background:#105ca8;font-weight:bold}
+@media(max-width:360px){.help-image-preview img{height:70px}}
 </style></head><body>
 <header class="bd-header"><a id="bdBack" href="./index.html">← Trang chủ</a><div><strong>HVA-<span>EDOS</span></strong><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC · THPT HÒA VANG</small></div><small id="network">Trực tuyến</small></header>
 <script defer src="./HVA_EDOS_Identity_Bar.js"></script>
@@ -31,9 +35,11 @@ main{width:min(1050px,calc(100% - 24px))}
 <div id="notice" class="notice" role="status">Đang kết nối EDOS…</div><section id="identity" class="user" hidden></section><div id="admin" class="bar" hidden><button id="quick">Nút trang chủ</button><button id="newCourse">+ Thiết lập khóa học</button></div><div id="teamReview" hidden><a class="button" href="./NVS_BinhDanHocVuSo.html?view=to">Rà soát kết quả của tổ</a></div><div id="courses" class="courses"></div>
 <section id="module" class="panel" hidden></section><dialog id="detail"><div id="detailBody"></div></dialog><dialog id="courseEdit"><div id="courseBody"></div></dialog>
 <dialog id="helpDialog" aria-labelledby="helpHeading"><div class="bar"><h2 id="helpHeading">Trợ giúp</h2><button type="button" id="helpClose">Đóng</button></div>
-<form id="helpForm"><label>Loại yêu cầu<select id="helpKind"><option value="HELP">Trợ giúp</option><option value="FEEDBACK">Phản hồi / góp ý</option></select></label><label>Khóa học<select id="helpCourse"></select></label><label>Nội dung<textarea id="helpMessage" minlength="5" maxlength="3000" required placeholder="Thầy/cô cần hỗ trợ gì?"></textarea></label><button type="submit" id="helpSend" class="primary">Gửi đến Admin</button></form>
+<form id="helpForm"><label>Loại yêu cầu<select id="helpKind"><option value="HELP">Trợ giúp</option><option value="FEEDBACK">Phản hồi / góp ý</option></select></label><label>Khóa học<select id="helpCourse"></select></label><label>Nội dung<textarea id="helpMessage" maxlength="3000" placeholder="Thầy/cô cần hỗ trợ gì?"></textarea></label>
+<div class="help-add-row"><button type="button" id="helpAddImage" disabled>＋ Thêm ảnh</button><small id="helpImageNote">Tối đa 3 ảnh · Có thể dán ảnh</small><input type="file" id="helpImageInput" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div id="helpImagePreviews" class="help-image-grid" aria-live="polite"></div><button type="submit" id="helpSend" class="primary">Gửi đến Admin</button></form>
 <p id="helpStatus" role="status" aria-live="polite"></p><div class="bar"><h3 id="helpListHeading">Yêu cầu của tôi</h3><button type="button" id="helpRefresh">Tải lại</button></div><div id="helpTickets"></div></dialog>
-<footer class="muted" style="margin-top:20px">HVA-EDOS · BD R3 · Dữ liệu khai báo tại trường, không phải chứng nhận tự động từ nền tảng học tập.</footer></main>
+<dialog id="helpImageDialog" class="help-image-view" aria-labelledby="helpImageTitle"><div class="bar"><h3 id="helpImageTitle">Ảnh đính kèm</h3><button type="button" id="helpImageClose">Đóng</button></div><img id="helpImageFull" alt="Ảnh đính kèm"><div class="bar"><a id="helpImageDownload" download>Tải ảnh</a></div></dialog>
+<footer class="muted" style="margin-top:20px">HVA-EDOS · BD R4 · Dữ liệu khai báo tại trường, không phải chứng nhận tự động từ nền tảng học tập.</footer></main>
 <script src="./HVA_Personnel.js"></script><script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
@@ -140,37 +146,88 @@ function editCourse(old){
  $('courseBody').innerHTML='<h2>Thiết lập khóa bồi dưỡng</h2><label>Mã khóa<input id="cid" value="'+esc(c.id)+'" '+(old?'readonly':'')+' maxlength="32"></label><label>Tên khóa<input id="ctitle" value="'+esc(c.title)+'"></label><label>Đối tượng<select id="cgroup" '+(old?'disabled':'')+'><option value="STAFF">CBQL, GV, NV, NLĐ</option><option value="STUDENT">Học sinh</option></select></label><label>Căn cứ<input id="cref" value="'+esc(c.ref)+'"></label><label>Hạn hoàn thành (ngày cuối được báo cáo)<input id="cdue" type="date" value="'+esc(c.deadline)+'"></label><label>Hạn gửi Sở (ngày cuối)<input id="creport" type="date" value="'+esc(c.reportDeadline)+'"></label><label>Link nền tảng học tập<input id="clearn" type="url" value="'+esc(c.learningUrl||'')+'"></label><label>Link biểu báo cáo Sở<input id="curl" type="url" value="'+esc(c.reportUrl)+'"></label><label>Chuyên đề: mỗi dòng MÃ | Tên chuyên đề<textarea id="ctopics">'+esc(c.topics.map(t=>t.id+' | '+t.title).join('\n'))+'</textarea></label><label><input type="checkbox" id="cactive" '+(c.active?'checked':'')+'> Đang triển khai</label><div class="bar">'+btn('Đóng','id="closeCourse"')+btn('Lưu khóa','id="saveCourse" class="primary"')+'</div><p id="courseStatus" role="status"></p>';
  $('cgroup').value=c.group;$('closeCourse').onclick=()=>$('courseEdit').close();$('saveCourse').onclick=async()=>{const topics=$('ctopics').value.split('\n').filter(s=>s.trim()).map(s=>{let i=s.indexOf('|');return {id:s.slice(0,i).trim(),title:s.slice(i+1).trim()}});try{const x=await api('course',{rev:c.rev,course:{id:$('cid').value.trim(),title:$('ctitle').value,group:$('cgroup').value,ref:$('cref').value,deadline:$('cdue').value,reportDeadline:$('creport').value,reportUrl:$('curl').value,learningUrl:$('clearn').value,active:$('cactive').checked,topics}});$('courseEdit').close();await start()}catch(e){$('courseStatus').textContent=e.message}};$('courseEdit').showModal()
 }
-let helpBusy=false,helpRequest=null,helpTicketCache=[];
+let helpBusy=false,helpRequest=null,helpTicketCache=[],helpImagesEnabled=false,helpImagesBusy=false,helpImages=[],helpImageVersion=0,helpRequestImageVersion=-1,helpImageURL='';
+const HELP_IMG_MAX=1048576,HELP_IMG_COUNT=3;
+function helpRenderImages(){
+ $('helpAddImage').disabled=!helpImagesEnabled||helpBusy||helpImagesBusy||helpImages.length>=HELP_IMG_COUNT;
+ $('helpSend').disabled=helpBusy||helpImagesBusy;
+ $('helpImageNote').textContent=helpImagesEnabled?'Tối đa 3 ảnh · Có thể dán ảnh':'Thêm ảnh sau khi cập nhật Backend.';
+ $('helpImagePreviews').innerHTML=helpImages.map((x,i)=>'<div class="help-image-preview"><img src="data:'+esc(x.mime)+';base64,'+esc(x.data)+'" alt="'+esc(x.name)+'"><small>'+esc(x.name)+'</small><button type="button" data-help-remove="'+i+'" aria-label="Xóa ảnh '+(i+1)+'" '+(helpBusy||helpImagesBusy?'disabled':'')+'>×</button></div>').join('');
+ $('helpImagePreviews').querySelectorAll('[data-help-remove]').forEach(b=>b.onclick=()=>{if(!helpBusy&&!helpImagesBusy){helpImages.splice(Number(b.dataset.helpRemove),1);helpImageVersion++;helpRenderImages()}});
+}
+function helpBlobData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Không đọc được ảnh.'));reader.readAsDataURL(blob)})}
+function helpCanvasBlob(canvas,mime,quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Không xử lý được ảnh.')),mime,quality))}
+async function helpPrepareImage(file){
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>15*HELP_IMG_MAX)throw Error('Chỉ nhận PNG, JPG, WebP tối đa 15 MB mỗi ảnh.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Không mở được ảnh.'));img.src=url});
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>80000000)throw Error('Kích thước ảnh quá lớn.');
+  const scale=Math.min(1,2200/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(img,0,0,canvas.width,canvas.height);
+  let blob=await helpCanvasBlob(canvas,file.type==='image/png'?'image/png':'image/jpeg',.9);
+  if(blob.size>HELP_IMG_MAX)for(const q of [.88,.78,.65,.5]){blob=await helpCanvasBlob(canvas,'image/jpeg',q);if(blob.size<=HELP_IMG_MAX)break}
+  if(blob.size>HELP_IMG_MAX)throw Error('Ảnh sau xử lý vẫn quá 1 MB. Hãy chọn ảnh nhỏ hơn.');
+  const mime=blob.type==='image/png'?'image/png':'image/jpeg',name=String(file.name||'Anh-dan').replace(/\.[^.]+$/,'').slice(0,100)+(mime==='image/png'?'.png':'.jpg');
+  return {name,mime,data:await helpBlobData(blob)};
+ }finally{URL.revokeObjectURL(url)}
+}
+async function helpAddFiles(files){
+ if(BD_VIEW!=='personal'||!helpAllowed()||!helpImagesEnabled||helpBusy||helpImagesBusy||!files.length)return;
+ const available=HELP_IMG_COUNT-helpImages.length;
+ if(available<=0){helpStatus('Chỉ được thêm tối đa 3 ảnh.');return}
+ helpImagesBusy=true;helpRenderImages();helpStatus('Đang chuẩn bị ảnh…');
+ const errors=[];if(files.length>available)errors.push('Chỉ thêm tối đa 3 ảnh.');
+ try{for(const file of Array.from(files).slice(0,available)){try{helpImages.push(await helpPrepareImage(file));helpImageVersion++}catch(e){errors.push(e.message)}}}
+ finally{helpImagesBusy=false;helpRenderImages();helpStatus(errors.join(' ')||'')}
+}
+function helpImageButtons(ticket,i){const items=Array.isArray(ticket.attachments)?ticket.attachments:[];return items.length?'<div class="help-image-links">'+items.map((x,j)=>'<button type="button" data-help-image="'+i+':'+j+'">▧ Ảnh '+(j+1)+'</button>').join('')+'</div>':''}
+function helpReleaseImage(){if(helpImageURL){URL.revokeObjectURL(helpImageURL);helpImageURL=''}$('helpImageFull').removeAttribute('src');$('helpImageDownload').removeAttribute('href')}
+async function helpShowImage(i,j){
+ if(!helpAllowed()||helpBusy)return;
+ const t=helpTicketCache[i],a=t?.attachments?.[j];if(!t||!a)return;
+ helpBusy=true;helpStatus('Đang tải ảnh…');
+ try{
+  const x=(await api('supportImageR4',{ticketId:t.id,imageId:a.id})).image;
+  if(!x||x.id!==a.id||!['image/png','image/jpeg'].includes(x.mime)||typeof x.data!=='string'||x.data.length>Math.ceil(HELP_IMG_MAX/3)*4||!(/^[A-Za-z0-9+/]+={0,2}$/).test(x.data))throw Error('Ảnh không hợp lệ.');
+  const bytes=Uint8Array.from(atob(x.data),c=>c.charCodeAt(0));if(bytes.length!==x.size||bytes.length>HELP_IMG_MAX)throw Error('Ảnh không đúng kích thước.');
+  helpReleaseImage();helpImageURL=URL.createObjectURL(new Blob([bytes],{type:x.mime}));$('helpImageFull').src=helpImageURL;$('helpImageDownload').href=helpImageURL;$('helpImageDownload').download=x.name||'Anh-dinh-kem';$('helpImageTitle').textContent=x.name||'Ảnh đính kèm';$('helpImageDialog').showModal();helpStatus('');
+ }catch(e){helpStatus('Chưa mở được ảnh. '+e.message)}
+ finally{helpBusy=false;helpRenderImages()}
+}
+
 function helpAllowed(){return !!state.actor&&(BD_VIEW==='personal'||bdAdmin())}
 function helpStatus(m,ok=false){$('helpStatus').textContent=m;$('helpStatus').style.color=ok?'#176b3f':'#a23c28'}
 function helpFormatDate(s){try{return new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'}).format(new Date(s))}catch(_){return ''}}
 async function helpLoad(){
- if(!helpAllowed()||helpBusy)return;
- helpBusy=true;$('helpRefresh').disabled=true;
+ if(!helpAllowed()||helpBusy||helpImagesBusy)return;
+ helpBusy=true;$('helpRefresh').disabled=true;helpRenderImages();
  try{
   const result=await api('supportList',{mode:bdAdmin()?'admin':'personal'});if(!Array.isArray(result.tickets))throw Error('Backend chưa hỗ trợ hộp thư trợ giúp.');
-  helpTicketCache=result.tickets;
-  $('helpTickets').innerHTML=helpTicketCache.map((x,i)=>'<article class="help-ticket"><b>'+esc(x.kind==='HELP'?'Trợ giúp':'Phản hồi')+'</b> · '+esc(x.courseId||'Hỗ trợ chung')+'<p><small>'+esc(helpFormatDate(x.createdAt))+(bdAdmin()?' · '+esc(x.name)+' · '+esc(x.team):'')+'</small></p><p>'+esc(x.message)+'</p>'+(x.reply?'<div class="reply"><b>Admin đã trả lời</b><p>'+esc(x.reply)+'</p><small>'+esc(helpFormatDate(x.repliedAt))+'</small></div>':'<p class="pending">Chờ Admin trả lời</p>'+(bdAdmin()?'<label>Trả lời<textarea id="helpReply'+i+'" maxlength="3000" placeholder="Nội dung trả lời"></textarea></label><button type="button" class="primary" data-help-reply="'+i+'">Gửi trả lời</button>':''))+'</article>').join('')||'<p class="muted">Chưa có yêu cầu.</p>';
+  helpTicketCache=result.tickets;helpImagesEnabled=result.imagesEnabled===true;
+  $('helpTickets').innerHTML=helpTicketCache.map((x,i)=>'<article class="help-ticket"><b>'+esc(x.kind==='HELP'?'Trợ giúp':'Phản hồi')+'</b> · '+esc(x.courseId||'Hỗ trợ chung')+'<p><small>'+esc(helpFormatDate(x.createdAt))+(bdAdmin()?' · '+esc(x.name)+' · '+esc(x.team):'')+'</small></p><p>'+esc(x.message)+'</p>'+helpImageButtons(x,i)+(x.reply?'<div class="reply"><b>Admin đã trả lời</b><p>'+esc(x.reply)+'</p><small>'+esc(helpFormatDate(x.repliedAt))+'</small></div>':'<p class="pending">Chờ Admin trả lời</p>'+(bdAdmin()?'<label>Trả lời<textarea id="helpReply'+i+'" maxlength="3000" placeholder="Nội dung trả lời"></textarea></label><button type="button" class="primary" data-help-reply="'+i+'">Gửi trả lời</button>':''))+'</article>').join('')||'<p class="muted">Chưa có yêu cầu.</p>';
+  $('helpTickets').querySelectorAll('[data-help-image]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.helpImage.split(':').map(Number);helpShowImage(i,j)});
   $('helpTickets').querySelectorAll('[data-help-reply]').forEach(b=>b.onclick=()=>helpReply(Number(b.dataset.helpReply)));
- }catch(e){helpStatus('Chưa tải được hộp thư. '+e.message);$('helpTickets').innerHTML=''}
- finally{helpBusy=false;$('helpRefresh').disabled=false}
+ }catch(e){helpImagesEnabled=false;helpStatus('Chưa tải được hộp thư. '+e.message);$('helpTickets').innerHTML=''}
+ finally{helpBusy=false;$('helpRefresh').disabled=false;helpRenderImages()}
 }
 async function helpOpen(){
  if(!helpAllowed())return;
  $('helpForm').hidden=bdAdmin();$('helpHeading').textContent=bdAdmin()?'Hộp thư trợ giúp':'Trợ giúp và phản hồi';$('helpListHeading').textContent=bdAdmin()?'Yêu cầu từ người học':'Yêu cầu của tôi';
  if(!bdAdmin()){$('helpCourse').innerHTML='<option value="">Hỗ trợ chung</option>'+bdCourseOrder(state.courses).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id+' · '+c.title)+'</option>').join('');if(!helpRequest)$('helpCourse').value=state.course?.id||'';else $('helpCourse').value=helpRequest.courseId}
- helpStatus('');$('helpDialog').showModal();await helpLoad();
+ helpStatus('');helpRenderImages();$('helpDialog').showModal();await helpLoad();
 }
 async function helpSend(e){
- e.preventDefault();if(!helpAllowed()||BD_VIEW!=='personal'||helpBusy)return;
- const kind=$('helpKind').value,courseId=$('helpCourse').value,message=$('helpMessage').value.trim();if(message.length<5||message.length>3000){helpStatus('Nhập nội dung từ 5 đến 3.000 ký tự.');return}
- if(!helpRequest||helpRequest.kind!==kind||helpRequest.courseId!==courseId||helpRequest.message!==message)helpRequest={kind,courseId,message,requestId:crypto.randomUUID()};
+ e.preventDefault();if(!helpAllowed()||BD_VIEW!=='personal'||helpBusy||helpImagesBusy)return;
+ const kind=$('helpKind').value,courseId=$('helpCourse').value,message=$('helpMessage').value.trim();if((message.length<5&&!helpImages.length)||message.length>3000){helpStatus('Nhập nội dung từ 5 ký tự hoặc thêm ảnh.');return}if(helpImages.length&&!helpImagesEnabled){helpStatus('Backend chưa hỗ trợ ảnh. Ảnh được giữ lại để thử lại.');return}
+ if(!helpRequest||helpRequest.kind!==kind||helpRequest.courseId!==courseId||helpRequest.message!==message||helpRequestImageVersion!==helpImageVersion){helpRequest={kind,courseId,message,requestId:crypto.randomUUID(),...(helpImages.length?{attachments:helpImages.map(x=>({...x}))}:{})};helpRequestImageVersion=helpImageVersion}
  helpBusy=true;$('helpSend').disabled=true;$('helpForm').inert=true;helpStatus('Đang gửi đến Admin…');
  try{
-  const result=await api('supportSend',helpRequest);if(!result.ticket?.id)throw Error('Máy chủ chưa xác nhận tiếp nhận.');
-  helpRequest=null;$('helpMessage').value='';helpStatus('Đã gửi đến Admin.',true);
- }catch(e){helpStatus('Chưa xác nhận được yêu cầu. Nội dung vẫn được giữ để thử lại. '+e.message)}
- finally{helpBusy=false;$('helpSend').disabled=false;$('helpForm').inert=false}
+  const count=helpRequest.attachments?.length||0,result=await api(count?'supportSendWithImagesR4':'supportSend',helpRequest);if(!result.ticket?.id||(count&&(result.ticket.attachments?.length!==count)))throw Error('Máy chủ chưa xác nhận đầy đủ yêu cầu và ảnh.');
+  helpRequest=null;helpImages=[];helpImageVersion++;$('helpMessage').value='';helpStatus('Đã gửi đến Admin.',true);
+ }catch(e){helpStatus('Chưa xác nhận được yêu cầu. Nội dung và ảnh vẫn được giữ để thử lại. '+e.message)}
+ finally{helpBusy=false;$('helpForm').inert=false;helpRenderImages()}
  if(!helpRequest)await helpLoad();
 }
 async function helpReply(i){
@@ -182,7 +239,11 @@ async function helpReply(i){
  finally{helpBusy=false;$('helpTickets').inert=false}
  if(ok)await helpLoad();
 }
-$('helpOpen').onclick=helpOpen;$('helpClose').onclick=()=>{if(!helpBusy)$('helpDialog').close()};$('helpRefresh').onclick=()=>{helpStatus('');helpLoad()};$('helpForm').onsubmit=helpSend;$('helpDialog').oncancel=e=>{if(helpBusy)e.preventDefault()};
+$('helpOpen').onclick=helpOpen;$('helpClose').onclick=()=>{if(!helpBusy&&!helpImagesBusy)$('helpDialog').close()};$('helpRefresh').onclick=()=>{helpStatus('');helpLoad()};$('helpForm').onsubmit=helpSend;$('helpDialog').oncancel=e=>{if(helpBusy||helpImagesBusy)e.preventDefault()};
+$('helpAddImage').onclick=()=>{if(helpImagesEnabled&&!helpBusy&&!helpImagesBusy)$('helpImageInput').click()};
+$('helpImageInput').onchange=e=>{const files=Array.from(e.target.files||[]);e.target.value='';helpAddFiles(files)};
+$('helpForm').onpaste=e=>{const files=Array.from(e.clipboardData?.items||[]).filter(x=>x.kind==='file'&&x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(files.length&&helpImagesEnabled){e.preventDefault();helpAddFiles(files)}};
+$('helpImageClose').onclick=()=>$('helpImageDialog').close();$('helpImageDialog').onclose=helpReleaseImage;
 $('newCourse').onclick=()=>editCourse(null);$('quick').onclick=async()=>{if(!bdAdmin())return;try{state.quick=await api('quick',{enabled:!state.quick.enabled,rev:state.quick.rev});bdRememberHomeFlag(state.quick);$('quick').textContent=state.quick.enabled?'Ẩn nút trang chủ':'Bật nút trang chủ';notice('Đã lưu thiết lập nút trang chủ.',true)}catch(e){notice(e.message)}};
 start();
 window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken'].includes(e.key))location.reload()});
