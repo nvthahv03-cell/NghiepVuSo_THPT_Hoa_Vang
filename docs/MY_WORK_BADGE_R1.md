@@ -1,0 +1,8 @@
+# Việc của tôi – đồng bộ số cần xử lý (31/12/2026)
+- Huy hiệu cá nhân = nhiệm vụ Giao việc của chính tài khoản đang cần xử lý + nhiệm vụ KTĐG đang cần xử lý + nhiệm vụ xác nhận KT01 của TTCM nếu được Backend xác nhận đang chờ. Không cộng số thông báo chưa xem hoặc bình chọn, vốn có huy hiệu riêng.
+- Cùng phân loại trạng thái ở trang chủ và danh sách của tôi. Nhiệm vụ đã gửi/chờ xác nhận, đã hoàn thành, đã hủy/tạm dừng không tính là việc cần xử lý; yêu cầu bổ sung và việc quá hạn còn xử lý vẫn được tính. Trạng thái lạ và mã trùng mâu thuẫn không tự suy diễn thành việc tồn.
+- KS3: nếu nhật ký Backend xác nhận người học đã tự xác nhận khảo sát, coi là hoàn thành đối với danh sách việc của người đó; không sửa dữ liệu công vụ, không suy diễn thành kết quả đã được Sở xác minh. Khi thiếu nhật ký, trạng thái không xác minh.
+- Dashboard hiện tối đa 5 tên nhiệm vụ Giao việc đang cần xử lý, và trạng thái riêng cho việc chờ xác nhận / chưa xác minh. Khi một trong hai nguồn nhiệm vụ không tải được, không giữ số cũ như số hiện hành.
+- Đổi tài khoản xóa dữ liệu cũ; phản hồi mạng của phiên trước không thể ghi đè. Không thay Backend hoặc Router, không tự đánh dấu hoàn thành dữ liệu nguồn.
+- Kiểm thử Node VM: tình huống một nhiệm vụ và mười thông báo chưa xem cho số 1; hoàn thành hết cho số 0; KS3, quyền tài khoản, trùng dữ liệu, chờ xác nhận, mất mạng, đổi tài khoản.
+- Nghiệm thu thực tế bằng tài khoản GV đã báo lỗi: đối chiếu từng tên nhiệm vụ và trạng thái với Giao việc – Theo dõi; mở/đánh dấu thông báo không làm thay đổi huy hiệu Việc của tôi. Kiểm tra hoàn thành hoặc chờ xác nhận theo nghiệp vụ bình thường.
