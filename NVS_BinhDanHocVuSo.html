@@ -19,13 +19,21 @@ main{width:min(1050px,calc(100% - 24px))}
 @media(max-width:480px){main{width:calc(100% - 16px)}.course{padding:14px 12px}.course h3{font-size:16px}.course-actions .copy{padding:7px 9px}.course-actions{gap:5px}.course-actions .learn{font-size:13px}.course-result{font-size:13px}}
 @media(max-width:300px){.course-actions{grid-template-columns:1fr}}
 .personal-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#teamReview{margin:10px 0} @media(max-width:380px){.personal-stats .stat{padding:8px}.personal-stats .stat b{font-size:19px}.personal-stats .stat small{font-size:11px}}
+.course-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.course-top strong{margin:0}
+.course-status{display:inline-flex;align-items:center;font-size:12px;font-weight:700;line-height:1.3;border-radius:20px;padding:6px 10px;white-space:nowrap}.course-status.new{background:#fff0d0;color:#9d351c;border:1px solid #e6a443}.course-status.running{background:#e5f5eb;color:#176b3f}.course-status.ended{background:#e8edf3;color:#4c5e70}.course-status.paused{background:#fff1df;color:#94540b}
+.intro{flex-wrap:nowrap;align-items:flex-start}.intro>div{min-width:0;flex:1}.intro #helpOpen{flex:none;min-height:42px;white-space:nowrap;font-size:14px;color:#1454a0}
+#helpDialog{width:min(640px,calc(100% - 24px));max-height:90dvh;overflow:auto}#helpDialog label{display:block;margin:10px 0}#helpDialog textarea{min-height:100px}#helpDialog .help-note{font-size:13px;color:#536d82}.help-ticket{border:1px solid #d4e1ed;border-radius:12px;padding:12px;margin:10px 0}.help-ticket p{white-space:pre-wrap;overflow-wrap:anywhere}.help-ticket .reply{background:#ebf5ff;padding:10px;border-radius:8px}.help-ticket .pending{color:#98550d;font-size:13px;font-weight:bold}.help-ticket small{color:#526c81}.help-ticket textarea{width:100%;resize:vertical}
+@media(max-width:380px){.intro{gap:5px}.intro #helpOpen{padding:5px 7px;font-size:12px}.intro h1{font-size:22px}.course-status{font-size:11px;padding:5px 8px}}
 </style></head><body>
 <header class="bd-header"><a id="bdBack" href="./index.html">← Trang chủ</a><div><strong>HVA-<span>EDOS</span></strong><small>HỆ THỐNG QUẢN TRỊ GIÁO DỤC · THPT HÒA VANG</small></div><small id="network">Trực tuyến</small></header>
 <script defer src="./HVA_EDOS_Identity_Bar.js"></script>
-<main><div class="intro"><div><h1>Bình dân học vụ số</h1><p class="muted">Theo dõi tiến độ học tập và bồi dưỡng năng lực số</p></div></div>
+<main><div class="intro"><div><h1>Bình dân học vụ số</h1><p class="muted">Theo dõi tiến độ học tập và bồi dưỡng năng lực số</p></div><button type="button" id="helpOpen" hidden>❔ Trợ giúp</button></div>
 <div id="notice" class="notice" role="status">Đang kết nối EDOS…</div><section id="identity" class="user" hidden></section><div id="admin" class="bar" hidden><button id="quick">Nút trang chủ</button><button id="newCourse">+ Thiết lập khóa học</button></div><div id="teamReview" hidden><a class="button" href="./NVS_BinhDanHocVuSo.html?view=to">Rà soát kết quả của tổ</a></div><div id="courses" class="courses"></div>
 <section id="module" class="panel" hidden></section><dialog id="detail"><div id="detailBody"></div></dialog><dialog id="courseEdit"><div id="courseBody"></div></dialog>
-<footer class="muted" style="margin-top:20px">HVA-EDOS · BD R2.1 · Dữ liệu khai báo tại trường, không phải chứng nhận tự động từ nền tảng học tập.</footer></main>
+<dialog id="helpDialog" aria-labelledby="helpHeading"><div class="bar"><h2 id="helpHeading">Trợ giúp</h2><button type="button" id="helpClose">Đóng</button></div>
+<form id="helpForm"><label>Loại yêu cầu<select id="helpKind"><option value="HELP">Trợ giúp</option><option value="FEEDBACK">Phản hồi / góp ý</option></select></label><label>Khóa học<select id="helpCourse"></select></label><label>Nội dung<textarea id="helpMessage" minlength="5" maxlength="3000" required placeholder="Thầy/cô cần hỗ trợ gì?"></textarea></label><button type="submit" id="helpSend" class="primary">Gửi đến Admin</button></form>
+<p id="helpStatus" role="status" aria-live="polite"></p><div class="bar"><h3 id="helpListHeading">Yêu cầu của tôi</h3><button type="button" id="helpRefresh">Tải lại</button></div><div id="helpTickets"></div></dialog>
+<footer class="muted" style="margin-top:20px">HVA-EDOS · BD R3 · Dữ liệu khai báo tại trường, không phải chứng nhận tự động từ nền tảng học tập.</footer></main>
 <script src="./HVA_Personnel.js"></script><script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
@@ -52,24 +60,30 @@ async function api(op,data={}){
 }
 function btn(label,attrs=''){return '<button type="button" '+attrs+'>'+esc(label)+'</button>'}
 const BD_PORTAL='https://danang.binhdanhocvuso.gov.vn/';
+function bdToday(d=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),get=t=>parts.find(p=>p.type===t).value;return get('year')+'-'+get('month')+'-'+get('day')}
+function bdCourseStatus(c,today=bdToday()){if(c.deadline&&c.deadline<today)return 'ended';return c.active===false?'paused':'running'}
+// Sheet rows are append-ordered for new courses; editing a course does not promote it.
+function bdCourseOrder(courses,today=bdToday()){const priority={running:0,paused:1,ended:2};return [...courses].reverse().sort((a,b)=>priority[bdCourseStatus(a,today)]-priority[bdCourseStatus(b,today)])}
+function bdCourseBadge(c,isNewest=false,today=bdToday()){const kind=bdCourseStatus(c,today),status=isNewest&&kind==='running'?'new':kind;return {status,label:{new:'Mới nhất',running:'Đang diễn ra',ended:'Đã kết thúc',paused:'Tạm dừng'}[status]}}
+
 function safeLearningUrl(url){try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch(_){return ''}}
 function courseLearningUrl(c){return safeLearningUrl(c.learningUrl)||BD_PORTAL}
-function courseCard(c,live){
+function courseCard(c,live,isNewest=false){
  const specific=safeLearningUrl(c.learningUrl),url=courseLearningUrl(c),student=c.group==='STUDENT',result=BD_VIEW==='admin'?'Quản lý kết quả · Tổng hợp toàn trường':BD_VIEW==='team'?'Rà soát kết quả của tổ':student?(state.actor?.cl?'Báo cáo lớp chủ nhiệm · Theo dõi tiến độ':'Xem thông tin khóa học'):'Cập nhật kết quả · Theo dõi tiến độ';
- const due=student?c.deadline:(c.reportDeadline||c.deadline);
- return '<article class="course" aria-current="'+(live&&c.id===state.course?.id)+'"><strong>'+esc(c.id)+'</strong><h3>'+esc(c.title)+'</h3><p class="course-meta">'+String((c.topics||[]).length).padStart(2,'0')+' chuyên đề · '+(student||!c.reportDeadline?'Hạn hoàn thành: ':'Hạn báo cáo: ')+esc(fmtDate(due))+(c.active===false?' · Tạm dừng':'')+'</p><div class="course-actions"><a class="button learn" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">🎓 Vào học tập</a><button class="copy" type="button" data-copy-url="'+esc(url)+'">Sao chép link</button></div>'+(!specific?'<p class="portal-note">Liên kết cổng học tập chung; chưa thiết lập đường dẫn riêng của khóa.</p>':'')+'<button type="button" class="course-result" data-course="'+esc(c.id)+'" '+(live?'':'disabled')+'>'+esc(result)+'</button></article>';
+ const due=student?c.deadline:(c.reportDeadline||c.deadline),badge=bdCourseBadge(c,live&&isNewest);
+ return '<article class="course" aria-current="'+(live&&c.id===state.course?.id)+'"><div class="course-top"><strong>'+esc(c.id)+'</strong><span class="course-status '+badge.status+'">'+badge.label+'</span></div><h3>'+esc(c.title)+'</h3><p class="course-meta">'+String((c.topics||[]).length).padStart(2,'0')+' chuyên đề · '+(student||!c.reportDeadline?'Hạn hoàn thành: ':'Hạn báo cáo: ')+esc(fmtDate(due))+(!student&&c.reportDeadline&&c.deadline&&c.deadline!==c.reportDeadline?' · Hạn hoàn thành: '+esc(fmtDate(c.deadline)):'')+'</p><div class="course-actions"><a class="button learn" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">🎓 Vào học tập</a><button class="copy" type="button" data-copy-url="'+esc(url)+'">Sao chép link</button></div>'+(!specific?'<p class="portal-note">Liên kết cổng học tập chung; chưa thiết lập đường dẫn riêng của khóa.</p>':'')+'<button type="button" class="course-result" data-course="'+esc(c.id)+'" '+(live?'':'disabled')+'>'+esc(result)+'</button></article>';
 }
 async function copyCourseLink(url){if(!safeLearningUrl(url))return;try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(url);notice('Đã sao chép liên kết học tập.',true)}catch(_){prompt('Sao chép đường dẫn học tập:',url)}}
-function renderCourseCards(courses,live){$('courses').innerHTML=courses.map(c=>courseCard(c,live)).join('');$('courses').querySelectorAll('[data-copy-url]').forEach(b=>b.onclick=()=>copyCourseLink(b.dataset.copyUrl));if(live)$('courses').querySelectorAll('[data-course]').forEach(b=>b.onclick=async()=>{await loadCourse(b.dataset.course);if(!$('module').hidden)$('module').scrollIntoView({block:'start',behavior:'smooth'})})}
+function renderCourseCards(courses,live){const ordered=bdCourseOrder(courses),newest=ordered.find(c=>bdCourseStatus(c)==='running')?.id;$('courses').innerHTML=ordered.map(c=>courseCard(c,live,c.id===newest)).join('');$('courses').querySelectorAll('[data-copy-url]').forEach(b=>b.onclick=()=>copyCourseLink(b.dataset.copyUrl));if(live)$('courses').querySelectorAll('[data-course]').forEach(b=>b.onclick=async()=>{await loadCourse(b.dataset.course);if(!$('module').hidden)$('module').scrollIntoView({block:'start',behavior:'smooth'})})}
 async function showCatalog(){
  try{const db=await fetch('./BD_CATALOG.json',{cache:'no-store'}).then(r=>r.json());renderCourseCards(db,false)}catch{}
 }
 async function start(){
- const previous=state.course?.id;state.actor=null;state.courses=[];state.course=null;state.people=[];state.detail=null;state.stats=null;state.announcements=[];state.warnings=[];$('admin').hidden=true;$('teamReview').hidden=true;$('identity').hidden=true;$('module').hidden=true;$('module').innerHTML='';$('courses').innerHTML='';
+ const previous=state.course?.id;state.actor=null;state.courses=[];state.course=null;state.people=[];state.detail=null;state.stats=null;state.announcements=[];state.warnings=[];$('helpOpen').hidden=true;$('admin').hidden=true;$('teamReview').hidden=true;$('identity').hidden=true;$('module').hidden=true;$('module').innerHTML='';$('courses').innerHTML='';
  bdSetView();
  if(BD_VIEW==='personal')await showCatalog();
  try{const x=await api('bootstrap');if(!bdAllowedView(x.actor))throw Error(BD_VIEW==='admin'?'Chỉ Ban Giám hiệu xem tổng hợp Quản trị.':'Chỉ tổ trưởng / bộ phận được phân quyền rà soát kết quả của tổ.');state.actor=x.actor;state.courses=BD_VIEW==='team'?x.courses.filter(c=>c.group==='STAFF'):x.courses;state.quick=x.quick;bdRememberHomeFlag(state.quick);state.warnings=bdAdmin()?x.warnings||[]:[];$('identity').hidden=false;$('identity').innerHTML='<strong>'+esc(x.actor.name)+'</strong><span>'+esc([x.actor.job,x.actor.team,x.actor.cl?'GVCN '+x.actor.cl:''].filter(Boolean).join(' · '))+'</span>';
- $('admin').hidden=!bdAdmin();$('teamReview').hidden=BD_VIEW!=='personal'||!x.actor.leader||x.actor.bgh;$('quick').textContent=x.quick.enabled?'Ẩn nút trang chủ':'Bật nút trang chủ';renderCourses();notice('');if(BD_VIEW!=='personal'&&state.courses.length)await loadCourse(state.courses.find(c=>c.id===previous)?.id||state.courses.find(c=>c.id==='BD01')?.id||state.courses[0].id);
+ $('helpOpen').hidden=BD_VIEW==='team';$('helpOpen').textContent=bdAdmin()?'Hộp thư trợ giúp':'❔ Trợ giúp';$('admin').hidden=!bdAdmin();$('teamReview').hidden=BD_VIEW!=='personal'||!x.actor.leader||x.actor.bgh;$('quick').textContent=x.quick.enabled?'Ẩn nút trang chủ':'Bật nút trang chủ';renderCourses();notice('');if(BD_VIEW!=='personal'&&state.courses.length)await loadCourse(state.courses.find(c=>c.id===previous)?.id||bdCourseOrder(state.courses)[0].id);
  }catch(e){notice(e.message);$('module').hidden=true}
 }
 function renderCourses(){renderCourseCards(state.courses,true)}
@@ -86,14 +100,14 @@ function renderList(){
  if(!a||!bdAllowedView(a))return;
  if(BD_VIEW==='personal'&&c.group==='STAFF'){
   const me=state.people.find(p=>p.key===a.key);
-  $('module').hidden=false;$('module').innerHTML='<h2>'+esc(c.title)+'</h2><p class="muted">'+esc(c.ref)+' · '+(c.active?'Đang triển khai':'Tạm dừng')+'</p>'+bdLinkedNotices()+(me?'<div class="stats personal-stats">'+[['Số chuyên đề',me.total],['Đã khai',me.declared],['Đã xác nhận',me.verified]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+btn(me.canDeclare&&c.active?'Cập nhật kết quả cá nhân':'Xem kết quả cá nhân','class="primary" id="me"'):'<p class="muted">Tài khoản không thuộc phạm vi báo cáo của khóa này.</p>');
+  $('module').hidden=false;$('module').innerHTML='<h2>'+esc(c.title)+'</h2><p class="muted">'+esc(c.ref)+' · '+bdCourseBadge(c).label+'</p>'+bdLinkedNotices()+(me?'<div class="stats personal-stats">'+[['Số chuyên đề',me.total],['Đã khai',me.declared],['Đã xác nhận',me.verified]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+btn(me.canDeclare&&c.active?'Cập nhật kết quả cá nhân':'Xem kết quả cá nhân','class="primary" id="me"'):'<p class="muted">Tài khoản không thuộc phạm vi báo cáo của khóa này.</p>');
   if(me)$('me').onclick=()=>openDetail(me.key);return;
  }
  if(BD_VIEW==='personal'&&c.group==='STUDENT'&&(!a.cl||!state.people.length)){
   $('module').hidden=false;$('module').innerHTML='<h2>'+esc(c.title)+'</h2><p class="muted">Báo cáo học sinh được thực hiện bởi GVCN của lớp thuộc phạm vi khóa học.</p>';return;
  }
  const scopeLabel=admin?'Người trong phạm vi':bdTeam()?'Người trong tổ / bộ phận':'Học sinh lớp '+a.cl;
- $('module').hidden=false;$('module').innerHTML='<div class="bar"><div><h2>'+esc(c.title)+'</h2><p class="muted">'+esc(c.ref)+' · '+(c.active?'Đang triển khai':'Tạm dừng')+'</p></div><div class="bar">'+(admin?btn('Thiết lập','id="editCourse"')+btn('Xuất tổng hợp CSV','id="export"')+(safeLearningUrl(c.reportUrl)?'<a class="button" target="_blank" rel="noopener noreferrer" href="'+esc(safeLearningUrl(c.reportUrl))+'">Biểu báo cáo Sở</a>':'')+(c.group==='STAFF'?btn('Theo dõi công vụ','id="remind"'):''):'')+'</div></div>'+bdLinkedNotices()+
+ $('module').hidden=false;$('module').innerHTML='<div class="bar"><div><h2>'+esc(c.title)+'</h2><p class="muted">'+esc(c.ref)+' · '+bdCourseBadge(c).label+'</p></div><div class="bar">'+(admin?btn('Thiết lập','id="editCourse"')+btn('Xuất tổng hợp CSV','id="export"')+(safeLearningUrl(c.reportUrl)?'<a class="button" target="_blank" rel="noopener noreferrer" href="'+esc(safeLearningUrl(c.reportUrl))+'">Biểu báo cáo Sở</a>':'')+(c.group==='STAFF'?btn('Theo dõi công vụ','id="remind"'):''):'')+'</div></div>'+bdLinkedNotices()+
  '<div class="stats">'+[[esc(scopeLabel),stats.people],['Đã khai đủ',stats.declared],['Đã xác nhận đủ',stats.verified],['Chưa khai đủ',stats.incomplete]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
  '<div class="controls"><label>Tìm người học<input id="search" type="search" placeholder="Họ và tên"></label>'+(admin?'<label>'+(c.group==='STAFF'?'Tổ / bộ phận':'Lớp')+'<select id="unit"><option value="">Tất cả</option>'+unit.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label>':'')+'<label>Tiến độ<select id="progress"><option value="all">Tất cả</option><option value="incomplete">Chưa khai đủ</option><option value="declared">Khai đủ, chờ xác nhận</option><option value="verified">Đã xác nhận đủ</option></select></label></div><div id="people"></div>';
  if(admin){$('editCourse').onclick=()=>editCourse(c);$('export').onclick=exportCsv;if($('remind'))$('remind').onclick=()=>location.href='./NhacNho.html?bdCourse='+encodeURIComponent(c.id)}
@@ -126,6 +140,49 @@ function editCourse(old){
  $('courseBody').innerHTML='<h2>Thiết lập khóa bồi dưỡng</h2><label>Mã khóa<input id="cid" value="'+esc(c.id)+'" '+(old?'readonly':'')+' maxlength="32"></label><label>Tên khóa<input id="ctitle" value="'+esc(c.title)+'"></label><label>Đối tượng<select id="cgroup" '+(old?'disabled':'')+'><option value="STAFF">CBQL, GV, NV, NLĐ</option><option value="STUDENT">Học sinh</option></select></label><label>Căn cứ<input id="cref" value="'+esc(c.ref)+'"></label><label>Hạn hoàn thành (ngày cuối được báo cáo)<input id="cdue" type="date" value="'+esc(c.deadline)+'"></label><label>Hạn gửi Sở (ngày cuối)<input id="creport" type="date" value="'+esc(c.reportDeadline)+'"></label><label>Link nền tảng học tập<input id="clearn" type="url" value="'+esc(c.learningUrl||'')+'"></label><label>Link biểu báo cáo Sở<input id="curl" type="url" value="'+esc(c.reportUrl)+'"></label><label>Chuyên đề: mỗi dòng MÃ | Tên chuyên đề<textarea id="ctopics">'+esc(c.topics.map(t=>t.id+' | '+t.title).join('\n'))+'</textarea></label><label><input type="checkbox" id="cactive" '+(c.active?'checked':'')+'> Đang triển khai</label><div class="bar">'+btn('Đóng','id="closeCourse"')+btn('Lưu khóa','id="saveCourse" class="primary"')+'</div><p id="courseStatus" role="status"></p>';
  $('cgroup').value=c.group;$('closeCourse').onclick=()=>$('courseEdit').close();$('saveCourse').onclick=async()=>{const topics=$('ctopics').value.split('\n').filter(s=>s.trim()).map(s=>{let i=s.indexOf('|');return {id:s.slice(0,i).trim(),title:s.slice(i+1).trim()}});try{const x=await api('course',{rev:c.rev,course:{id:$('cid').value.trim(),title:$('ctitle').value,group:$('cgroup').value,ref:$('cref').value,deadline:$('cdue').value,reportDeadline:$('creport').value,reportUrl:$('curl').value,learningUrl:$('clearn').value,active:$('cactive').checked,topics}});$('courseEdit').close();await start()}catch(e){$('courseStatus').textContent=e.message}};$('courseEdit').showModal()
 }
+let helpBusy=false,helpRequest=null,helpTicketCache=[];
+function helpAllowed(){return !!state.actor&&(BD_VIEW==='personal'||bdAdmin())}
+function helpStatus(m,ok=false){$('helpStatus').textContent=m;$('helpStatus').style.color=ok?'#176b3f':'#a23c28'}
+function helpFormatDate(s){try{return new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'}).format(new Date(s))}catch(_){return ''}}
+async function helpLoad(){
+ if(!helpAllowed()||helpBusy)return;
+ helpBusy=true;$('helpRefresh').disabled=true;
+ try{
+  const result=await api('supportList',{mode:bdAdmin()?'admin':'personal'});if(!Array.isArray(result.tickets))throw Error('Backend chưa hỗ trợ hộp thư trợ giúp.');
+  helpTicketCache=result.tickets;
+  $('helpTickets').innerHTML=helpTicketCache.map((x,i)=>'<article class="help-ticket"><b>'+esc(x.kind==='HELP'?'Trợ giúp':'Phản hồi')+'</b> · '+esc(x.courseId||'Hỗ trợ chung')+'<p><small>'+esc(helpFormatDate(x.createdAt))+(bdAdmin()?' · '+esc(x.name)+' · '+esc(x.team):'')+'</small></p><p>'+esc(x.message)+'</p>'+(x.reply?'<div class="reply"><b>Admin đã trả lời</b><p>'+esc(x.reply)+'</p><small>'+esc(helpFormatDate(x.repliedAt))+'</small></div>':'<p class="pending">Chờ Admin trả lời</p>'+(bdAdmin()?'<label>Trả lời<textarea id="helpReply'+i+'" maxlength="3000" placeholder="Nội dung trả lời"></textarea></label><button type="button" class="primary" data-help-reply="'+i+'">Gửi trả lời</button>':''))+'</article>').join('')||'<p class="muted">Chưa có yêu cầu.</p>';
+  $('helpTickets').querySelectorAll('[data-help-reply]').forEach(b=>b.onclick=()=>helpReply(Number(b.dataset.helpReply)));
+ }catch(e){helpStatus('Chưa tải được hộp thư. '+e.message);$('helpTickets').innerHTML=''}
+ finally{helpBusy=false;$('helpRefresh').disabled=false}
+}
+async function helpOpen(){
+ if(!helpAllowed())return;
+ $('helpForm').hidden=bdAdmin();$('helpHeading').textContent=bdAdmin()?'Hộp thư trợ giúp':'Trợ giúp và phản hồi';$('helpListHeading').textContent=bdAdmin()?'Yêu cầu từ người học':'Yêu cầu của tôi';
+ if(!bdAdmin()){$('helpCourse').innerHTML='<option value="">Hỗ trợ chung</option>'+bdCourseOrder(state.courses).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id+' · '+c.title)+'</option>').join('');if(!helpRequest)$('helpCourse').value=state.course?.id||'';else $('helpCourse').value=helpRequest.courseId}
+ helpStatus('');$('helpDialog').showModal();await helpLoad();
+}
+async function helpSend(e){
+ e.preventDefault();if(!helpAllowed()||BD_VIEW!=='personal'||helpBusy)return;
+ const kind=$('helpKind').value,courseId=$('helpCourse').value,message=$('helpMessage').value.trim();if(message.length<5||message.length>3000){helpStatus('Nhập nội dung từ 5 đến 3.000 ký tự.');return}
+ if(!helpRequest||helpRequest.kind!==kind||helpRequest.courseId!==courseId||helpRequest.message!==message)helpRequest={kind,courseId,message,requestId:crypto.randomUUID()};
+ helpBusy=true;$('helpSend').disabled=true;$('helpForm').inert=true;helpStatus('Đang gửi đến Admin…');
+ try{
+  const result=await api('supportSend',helpRequest);if(!result.ticket?.id)throw Error('Máy chủ chưa xác nhận tiếp nhận.');
+  helpRequest=null;$('helpMessage').value='';helpStatus('Đã gửi đến Admin.',true);
+ }catch(e){helpStatus('Chưa xác nhận được yêu cầu. Nội dung vẫn được giữ để thử lại. '+e.message)}
+ finally{helpBusy=false;$('helpSend').disabled=false;$('helpForm').inert=false}
+ if(!helpRequest)await helpLoad();
+}
+async function helpReply(i){
+ if(!bdAdmin()||helpBusy)return;
+ const t=helpTicketCache[i],message=$('helpReply'+i)?.value.trim();if(!t||!message||message.length<2||message.length>3000){helpStatus('Nhập nội dung trả lời từ 2 đến 3.000 ký tự.');return}
+ helpBusy=true;$('helpTickets').inert=true;helpStatus('Đang gửi trả lời…');
+ let ok=false;try{const x=await api('supportReply',{ticketId:t.id,message});if(!x.ticket?.reply)throw Error('Máy chủ chưa xác nhận.');ok=true;helpStatus('Đã trả lời người học.',true)}
+ catch(e){helpStatus('Chưa xác nhận được trả lời. '+e.message)}
+ finally{helpBusy=false;$('helpTickets').inert=false}
+ if(ok)await helpLoad();
+}
+$('helpOpen').onclick=helpOpen;$('helpClose').onclick=()=>{if(!helpBusy)$('helpDialog').close()};$('helpRefresh').onclick=()=>{helpStatus('');helpLoad()};$('helpForm').onsubmit=helpSend;$('helpDialog').oncancel=e=>{if(helpBusy)e.preventDefault()};
 $('newCourse').onclick=()=>editCourse(null);$('quick').onclick=async()=>{if(!bdAdmin())return;try{state.quick=await api('quick',{enabled:!state.quick.enabled,rev:state.quick.rev});bdRememberHomeFlag(state.quick);$('quick').textContent=state.quick.enabled?'Ẩn nút trang chủ':'Bật nút trang chủ';notice('Đã lưu thiết lập nút trang chủ.',true)}catch(e){notice(e.message)}};
 start();
 window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken'].includes(e.key))location.reload()});

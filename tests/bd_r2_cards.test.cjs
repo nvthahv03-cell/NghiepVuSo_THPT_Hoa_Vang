@@ -12,3 +12,13 @@ assert.match(h,/08 chuyên đề · Hạn báo cáo: 09\/01\/2027/);assert.match
 h=vm.runInContext('courseCard('+JSON.stringify({...a,id:'BD02',group:'STUDENT',deadline:'2027-02-04',learningUrl:'javascript:alert(1)',title:'<script>bad</script>'})+',false)',ctx);
 assert.match(h,/Hạn hoàn thành: 04\/02\/2027/);assert.match(h,/Báo cáo lớp chủ nhiệm · Theo dõi tiến độ/);assert.match(h,/href="https:\/\/danang.binhdanhocvuso.gov.vn\//);assert.match(h,/chưa thiết lập đường dẫn riêng/);assert.doesNotMatch(h,/javascript:|<script>/);assert.match(h,/data-course="BD02" disabled/);ctx.BD_VIEW='admin';h=vm.runInContext('courseCard('+JSON.stringify(a)+',true)',ctx);assert.match(h,/Quản lý kết quả · Tổng hợp toàn trường/);ctx.BD_VIEW='personal';
 (async()=>{await fn('copyCourseLink','https://example.com/course');assert.equal(copied,a.learningUrl);assert.match(status,/Đã sao chép/);ctx.navigator={};await fn('copyCourseLink','https://example.com/course');assert.equal(prompted,a.learningUrl);assert.match(html,/\.courses\{grid-template-columns:minmax\(0,1fr\)/);console.log('PASS course cards: staff/student, per-course link, portal fallback, safe HTML, disabled offline result, clipboard and fallback');})().catch(e=>{console.error(e);process.exit(1)});
+const now='2026-12-31';
+const list=[{id:'BD90',active:true,deadline:'2027-03-01'},{id:'BD01',active:true,deadline:'2026-12-30'},{id:'BD07',active:true,deadline:'2026-12-31'},{id:'BD03',active:true,deadline:'2027-01-05'},{id:'BD05',active:false,deadline:'2027-03-01'}];
+assert.deepEqual(Array.from(vm.runInContext('bdCourseOrder('+JSON.stringify(list)+',"'+now+'").map(c=>c.id)',ctx)),['BD03','BD07','BD90','BD05','BD01']);
+assert.equal(vm.runInContext('bdToday(new Date("2026-12-30T17:00:00Z"))',ctx),now);
+assert.equal(vm.runInContext('bdToday(new Date("2026-12-30T16:59:59Z"))',ctx),'2026-12-30');
+assert.equal(vm.runInContext('bdCourseBadge({deadline:"2026-12-31",active:true},true,"2026-12-31").label',ctx),'Mới nhất');
+assert.equal(vm.runInContext('bdCourseBadge({deadline:"2026-12-31",active:true},false,"2026-12-31").label',ctx),'Đang diễn ra');
+assert.equal(vm.runInContext('bdCourseBadge({deadline:"2026-12-30",reportDeadline:"2027-01-09",active:true},true,"2026-12-31").label',ctx),'Đã kết thúc');
+assert.equal(vm.runInContext('bdCourseBadge({deadline:"2027-01-01",active:false},true,"2026-12-31").label',ctx),'Tạm dừng');
+console.log('PASS newest row priority and Vietnamese date boundaries; separate report deadline');
