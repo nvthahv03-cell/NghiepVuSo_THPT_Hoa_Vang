@@ -202,26 +202,58 @@ body.duty-admin #app section{min-width:0;padding:16px}
 .dm19duties .p17confirm{justify-content:center;font-size:12px;line-height:1.25}.dm19duties .p17confirm input{width:20px;height:20px}.dm19duties td:last-child button{font-size:12px;padding:7px;margin-top:5px}
 .dm19duties tr.p17sum>*{background:#eaf3fa}.dm19duties .p17sum th{color:#174f99}
 body.duty-admin .p17checkall{margin-top:16px}
+/* PCCM 1.9.2 — compact mobile BGH card: identity, two duties, summary/confirmation. */
 @media(max-width:760px){
- body.duty-admin main{width:calc(100% - 16px)}
- body.duty-admin #app section{padding:10px}
- .dm19title{padding:13px;align-items:start}.dm19title h2{font-size:17px}.dm19title span{font-size:11px}
+ body.duty-admin main{width:calc(100% - 12px);padding:10px 0}
+ body.duty-admin #app section{padding:6px}
+ body.duty-admin #app article{border-radius:10px}
+ body.duty-admin .p17scope{margin:5px 0 8px;gap:4px;grid-template-columns:minmax(0,1fr)}
+ body.duty-admin .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:7px 0;padding:7px 0;border-radius:8px}
+ body.duty-admin .stats .stat{min-width:0;padding:0 6px}
+ body.duty-admin .stats .stat small{font-size:10px;line-height:1.2;min-height:24px}
+ body.duty-admin .stats .stat b{font-size:16px;line-height:1.2}
+ .dm19title{padding:9px 10px;align-items:center;margin-bottom:7px;border-radius:8px}.dm19title h2{font-size:15px}.dm19title small{font-size:11px;margin-top:1px}.dm19title span{font-size:10px;padding:4px 6px}
+ .dm19policy{margin:7px 0 9px;border-radius:8px}.dm19policy summary{padding:8px 9px;font-size:12px}
  .dm19policygrid{grid-template-columns:1fr}
  .dm19scroll{border:0;background:transparent;overflow:visible}
  .dm19duties,.dm19duties tbody{width:100%;display:block!important;background:transparent}
  .dm19duties thead{display:none!important}
- .dm19duties tr[data-duty-person]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 9px;border:1px solid #d4e2ef;border-radius:12px;margin:0 0 10px;padding:12px;background:#fff}
- .dm19duties tr[data-duty-person]>*{display:block!important;border:0;min-width:0!important;max-width:none!important;width:auto!important;position:static!important;box-shadow:none;text-align:left;background:transparent!important;padding:6px 0;overflow-wrap:anywhere}
- .dm19duties tr[data-duty-person]>.p17name{grid-column:1/-1;font-size:16px;border-bottom:1px solid #e0eaf3;padding:0 0 9px}
- .dm19duties tr[data-duty-person]>.dm19duty{grid-column:1/-1}
- .dm19duties tr[data-duty-person]>td::before{content:attr(data-label)!important;display:block!important;position:static!important;color:#5b7187;font-weight:600;font-size:11px;line-height:1.1;margin-bottom:5px;white-space:normal;width:auto!important}
- .dm19duties tr[data-duty-person]>.dm19status{grid-column:2/-1;align-self:end}
- .dm19duties .p17confirm{justify-content:flex-start}
- .dm19duties .p17dutyfield select,.dm19duties .p17dutyfield input{font-size:16px;min-height:44px}
- .dm19duties .p17sum{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:10px;padding:10px;gap:4px;background:#eaf3fa}
- .dm19duties .p17sum>*{display:block!important;width:auto!important;min-width:0!important;position:static!important;border:0;box-shadow:none;text-align:left;padding:5px}
+ .dm19duties tr[data-duty-person]{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"person person person person person person person person quota quota quota quota" "duty1 duty1 duty1 duty1 duty1 duty1 duty2 duty2 duty2 duty2 duty2 duty2" "cut cut cut net net net assigned assigned assigned status status status";gap:2px 4px;border:1px solid #d4e2ef;border-radius:9px;margin:0 0 6px;padding:8px;background:#fff;align-items:start}
+ .dm19duties tr[data-duty-person]>*{display:block!important;border:0;min-width:0!important;max-width:none!important;width:auto!important;position:static!important;box-shadow:none;text-align:left;background:transparent!important;padding:2px 0;overflow-wrap:anywhere;font-size:13px;line-height:1.3}
+ .dm19duties tr[data-duty-person]>.p17name{grid-area:person;font-size:14px;font-weight:800;padding:2px 0;align-self:center}
+ .dm19duties tr[data-duty-person]>.dm21quota{grid-area:quota;display:flex!important;justify-content:flex-end;align-items:center;gap:4px;align-self:center;font-weight:700;font-size:14px;text-align:right}
+ .dm19duties tr[data-duty-person]>.dm19duty:nth-child(3){grid-area:duty1}
+ .dm19duties tr[data-duty-person]>.dm19duty:nth-child(4){grid-area:duty2}
+ .dm19duties tr[data-duty-person]>.dutyCut17{grid-area:cut}
+ .dm19duties tr[data-duty-person]>.dutyNet17{grid-area:net;font-size:17px;line-height:1.2}
+ .dm19duties tr[data-duty-person]>.dm21assigned{grid-area:assigned}
+ .dm19duties tr[data-duty-person]>td::before{content:attr(data-label)!important;display:block!important;position:static!important;color:#5b7187;font-weight:600;font-size:10px;line-height:1.2;margin-bottom:3px;white-space:normal;width:auto!important}
+ .dm19duties tr[data-duty-person]>td[data-mobile-label]::before{content:attr(data-mobile-label)!important}
+ .dm19duties tr[data-duty-person]>.dm21quota::before{margin:0;white-space:nowrap}
+ .dm19duties tr[data-duty-person]>.dutyCut17,.dm19duties tr[data-duty-person]>.dutyNet17,.dm19duties tr[data-duty-person]>.dm21assigned,.dm19duties tr[data-duty-person]>.dm19status{border-top:1px solid #e1eaf3;padding:5px 0 0}
+ .dm19duties tr[data-duty-person]>.dm19status{grid-area:status;text-align:center;font-size:11px}
+ .dm19duties .p17confirm{justify-content:center;min-height:44px;margin:-3px 0 0;gap:0}
+ .dm19duties .p17confirm input{width:18px;height:18px;margin:0}
+ .dm19duties .dm21confirmtext{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .dm19duties td:last-child button{min-height:44px;padding:3px 4px;font-size:11px;margin:1px 0 0;white-space:normal;width:100%}
+ .dm19duties .dutyGap17{font-size:10px;white-space:normal;line-height:1.2}
+ .dm19duties .p17dutyfield{grid-template-columns:minmax(0,1fr) minmax(44px,58px);gap:3px}
+ .dm19duties .p17dutyfield select,.dm19duties .p17dutyfield input{font-size:16px;min-height:44px;padding:5px 4px;border-radius:7px;text-overflow:ellipsis}
+ .dm19duties .p17dutyfield .name17[hidden]+.cut17:not([hidden]){width:64px;max-width:100%}
+ .dm19duties .p17dutyfield .cut17{font-size:14px}
+ .dm19duties .p17dutyfield .name17:not([hidden]){grid-column:1/-1}
+ .dm19duties .p17sum{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:8px;padding:6px;gap:4px;background:#eaf3fa}
+ .dm19duties .p17sum>*{display:block!important;width:auto!important;min-width:0!important;position:static!important;border:0;box-shadow:none;text-align:left;padding:3px;font-size:12px}
  .dm19duties .p17sum .p17name{grid-column:1/-1}.dm19duties .p17sum td:empty{display:none!important}
- .dm19duties .p17sum td[data-label]::before{content:attr(data-label)!important;display:block!important;color:#536b82;font-size:11px}
+ .dm19duties .p17sum td[data-label]::before{content:attr(data-label)!important;display:block!important;color:#536b82;font-size:10px}
+ body.duty-admin .p17checkall{margin:8px 0;padding:7px;font-size:12px}
+ body.duty-admin .p17tools{margin:7px 0;gap:5px}
+ body.duty-admin .p17tools button{padding:8px;min-height:44px;flex:1 1 135px}
+}
+@media(max-width:350px){
+ .dm19duties tr[data-duty-person]{padding:6px;column-gap:3px}
+ .dm19duties .p17dutyfield select{font-size:14px}
+ .dm19duties tr[data-duty-person]>.p17name{font-size:13px}
 }
 </style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
@@ -240,7 +272,7 @@ body.duty-admin .p17checkall{margin-top:16px}
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.9.1 · 31.12.2026</small></main>
+<small class="note">PCCM · 1.9.2 · 31.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 const dutyMode17=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='kiem-nhiem'
@@ -470,6 +502,11 @@ const localDuties19=['Thư ký cuộc họp và phụ trách hồ sơ thi đua',
 const schoolRates19={'Phòng bộ môn Vật lí':3,'Phòng bộ môn Hóa học':3,'Phòng bộ môn Sinh học':3,'Phòng thiết bị':3,'Phòng STEM':1,'Thư ký cuộc họp và phụ trách hồ sơ thi đua':3,'TB TTND':2,'Kiêm nhiệm khác':3}
 const dutyMenu17=[...Object.keys(rates8),...roomDuties17,...localDuties19,'Khác']
 const dutyDefault20=choice=>Object.prototype.hasOwnProperty.call(schoolRates19,choice)?String(schoolRates19[choice]):''
+const dutyCompact21={'Phòng bộ môn Vật lí':'Phòng Lý','Phòng bộ môn Hóa học':'Phòng Hóa','Phòng bộ môn Sinh học':'Phòng Sinh','Phó Bí thư Đoàn':'Phó BT Đoàn','CNTT và chuyển đổi số':'CNTT & CĐS','Thư ký cuộc họp và phụ trách hồ sơ thi đua':'Thư ký–thi đua'}
+function dutyOptionLabel21(value,compact){return compact&&Object.prototype.hasOwnProperty.call(dutyCompact21,value)?dutyCompact21[value]:value}
+function dutyOptions21(choice){return dutyMenu17.map(value=>'<option '+(value===choice?'selected':'')+' value="'+esc(value)+'" title="'+esc(value)+'">'+esc(dutyOptionLabel21(value,!!window.matchMedia?.('(max-width:760px)').matches))+'</option>').join('')}
+function dutyResize21(event){if(!dutyMode17)return;for(const option of document.querySelectorAll('#duties17 .kind17 option[value]:not([value=""])'))option.textContent=dutyOptionLabel21(option.value,event.matches)}
+if(dutyMode17&&typeof window.matchMedia==='function')window.matchMedia('(max-width:760px)').addEventListener?.('change',dutyResize21)
 function dutyPolicy19(){
  const list=items=>'<dl>'+items.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'
  return '<details class="dm19policy"><summary>Bảng định mức và mức giảm · TT 99/2026/TT-BGDĐT</summary><div class="dm19policyinner"><div class="dm19policygrid"><div><h3>Định mức và mức giảm theo quy định</h3>'+list([['GV THPT','18'],['Hiệu trưởng','2'],['Phó Hiệu trưởng','4'],['TTCM','−3'],['TPCM','−1'],['GVCN','−4'],['Bí thư Đoàn (30 lớp)','−15,30'],['Phó Bí thư Đoàn (30 lớp)','−9'],['CNTT, chuyển đổi số*','−3']])+'</div><div><h3>Mức giảm từ bảng 03_DinhMucTietDay</h3>'+list(Object.entries(schoolRates19).map(([k,v])=>[k,(roomDuties17.includes(k)&&k!=='Phòng STEM'?'−':'Mức trường: ')+fmt(v)]))+'</div></div><p>* CNTT và phòng bộ môn/thiết bị: áp dụng khi thiếu nhân sự vị trí tương ứng theo Điều 10. STEM, thư ký, TB TTND và nhiệm vụ khác: mức tham khảo của trường, không phải mức mặc định TT99; Hiệu trưởng quyết định theo Điều 16. Các mức này tự điền vào bản nháp và BGH có thể chỉnh. Không quá 2 nhiệm vụ; BGH xác nhận điều kiện trước khi khóa.</p></div></details>'
@@ -479,7 +516,7 @@ const manualDuty17=k=>k==='Khác'||roomDuty17(k)||localDuties19.includes(k)
 const dutyMenuValue17=t=>t?.kind==='Khác'&&manualDuty17(t.name)&&t.name!=='Khác'?t.name:t?.kind||''
 function dutyField17(t,i,disabled){
  const choice=dutyMenuValue17(t),other=choice==='Khác',manual=manualDuty17(choice),attr=disabled?'disabled ':''
- return '<div class="p17dutyfield"><select class="kind17" aria-label="Kiêm nhiệm '+i+'" '+attr+'onchange="dutyEdit17(this,true)"><option value="">Không</option>'+options(dutyMenu17,choice)+'</select><input class="name17" maxlength="100" aria-label="Tên kiêm nhiệm" placeholder="Tên nhiệm vụ" '+(other?'':'hidden ')+attr+'value="'+esc(other?t.name:'')+'" oninput="dutyEdit17(this)"><input class="cut17" inputmode="decimal" aria-label="Số tiết giảm" placeholder="'+(schoolRates19[choice]!==undefined?'Mức '+fmt(schoolRates19[choice]):'Số tiết')+'" title="Mức gợi ý tự điền; BGH điều chỉnh theo căn cứ được phê duyệt" '+(manual?'':'hidden ')+attr+'value="'+esc(Number.isFinite(t?.cut)?t.cut:'')+'" oninput="dutyEdit17(this)"></div>'
+ return '<div class="p17dutyfield"><select class="kind17" aria-label="Kiêm nhiệm '+i+'" '+attr+'onchange="dutyEdit17(this,true)"><option value="">Không</option>'+dutyOptions21(choice)+'</select><input class="name17" maxlength="100" aria-label="Tên kiêm nhiệm" placeholder="Tên nhiệm vụ" '+(other?'':'hidden ')+attr+'value="'+esc(other?t.name:'')+'" oninput="dutyEdit17(this)"><input class="cut17" inputmode="decimal" aria-label="Số tiết giảm" placeholder="'+(schoolRates19[choice]!==undefined?'Mức '+fmt(schoolRates19[choice]):'Số tiết')+'" title="Mức gợi ý tự điền; BGH điều chỉnh theo căn cứ được phê duyệt" '+(manual?'':'hidden ')+attr+'value="'+esc(Number.isFinite(t?.cut)?t.cut:'')+'" oninput="dutyEdit17(this)"></div>'
 }
 const duty8=n=>d.duties8?.find(x=>x.name===n)
 function suggestion9(name){
@@ -520,7 +557,7 @@ function dutyTable17(){
  const confirmed=!!old?.locked,usable=d.team==='Ban giám hiệu'?Number.isFinite(x.net):!!old||!!suggest&&!suggest.warning
  const valid=dutyValid17(tasks)&&Number.isFinite(q)&&(usable||pending),cut=valid?(d.team==='Ban giám hiệu'?x.cut:round17(tasks.reduce((s,t)=>s+t.cut,0))):null,net=valid?q-cut:null
  if(!Number.isFinite(net)||!Number.isFinite(cut)||!Number.isFinite(q))known=false;else{totalQ+=q;totalC+=cut;totalN+=net}
- return '<tr data-duty-person="'+esc(n)+'" data-quota="'+esc(q??'')+'" data-assigned="'+esc(assigned)+'"><th scope="row" class="p17name">'+esc(n)+(suggest?.warning?'<small class="orange">'+esc(suggest.warning)+'</small>':'')+'</th><td data-label="Định mức">'+val17(q)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 1">'+taskField(n,tasks[0],1,disabled)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 2">'+taskField(n,tasks[1],2,disabled)+'</td><td data-label="Giảm tiết" class="dutyCut17">'+val17(cut)+'</td><td data-label="Phải dạy" class="dutyNet17">'+val17(net)+'</td>'+(dutyMode17?'<td data-label="Đã giao HKII"><b>'+val17(assigned)+'</b><small class="dutyGap17" data-sign="'+(net===null?'':assigned<net?'minus':assigned>net?'plus':'')+'">'+(net===null?'—':'Chênh '+sign17(assigned-net))+'</small></td>':'')+'<td class="dm19status" data-label="Xác nhận">'+(confirmed?'<span class="p17ok">Đã khóa</span>'+(can&&d.bgh?'<button data-person="'+esc(n)+'" onclick="unlockDuty17(this.dataset.person)">Mở khóa</button>':''):(can?'<label class="p17confirm"><input type="checkbox" class="check17" '+(pending?.confirmed?'checked ':'')+' onchange="dutyEdit17(this)"> Xác nhận khóa</label>':'<span>Chưa khóa</span>')+(old?.reviewed?'<small class="blue">Đề xuất cũ · chờ BGH xác nhận</small>':''))+'</td></tr>'
+ return '<tr data-duty-person="'+esc(n)+'" data-quota="'+esc(q??'')+'" data-assigned="'+esc(assigned)+'"><th scope="row" class="p17name">'+esc(n)+(suggest?.warning?'<small class="orange">'+esc(suggest.warning)+'</small>':'')+'</th><td class="dm21quota" data-label="Định mức" data-mobile-label="ĐM">'+val17(q)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 1">'+taskField(n,tasks[0],1,disabled)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 2">'+taskField(n,tasks[1],2,disabled)+'</td><td data-label="Giảm tiết" class="dutyCut17">'+val17(cut)+'</td><td data-label="Phải dạy" class="dutyNet17">'+val17(net)+'</td>'+(dutyMode17?'<td class="dm21assigned" data-label="Đã giao HKII" data-mobile-label="Đã giao"><b>'+val17(assigned)+'</b><small class="dutyGap17" data-sign="'+(net===null?'':assigned<net?'minus':assigned>net?'plus':'')+'">'+(net===null?'—':'Chênh '+sign17(assigned-net))+'</small></td>':'')+'<td class="dm19status" data-label="Xác nhận" data-mobile-label="Khóa">'+(confirmed?'<span class="p17ok">Đã khóa</span>'+(can&&d.bgh?'<button data-person="'+esc(n)+'" onclick="unlockDuty17(this.dataset.person)">Mở khóa</button>':''):(can?'<label class="p17confirm"><input type="checkbox" class="check17" '+(pending?.confirmed?'checked ':'')+' onchange="dutyEdit17(this)"> <span class="dm21confirmtext">Xác nhận khóa</span></label>':'<span>Chưa khóa</span>')+(old?.reviewed?'<small class="blue">Đề xuất cũ · chờ BGH xác nhận</small>':''))+'</td></tr>'
  }).join('')
  out+=items+'<tr class="p17sum"><th class="p17name">Tổng</th><td id="dutyQ17" data-label="Định mức">'+val17(known?totalQ:null)+'</td><td colspan="2"></td><td id="dutyC17" data-label="Giảm">'+val17(known?totalC:null)+'</td><td id="dutyN17" data-label="Phải dạy">'+val17(known?totalN:null)+'</td>'+(dutyMode17?'<td data-label="Đã giao HKII">'+val17(totalA)+'</td>':'')+'<td></td></tr></tbody></table></div>'
  if(can)out+='<label class="p17checkall"><input type="checkbox" onchange="dutyAll17(this.checked)"> Xác nhận đã rà soát toàn bộ các dòng chưa khóa (dữ liệu và mức giảm phải hợp lệ)</label><div class="p17tools"><button class="primary" onclick="saveDuties17()">'+'Lưu và khóa các dòng đã xác nhận'+'</button><button onclick="discardDuties17()">Bỏ chỉnh sửa chưa lưu</button></div>'

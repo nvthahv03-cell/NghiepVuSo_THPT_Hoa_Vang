@@ -67,5 +67,27 @@ async function test(name,fn){reset();try{await fn();passed++;console.log('PASS '
    assert.equal(fields[1].querySelector('.cut17').value,'');assert.equal(custom.confirmed,false);assert.equal(cells['.dutyNet17'].textContent,'—');assert.equal(fetches,0)
   }finally{box.document.querySelectorAll=old}
  })
- console.log('Tổng PASS: '+passed+'/41')
+ await test('Mobile: tên & ĐM, hai ô cạnh nhau, bốn ô kết quả/khóa; màn hình rộng giữ bảng',()=>{
+  const css=html.slice(html.indexOf('/* PCCM 1.9.2 —'),html.indexOf('</style></head>'));
+  assert.match(css,/@media\(max-width:760px\)/);
+  assert.match(css,/grid-template-areas:"person person person person person person person person quota quota quota quota" "duty1 duty1 duty1 duty1 duty1 duty1 duty2 duty2 duty2 duty2 duty2 duty2" "cut cut cut net net net assigned assigned assigned status status status"/);
+  assert.match(css,/\.dm19duties tr\[data-duty-person\]>\.dm19duty:nth-child\(3\)\{grid-area:duty1\}/);
+  assert.match(css,/\.dm19duties tr\[data-duty-person\]>\.dm19duty:nth-child\(4\)\{grid-area:duty2\}/);
+  const out=adminEvaluate('dutyTable17()');assert.match(out,/class="dm21quota" data-label="Định mức" data-mobile-label="ĐM"/);assert.match(out,/class="dm21assigned" data-label="Đã giao HKII" data-mobile-label="Đã giao"/);assert.match(out,/class="dm19status" data-label="Xác nhận" data-mobile-label="Khóa"/);assert.match(out,/class="dm21confirmtext">Xác nhận khóa/);
+  assert.match(html,/\.dm19duties\{width:100%;min-width:0;table-layout:fixed/);
+ })
+ await test('Mobile chọn đúng tên rút gọn, giá trị nhiệm vụ và mức giảm không đổi; PC giữ đầy đủ',()=>{
+  const old=box.window.matchMedia;
+  try{
+   box.window.matchMedia=()=>({matches:true,addEventListener(){}});const m=adminEvaluate('dutyField17({kind:"Khác",name:"Phòng bộ môn Hóa học",cut:3},1,false)');
+   assert.match(m,/selected value="Phòng bộ môn Hóa học" title="Phòng bộ môn Hóa học">Phòng Hóa<\/option>/);assert.match(m,/value="3" oninput=/);
+   const names=['Phòng bộ môn Vật lí','Phòng bộ môn Hóa học','Phòng bộ môn Sinh học'];for(const n of names)assert.ok(m.includes('value="'+n+'"'));
+   box.window.matchMedia=()=>({matches:false,addEventListener(){}});const pc=adminEvaluate('dutyField17({kind:"Khác",name:"Phòng bộ môn Hóa học",cut:3},1,false)');assert.match(pc,/title="Phòng bộ môn Hóa học">Phòng bộ môn Hóa học<\/option>/);
+  }finally{box.window.matchMedia=old}
+ })
+ await test('Đổi chiều màn hình cập nhật nhãn nhưng giữ nguyên option.value và không lưu dữ liệu',()=>{
+  const options=[{value:'Phòng bộ môn Hóa học',textContent:'',selected:true},{value:'Phòng STEM',textContent:'',selected:false}];const old=box.document.querySelectorAll;box.document.querySelectorAll=()=>options;
+  try{adminEvaluate('dutyResize21({matches:true})');assert.equal(options[0].textContent,'Phòng Hóa');assert.equal(options[0].value,'Phòng bộ môn Hóa học');assert.equal(options[0].selected,true);adminEvaluate('dutyResize21({matches:false})');assert.equal(options[0].textContent,'Phòng bộ môn Hóa học');assert.equal(fetches,0)}finally{box.document.querySelectorAll=old}
+ })
+ console.log('Tổng PASS: '+passed+'/44')
 })()
