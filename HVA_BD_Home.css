@@ -79,3 +79,8 @@ html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate:focus-visible {
 @media(prefers-reduced-motion:reduce){
   html body main.shell .nvs-chooser .nvs-two-gates > #hvaBDGate{transition:none}
 }
+
+/* A badge sits on the upper-right of the icon, without changing gate geometry. */
+#hvaBDGate .hva-bd-icon-wrap{position:relative;display:inline-flex;flex:none;overflow:visible}
+#hvaBDGate .hva-bd-badge{position:absolute;top:-4px;right:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#dc2626;color:#fff!important;-webkit-text-fill-color:#fff!important;font:800 12px/18px Inter,"Segoe UI",Arial,sans-serif;text-align:center;text-shadow:none;box-shadow:0 2px 5px #002b62aa;z-index:2}
+#hvaBDGate .hva-bd-badge[hidden]{display:none!important}

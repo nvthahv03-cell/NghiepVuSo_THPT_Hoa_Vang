@@ -2,10 +2,10 @@
    The cached flag controls navigation only; BD data remain server-authorized. */
 (function(){
  'use strict';
- const a=document.getElementById('hvaBDGate');if(!a)return;
+ const a=document.getElementById('hvaBDGate'),badge=document.getElementById('hvaBDBadge');if(!a)return;
  const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
  const FLAG='hvaBDHomeServerSettingV1', REFRESH=120000, RETRY=15000, TIMEOUT=25000;
- let observedToken='',known=null,deniedToken='',nextCheck=0,flight=null,generation=0;
+ let observedToken='',known=null,deniedToken='',nextCheck=0,flight=null,generation=0,pending=null,pendingAt=0;
  function stores(){
   const out=[];
   for(const key of ['NVS_localStore','NVS_sessionStore','localStorage','sessionStorage']){
@@ -31,10 +31,27 @@
   // Write only on change so another tab cannot cause an unnecessary refresh loop.
   for(const st of stores())try{if(st.getItem(FLAG)!==value)st.setItem(FLAG,value)}catch(_){}
  }
+ function today(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
+ function pendingCount(rows){
+  if(!Array.isArray(rows))return null;
+  const day=today(),ids=new Set();
+  for(const r of rows){
+   if(!r||typeof r.id!=='string'||!r.id.trim()||!Number.isInteger(r.remaining)||r.remaining<0)return null;
+   const end=r.deadline||r.reportDeadline||'';
+   if(end&&!/^\d{4}-\d{2}-\d{2}$/.test(end))return null;
+   if(r.remaining>0&&r.active!==false&&(!end||end>=day))ids.add(r.id);
+  }
+  return ids.size;
+ }
+ function clearPending(){pending=null;pendingAt=0}
  function render(s){
   // Signed-in users get the navigation link immediately. Only a confirmed OFF
   // or explicit authentication denial hides it; no sensitivity to latency.
   a.hidden=!s||known===false||deniedToken===s.token;
+  const count=pendingAt&&Date.now()-pendingAt<=REFRESH?pendingCount(pending):null;
+  const show=!a.hidden&&Number.isInteger(count)&&count>0;
+  if(badge){badge.hidden=!show;badge.textContent=show?(count>99?'99+':String(count)):'';}
+  if(a.setAttribute)a.setAttribute('aria-label','Bình dân học vụ số'+(show?' · '+count+' khóa học chưa hoàn thành':''));
  }
  function invalidate(){
   generation++;const prev=flight;flight=null;
@@ -44,7 +61,7 @@
   const value=cachedFlag();
   if(value===null||value===known)return;
   if(known!==null||flight){invalidate();nextCheck=Date.now()+REFRESH;}
-  known=value;
+  known=value;if(!known){clearPending();window.HVABDCache?.clear();}
  }
  function authDenied(x){
   const m=String(x?.message||'').normalize('NFC').trim();
@@ -57,28 +74,30 @@
   // Apps Script may wait on another operation. Longer timeout and coalescing
   // avoid repeated requests on login, pageshow, online and visibility events.
   try{
-   const options={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'bdHocVuSoR1',op:'home',sessionToken:s.token}),cache:'no-store'};
+   const options={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'bdHocVuSoR1',op:'home',includeCatalog:true,sessionToken:s.token}),cache:'no-store'};
    if(controller)options.signal=controller.signal;
    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(new Error('BD home timeout'))},TIMEOUT)});
    const result=await Promise.race([fetch(API,options).then(async r=>({status:r.status,data:r.status===401||r.status===403?null:await r.json()})),timeout]);
    const current=session();if(id!==generation||current?.token!==s.token)return;
    const x=result.data;
    if(result.status===401||result.status===403||(x?.module==='bdHocVuSoR1'&&x.ok!==true&&authDenied(x))){
-    deniedToken=s.token;nextCheck=Date.now()+RETRY;
+    deniedToken=s.token;clearPending();window.HVABDCache?.clear();nextCheck=Date.now()+RETRY;
    }else if(x?.module==='bdHocVuSoR1'&&x.ok===true&&typeof x.data?.enabled==='boolean'){
-    deniedToken='';rememberFlag(x.data.enabled);nextCheck=Date.now()+REFRESH;
+    deniedToken='';rememberFlag(x.data.enabled);pending=Array.isArray(x.data.pending)?x.data.pending:null;pendingAt=Date.now();nextCheck=Date.now()+REFRESH;
+    if(x.data.enabled&&x.data.catalog)window.HVABDCache?.write(x.data.catalog,s.token);
+    else if(!x.data.enabled)window.HVABDCache?.clear();
    }else{
     // Backend temporarily busy, data unavailable, legacy router or malformed
     // response: retain navigation state. Never elevate or cache data rights.
-    nextCheck=Date.now()+RETRY;
+    clearPending();nextCheck=Date.now()+RETRY;
    }
    render(current);
-  }catch(_){if(id===generation&&session()?.token===s.token){nextCheck=Date.now()+RETRY;render(session())}}
+  }catch(_){if(id===generation&&session()?.token===s.token){clearPending();nextCheck=Date.now()+RETRY;render(session())}}
   finally{clearTimeout(timer);if(flight===request)flight=null;}
  }
  function tick(){
   const s=session(),token=s?.token||'';
-  if(token!==observedToken){invalidate();observedToken=token;deniedToken='';nextCheck=0;}
+  if(token!==observedToken){invalidate();observedToken=token;deniedToken='';clearPending();if(!token)window.HVABDCache?.clear();nextCheck=0;}
   render(s);
   if(!s||document.hidden||flight||Date.now()<nextCheck)return;
   refresh(s);
@@ -86,12 +105,12 @@
  function sync(){readCache();tick()}
  known=cachedFlag();
  addEventListener('nvs:login-success',sync);
- addEventListener('pageshow',sync);
+ addEventListener('pageshow',e=>{if(e.persisted){invalidate();clearPending();nextCheck=0;}sync()});
  addEventListener('online',sync);
  addEventListener('storage',e=>{
   if(e.key===FLAG){
    const value=e.newValue==='1'?true:e.newValue==='0'?false:null;
-   if(value!==null&&value!==known){invalidate();known=value;nextCheck=Date.now()+REFRESH;render(session());}
+   if(value!==null&&value!==known){invalidate();known=value;if(!known){clearPending();window.HVABDCache?.clear();}nextCheck=Date.now()+REFRESH;render(session());}
    else if(value===null)sync();
   }else if(!e.key||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key))sync();
  });

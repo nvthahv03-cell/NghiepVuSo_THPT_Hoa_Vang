@@ -44,8 +44,8 @@ main{width:min(1050px,calc(100% - 24px))}
 <div class="help-add-row"><button type="button" id="helpAddImage" disabled>＋ Thêm ảnh</button><small id="helpImageNote">Tối đa 3 ảnh · Có thể dán ảnh</small><input type="file" id="helpImageInput" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div id="helpImagePreviews" class="help-image-grid" aria-live="polite"></div><button type="submit" id="helpSend" class="primary">Gửi đến Admin</button></form>
 <p id="helpStatus" role="status" aria-live="polite"></p><div class="bar"><h3 id="helpListHeading">Yêu cầu của tôi</h3><button type="button" id="helpRefresh">Tải lại</button></div><div id="helpTickets"></div></dialog>
 <dialog id="helpImageDialog" class="help-image-view" aria-labelledby="helpImageTitle"><div class="bar"><h3 id="helpImageTitle">Ảnh đính kèm</h3><button type="button" id="helpImageClose">Đóng</button></div><img id="helpImageFull" alt="Ảnh đính kèm"><div class="bar"><a id="helpImageDownload" download>Tải ảnh</a></div></dialog>
-<footer class="muted" style="margin-top:20px">HVA-EDOS · BD R4 · Dữ liệu khai báo tại trường, không phải chứng nhận tự động từ nền tảng học tập.</footer></main>
-<script src="./HVA_Personnel.js"></script><script>
+<footer class="muted" style="margin-top:20px">HVA-EDOS · BD R5 · Dữ liệu khai báo tại trường, không phải chứng nhận tự động từ nền tảng học tập.</footer></main>
+<script src="./HVA_Personnel.js"></script><script src="./HVA_BD_Client.js?v=20261231r5"></script><script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,14 +65,14 @@ async function api(op,data={}){
  if(['course','quick','reminders'].includes(op)&&!bdAdmin())throw Error('Chỉ BGH tại Quản trị được thực hiện thao tác này.');
  if(op==='update'&&(data.mode==='verify'?!bdAdmin()&&!bdTeam():BD_VIEW!=='personal'||data.mode!=='declare'))throw Error('Không đúng chức năng cập nhật của màn hình này.');
  const auth=HVAPersonnel.ensureAuth();if(!auth.getSessionState().validLocal)throw Error('Vui lòng đăng nhập EDOS tại Trang chủ.');
- const res=await auth.postJson(API,{action:'bdHocVuSoR1',op,...data},{signal:AbortSignal.timeout(40000),cache:'no-store'});
+ const res=await auth.postJson(API,{action:'bdHocVuSoR1',op,view:BD_VIEW,...data},{signal:AbortSignal.timeout(40000),cache:'no-store'});
  const x=await res.json();if(x.module!=='bdHocVuSoR1')throw Error('Backend BD chưa được kích hoạt. Có thể vào nền tảng học tập bằng nút vàng; chưa thể nộp báo cáo EDOS.');
  if(!x.ok)throw Error(x.message||'Không được phép thực hiện thao tác.');return x.data
 }
 function btn(label,attrs=''){return '<button type="button" '+attrs+'>'+esc(label)+'</button>'}
 const BD_PORTAL='https://danang.binhdanhocvuso.gov.vn/';
 function bdToday(d=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),get=t=>parts.find(p=>p.type===t).value;return get('year')+'-'+get('month')+'-'+get('day')}
-function bdCourseStatus(c,today=bdToday()){if(c.deadline&&c.deadline<today)return 'ended';return c.active===false?'paused':'running'}
+function bdCourseStatus(c,today=bdToday()){const end=c.deadline||c.reportDeadline;if(end&&end<today)return 'ended';return c.active===false?'paused':'running'}
 // Sheet rows are append-ordered for new courses; editing a course does not promote it.
 function bdCourseOrder(courses,today=bdToday()){const priority={running:0,paused:1,ended:2};return [...courses].reverse().sort((a,b)=>priority[bdCourseStatus(a,today)]-priority[bdCourseStatus(b,today)])}
 function bdCourseBadge(c,isNewest=false,today=bdToday()){const kind=bdCourseStatus(c,today),status=isNewest&&kind==='running'?'new':kind;return {status,label:{new:'Mới nhất',running:'Đang diễn ra',ended:'Đã kết thúc',paused:'Tạm dừng'}[status]}}
@@ -93,16 +93,24 @@ function courseCard(c,live,isNewest=false){
 }
 async function copyCourseLink(url){if(!safeLearningUrl(url))return;try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(url);notice('Đã sao chép liên kết học tập.',true)}catch(_){prompt('Sao chép đường dẫn học tập:',url)}}
 function renderCourseCards(courses,live){const ordered=bdCourseOrder(courses),newest=ordered.find(c=>bdCourseStatus(c)==='running')?.id;$('courses').innerHTML=ordered.map(c=>courseCard(c,live,c.id===newest)).join('');$('courses').querySelectorAll('[data-copy-url]').forEach(b=>b.onclick=()=>copyCourseLink(b.dataset.copyUrl));if(live)$('courses').querySelectorAll('[data-course]').forEach(b=>b.onclick=async()=>{await loadCourse(b.dataset.course);if(!$('module').hidden)$('module').scrollIntoView({block:'start',behavior:'smooth'})})}
-async function showCatalog(){
- try{const db=await fetch('./BD_CATALOG.json',{cache:'no-store'}).then(r=>r.json());renderCourseCards(db,false)}catch{}
+async function showCatalog(isCurrent=()=>true){
+ try{const db=await fetch('./BD_CATALOG.json',{cache:'default'}).then(r=>r.json());if(isCurrent())renderCourseCards(db,false)}catch{}
 }
 async function start(){
  const previous=state.course?.id;state.actor=null;state.courses=[];state.course=null;state.people=[];state.detail=null;state.stats=null;state.announcements=[];state.warnings=[];$('helpOpen').hidden=true;$('admin').hidden=true;$('teamReview').hidden=true;$('identity').hidden=true;$('module').hidden=true;$('module').innerHTML='';$('courses').innerHTML='';
  bdSetView();
- if(BD_VIEW==='personal')await showCatalog();
- try{const x=await api('bootstrap');if(!bdAllowedView(x.actor))throw Error(BD_VIEW==='admin'?'Chỉ Ban Giám hiệu xem tổng hợp Quản trị.':'Chỉ tổ trưởng / bộ phận được phân quyền rà soát kết quả của tổ.');state.actor=x.actor;state.courses=BD_VIEW==='team'?x.courses.filter(c=>c.group==='STAFF'):x.courses;state.quick=x.quick;bdRememberHomeFlag(state.quick);state.warnings=bdAdmin()?x.warnings||[]:[];$('identity').hidden=false;$('identity').innerHTML='<strong>'+esc(x.actor.name)+'</strong><span>'+esc([x.actor.job,x.actor.team,x.actor.cl?'GVCN '+x.actor.cl:''].filter(Boolean).join(' · '))+'</span>';
+ let initial=null,waiting=true;const owner=typeof window!=='undefined'?window.HVABDCache?.session():undefined;
+ if(BD_VIEW==='personal'&&typeof window!=='undefined'&&window.HVABDCache){
+  const reload=window.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
+  if(!reload)initial=await window.HVABDCache.read();else window.HVABDCache.clear();
+ }
+ // Do not serialize a public catalog fetch ahead of the authenticated request.
+ if(BD_VIEW==='personal'&&!initial)void showCatalog(()=>waiting&&!state.actor);
+ try{const x=initial||await api('bootstrap');waiting=false;
+ if(owner!==undefined&&window.HVABDCache?.session()!==owner)throw Error('Phiên đăng nhập đã thay đổi. Vui lòng tải lại.');
+ if(!initial&&BD_VIEW==='personal'&&typeof window!=='undefined')void window.HVABDCache?.write(x,owner);if(!bdAllowedView(x.actor))throw Error(BD_VIEW==='admin'?'Chỉ Ban Giám hiệu xem tổng hợp Quản trị.':'Chỉ tổ trưởng / bộ phận được phân quyền rà soát kết quả của tổ.');state.actor=x.actor;state.courses=BD_VIEW==='team'?x.courses.filter(c=>c.group==='STAFF'):x.courses;state.quick=x.quick;bdRememberHomeFlag(state.quick);state.warnings=bdAdmin()?x.warnings||[]:[];$('identity').hidden=false;$('identity').innerHTML='<strong>'+esc(x.actor.name)+'</strong><span>'+esc([x.actor.job,x.actor.team,x.actor.cl?'GVCN '+x.actor.cl:''].filter(Boolean).join(' · '))+'</span>';
  $('helpOpen').hidden=BD_VIEW==='team';$('helpOpen').textContent=bdAdmin()?'Hộp thư trợ giúp':'❔ Trợ giúp';$('admin').hidden=!bdAdmin();$('teamReview').hidden=BD_VIEW!=='personal'||!x.actor.leader||x.actor.bgh;$('quick').textContent=x.quick.enabled?'Ẩn nút trang chủ':'Bật nút trang chủ';renderCourses();notice('');if(BD_VIEW!=='personal'&&state.courses.length)await loadCourse(state.courses.find(c=>c.id===previous)?.id||bdCourseOrder(state.courses)[0].id);
- }catch(e){notice(e.message);$('module').hidden=true}
+ }catch(e){waiting=false;if(typeof window!=='undefined')window.HVABDCache?.clear();notice(e.message);$('module').hidden=true}
 }
 function renderCourses(){renderCourseCards(state.courses,true)}
 async function loadCourse(id){
@@ -150,7 +158,7 @@ async function saveDetail(mode,to){
  if(mode==='declare')changes=items.filter(el=>el.checked!==['DECLARED','VERIFIED'].includes(r.topics[el.dataset.topic]?.state)).map(el=>({id:el.dataset.topic,done:el.checked}));
  else {const selected=items.filter(el=>el.checked&&(to!=='VERIFIED'||r.topics[el.dataset.topic]?.state==='DECLARED'));if(!selected.length){$('detailStatus').textContent='Chọn chuyên đề cần xử lý.';return}let reason='';if(to==='RETURNED'){reason=prompt('Lý do trả lại kết quả')||'';if(!reason.trim())return}if(!confirm((to==='VERIFIED'?'Xác nhận':'Trả lại')+' '+selected.length+' chuyên đề?'))return;changes=selected.map(el=>({id:el.dataset.topic,state:to,reason}))}
  if(!changes.length){$('detailStatus').textContent='Không có thay đổi.';return}
- state.busy=true;$('detailBody').inert=true;try{const result=await api('update',{courseId:c.id,learnerKey:r.learner.key,rev:r.learner.rev,mode,changes,requestId:crypto.randomUUID()});state.detail=result;drawDetail();$('detailStatus').textContent=result.audit===false?'Đã lưu, nhật ký cần rà soát.':'Máy chủ đã ghi nhận.';$('detail').close();state.busy=false;await loadCourse(c.id)}catch(e){$('detailStatus').textContent=e.message+' · Hãy tải lại kết quả nếu chưa xác nhận được.'}finally{state.busy=false;$('detailBody').inert=false}
+ state.busy=true;$('detailBody').inert=true;try{const result=await api('update',{courseId:c.id,learnerKey:r.learner.key,rev:r.learner.rev,mode,changes,requestId:crypto.randomUUID()});if(typeof window!=='undefined')window.HVABDCache?.clear();state.detail=result;drawDetail();$('detailStatus').textContent=result.audit===false?'Đã lưu, nhật ký cần rà soát.':'Máy chủ đã ghi nhận.';$('detail').close();state.busy=false;await loadCourse(c.id)}catch(e){$('detailStatus').textContent=e.message+' · Hãy tải lại kết quả nếu chưa xác nhận được.'}finally{state.busy=false;$('detailBody').inert=false}
 }
 function exportCsv(){if(!bdAdmin()||!state.course)return;const c=state.course,map=new Map();state.people.forEach(x=>{const k=x.team||x.cl||'Chưa xác định',v=map.get(k)||[0,0,0,0];v[0]++;if(x.declared===x.total)v[1]++;if(x.verified===x.total)v[2]++;if(x.declared<x.total)v[3]++;map.set(k,v)});const quote=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';const rows=[['Mã khóa','Tổ/lớp','Tổng người','Khai đủ','Xác nhận đủ','Chưa khai đủ'],...[...map].map(([k,v])=>[c.id,k,...v]),[c.id,'TOÀN TRƯỜNG',state.stats.people,state.stats.declared,state.stats.verified,state.stats.incomplete]];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=c.id+'_Tong_hop.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function editCourse(old){
@@ -258,6 +266,6 @@ $('helpForm').onpaste=e=>{const files=Array.from(e.clipboardData?.items||[]).fil
 $('helpImageClose').onclick=()=>$('helpImageDialog').close();$('helpImageDialog').onclose=helpReleaseImage;
 $('newCourse').onclick=()=>editCourse(null);$('quick').onclick=async()=>{if(!bdAdmin())return;try{state.quick=await api('quick',{enabled:!state.quick.enabled,rev:state.quick.rev});bdRememberHomeFlag(state.quick);$('quick').textContent=state.quick.enabled?'Ẩn nút trang chủ':'Bật nút trang chủ';notice('Đã lưu thiết lập nút trang chủ.',true)}catch(e){notice(e.message)}};
 start();
-window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken'].includes(e.key))location.reload()});
+window.addEventListener('storage',e=>{if(!e.key||['user','hvaSessionToken','hvaSessionExpiresAt'].includes(e.key)){window.HVABDCache?.clear();location.reload()}});
 </script></body></html>
 
