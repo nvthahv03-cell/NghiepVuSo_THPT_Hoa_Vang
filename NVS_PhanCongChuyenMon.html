@@ -240,7 +240,7 @@ body.duty-admin .p17checkall{margin-top:16px}
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.9.0 · 31.12.2026</small></main>
+<small class="note">PCCM · 1.9.1 · 31.12.2026</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 const dutyMode17=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='kiem-nhiem'
@@ -464,21 +464,22 @@ function showTeam(){if(!d||busy)return;backY=scrollY;$('teamView').innerHTML=tea
 function closeTeam(){document.body.classList.remove('preview');$('teamView').innerHTML='';window.scrollTo(0,backY)}
 
 const rates8={'TTCM':3,'TPCM':1,'GVCN':4,'Bí thư Đoàn':15.3,'Phó Bí thư Đoàn':9,'CNTT và chuyển đổi số':3}
-// Named room duties retain the existing Backend contract (kind: 'Khác'); no reduction is assumed.
+// Named duties retain the Backend contract (kind: 'Khác'); preset is a draft only until BGH confirms.
 const roomDuties17=['Phòng bộ môn Vật lí','Phòng bộ môn Hóa học','Phòng bộ môn Sinh học','Phòng thiết bị','Phòng STEM']
 const localDuties19=['Thư ký cuộc họp và phụ trách hồ sơ thi đua','TB TTND','Kiêm nhiệm khác']
 const schoolRates19={'Phòng bộ môn Vật lí':3,'Phòng bộ môn Hóa học':3,'Phòng bộ môn Sinh học':3,'Phòng thiết bị':3,'Phòng STEM':1,'Thư ký cuộc họp và phụ trách hồ sơ thi đua':3,'TB TTND':2,'Kiêm nhiệm khác':3}
 const dutyMenu17=[...Object.keys(rates8),...roomDuties17,...localDuties19,'Khác']
+const dutyDefault20=choice=>Object.prototype.hasOwnProperty.call(schoolRates19,choice)?String(schoolRates19[choice]):''
 function dutyPolicy19(){
  const list=items=>'<dl>'+items.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'
- return '<details class="dm19policy"><summary>Bảng định mức và mức giảm · TT 99/2026/TT-BGDĐT</summary><div class="dm19policyinner"><div class="dm19policygrid"><div><h3>Định mức và mức giảm theo quy định</h3>'+list([['GV THPT','18'],['Hiệu trưởng','2'],['Phó Hiệu trưởng','4'],['TTCM','−3'],['TPCM','−1'],['GVCN','−4'],['Bí thư Đoàn (30 lớp)','−15,30'],['Phó Bí thư Đoàn (30 lớp)','−9'],['CNTT, chuyển đổi số*','−3']])+'</div><div><h3>Mức giảm từ bảng 03_DinhMucTietDay</h3>'+list(Object.entries(schoolRates19).map(([k,v])=>[k,(roomDuties17.includes(k)&&k!=='Phòng STEM'?'−':'Mức cũ: ')+fmt(v)]))+'</div></div><p>* CNTT và phòng bộ môn/thiết bị: áp dụng khi thiếu nhân sự vị trí tương ứng theo Điều 10. STEM, thư ký, TB TTND và nhiệm vụ khác: mức cũ của trường, không phải mức mặc định TT99; Hiệu trưởng quyết định theo Điều 16. Không quá 2 nhiệm vụ; BGH xác nhận điều kiện trước khi khóa.</p></div></details>'
+ return '<details class="dm19policy"><summary>Bảng định mức và mức giảm · TT 99/2026/TT-BGDĐT</summary><div class="dm19policyinner"><div class="dm19policygrid"><div><h3>Định mức và mức giảm theo quy định</h3>'+list([['GV THPT','18'],['Hiệu trưởng','2'],['Phó Hiệu trưởng','4'],['TTCM','−3'],['TPCM','−1'],['GVCN','−4'],['Bí thư Đoàn (30 lớp)','−15,30'],['Phó Bí thư Đoàn (30 lớp)','−9'],['CNTT, chuyển đổi số*','−3']])+'</div><div><h3>Mức giảm từ bảng 03_DinhMucTietDay</h3>'+list(Object.entries(schoolRates19).map(([k,v])=>[k,(roomDuties17.includes(k)&&k!=='Phòng STEM'?'−':'Mức trường: ')+fmt(v)]))+'</div></div><p>* CNTT và phòng bộ môn/thiết bị: áp dụng khi thiếu nhân sự vị trí tương ứng theo Điều 10. STEM, thư ký, TB TTND và nhiệm vụ khác: mức tham khảo của trường, không phải mức mặc định TT99; Hiệu trưởng quyết định theo Điều 16. Các mức này tự điền vào bản nháp và BGH có thể chỉnh. Không quá 2 nhiệm vụ; BGH xác nhận điều kiện trước khi khóa.</p></div></details>'
 }
 const roomDuty17=k=>roomDuties17.includes(k)
 const manualDuty17=k=>k==='Khác'||roomDuty17(k)||localDuties19.includes(k)
 const dutyMenuValue17=t=>t?.kind==='Khác'&&manualDuty17(t.name)&&t.name!=='Khác'?t.name:t?.kind||''
 function dutyField17(t,i,disabled){
  const choice=dutyMenuValue17(t),other=choice==='Khác',manual=manualDuty17(choice),attr=disabled?'disabled ':''
- return '<div class="p17dutyfield"><select class="kind17" aria-label="Kiêm nhiệm '+i+'" '+attr+'onchange="dutyEdit17(this,true)"><option value="">Không</option>'+options(dutyMenu17,choice)+'</select><input class="name17" maxlength="100" aria-label="Tên kiêm nhiệm" placeholder="Tên nhiệm vụ" '+(other?'':'hidden ')+attr+'value="'+esc(other?t.name:'')+'" oninput="dutyEdit17(this)"><input class="cut17" inputmode="decimal" aria-label="Số tiết giảm" placeholder="'+(schoolRates19[choice]!==undefined?'Mức '+fmt(schoolRates19[choice]):'Số tiết')+'" title="Nhập mức giảm sau khi xác nhận căn cứ" '+(manual?'':'hidden ')+attr+'value="'+esc(Number.isFinite(t?.cut)?t.cut:'')+'" oninput="dutyEdit17(this)"></div>'
+ return '<div class="p17dutyfield"><select class="kind17" aria-label="Kiêm nhiệm '+i+'" '+attr+'onchange="dutyEdit17(this,true)"><option value="">Không</option>'+options(dutyMenu17,choice)+'</select><input class="name17" maxlength="100" aria-label="Tên kiêm nhiệm" placeholder="Tên nhiệm vụ" '+(other?'':'hidden ')+attr+'value="'+esc(other?t.name:'')+'" oninput="dutyEdit17(this)"><input class="cut17" inputmode="decimal" aria-label="Số tiết giảm" placeholder="'+(schoolRates19[choice]!==undefined?'Mức '+fmt(schoolRates19[choice]):'Số tiết')+'" title="Mức gợi ý tự điền; BGH điều chỉnh theo căn cứ được phê duyệt" '+(manual?'':'hidden ')+attr+'value="'+esc(Number.isFinite(t?.cut)?t.cut:'')+'" oninput="dutyEdit17(this)"></div>'
 }
 const duty8=n=>d.duties8?.find(x=>x.name===n)
 function suggestion9(name){
@@ -523,7 +524,7 @@ function dutyTable17(){
  }).join('')
  out+=items+'<tr class="p17sum"><th class="p17name">Tổng</th><td id="dutyQ17" data-label="Định mức">'+val17(known?totalQ:null)+'</td><td colspan="2"></td><td id="dutyC17" data-label="Giảm">'+val17(known?totalC:null)+'</td><td id="dutyN17" data-label="Phải dạy">'+val17(known?totalN:null)+'</td>'+(dutyMode17?'<td data-label="Đã giao HKII">'+val17(totalA)+'</td>':'')+'<td></td></tr></tbody></table></div>'
  if(can)out+='<label class="p17checkall"><input type="checkbox" onchange="dutyAll17(this.checked)"> Xác nhận đã rà soát toàn bộ các dòng chưa khóa (dữ liệu và mức giảm phải hợp lệ)</label><div class="p17tools"><button class="primary" onclick="saveDuties17()">'+'Lưu và khóa các dòng đã xác nhận'+'</button><button onclick="discardDuties17()">Bỏ chỉnh sửa chưa lưu</button></div>'
- return out+'<p class="sub">Dữ liệu kiêm nhiệm kế thừa từ hồ sơ nhân sự và mức đã lưu. Mức giảm cố định giữ nguyên. Với phòng bộ môn, phòng thiết bị, phòng STEM và nhiệm vụ khác, nhập số tiết giảm theo căn cứ được phê duyệt. Không coi dữ liệu chưa xác minh là 0 tiết giảm.</p>'
+ return out+'<p class="sub">Dữ liệu kiêm nhiệm kế thừa từ hồ sơ nhân sự và mức đã lưu. Mức giảm cố định giữ nguyên. Khi chọn nhiệm vụ có mức định sẵn, số tiết giảm được tự điền và tính ngay. BGH có thể chỉnh mức phòng bộ môn, thiết bị, STEM và nhiệm vụ nội bộ theo căn cứ được phê duyệt. Chọn Khác thì nhập tên và mức giảm. Không coi dữ liệu chưa xác minh là 0 tiết giảm.</p>'
 }
 function readDuty17(row){
  return [...row.querySelectorAll('.p17dutyfield')].map(f=>{
@@ -534,7 +535,7 @@ function readDuty17(row){
 function dutyEdit17(el,kindChanged=false){
  const row=el.closest('tr'),n=row.dataset.dutyPerson,check=row.querySelector('.check17')
  if(!dutyCan17()||duty8(n)?.locked)return
- if(kindChanged){const field=el.closest('.p17dutyfield'),name=field.querySelector('.name17'),cut=field.querySelector('.cut17');name.hidden=el.value!=='Khác';cut.hidden=!manualDuty17(el.value);name.value='';cut.value='';cut.placeholder=schoolRates19[el.value]!==undefined?'Mức '+fmt(schoolRates19[el.value]):'Số tiết'}
+ if(kindChanged){const field=el.closest('.p17dutyfield'),name=field.querySelector('.name17'),cut=field.querySelector('.cut17');name.hidden=el.value!=='Khác';cut.hidden=!manualDuty17(el.value);name.value='';cut.value=dutyDefault20(el.value);cut.placeholder=schoolRates19[el.value]!==undefined?'Mức '+fmt(schoolRates19[el.value]):'Số tiết'}
  if(el!==check)check.checked=false
  const tasks=readDuty17(row),valid=dutyValid17(tasks)
  if(!valid)check.checked=false
