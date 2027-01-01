@@ -81,11 +81,11 @@ header{background:linear-gradient(112deg,#063b76,#056cb7 66%,#0aa3bf);color:whit
 (function(root){
  'use strict';
  const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
- const REV='20270101-r4-private-1', doc=root.document;
+ const REVS=new Set(['20270101-r4-private-1','20270101-r4-private-2','20270101-r4-private-3']), doc=root.document;
  const gate=doc.getElementById('sdbR4Gate'),btn=doc.getElementById('sdbR4Open'),status=doc.getElementById('sdbR4State'),overlay=doc.getElementById('sdbR4Overlay'),frame=doc.getElementById('sdbR4Frame');
  if(!gate||!btn||!status||!overlay||!frame)return;
  let ownerToken='',seq=0,active=false,allowed=false;
- const requested=new URLSearchParams(root.location.search).get('view')==='r4';
+ const params=new URLSearchParams(root.location.search),requested=params.get('view')==='r4',configSection=params.get('section')==='config';
  function session(){
   try{const a=root.HVAPersonnel?.ensureAuth?.();
    if(!a?.getSessionState?.().validLocal)return null;
@@ -94,14 +94,14 @@ header{background:linear-gradient(112deg,#063b76,#056cb7 66%,#0aa3bf);color:whit
  }
  function close(){active=false;frame.removeAttribute('srcdoc');frame.src='about:blank';overlay.hidden=true;doc.body.style.overflow='';}
  function hide(message){++seq;close();allowed=false;ownerToken='';btn.hidden=true;btn.disabled=true;gate.hidden=!requested;status.textContent=requested?message:'';}
- async function request(s,op){
+ async function request(s,op,extra={}){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
   try{
-   const response=await s.a.postJson(API,{action:'sdbV2',op},{signal:controller.signal,redirect:'follow',cache:'no-store'});
+   const response=await s.a.postJson(API,{action:'sdbV2',op,...extra},{signal:controller.signal,redirect:'follow',cache:'no-store'});
    if(!response.ok)return null;
    const raw=await response.text();if(raw.length>1500000)return null;
    const data=JSON.parse(raw);
-   if(data.ok!==true||data.allowed!==true||data.previewOnly!==true||data.revision!==REV)return null;
+   if(data.ok!==true||data.allowed!==true||data.previewOnly!==true||!REVS.has(data.revision))return null;
    return data;
   }catch(_){return null}finally{clearTimeout(timer)}
  }
@@ -109,7 +109,7 @@ header{background:linear-gradient(112deg,#063b76,#056cb7 66%,#0aa3bf);color:whit
   if(!allowed||btn.disabled)return;
   const s=session();if(!s||s.token!==ownerToken){hide('Phiên đăng nhập đã thay đổi. Vui lòng vào lại EDOS.');return}
   const n=++seq;btn.disabled=true;status.textContent='Đang mở bản thử riêng…';
-  const data=await request(s,'r4Open');
+  const data=await request(s,'r4Open',configSection?{view:'config'}:{});
   if(n!==seq)return;
   if(session()?.token!==s.token||!data||typeof data.html!=='string'||!data.html.startsWith('<!doctype html>')){
    hide('Bản thử chưa được mở cho phiên đăng nhập này.');return
@@ -126,6 +126,16 @@ header{background:linear-gradient(112deg,#063b76,#056cb7 66%,#0aa3bf);color:whit
   ownerToken=s.token;allowed=true;gate.hidden=false;btn.hidden=false;btn.disabled=false;status.textContent='Chế độ thử riêng · không ghi hồ sơ chính thức.';
   if(requested)await open();
  }
+ // Configuration bridge: opaque iframe has no auth token and no network access.
+ root.addEventListener('message',async e=>{
+  const m=e.data;
+  if(!active||!allowed||e.source!==frame.contentWindow||!m||m.type!=='HVA_SDB_R4_CONFIG_SAVE'||typeof m.requestId!=='string'||!/^cfg-[0-9]+-[a-z0-9]+$/.test(m.requestId)||!Number.isSafeInteger(m.expectedRev)||m.expectedRev<0||!m.config)return;
+  const s=session(),n=seq;if(!s||s.token!==ownerToken){hide('Phiên đăng nhập đã thay đổi.');return}
+  const config={enabled:m.config.enabled,max:m.config.max,threshold:m.config.threshold};
+  const data=await request(s,'r4ConfigSave',{expectedRev:m.expectedRev,config});
+  if(n!==seq||!active||session()?.token!==s.token)return;
+  frame.contentWindow.postMessage({type:'HVA_SDB_R4_CONFIG_RESULT',requestId:m.requestId,ok:!!data?.draft,...(data?.draft?{draft:data.draft}:{})},'*');
+ });
  btn.addEventListener('click',open);
  doc.getElementById('sdbR4Close').addEventListener('click',close);
  root.addEventListener('storage',()=>{if(ownerToken&&session()?.token!==ownerToken)hide('Phiên đăng nhập đã thay đổi.');});
