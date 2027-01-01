@@ -274,6 +274,10 @@ html.pccm-embedded24 body>main{width:min(1440px,calc(100% - 24px))!important;max
 #pccmCrumb24 a{display:inline-flex;align-items:center;gap:7px;color:#1554b1;font-weight:700;text-decoration:none;min-height:42px;padding:7px 12px;border:1px solid #c9d9ec;border-radius:9px;background:#fff}
 #pccmCrumb24 a:hover{background:#eaf3ff}
 @media(max-width:600px){html.pccm-embedded24 body>main{width:calc(100% - 16px)!important;padding:8px 0 12px!important}#pccmCrumb24{margin-bottom:7px}#pccmCrumb24 a{font-size:13px}}
+/* Locked duties are a read-only result, not disabled form controls. */
+.dm19duty .dutySaved26{display:block;padding:4px 5px;font-weight:650;line-height:1.4;color:#173956;overflow-wrap:anywhere}
+.dm19duty .duty-empty26{font-weight:400;color:#61778c}
+@media(max-width:760px){.dm19duty .dutySaved26{padding:3px 0;font-size:13px}}
 </style></head><body class="hva-ui-v1"><template id="pccmStandaloneShell25"><header id="pccmStandaloneHead25" class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
@@ -296,11 +300,11 @@ html.pccm-embedded24 body>main{width:min(1440px,calc(100% - 24px))!important;max
 <section id="teamView" aria-label="Bảng phân công của tổ"></section><dialog id="decision" aria-labelledby="question" aria-describedby="details">
 <form method="dialog"><div class="ribbon"><b>HVA-<span>EDOS</span></b><small>Phân công chuyên môn</small><button type="button" aria-label="Đóng" onclick="this.closest('dialog').close('cancel')">×</button></div>
 <div class="content"><h2 id="question"></h2><div id="details"></div><div class="buttons"><button value="cancel" autofocus>Hủy</button><button value="yes" class="primary" id="agree"></button></div></div></form></dialog>
-<main><div id="pccmCrumb24" hidden aria-label="Quay lại danh mục nghiệp vụ"><a id="pccmBackLink24" href="./QuanTri.html?view=cm-menu&amp;embedded=1&amp;edrev=20270101-nav-r25"><span aria-hidden="true">←</span> Điều hành chuyên môn</a></div><div class="row"><h1>Phân công chuyên môn</h1><span id="state" class="badge warn push"></span></div>
+<main><div id="pccmCrumb24" hidden aria-label="Quay lại danh mục nghiệp vụ"><a id="pccmBackLink24" href="./QuanTri.html?view=cm-menu&amp;embedded=1&amp;edrev=20270101-duty-r26"><span aria-hidden="true">←</span> Điều hành chuyên môn</a></div><div class="row"><h1>Phân công chuyên môn</h1><span id="state" class="badge warn push"></span></div>
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.9.5 · 01.01.2027</small></main>
+<small class="note">PCCM · 1.9.6 · 01.01.2027</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 const dutyMode17=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='kiem-nhiem'
@@ -310,7 +314,7 @@ function pccmNavContext24(){
  let host=false;try{host=window.frameElement?.id==='edosQTFrame'}catch(_){}
  const embedded=!!window.parent&&window.parent!==window&&(host||q.get('embedded')==='1')
  const qt=embedded||q.get('from')==='qt'||dutyMode17
- const p=new URLSearchParams({view:'cm-menu',edrev:'20270101-nav-r25'});if(embedded)p.set('embedded','1')
+ const p=new URLSearchParams({view:'cm-menu',edrev:'20270101-duty-r26'});if(embedded)p.set('embedded','1')
  return {embedded,qt,back:qt?'./QuanTri.html?'+p.toString():'./DieuHanh.html'}
 }
 let pccmLeaving24=false
@@ -334,7 +338,7 @@ function pccmSetupNav24(){
  if(crumb&&local){crumb.hidden=!nav.embedded;local.href=nav.back;local.onclick=pccmBack24}
 }
 function pccmDutyHref24(){
- const nav=pccmNavContext24(),p=new URLSearchParams({view:'kiem-nhiem',edrev:'20270101-nav-r25'});if(nav.qt)p.set('from','qt');if(nav.embedded)p.set('embedded','1')
+ const nav=pccmNavContext24(),p=new URLSearchParams({view:'kiem-nhiem',edrev:'20270101-duty-r26'});if(nav.qt)p.set('from','qt');if(nav.embedded)p.set('embedded','1')
  return './NVS_PhanCongChuyenMon.html?'+p.toString()
 }
 function identity(){
@@ -633,7 +637,7 @@ function dutyValid17(tasks){
 function dutyTable17(){
  const names=rosterNames11(),locked=names.filter(n=>duty8(n)?.locked).length,reviewed=names.filter(n=>duty8(n)?.reviewed).length,can=dutyView17(),allStats=new Map(checkTeam15().stats.map(v=>[v.name,v])),stats=new Map([...allStats].map(([n,v])=>[n,v.x]))
  let totalQ=0,totalC=0,totalN=0,totalA=0,known=true
- const taskField=(n,t,i,disabled)=>can?dutyField17(t,i,disabled):esc(t?.name||'—')
+ const taskField=(n,t,i,disabled)=>duty8(n)?.locked?'<span class="dutySaved26'+(t?'':' duty-empty26')+'">'+esc(t?.name||'Không')+'</span>':can?dutyField17(t,i,disabled):esc(t?.name||'—')
  let out=(dutyMode17?'<div class="dm19title"><div><h2>Định mức và kiêm nhiệm</h2><small>'+esc(d.team)+' · HKII 2026–2027</small></div><span>TT99</span></div>':'<div class="p17title">ĐỊNH MỨC VÀ KIÊM NHIỆM<small>'+esc(d.team)+' · HKII 2026–2027</small></div>')+'<div class="stats">'+[['Nhân sự',names.length],['Chờ BGH',reviewed],['Đã khóa',locked],['Chưa rà soát',names.length-locked-reviewed]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'
  if(!can)out+='<p class="sub">'+(dutyMode17?(d.dutyReviewVersion!==13?'Cần deploy Backend PCCM R13 để BGH thiết lập kiêm nhiệm.':'Chỉ xem: phương án đã trình/duyệt hoặc không thuộc phạm vi thiết lập.'):'Định mức và kiêm nhiệm do BGH thiết lập tại Quản trị. TTCM chỉ xem; nếu sai sót, đề nghị BGH điều chỉnh.')+'</p>'
  if(dutyMode17)out+=dutyPolicy19()
