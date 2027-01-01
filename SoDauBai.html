@@ -81,7 +81,7 @@ header{background:linear-gradient(112deg,#063b76,#056cb7 66%,#0aa3bf);color:whit
 (function(root){
  'use strict';
  const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec';
- const REVS=new Set(['20270101-r4-private-1','20270101-r4-private-2','20270101-r4-private-3']), doc=root.document;
+ const REVS=new Set(['20270101-r4-private-1','20270101-r4-private-2','20270101-r4-private-3','20270101-r4-private-4']), doc=root.document;
  const gate=doc.getElementById('sdbR4Gate'),btn=doc.getElementById('sdbR4Open'),status=doc.getElementById('sdbR4State'),overlay=doc.getElementById('sdbR4Overlay'),frame=doc.getElementById('sdbR4Frame');
  if(!gate||!btn||!status||!overlay||!frame)return;
  let ownerToken='',seq=0,active=false,allowed=false;
@@ -131,7 +131,7 @@ header{background:linear-gradient(112deg,#063b76,#056cb7 66%,#0aa3bf);color:whit
   const m=e.data;
   if(!active||!allowed||e.source!==frame.contentWindow||!m||m.type!=='HVA_SDB_R4_CONFIG_SAVE'||typeof m.requestId!=='string'||!/^cfg-[0-9]+-[a-z0-9]+$/.test(m.requestId)||!Number.isSafeInteger(m.expectedRev)||m.expectedRev<0||!m.config)return;
   const s=session(),n=seq;if(!s||s.token!==ownerToken){hide('Phiên đăng nhập đã thay đổi.');return}
-  const config={enabled:m.config.enabled,max:m.config.max,threshold:m.config.threshold};
+  const config={enabled:m.config.enabled,max:m.config.max,threshold:m.config.threshold,rules:m.config.rules};
   const data=await request(s,'r4ConfigSave',{expectedRev:m.expectedRev,config});
   if(n!==seq||!active||session()?.token!==s.token)return;
   frame.contentWindow.postMessage({type:'HVA_SDB_R4_CONFIG_RESULT',requestId:m.requestId,ok:!!data?.draft,...(data?.draft?{draft:data.draft}:{})},'*');

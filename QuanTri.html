@@ -1216,7 +1216,7 @@ let active=null, mounted=null;
  async function sdbCheck(){
   const s=sdbSession();if(!s)return;
   try{const r=await s.a.postJson('https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec',{action:'sdbV2',op:'r4Access'},{cache:'no-store'});const d=await r.json();
-   if(!r.ok||sdbSession()?.token!==s.token||d.ok!==true||d.allowed!==true||d.previewOnly!==true||!['20270101-r4-private-2','20270101-r4-private-3'].includes(d.revision))return;
+   if(!r.ok||sdbSession()?.token!==s.token||d.ok!==true||d.allowed!==true||d.previewOnly!==true||!['20270101-r4-private-2','20270101-r4-private-3','20270101-r4-private-4'].includes(d.revision))return;
    sdbGrantToken=s.token;const g=groups.find(x=>x[0]==='II. QUẢN TRỊ ĐIỀU HÀNH')?.[1].find(x=>x[0]==='Điều hành chuyên môn');if(g&&!g[1].includes(sdbLeaf)){g[1].push(sdbLeaf);render();}
   }catch(_){}
  }
