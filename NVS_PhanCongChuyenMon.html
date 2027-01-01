@@ -255,6 +255,15 @@ body.duty-admin .p17checkall{margin-top:16px}
  .dm19duties .p17dutyfield select{font-size:14px}
  .dm19duties tr[data-duty-person]>.p17name{font-size:13px}
 }
+/* PCCM 1.9.3 — phản hồi ghi định mức ngay cạnh nút lưu */
+.duty-feedback23{margin:12px 0 6px;padding:13px 15px;border:1px solid #c6d9ee;border-radius:10px;background:#eff6ff;color:#124b83;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.duty-feedback23[hidden]{display:none!important}
+.duty-feedback23[data-kind="success"]{background:#ecf9f1;border-color:#b2ddc2;color:#17643a}
+.duty-feedback23[data-kind="error"]{background:#fff1f0;border-color:#ebc4bf;color:#a32c24}
+.duty-feedback23[data-kind="warning"]{background:#fff8e8;border-color:#e9d5a4;color:#81540c}
+#dutySave23:disabled{opacity:.72;cursor:not-allowed}
+.duty-feedback23[data-kind="working"]::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid #aaccf0;border-top-color:#1654a6;border-radius:100%;margin-right:8px;vertical-align:-2px;animation:dutyspin23 .8s linear infinite}
+@keyframes dutyspin23{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.duty-feedback23[data-kind="working"]::before{animation:none}}
 </style></head><body class="hva-ui-v1"><header class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
@@ -272,7 +281,7 @@ body.duty-admin .p17checkall{margin-top:16px}
 <div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
 <div id="notice" role="status"></div><div id="app"></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.9.2 · 31.12.2026</small></main>
+<small class="note">PCCM · 1.9.3 · 01.01.2027</small></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 const dutyMode17=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='kiem-nhiem'
@@ -290,6 +299,7 @@ async function change10(refresh=false){
  const key=$('year10').value+'-'+$('term10').value
  const reset=()=>{[$('year10').value,$('term10').value]=period10.split('-')}
  if(busy){reset();return}
+ if(dutyMode17&&dutyUncertain23){reset();return verifyDuty23()}
  if(dutyPending17.size)return notice('Hãy lưu hoặc bỏ chỉnh sửa kiêm nhiệm trước khi đổi kỳ.')
  if(dirty&&!await ask('Bỏ thay đổi chưa lưu?','Hãy quay lại lưu nháp nếu muốn giữ các thay đổi.','Bỏ thay đổi')){reset();return}
  const team=d?.team
@@ -332,7 +342,7 @@ async function request(op,team=d?.team){
  }catch(e){notice(d?'Chưa xác nhận được với máy chủ. Kiểm tra lại trước khi tiếp tục.':'Chưa kết nối được dịch vụ PCCM học kỳ II. Chưa thể trình BGH trên EDOS.');if(!d&&period10==='2026-II'){$('offline').hidden=dutyMode17;$('state').textContent='Ngoại tuyến'}}
  finally{$('period10').inert=false;busy=false;$('app').inert=false}
 }
-function setData(x,keepView=false){dutyPending17.clear();d=x;dirty=false;if(!keepView){step17=dutyMode17?1:x.status==='draft'?0:5;tab='DAY_LOP';teachingSubject17=null;subject=grade=classFilter=teacher=''}render()}
+function setData(x,keepView=false){dutyPending17.clear();dutyUncertain23=false;dutyFeedback23={kind:'',message:''};d=x;dirty=false;if(!keepView){step17=dutyMode17?1:x.status==='draft'?0:5;tab='DAY_LOP';teachingSubject17=null;subject=grade=classFilter=teacher=''}render()}
 $('file').onchange=async e=>{
  try{
  if(dutyMode17)throw Error();
@@ -447,6 +457,8 @@ function ask(title,detail,label){
 }
 async function switchTeam(el){
  const v=el.value;el.value=d.team
+ if(busy)return
+ if(dutyUncertain23)return dutyReport23('error','Tải lại để đối chiếu trạng thái ghi trước khi đổi tổ.')
  if(dutyPending17.size)return notice('Hãy lưu hoặc bỏ chỉnh sửa kiêm nhiệm trước khi đổi tổ.')
  if(!dirty||await ask('Chuyển tổ chuyên môn?','Các thay đổi chưa lưu của tổ '+esc(d.team)+' sẽ bị mất khi chuyển sang '+esc(v)+'.','Bỏ thay đổi và chuyển')){
  try{
@@ -536,8 +548,9 @@ function apply8(x){
  return {...x,review:false,quota:18,cut,net:(1800-Math.round(cut*100))/100,role:e.auto?'Đề xuất · '+(e.cl?'CN '+e.cl:'Nhân sự'):e.locked?'Đã khóa':e.reviewed?'TTCM đã rà soát · chờ BGH':'Đang mở · mức đã lưu',detail:e.tasks.map(t=>t.name+' −'+fmt(t.cut)).join(' · ')||'Không kiêm nhiệm'}
 }
 const dutyPending17=new Map()
+let dutyFeedback23={kind:'',message:''},dutyUncertain23=false
 const dutyView17=()=>dutyMode17&&canDraft17()&&!offline&&d.bgh===true&&d.dutyReviewVersion===13&&d.team!=='Ban giám hiệu'&&Array.isArray(d.duties8)&&!dirty
-const dutyCan17=()=>!busy&&dutyView17()
+const dutyCan17=()=>!busy&&!dutyUncertain23&&dutyView17()
 // GVCN ở ô 1, TTCM/TPCM ở ô 2; các nhiệm vụ bổ sung dùng ô còn trống.
 function dutySlots22(tasks){
  const slots=[null,null],extras=[]
@@ -574,16 +587,16 @@ function dutyTable17(){
  if(dutyMode17)out+=dutyPolicy19()
  out+='<div class="p17scroll '+(dutyMode17?'dm19scroll':'')+'"><table class="p17table p17duties '+(dutyMode17?'dm19duties':'')+'" id="duties17"><thead><tr>'+['Giáo viên','Định mức','Kiêm nhiệm 1','Kiêm nhiệm 2','Giảm tiết','Phải dạy',...(dutyMode17?['Đã giao HKII']:[]),'Xác nhận'].map((k,i)=>'<th class="'+['p17name','dm19number','dm19kn','dm19kn','dm19number','dm19number',...(dutyMode17?['dm19alloc']:[]),'dm19confirm'][i]+'">'+k+'</th>').join('')+'</tr></thead><tbody>'
  const items=names.map(n=>{
- const x=stats.get(n)||{},old=duty8(n),suggest=suggestion9(n),state=dutyState22(n),tasks=state.tasks,slots=state.slots,pending=dutyPending17.get(n),disabled=!can||old?.locked||state.blocked
+ const x=stats.get(n)||{},old=duty8(n),suggest=suggestion9(n),state=dutyState22(n),tasks=state.tasks,slots=state.slots,pending=dutyPending17.get(n),disabled=!can||old?.locked||state.blocked||dutyUncertain23
  const q=d.team==='Ban giám hiệu'?x.quota:18,assigned=allStats.get(n)?.total??0
  totalA+=assigned
  const confirmed=!!old?.locked,usable=d.team==='Ban giám hiệu'?Number.isFinite(x.net):!!old||!!suggest&&!suggest.warning
  const valid=!state.blocked&&dutyValid17(tasks)&&Number.isFinite(q)&&(usable||pending),cut=valid?(d.team==='Ban giám hiệu'?x.cut:round17(tasks.reduce((s,t)=>s+t.cut,0))):null,net=valid?q-cut:null
  if(!Number.isFinite(net)||!Number.isFinite(cut)||!Number.isFinite(q))known=false;else{totalQ+=q;totalC+=cut;totalN+=net}
- return '<tr data-duty-person="'+esc(n)+'" data-quota="'+esc(q??'')+'" data-assigned="'+esc(assigned)+'"><th scope="row" class="p17name">'+esc(n)+(state.warning?'<small class="orange">'+esc(state.warning)+'</small>':'')+'</th><td class="dm21quota" data-label="Định mức" data-mobile-label="ĐM">'+val17(q)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 1">'+taskField(n,slots[0],1,disabled)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 2">'+taskField(n,slots[1],2,disabled)+'</td><td data-label="Giảm tiết" class="dutyCut17">'+val17(cut)+'</td><td data-label="Phải dạy" class="dutyNet17">'+val17(net)+'</td>'+(dutyMode17?'<td class="dm21assigned" data-label="Đã giao HKII" data-mobile-label="Đã giao"><b>'+val17(assigned)+'</b><small class="dutyGap17" data-sign="'+(net===null?'':assigned<net?'minus':assigned>net?'plus':'')+'">'+(net===null?'—':'Chênh '+sign17(assigned-net))+'</small></td>':'')+'<td class="dm19status" data-label="Xác nhận" data-mobile-label="Khóa">'+(confirmed?'<span class="p17ok">Đã khóa</span>'+(can&&d.bgh?'<button data-person="'+esc(n)+'" onclick="unlockDuty17(this.dataset.person)">Mở khóa</button>':''):(can?'<label class="p17confirm"><input type="checkbox" class="check17" '+(pending?.confirmed&&!state.blocked?'checked ':'')+(state.blocked?'disabled ':'')+' onchange="dutyEdit17(this)"> <span class="dm21confirmtext">Xác nhận khóa</span></label>':'<span>Chưa khóa</span>')+(old?.reviewed?'<small class="blue">Đề xuất cũ · chờ BGH xác nhận</small>':''))+'</td></tr>'
+ return '<tr data-duty-person="'+esc(n)+'" data-quota="'+esc(q??'')+'" data-assigned="'+esc(assigned)+'"><th scope="row" class="p17name">'+esc(n)+(state.warning?'<small class="orange">'+esc(state.warning)+'</small>':'')+'</th><td class="dm21quota" data-label="Định mức" data-mobile-label="ĐM">'+val17(q)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 1">'+taskField(n,slots[0],1,disabled)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 2">'+taskField(n,slots[1],2,disabled)+'</td><td data-label="Giảm tiết" class="dutyCut17">'+val17(cut)+'</td><td data-label="Phải dạy" class="dutyNet17">'+val17(net)+'</td>'+(dutyMode17?'<td class="dm21assigned" data-label="Đã giao HKII" data-mobile-label="Đã giao"><b>'+val17(assigned)+'</b><small class="dutyGap17" data-sign="'+(net===null?'':assigned<net?'minus':assigned>net?'plus':'')+'">'+(net===null?'—':'Chênh '+sign17(assigned-net))+'</small></td>':'')+'<td class="dm19status" data-label="Xác nhận" data-mobile-label="Khóa">'+(confirmed?'<span class="p17ok">Đã khóa</span>'+(can&&d.bgh&&!dutyUncertain23?'<button data-person="'+esc(n)+'" onclick="unlockDuty17(this.dataset.person)">Mở khóa</button>':''):(can?'<label class="p17confirm"><input type="checkbox" class="check17" '+(pending?.confirmed&&!state.blocked?'checked ':'')+(state.blocked||dutyUncertain23?'disabled ':'')+' onchange="dutyEdit17(this)"> <span class="dm21confirmtext">Xác nhận khóa</span></label>':'<span>Chưa khóa</span>')+(old?.reviewed?'<small class="blue">Đề xuất cũ · chờ BGH xác nhận</small>':''))+'</td></tr>'
  }).join('')
  out+=items+'<tr class="p17sum"><th class="p17name">Tổng</th><td id="dutyQ17" data-label="Định mức">'+val17(known?totalQ:null)+'</td><td colspan="2"></td><td id="dutyC17" data-label="Giảm">'+val17(known?totalC:null)+'</td><td id="dutyN17" data-label="Phải dạy">'+val17(known?totalN:null)+'</td>'+(dutyMode17?'<td data-label="Đã giao HKII">'+val17(totalA)+'</td>':'')+'<td></td></tr></tbody></table></div>'
- if(can)out+='<label class="p17checkall"><input type="checkbox" onchange="dutyAll17(this.checked)"> Xác nhận đã rà soát toàn bộ các dòng chưa khóa (dữ liệu và mức giảm phải hợp lệ)</label><div class="p17tools"><button class="primary" onclick="saveDuties17()">'+'Lưu và khóa các dòng đã xác nhận'+'</button><button onclick="discardDuties17()">Bỏ chỉnh sửa chưa lưu</button></div>'
+ if(can)out+='<label class="p17checkall"><input type="checkbox" '+(dutyUncertain23?'disabled ':'')+'onchange="dutyAll17(this.checked)"> Xác nhận đã rà soát toàn bộ các dòng chưa khóa (dữ liệu và mức giảm phải hợp lệ)</label><div id="dutyFeedback23" class="duty-feedback23" role="status" aria-live="polite" data-kind="'+esc(dutyFeedback23.kind)+'" '+(dutyFeedback23.message?'':'hidden')+'>'+esc(dutyFeedback23.message)+'</div><div class="p17tools"><button id="dutySave23" type="button" class="primary" '+(busy||dutyUncertain23?'disabled ':'')+'onclick="saveDuties17()">Lưu và khóa các dòng đã xác nhận</button><button type="button" '+(busy||dutyUncertain23?'disabled ':'')+'onclick="discardDuties17()">Bỏ chỉnh sửa chưa lưu</button>'+(dutyUncertain23?'<button type="button" class="primary" onclick="verifyDuty23()">Tải lại để đối chiếu (bỏ nháp chưa lưu)</button>':'')+'</div>'
  return out+'<p class="sub">GVCN tự điền ở Kiêm nhiệm 1; TTCM/TPCM tự điền ở Kiêm nhiệm 2 từ hồ sơ nhân sự. BGH chỉ bổ sung nhiệm vụ ở ô còn trống. Mức giảm cố định giữ nguyên. Khi chọn nhiệm vụ có mức định sẵn, số tiết giảm được tự điền và tính ngay. BGH có thể chỉnh mức phòng bộ môn, thiết bị, STEM và nhiệm vụ nội bộ theo căn cứ được phê duyệt. Chọn Khác thì nhập tên và mức giảm. Không coi dữ liệu chưa xác minh là 0 tiết giảm.</p>'
 }
 function readDuty17(row){
@@ -621,7 +634,21 @@ function dutyAll17(on){
  check.checked=on;dutyEdit17(check)
  }
 }
-function discardDuties17(){dutyPending17.clear();render();notice('Đã bỏ chỉnh sửa kiêm nhiệm chưa lưu.')}
+function discardDuties17(){if(!dutyCan17())return;dutyPending17.clear();render();dutyReport23('warning','Đã bỏ chỉnh sửa kiêm nhiệm chưa lưu.')}
+function dutyReport23(kind,message,buttonText){
+ dutyFeedback23={kind,message}
+ const box=$('dutyFeedback23');if(box){box.hidden=!message;box.dataset.kind=kind;box.textContent=message}
+ const btn=$('dutySave23');if(btn){btn.disabled=busy||dutyUncertain23;btn.textContent=buttonText||'Lưu và khóa các dòng đã xác nhận';btn.setAttribute('aria-busy',kind==='working'?'true':'false')}
+ notice(message)
+}
+async function verifyDuty23(){
+ if(busy||!dutyUncertain23||!d)return
+ const team=d.team
+ dutyReport23('working','Đang tải lại dữ liệu để đối chiếu với máy chủ. Chưa ghi thêm dữ liệu.')
+ await request('read',team)
+ if(dutyUncertain23){dutyReport23('error','Chưa đối chiếu được với máy chủ. Vui lòng thử tải lại dữ liệu; chưa được ghi thêm.');return}
+ dutyReport23('warning','Đã tải lại trạng thái từ EDOS. Kiểm tra các dòng đã khóa và chọn lại các dòng chưa lưu; nếu máy chủ báo lỗi đồng bộ Sheet, cần xử lý đồng bộ trước.')
+}
 async function dutyRequest17(n,tasks,op){
  if(!dutyView17()||!['lock8','unlock8','return8'].includes(op))throw Error('Chỉ BGH tại Quản trị được ghi kiêm nhiệm.')
  const token=get('hvaSessionToken'),old=duty8(n)
@@ -634,15 +661,31 @@ async function dutyRequest17(n,tasks,op){
  d=x.data;cacheSet10(d)
 }
 async function saveDuties17(){
- if(!dutyCan17())return
- const items=[...dutyPending17].filter(([n,v])=>v.confirmed&&dutyValid17(v.tasks)&&dutyMatch22(n,v.tasks)&&!dutyState22(n).blocked&&rosterNames11().includes(n)&&!duty8(n)?.locked),current=d
- if(!items.length)return notice('Chọn các dòng đã rà soát.')
- const op='lock8'
- if(!await ask('Khóa định mức đã xác nhận?','Lưu '+items.length+' giáo viên. Mỗi dòng được máy chủ kiểm tra và lưu riêng; nếu lỗi, các dòng đã thành công vẫn giữ nguyên.','Lưu và khóa')||d!==current||!dutyCan17())return
- busy=true;$('app').inert=true;let count=0,error=''
- try{for(const [n,v] of items){await dutyRequest17(n,v.tasks,op);dutyPending17.delete(n);count++}}
- catch(e){error=e.message||'Mất kết nối'}
- finally{busy=false;$('app').inert=false;render();notice('Máy chủ xác nhận '+count+'/'+items.length+' dòng.'+(error?' Dừng: '+error+'. Tải lại kiểm tra nếu trạng thái chưa rõ.':''))}
+ // Từng dòng đã được BGH xác nhận khóa; nút Lưu là hành động ghi rõ ràng.
+ // Khóa đồng bộ trước lần await đầu tiên, không mở thêm hộp xác nhận ở xa nút.
+ if(busy)return
+ if(dutyUncertain23){dutyReport23('error','Cần tải lại để đối chiếu trạng thái ghi trước khi lưu tiếp.');return}
+ if(!dutyCan17()){dutyReport23('warning','Chưa đủ điều kiện lưu định mức. Kiểm tra quyền và trạng thái phương án.');return}
+ const selected=[...dutyPending17].filter(([n,v])=>v.confirmed),items=selected.filter(([n,v])=>dutyValid17(v.tasks)&&dutyMatch22(n,v.tasks)&&!dutyState22(n).blocked&&rosterNames11().includes(n)&&!duty8(n)?.locked)
+ if(!selected.length){dutyReport23('warning','Chưa chọn dòng xác nhận khóa. Hãy tích chọn các giáo viên cần lưu.');return}
+ if(items.length!==selected.length){dutyReport23('warning','Có dòng không còn hợp lệ hoặc đã thay đổi. Rà soát lại trước khi lưu.');return}
+ busy=true;$('app').inert=true;$('period10').inert=true
+ let count=0,error='',person=''
+ try{
+  dutyReport23('working','Đang ghi 0/'+items.length+' dòng vào EDOS. Vui lòng chờ, không bấm lại.','Đang ghi 0/'+items.length+'…')
+  for(const [n,v] of items){
+   person=n
+   dutyReport23('working','Đang ghi '+(count+1)+'/'+items.length+' · '+n+'. Đã xác nhận '+count+' dòng.','Đang ghi '+(count+1)+'/'+items.length+'…')
+   await dutyRequest17(n,v.tasks,'lock8')
+   dutyPending17.delete(n);count++
+  }
+ }catch(e){error=e.message||'Mất kết nối hoặc quá thời gian chờ';dutyUncertain23=true}
+ finally{
+  busy=false;$('app').inert=false;$('period10').inert=false
+  const message=error?'Đã được máy chủ xác nhận '+count+'/'+items.length+' dòng. Dừng tại '+person+': '+error+'. Tải lại để đối chiếu trước khi ghi tiếp.':'Đã lưu và khóa thành công '+count+'/'+items.length+' dòng. Máy chủ đã xác nhận.'
+  dutyFeedback23={kind:error?'error':'success',message}
+  render();dutyReport23(dutyFeedback23.kind,message)
+ }
 }
 async function unlockDuty17(n){
  if(!dutyCan17()||!d.bgh||!duty8(n)?.locked||dutyPending17.size)return notice('Lưu hoặc bỏ các chỉnh sửa đang chờ.')
