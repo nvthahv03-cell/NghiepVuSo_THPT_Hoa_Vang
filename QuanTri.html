@@ -1282,7 +1282,7 @@ function select(leaf,path,button){
   return;
  }
  if(['Quản lý kiêm nhiệm','Phân công chuyên môn'].includes(leaf[0])&&leaf[1].startsWith('./NVS_PhanCongChuyenMon.html')){
-  const target=new URL(leaf[1],location.href);target.searchParams.set('from','qt');target.searchParams.set('edrev','20270101-unlock-r27');
+  const target=new URL(leaf[1],location.href);target.searchParams.set('from','qt');target.searchParams.set('edrev','20270101-edit-r28');
   if(window.parent&&window.parent!==window)target.searchParams.set('embedded','1');location.assign(target.href);return;
  }
  if(leaf[0]==='Quản lý kế hoạch giáo dục'&&leaf[1].startsWith('./NVS_A13_NopKeHoachTo.html?')){location.assign(new URL(leaf[1],location.href).href);return;}
