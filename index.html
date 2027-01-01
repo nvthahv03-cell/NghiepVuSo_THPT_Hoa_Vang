@@ -1400,7 +1400,7 @@ html body main.shell .nvs-chooser .nvs-gate:focus-visible > .nvs-gate-icon {bord
 
   <!-- NVS: Trung tâm cá nhân - giao diện tham khảo HVA, dữ liệu thực chờ kết nối -->
   <section class="nvs-quick" aria-label="Trung tâm cá nhân">
-    <button id="nvsQuickWork" class="nvs-quick-card" type="button" data-nvs-quick="work" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-person-lines-fill"></i><span class="nvs-quick-badge" data-nvs-count="work" hidden></span></span><strong>Việc của tôi</strong></button><a class="nvs-quick-card nvs-quick-calendar" href="#hvaLichTuan" aria-label="Mở Lịch - TKB"><span class="nvs-quick-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span class="nvs-quick-badge" data-nvs-count="calendar" hidden></span></span><strong>Lịch - TKB</strong></a>
+    <button id="nvsQuickWork" class="nvs-quick-card" type="button" data-nvs-quick="work" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-person-lines-fill"></i><span class="nvs-quick-badge" data-nvs-count="work" hidden></span></span><strong>Việc của tôi</strong></button><a class="nvs-quick-card nvs-quick-calendar" href="#hvaLichTuan" aria-label="Mở Lịch - TKB"><span class="nvs-quick-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span class="nvs-quick-badge" data-nvs-count="calendar" hidden></span></span><strong>Lịch - TKB</strong></a><a id="nvsQuickSdbPrivate" class="nvs-quick-card" hidden aria-hidden="true" aria-label="Mở sổ ghi đầu bài điện tử – bản thử riêng"><span class="nvs-quick-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span><strong>Sổ ĐB<br>điện tử</strong></a>
     <button class="nvs-quick-card" type="button" data-nvs-quick="notice" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-bell"></i><span class="nvs-quick-badge" data-nvs-count="notice" hidden></span></span><strong>Thông báo</strong></button>
     <button class="nvs-quick-card" type="button" data-nvs-quick="survey" aria-expanded="false"><span class="nvs-quick-icon"><i class="bi bi-clipboard-check"></i><span class="nvs-quick-badge" data-nvs-count="survey" hidden></span></span><strong>Khảo sát/Bình chọn</strong></button>
     <div id="nvsQuickRoleSlot" class="nvs-quick-role-slot" aria-label="Văn bản điện tử đã chuyển xuống menu Văn bản số" hidden></div>
@@ -5191,5 +5191,49 @@ html body #nvsAiOverlay.edos-r3-answer #nvsAiOutput .edos-r3-section h2.edos-r3-
 <link rel="stylesheet" href="./HVA_BD_Home.css?v=20261231r10">
 <script defer src="./HVA_BD_Client.js?v=20261231r5"></script>
 <script defer src="./HVA_BD_Home.js?v=20261231r5"></script>
+<style id="hva-sdb-private-home-layout">
+html body section.nvs-quick>#nvsQuickSdbPrivate[hidden]{display:none!important;visibility:hidden!important}
+html body section.nvs-quick[data-sdb-private="1"]{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important}
+html body section.nvs-quick>#nvsQuickSdbPrivate:not([hidden]){text-decoration:none!important}
+@media(max-width:720px){
+ html body section.nvs-quick[data-sdb-private="1"]{gap:3px!important}
+ html body section.nvs-quick[data-sdb-private="1"]>.nvs-quick-card:not([hidden]){padding:8px 1px!important;gap:5px!important;min-width:0!important;min-height:90px!important}
+ html body section.nvs-quick[data-sdb-private="1"]>.nvs-quick-card:not([hidden])>strong{font-size:clamp(10px,2.65vw,12px)!important;line-height:1.2!important;text-align:center!important;overflow-wrap:normal!important}
+ html body section.nvs-quick[data-sdb-private="1"]>.nvs-quick-card .nvs-quick-icon,
+ html body section.nvs-quick[data-sdb-private="1"]>.nvs-quick-card .nvs-quick-icon>i{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex-basis:36px!important}
+ html body section.nvs-quick[data-sdb-private="1"]>.nvs-quick-card .nvs-quick-icon>i{font-size:29px!important}
+}
+</style><script id="hva-sdb-private-home-script">
+(()=>{'use strict';
+ const a=document.getElementById('nvsQuickSdbPrivate'),grid=a?.closest('section.nvs-quick');if(!a||!grid)return;
+ const url='./SoDauBai.html?view=r4&rev=20270101-r4-private-1', name='Nguyễn Văn Thà';
+ const compact=[['#nvsOpenRemind','Công vụ'],['[data-nvs-quick="survey"]','Bình chọn']];
+ const originals=new Map();
+ // Local profile is ONLY a display convenience. R4 server still checks session and private owner.
+ function candidate(){try{
+   if(typeof authToken!=='function'||!authToken()||typeof currentUser!=='function')return false;
+   const u=currentUser(),display=String(u.hoTen||u.fullName||u.hoVaTen||u.name||u.tenHienThi||'').normalize('NFC').trim().replace(/\s+/g,' ');
+   return display===name;
+ }catch(_){return false}}
+ function labels(on){
+   for(const [selector,short] of compact){
+     const b=grid.querySelector(selector),label=b?.querySelector('strong');if(!label)continue;
+     if(on){if(!originals.has(label))originals.set(label,{html:label.innerHTML,aria:b.getAttribute('aria-label'),button:b});
+       if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',label.textContent.trim());if(label.textContent!==short)label.textContent=short;}
+   }
+   if(!on){for(const [label,original] of originals){if(label.isConnected){label.innerHTML=original.html;if(original.aria===null)original.button.removeAttribute('aria-label');else original.button.setAttribute('aria-label',original.aria)}}originals.clear()}
+ }
+ function refresh(){
+   const on=candidate();
+   if(on){a.href=url;a.hidden=false;a.removeAttribute('aria-hidden');grid.dataset.sdbPrivate='1';}
+   else{a.hidden=true;a.removeAttribute('href');a.setAttribute('aria-hidden','true');delete grid.dataset.sdbPrivate;}
+   labels(on);
+ }
+ a.addEventListener('click',e=>{if(!candidate()){e.preventDefault();refresh()}});
+ for(const ev of ['nvs:login-success','storage','pageshow','focus'])window.addEventListener(ev,refresh);
+ document.addEventListener('visibilitychange',refresh);
+ refresh();setInterval(refresh,3000);
+})();
+</script>
 </body>
 </html>
