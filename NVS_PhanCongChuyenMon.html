@@ -516,6 +516,46 @@ main .sub,#notice,#intro10{font-size:13px;color:#475e77;line-height:1.5;margin:5
 #app .stats .stat small{font-size:11px}
 }
 }
+@media screen {
+main>.row:has(#state){justify-content:space-between;gap:6px;flex-wrap:wrap}
+#state{margin-left:auto;font-size:12px;white-space:nowrap;padding:5px 10px}
+#state:empty{display:none}
+#period10 button.reload36{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#1555a0}
+main:has(.start36) #intro10{display:none}
+#app .start36{margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#app .start36 section{background:#fff;padding:0;border:1px solid #d8e3f0;border-radius:14px;min-width:0;overflow:hidden}
+#app .start36 :is(button,a){display:grid;align-items:center;grid-template-columns:36px minmax(0,1fr) 16px;gap:11px;width:100%;padding:14px;text-align:left;color:#173655;background:#fff;border:0;border-radius:0;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none}
+#app .start36 :is(button,a)+:is(button,a){border-top:1px solid #e2eaf3}
+#app .start36 :is(button,a):hover{background:#f0f6ff}
+#app .start36 :is(button,a):focus-visible{outline-offset:-3px}
+.start36 small{margin-top:2px;font-size:13px;color:#506880;line-height:1.4;font-weight:400}
+.start36 svg:first-child{background:#e9f2ff;border-radius:10px;padding:8px;color:#135aba}
+.start36 section:last-child svg:first-child{color:#126e69;background:#e6f6f2}
+.start36 svg:last-child{color:#547393}
+#app .source36{margin:10px 3px;font-size:12px;color:#526982}
+.source36 summary{cursor:pointer;padding:7px 0}
+.source36 p{padding:0 0 6px}
+@media(max-width:800px){
+main:has(.start36){padding-top:10px}
+#app .start36{grid-template-columns:minmax(0,1fr);gap:10px}
+#app .start36 :is(button,a){padding:12px;gap:10px}
+#app .start36 section:last-child :is(button,a){padding-block:9px;font-size:14px}
+#period10{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 44px;align-items:end;gap:7px;margin:12px 0 8px}
+#period10 label{min-width:0}
+#period10 select{width:100%;min-width:0;height:44px;padding:4px 5px;font-size:16px}
+#period10 button.reload36{grid-column:auto;height:44px;width:44px;padding:0}
+.reload36 span{display:none}
+#app .p17scope{margin:0 0 10px}
+#app .p17scope #team,#app .p17teamfixed{margin-top:3px;min-height:44px}
+main>.row h1{font-size:clamp(17px,4.9vw,20px)}
+#state{padding:5px 8px;font-size:11px}
+}
+@media(max-width:360px){
+#period10{gap:4px}
+#period10 select{font-size:14px;padding-inline:2px}
+#app .start36 :is(button,a){padding:10px;gap:8px;font-size:14px}
+}
+}
 </style></head><body class="hva-ui-v1"><template id="pccmStandaloneShell25"><header id="pccmStandaloneHead25" class="header hva-dh-head-v1"><div class="headleft"><a class="square hva-nav-tap" href="./DieuHanh.html" aria-label="Về Điều hành" title="Về Điều hành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h12"/></svg></a><a class="square hva-nav-tap" href="./index.html" aria-label="Về trang chủ HVA-EDOS" title="Trang chủ"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg></a></div>
 <div class="brand" aria-label="HVA-EDOS – Hệ thống quản trị giáo dục Trường THPT Hòa Vang">
   <h1 class="edos-mark">HVA-<span>EDOS</span></h1>
@@ -538,11 +578,11 @@ main .sub,#notice,#intro10{font-size:13px;color:#475e77;line-height:1.5;margin:5
 <section id="teamView" aria-label="Bảng phân công của tổ"></section><dialog id="decision" aria-labelledby="question" aria-describedby="details">
 <form method="dialog"><div class="ribbon"><b>HVA-<span>EDOS</span></b><small>Phân công chuyên môn</small><button type="button" aria-label="Đóng" onclick="this.closest('dialog').close('cancel')">×</button></div>
 <div class="content"><h2 id="question"></h2><div id="details"></div><div class="buttons"><button value="cancel" autofocus>Hủy</button><button value="yes" class="primary" id="agree"></button></div></div></form></dialog>
-<main><div id="pccmCrumb24" hidden aria-label="Quay lại danh mục nghiệp vụ"><a id="pccmBackLink24" href="./QuanTri.html?view=cm-menu&amp;embedded=1&amp;edrev=20270102-ui-r35"><span aria-hidden="true">←</span> Điều hành chuyên môn</a></div><div class="row"><h1>Phân công chuyên môn</h1><span id="state" class="badge warn push"></span></div>
-<div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button onclick="change10(true)">Tải lại dữ liệu</button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
+<main><div id="pccmCrumb24" hidden aria-label="Quay lại danh mục nghiệp vụ"><a id="pccmBackLink24" href="./QuanTri.html?view=cm-menu&amp;embedded=1&amp;edrev=20270102-ui-r36"><span aria-hidden="true">←</span> Điều hành chuyên môn</a></div><div class="row"><h1>Phân công chuyên môn</h1><span id="state" class="badge warn push"></span></div>
+<div id="period10"><label>Năm học<select id="year10" onchange="change10()"><option value="2026">2026–2027</option><option value="2027">2027–2028</option><option value="2028">2028–2029</option><option value="2029">2029–2030</option><option value="2030">2030–2031</option></select></label><label>Học kỳ<select id="term10" onchange="change10()"><option value="I">Học kỳ I</option><option selected value="II">Học kỳ II</option></select></label><button type="button" class="reload36" onclick="change10(true)" aria-label="Tải lại dữ liệu" title="Tải lại dữ liệu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8.2 8.2 0 1 0-.8 6M20 4v6h-6"/></svg><span>Tải lại dữ liệu</span></button></div><p id="intro10" class="sub">Rà soát định mức, phân công giảng dạy và nhiệm vụ khác, cân đối rồi trình BGH.</p>
 <div id="notice" role="status"></div><div id="app"></div><div id="dutyNotice29" class="duty-notice29" role="status" aria-live="polite" hidden></div>
 <article id="offline" hidden><section><h2>Lập phương án bằng tệp của tổ</h2><p class="sub">Chọn tệp JSON học kỳ I do BGH cung cấp riêng cho tổ. Dữ liệu chỉ xử lý trong trình duyệt. Tải bản nháp về máy trước khi thoát.</p><br><input id="file" type="file" accept=".json"><button onclick="start()">Thử kết nối lại</button></section></article>
-<small class="note">PCCM · 1.9.9 · 01.01.2027</small></main>
+<!-- PCCM R36 --></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZBemNxnkqhIT2iz0CdtdFJqhlOu8LgZMzmnNjMxSGZRrz-ULuvEZb7MbKoufelWNY/exec', $=id=>document.getElementById(id), labels={DAY_LOP:'Môn chuyên môn',HDTN:'HĐTN',GDDP:'GDĐP',BD_HSG:'Bồi dưỡng HSG',ALL:'Tổng hợp'},st={draft:'Đang lập',sent:'Đã trình BGH',approved:'Đã duyệt · Đã khóa'},esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('vi-VN'),unique=a=>[...new Set(a)],get=k=>localStorage.getItem(k)||sessionStorage.getItem(k)||''
 const dutyMode17=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='kiem-nhiem'
@@ -552,7 +592,7 @@ function pccmNavContext24(){
  let host=false;try{host=window.frameElement?.id==='edosQTFrame'}catch(_){}
  const embedded=!!window.parent&&window.parent!==window&&(host||q.get('embedded')==='1')
  const qt=embedded||q.get('from')==='qt'||dutyMode17
- const p=new URLSearchParams({view:'cm-menu',edrev:'20270102-ui-r35'});if(embedded)p.set('embedded','1')
+ const p=new URLSearchParams({view:'cm-menu',edrev:'20270102-ui-r36'});if(embedded)p.set('embedded','1')
  return {embedded,qt,back:qt?'./QuanTri.html?'+p.toString():'./DieuHanh.html'}
 }
 let pccmLeaving24=false
@@ -576,7 +616,7 @@ function pccmSetupNav24(){
  if(crumb&&local){crumb.hidden=!nav.embedded;local.href=nav.back;local.onclick=pccmBack24}
 }
 function pccmDutyHref24(){
- const nav=pccmNavContext24(),p=new URLSearchParams({view:'kiem-nhiem',edrev:'20270102-ui-r35'});if(nav.qt)p.set('from','qt');if(nav.embedded)p.set('embedded','1')
+ const nav=pccmNavContext24(),p=new URLSearchParams({view:'kiem-nhiem',edrev:'20270102-ui-r36'});if(nav.qt)p.set('from','qt');if(nav.embedded)p.set('embedded','1')
  return './NVS_PhanCongChuyenMon.html?'+p.toString()
 }
 function identity(){
@@ -1324,6 +1364,17 @@ function balance17(){
  const gap=cap===null?null:assigned-cap
  return '<div class="p17balance"><div class="stats">'+[['Phải thực hiện',val17(cap)],['Đã phân công',val17(assigned)],['Chênh lệch',sign17(gap)],['Còn trống',missing.length+' nhiệm vụ']].map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><small>Toàn tổ · '+val17(demand)+' tiết cần phân. Định mức chưa cập nhật chỉ để tham khảo.</small><div class="p17scroll"><table class="p17table"><thead><tr><th class="p17name">Giáo viên</th><th>Phải thực hiện</th><th>Đã giao</th><th>Chênh lệch</th><th>Trạng thái</th></tr></thead><tbody>'+stats.map(v=>'<tr><th class="p17name">'+esc(v.name)+'</th><td>'+val17(v.gap===null?null:v.x.net)+'</td><td>'+val17(v.total)+'</td><td class="'+(v.gap>0?'p17short':v.gap<0?'p17over':'p17ok')+'">'+sign17(v.gap===null?null:-v.gap)+'</td><td>'+esc(v.gap===null?'Cần xác minh':v.gap>0?'Thiếu tiết':v.gap<0?'Thừa tiết':'Đủ định mức')+'<small>'+esc(v.state)+'</small></td></tr>').join('')+'</tbody></table></div></div>'
 }
+function startPanel36(){
+ const icon=path=>'<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ const row=(path,label,hint='')=>icon(path)+'<span>'+label+(hint?'<small>'+hint+'</small>':'')+'</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>'
+ return '<div class="start36"><section aria-label="Phân công học kỳ II">'+
+ '<button type="button" onclick="reuseHki17()">'+row('M9 9h12v12H9z M15 6V3H3v12h3','Dùng lại PCCM HKI','Áp dụng cho toàn tổ sau khi xác nhận')+'</button>'+
+ '<button type="button" onclick="stepGo17(2)">'+row('M14 5l5 5 M4 15L17 2l5 5L9 20l-6 1z','Điều chỉnh phân công','Chọn môn và lớp cần thay đổi')+'</button></section>'+
+ '<section aria-label="Định mức và kiêm nhiệm"><button type="button" onclick="stepGo17(1)">'+row('M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11','Xem định mức và kiêm nhiệm')+'</button>'+
+ (d.bgh?'<a href="'+esc(pccmDutyHref24())+'">'+row('M3 7h5m4 0h9M3 17h10m4 0h4 M8 4h4v6H8z M13 14h4v6h-4z','Quản lý kiêm nhiệm')+'</a>':'')+'</section></div>'+
+ (offline?'<p class="p17alert">Ngoại tuyến · Không thể trình BGH.</p>':'')+
+ '<details class="source36"><summary>Nguồn số tiết · PCCM HKI</summary><p>Chưa liên thông với phân phối chương trình HKII đã duyệt.</p></details>'
+}
 function render(){
  if(dutyMode17&&!d.bgh){$('app').innerHTML='';notice('Chỉ Ban giám hiệu được quản lý kiêm nhiệm.');return}
  if(d.period)return archive10()
@@ -1332,7 +1383,7 @@ function render(){
  let html=scopeBar17()
  if(dutyMode17){$('app').innerHTML=html+'<article><section>'+dutyTable17()+'</section></article>';return}
  if(step17===0&&edit){
-  $('app').innerHTML=html+'<article><section><div class="p17title">Phân công chuyên môn<small>'+esc(d.team)+' · HKII 2026–2027</small></div><div class="p18choices"><button class="primary" onclick="reuseHki17()"><b>Dùng lại PCCM HKI</b><small>Kế thừa toàn tổ, rà soát và trình BGH</small></button><button onclick="stepGo17(2)"><b>Điều chỉnh phân công</b><small>Mở ma trận và chỉ sửa phần thay đổi</small></button></div><div class="p17tools"><button onclick="stepGo17(1)">Xem định mức và kiêm nhiệm</button>'+(d.bgh?'<a class="p18admin" href="'+esc(pccmDutyHref24())+'">Quản lý kiêm nhiệm</a>':'')+'</div><p class="sub">Nguồn số tiết: PCCM HKI; chưa liên thông PPCT HKII đã duyệt.'+(offline?' Ngoại tuyến: không thể trình BGH.':'')+'</p></section></article>';return
+  $('app').innerHTML=html+startPanel36();return
  }
  if(step17===0)step17=5
  html+=(edit?'<div class="p17tools"><button onclick="stepGo17(0)">← Lựa chọn phân công</button></div>':'')+'<div class="p17steps" aria-label="Quy trình PCCM">'+steps17.map(([name,desc],i)=>'<button type="button" aria-label="'+esc(name+' · '+desc)+'" title="'+esc(name+' · '+desc)+'" class="'+(step17===i+1?'active':'')+'" aria-pressed="'+(step17===i+1)+'" onclick="stepGo17('+(i+1)+')"><span class="p17num">'+(i+1).toString().padStart(2,'0')+'</span><span><b>'+stepLabels35[i]+'</b></span><span aria-hidden="true">›</span></button>').join('')+'</div>'
