@@ -387,9 +387,24 @@ function identity(){
  return {bgh,team:u.toBoPhan||u.tenTo}
 }
 function notice(m){$('notice').textContent=m}
-let period10='2026-II',token10='',time10=0,cache10=new Map()
+let period10='2026-II',token10='',cache10=new Map(),warming32=null
 const intro10=$('intro10').textContent
-function cacheSet10(x){cache10.set(x.team,JSON.stringify(x))}
+function clearTeams32(){cache10=new Map();warming32=null}
+function cacheSet10(x){cache10.set(x.team,{at:Date.now(),json:JSON.stringify(x)})}
+async function warmTeams32(current,token){
+ if(!token||!current.bgh||period10!=='2026-II'||warming32||!current.teams?.some(t=>t!==current.team&&!(Date.now()-cache10.get(t)?.at<120000)))return
+ const target=cache10,before=new Map(target)
+ warming32=target
+ try{
+  const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout(25000),body:JSON.stringify({action:'pccmHKII26',op:'read',team:current.team,period:period10,batch:true,sessionToken:token})})
+  const x=await res.json()
+  if(target!==cache10||offline||token!==get('hvaSessionToken')||!identity().bgh||x.module!=='pccmHKII26'||!x.ok||x.data?.bgh!==true||x.data.team!==current.team)return
+  for(const rec of x.bundle||[]){
+   if(rec?.bgh===true&&rec.team!==d?.team&&rec.team!==current.team&&current.teams.includes(rec.team)&&rec.rosterVersion===11&&Array.isArray(rec.rows)&&Array.isArray(rec.plan)&&rec.rows.length===rec.plan.length&&target.get(rec.team)===before.get(rec.team))cacheSet10(rec)
+  }
+ }catch{ /* Chuyển tổ vẫn có thể đọc trực tiếp. */ }
+ finally{if(warming32===target)warming32=null}
+}
 async function change10(refresh=false){
  const key=$('year10').value+'-'+$('term10').value
  const reset=()=>{[$('year10').value,$('term10').value]=period10.split('-')}
@@ -398,7 +413,7 @@ async function change10(refresh=false){
  if(dutyPending17.size)return notice('Hãy lưu hoặc bỏ chỉnh sửa kiêm nhiệm trước khi đổi kỳ.')
  if(dirty&&!await ask('Bỏ thay đổi chưa lưu?','Hãy quay lại lưu nháp nếu muốn giữ các thay đổi.','Bỏ thay đổi')){reset();return}
  const team=d?.team
- period10=key;cache10.clear();dirty=false;offline=false;d=null
+ period10=key;clearTeams32();dirty=false;offline=false;d=null
  $('app').innerHTML='';$('state').textContent='Đang tải'
  $('intro10').textContent=key==='2026-II'?intro10:'Chế độ xem và đối chiếu · Dữ liệu riêng của kỳ đã chọn.'
  await request('read',team)
@@ -422,20 +437,26 @@ async function request(op,team=d?.team){
  if(period10!=='2026-II'&&op!=='read')return
  if(op!=='read'&&!offline&&d?.rosterVersion!==11)return notice('Cần Backend R11 để ghi dữ liệu an toàn.')
  $('period10').inert=true
- busy=true;$('app').inert=true;$('offline').hidden=true;notice('Đang kết nối EDOS…')
+ busy=true;$('app').inert=true;$('offline').hidden=true;notice(op==='read'?'Đang tải '+(team||'phân công chuyên môn')+'…':'Đang ghi dữ liệu vào EDOS…')
  try{
  identity()
- let res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout(25000),body:JSON.stringify({action:'pccmHKII26',sessionToken:token,period:period10,batch:op==='read',op,team,rev:d?.rev,source:d?.source,plan:op==='read'?undefined:d.plan})})
+ let res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout(25000),body:JSON.stringify({action:'pccmHKII26',sessionToken:token,period:period10,batch:false,op,team,rev:d?.rev,source:d?.source,plan:op==='read'?undefined:d.plan})})
  let x=await res.json()
  if(x.module!=='pccmHKII26')throw Error()
- if(!x.ok){if(!d&&!dutyMode17&&period10==='2026-II')$('offline').hidden=false;notice(x.message||'Không được phép thao tác.');return}
+ if(!x.ok){clearTeams32();if(!d&&!dutyMode17&&period10==='2026-II')$('offline').hidden=false;notice(x.message||'Không được phép thao tác.');return}
  if(get('hvaSessionToken')!==token){location.reload();return}
  if(period10!=='2026-II'&&x.data.period!==period10){notice('Cần triển khai Backend R10 để xem kỳ này.');return}
  if(dutyMode17&&x.data.bgh!==true){d=null;$('app').innerHTML='';notice('Chỉ Ban giám hiệu được quản lý kiêm nhiệm.');return}
- if(op==='read'){cache10.clear();token10=token;time10=Date.now();if(x.data.bgh)for(const rec of x.bundle||[])cacheSet10(rec)}
+ if(op==='read'){
+  if(team&&x.data.team!==team)throw Error()
+  if(token10!==token||!x.data.bgh)clearTeams32()
+  token10=token
+  if(x.data.bgh)for(const rec of x.bundle||[])cacheSet10(rec)
+ }
  cacheSet10(x.data)
  // Response received. Release the synchronous busy gate before drawing interactive controls.
  offline=false;busy=false;setData(x.data,op==='save');notice(op==='read'?'':'Máy chủ đã ghi nhận phiên bản '+d.rev+'.')
+ if(op==='read')void warmTeams32(x.data,token)
  }catch(e){notice(d?'Chưa xác nhận được với máy chủ. Kiểm tra lại trước khi tiếp tục.':'Chưa kết nối được dịch vụ PCCM học kỳ II. Chưa thể trình BGH trên EDOS.');if(!d&&period10==='2026-II'){$('offline').hidden=dutyMode17;$('state').textContent='Ngoại tuyến'}}
  finally{$('period10').inert=false;busy=false;$('app').inert=false}
 }
@@ -512,14 +533,15 @@ function checkTeam15(){
  const base=d.norms?.find(x=>x.name===name),locked=duty8(name),sample=d.scenario?.['GDQP-AN']?.find(x=>x.name===name)
  const x=apply8(sample?(sample.role==='Bí thư Đoàn'?{...sample,net:2.7,cut:15.3}:sample):weekly99(base||{name}))
  const loads=new Map()
- let total=0
+ let total=0,hsg=0
  rows.forEach((r,i)=>{if(d.plan[i]===name){
+ if(r[0]==='BD_HSG')hsg+=r[3]
  const label=r[0]==='DAY_LOP'?r[1]:labels[r[0]]||r[0]
  loads.set(label,(loads.get(label)||0)+r[3]);total+=r[3]
  }})
  const known=Number.isFinite(x.net)&&x.net>=0&&!x.review
  const state=d.team==='Ban giám hiệu'?'':locked?.locked?'Đã cập nhật':locked?.reviewed?'Chờ BGH cập nhật':locked?'Chưa cập nhật':Array.isArray(d.duties8)?'Chưa cập nhật':'Chưa có dữ liệu định mức'
- return {name,x,state,total:round(total),gap:known?round(x.net-total):null,parts:[...loads].map(([k,v])=>k+' '+fmt(round(v))).join(' · ')}
+ return {name,x,state,hsg:round(hsg),total:round(total),gap:known?round(x.net-total):null,parts:[...loads].map(([k,v])=>k+' '+fmt(round(v))).join(' · ')}
  })
  const cap=stats.every(v=>v.gap!==null)?round(stats.reduce((s,v)=>s+v.x.net,0)):null
  return {missing,changes,dups,possible,stats,cap,demand:round(demand),assigned:round(assigned)}
@@ -587,8 +609,9 @@ async function switchTeam(el){
  if(!dirty||await ask('Chuyển tổ chuyên môn?','Các thay đổi chưa lưu của tổ '+esc(d.team)+' sẽ bị mất khi chuyển sang '+esc(v)+'.','Bỏ thay đổi và chuyển')){
  try{
  const u=identity()
- if(!offline&&u.bgh&&token10===get('hvaSessionToken')&&Date.now()-time10<120000&&cache10.has(v)){
- setData(JSON.parse(cache10.get(v)));notice('Dữ liệu lúc '+new Date(time10).toLocaleTimeString('vi-VN')+' · Chọn “Tải lại dữ liệu” để xem thay đổi mới nhất.');return
+ const cached=cache10.get(v)
+ if(!offline&&d.bgh&&d.teams.includes(v)&&u.bgh&&token10===get('hvaSessionToken')&&cached&&Date.now()-cached.at<120000){
+ setData(JSON.parse(cached.json));notice('Dữ liệu lúc '+new Date(cached.at).toLocaleTimeString('vi-VN')+' · Chọn “Tải lại dữ liệu” để xem thay đổi mới nhất.');return
  }
  }catch(e){notice(e.message);return}
  await request('read',v)
@@ -712,12 +735,12 @@ function dutyTable17(){
  out+='<div class="p17scroll '+(dutyMode17?'dm19scroll':'')+'"><table class="p17table p17duties '+(dutyMode17?'dm19duties':'')+'" id="duties17"><thead><tr>'+['Giáo viên','Định mức','Kiêm nhiệm 1','Kiêm nhiệm 2','Giảm tiết','Phải dạy',...(dutyMode17?['Đã giao HKII']:[]),'Thao tác'].map((k,i)=>'<th class="'+['p17name','dm19number','dm19kn','dm19kn','dm19number','dm19number',...(dutyMode17?['dm19alloc']:[]),'dm19confirm'][i]+'">'+k+'</th>').join('')+'</tr></thead><tbody>'
  const items=names.map(n=>{
  const x=stats.get(n)||{},old=duty8(n),suggest=suggestion9(n),state=dutyState22(n),tasks=state.tasks,slots=state.slots,pending=dutyPending17.get(n),disabled=!can||(old?.locked&&!dutyEditing28.has(n))||state.blocked||dutyUncertain23
- const q=d.team==='Ban giám hiệu'?x.quota:18,assigned=allStats.get(n)?.total??0
+ const q=d.team==='Ban giám hiệu'?x.quota:18,assigned=allStats.get(n)?.total??0,hsg=allStats.get(n)?.hsg||0
  totalA+=assigned
  const confirmed=!!old?.locked,usable=d.team==='Ban giám hiệu'?Number.isFinite(x.net):!!old||!!suggest&&!suggest.warning
  const valid=!state.blocked&&dutyValid17(tasks)&&Number.isFinite(q)&&(usable||pending),cut=valid?(d.team==='Ban giám hiệu'?x.cut:round17(tasks.reduce((s,t)=>s+t.cut,0))):null,net=valid?q-cut:null
  if(!Number.isFinite(net)||!Number.isFinite(cut)||!Number.isFinite(q))known=false;else{totalQ+=q;totalC+=cut;totalN+=net}
- return '<tr data-duty-person="'+esc(n)+'" data-quota="'+esc(q??'')+'" data-assigned="'+esc(assigned)+'"><th scope="row" class="p17name">'+esc(n)+(state.warning?'<small class="orange">'+esc(state.warning)+'</small>':'')+'</th><td class="dm21quota" data-label="Định mức" data-mobile-label="ĐM">'+val17(q)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 1">'+taskField(n,slots[0],1,disabled)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 2">'+taskField(n,slots[1],2,disabled)+'</td><td data-label="Giảm tiết" class="dutyCut17">'+val17(cut)+'</td><td data-label="Phải dạy" class="dutyNet17">'+val17(net)+'</td>'+(dutyMode17?'<td class="dm21assigned" data-label="Đã giao HKII" data-mobile-label="Đã giao"><b>'+val17(assigned)+'</b><small class="dutyGap17" data-sign="'+(net===null?'':assigned<net?'minus':assigned>net?'plus':'')+'">'+(net===null?'—':'Chênh '+sign17(assigned-net))+'</small></td>':'')+'<td class="dm19status" data-label="Thao tác" data-mobile-label="Cập nhật">'+dutyAction28(n,old,can,state,pending)+'</td></tr>'
+ return '<tr data-duty-person="'+esc(n)+'" data-quota="'+esc(q??'')+'" data-assigned="'+esc(assigned)+'"><th scope="row" class="p17name">'+esc(n)+(state.warning?'<small class="orange">'+esc(state.warning)+'</small>':'')+'</th><td class="dm21quota" data-label="Định mức" data-mobile-label="ĐM">'+val17(q)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 1">'+taskField(n,slots[0],1,disabled)+'</td><td class="dm19duty" data-label="Kiêm nhiệm 2">'+taskField(n,slots[1],2,disabled)+'</td><td data-label="Giảm tiết" class="dutyCut17">'+val17(cut)+'</td><td data-label="Phải dạy" class="dutyNet17">'+val17(net)+'</td>'+(dutyMode17?'<td class="dm21assigned" data-label="Đã giao HKII" data-mobile-label="Đã giao"><b>'+val17(assigned)+'</b>'+(hsg?'<small style="display:block;color:#14548a">Gồm '+val17(hsg)+' tiết BDHSG</small>':'')+'<small class="dutyGap17" data-sign="'+(net===null?'':assigned<net?'minus':assigned>net?'plus':'')+'">'+(net===null?'—':'Chênh '+sign17(assigned-net))+'</small></td>':'')+'<td class="dm19status" data-label="Thao tác" data-mobile-label="Cập nhật">'+dutyAction28(n,old,can,state,pending)+'</td></tr>'
  }).join('')
  out+=items+'<tr class="p17sum"><th class="p17name">Tổng</th><td id="dutyQ17" data-label="Định mức">'+val17(known?totalQ:null)+'</td><td colspan="2"></td><td id="dutyC17" data-label="Giảm">'+val17(known?totalC:null)+'</td><td id="dutyN17" data-label="Phải dạy">'+val17(known?totalN:null)+'</td>'+(dutyMode17?'<td data-label="Đã giao HKII">'+val17(totalA)+'</td>':'')+'<td></td></tr></tbody></table></div>'
  if(can){
