@@ -450,6 +450,33 @@ function scopeBar17(){
 function filter(k,v){if(k==='subject'){if(v&&!matrixColumns().includes(v))return;subject=v;if(step17===2)teachingSubject17=v;grade=classFilter=teacher='';}if(k==='grade'){grade=v;classFilter=''}if(k==='class')classFilter=v;if(k==='teacher')teacher=v;render()}
 function picker(k,title,values,v){return '<select aria-label="'+title+'" onchange="filter(\''+k+'\',this.value)"><option value="">'+title+'</option>'+options(values,v)+'</select>'}
 function update(i,v){if(!canEdit17()||(v&&!matrixEligible(d.rows[i],v)))return;d.plan[i]=v;dirty=true;notice('');let y=scrollY;render();window.scrollTo(0,y)}
+// HKII 2026–2027, đảo ca theo 07_CauHinhCaPhong HKI. Chỉ dự báo trong tổ.
+function sessionRisk30(data){
+ const groups=new Map(),out=[]
+ if(data.period||data.team==='Ban giám hiệu')return out
+ const managers=new Set([...(data.norms||[]),...(data.hr9||[])].filter(x=>/hiệu trưởng|\b(?:P?HT|BGH)\b/i.test(x.role||'')).map(x=>x.name))
+ data.rows.forEach(([kind,subject,cls,hours],i)=>{
+  const name=data.plan[i],m=/^(10|11|12)\/(\d+)$/.exec(String(cls).trim())
+  if(!name||managers.has(name)||!['DAY_LOP','HDTN','GDDP'].includes(kind)||!m||+m[2]<1||+m[2]>(m[1]==='12'?12:9)||/GDTC|GDQP|QP.?AN|thể chất|quốc phòng/i.test(subject))return
+  const shift=m[1]==='12'||(m[1]==='11'&&+m[2]>=7)?'sáng':'chiều',key=JSON.stringify([name,shift])
+  if(!groups.has(key))groups.set(key,{name,shift,items:[],total:0})
+  const g=groups.get(key)
+  g.items.push({kind,subject,cls,i});g.total+=Number(hours)
+ })
+ for(const g of groups.values()){
+  const a=g.items[0]
+  if(g.total!==1&&!(g.total===3&&a.kind==='DAY_LOP'&&g.items.every(x=>x.kind===a.kind&&x.cls===a.cls&&x.subject===a.subject)))continue
+  out.push({...a,name:g.name,shift:g.shift,total:g.total})
+ }
+ return out
+}
+function sessionPanel30(expand=false){
+ const risks=sessionRisk30(d)
+ if(!risks.length)return ''
+ const items=risks.map(x=>'<div style="margin:6px 0"><b>'+esc(x.name)+'</b> · Ca '+x.shift+' · '+esc(x.subject)+' · '+esc(x.cls)+' — '+(x.total===1?'Chỉ có 1 tiết/tuần trong ca này.':'3 tiết cùng môn, cùng lớp. Tối đa 2 tiết/ngày nên có ít nhất 1 buổi chỉ dạy 1 tiết.')+'</div>').join('')
+ return '<details class="p17alert" style="display:block;overflow-wrap:anywhere" '+(expand?'open':'')+'><summary style="cursor:pointer;font-weight:700" aria-live="polite">Cần rà soát '+risks.length+' trường hợp có thể dạy 1 tiết/buổi</summary>'+items+'<small>Dự kiến theo ca HKII đảo từ HKI (sáng khối 12 và 11/7–11/9, chiều các lớp còn lại). Chỉ tính văn hóa, HĐTN và GDĐP đã phân trong tổ. Kiểm tra thêm phân công ngoài tổ trước khi điều chỉnh. Có thể giữ nguyên và trình BGH.</small></details>'
+}
+
 function checkTeam15(){
  const rows=d.rows,people=unique([...rosterNames11(),...d.plan]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'vi'))
  const missing=[],changes=[],dups=[],possible=[],keys=new Map(),round=v=>Math.round(v*100)/100
@@ -509,7 +536,7 @@ function review(gate=false){
  '<p><b>'+stats.filter(v=>v.gap>0).length+' thiếu tiết · '+stats.filter(v=>v.gap<0).length+' vượt tiết · '+stats.filter(v=>v.gap===0).length+' đủ tiết · '+stats.filter(v=>v.gap===null).length+' cần xác minh</b></p>'+
  '<p><b>'+(missing.length?'Còn '+missing.length+' nhiệm vụ trống · '+esc(absent.join(', ')):'Đã có giáo viên cho mọi nhiệm vụ trong danh sách.')+'</b>'+(open.length?' BGH cần khóa lại định mức đang mở.':'')+'</p>'+
  '<small>Tính toàn tổ theo tiết/tuần, gồm môn dạy, HĐTN, GDĐP và BD HSG theo số tiết đã nhập. '+(unlocked.length?'Số liệu tạm tính khi chưa cập nhật định mức. ':'')+'Chưa tính nhiệm vụ ngoài danh sách, chưa kiểm tra trùng giờ TKB hoặc thiếu dòng so với chương trình.</small>'+
- group('Nhiệm vụ chưa phân',missing,task,true)+group('Phân công không hợp lệ',issues,x=>task(x.i),true)+group('GV cần cập nhật định mức',needsLock,n=>'<p>'+esc(n)+'</p>',true)+group('Trùng môn và lớp trong tổ',dups,a=>a.map(task).join(''),true)+
+ sessionPanel30(true)+group('Nhiệm vụ chưa phân',missing,task,true)+group('Phân công không hợp lệ',issues,x=>task(x.i),true)+group('GV cần cập nhật định mức',needsLock,n=>'<p>'+esc(n)+'</p>',true)+group('Trùng môn và lớp trong tổ',dups,a=>a.map(task).join(''),true)+
  (possible.length?group('BD HSG cùng giáo viên và khối · cần đối chiếu',possible,a=>a.map(task).join('')):'')+
  group('Chưa xác định được định mức',stats.filter(v=>v.gap===null),person)+
  group('Giáo viên thiếu tiết',stats.filter(v=>v.gap>0),person,true)+
@@ -1053,6 +1080,7 @@ function render(){
  if(!offline&&d.rosterVersion!==11)html+='<p class="p17alert">Chỉ xem: cần Backend R11 để xác thực nhân sự và lưu dữ liệu. Chưa xác thực PPCT HKII; số tiết hiện lấy từ nguồn PCCM HKI.</p>'
  else html+='<p class="sub">Nguồn số tiết hiện tại: PCCM HKI. Chưa liên thông PPCT HKII đã phê duyệt.</p>'
  html+='<article><section>'
+ if(step17>=2)html+='<div id="riskWrap30">'+sessionPanel30(step17>=4||!!$('riskWrap30')?.querySelector?.('details')?.open)+'</div>'
  if(step17===1)html+=dutyTable17()
  else if(step17===2)html+=matrixView()
  else if(step17===3){
